@@ -383,15 +383,14 @@ def binding_tests(_opentv):
 		return player.data[start:]
 
 	# --- output rate ---
-	# The engine has three, each with its own resonator tables.  16 kHz is
-	# OpenTV's: the original only ever shipped 8 kHz and 11.025.
+	# The engine has the original's two, each with its own resonator tables.
 	check(_opentv.sampleRateHz(0) == 8000 and _opentv.sampleRateHz(1) == 11025
-		and _opentv.sampleRateHz(2) == 16000, "three output rates")
+		and _opentv.sampleRateHz(2) == 0, "two output rates")
 	check(_opentv.getSampleRate() == 1, "11 kHz is the default")
 	before = len(player.data)
-	check(_opentv.setSampleRate(2), "switching to 16 kHz is accepted")
-	check(_opentv.getSampleRate() == 2, "and takes effect")
-	check(_opentv.player.kw.get("samplesPerSec") == 16000,
+	check(_opentv.setSampleRate(0), "switching to 8 kHz is accepted")
+	check(_opentv.getSampleRate() == 0, "and takes effect")
+	check(_opentv.player.kw.get("samplesPerSec") == 8000,
 		"the player is reopened at the new rate")
 	_opentv.speak("Hello world.")
 	_opentv.bgQueue.join()
@@ -575,6 +574,15 @@ def driver_tests(_opentv, commands):
 			"so its defaults come from the right engine")
 	synth.voice = "zz:99"
 	check(synth.voice == "en:0", "an unknown voice falls back to the first")
+
+	# A sample rate saved while there was a 16 kHz option is "2", which is no
+	# longer one of the rates.  Loading it has to leave the rate alone rather
+	# than fail, so the setting drops back to 11 kHz.
+	check("2" not in synth.availableSamplerates, "16 kHz is not offered")
+	synth.samplerate = "1"
+	synth.samplerate = "2"
+	check(synth.samplerate == "1",
+		"a rate saved as 2, from when there was 16 kHz, leaves 11 kHz in place")
 
 	# The rate slider used to reach 400 wpm, well past the 26th and last row
 	# of the engine's rate table, so its top third made speech slower and

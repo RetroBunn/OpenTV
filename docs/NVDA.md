@@ -144,20 +144,17 @@ is read as English, so an existing `3` still selects Deep Douglas and
 nobody's settings break on upgrade.
 
 **Sample rate** is a combo box rather than a slider, because the engine has
-exactly three and they are not interchangeable: each needs its own
+exactly two and they are not interchangeable: each needs its own
 resonator tables.
 
 | | |
 |---|---|
 | 8 kHz | the original's narrowband set, for telephony |
 | 11 kHz | what TruVoice shipped, and the default -- this is the sound people know |
-| 16 kHz | OpenTV's addition; the original never offered it |
 
-16 kHz is genuinely more bandwidth out of the synthesiser rather than an
-upsample of the 11 kHz output: its resonator tables are computed at the new
-rate.  See docs/VOICES.md for how, and for the measurements.  Changing rate
-rebuilds the filters and reopens the audio player, so anything speaking is
-stopped first.
+Changing rate rebuilds the filters and reopens the audio player, so anything
+speaking is stopped first.  A rate saved while OpenTV also offered 16 kHz is
+ignored, and the default kept.
 
 Above about 310 wpm the driver also gets OpenTV's bandwidth widening, which
 keeps fast speech from slurring; it is on by default and described in

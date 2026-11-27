@@ -114,11 +114,6 @@ if [ -n "$(find lang/spa/engine -name '*.c' 2>/dev/null)" ]; then
     gcc $CFLAGS -DTV_HOOK_BUILD -Ilang/spa/engine -Isrc -I"$GEN" -c "$src" -o "$obj"
     ES_OBJS="$ES_OBJS $obj"
   done
-  # OpenTV's third sample rate is one set of tables for every engine, and the
-  # standalone build gets it from src/; the hook build links no src/ objects, so
-  # this is the one it needs.
-  gcc $CFLAGS -Isrc -I"$GEN" -c src/syn_hifi.c -o "$HOOKES/obj/syn_hifi.o"
-  ES_OBJS="$ES_OBJS $HOOKES/obj/syn_hifi.o"
   python tools/gen_hookmap.py lang/spa/engine "$HOOKES/hooks_gen.c" "$HOOKES/defsyms.txt" $ES_OBJS
   gcc $CFLAGS -c "$HOOKES/hooks_gen.c" -o "$HOOKES/hooks_gen.o"
   gcc $CFLAGS -DTV_WITH_HOOKS -c harness/tvh.c -o "$HOOKES/tvh_hook.o"

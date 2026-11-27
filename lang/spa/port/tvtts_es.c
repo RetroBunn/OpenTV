@@ -205,8 +205,7 @@ void *es_create(uint32_t sample_rate)
 {
     struct es_synth *s;
 
-    if (sample_rate != 11025 && sample_rate != 8000 &&
-        sample_rate != TV_SR_HIFI_ES)
+    if (sample_rate != 11025 && sample_rate != 8000)
         return NULL;
     s = (struct es_synth *)calloc(1, sizeof *s);
     if (s == NULL)
@@ -330,8 +329,7 @@ int es_set_rate_hz(void *p, uint32_t hz)
 {
     struct es_synth *s = (struct es_synth *)p;
 
-    if (s == NULL || (hz != 8000u && hz != 11025u &&
-                      hz != (uint32_t)TV_SR_HIFI_ES))
+    if (s == NULL || (hz != 8000u && hz != 11025u))
         return -1;
     if (s->cb != NULL)          /* not part way through an utterance */
         return -1;

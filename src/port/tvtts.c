@@ -388,7 +388,7 @@ void *en_create(uint32_t sample_rate)
 {
     struct en_synth *s;
 
-    if (sample_rate != 11025 && sample_rate != 8000 && sample_rate != TV_SR_HIFI)
+    if (sample_rate != 11025 && sample_rate != 8000)
         return NULL;
     s = (struct en_synth *)calloc(1, sizeof *s);
     if (s == NULL)
@@ -519,7 +519,8 @@ int en_get_pitch(const void *vs)
 /* ---- output rate ---------------------------------------------------------- */
 
 /* Which rates exist is api.c's business; which of them this engine can be built
- * for is this one's.  All three, the 16 kHz being OpenTV's own addition. */
+ * for is this one's: both of the original's, and nothing else, since each needs
+ * the tables the original shipped for it. */
 uint32_t en_get_rate_hz(const void *vs)
 {
     const struct en_synth *s = (const struct en_synth *)vs;
@@ -531,8 +532,7 @@ int en_set_rate_hz(void *vs, uint32_t hz)
 {
     struct en_synth *s = (struct en_synth *)vs;
 
-    if (s == NULL || (hz != 8000u && hz != 11025u &&
-                      hz != (uint32_t)TV_SR_HIFI))
+    if (s == NULL || (hz != 8000u && hz != 11025u))
         return -1;
     /* The filters and the output stage are rebuilt for the new rate, which
      * cannot be done to an utterance already part way through. */

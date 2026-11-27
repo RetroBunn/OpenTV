@@ -86,7 +86,7 @@
  * docs/VOICES.md, which has the diagnosis as far as it got -- and how badly
  * follows the boost exactly: Johnny at +47 per cent tore 3811 times at 11 kHz
  * in four seconds, Timmy at +30 tore 1528, Rita and Wendy at +23 about 280,
- * and Frank at **-9 tears not at all**, at any of the three rates.  He is the
+ * and Frank at **-9 tears not at all**, at either rate.  He is the
  * one of the eight that asks the filter bank for less than Peter does rather
  * than more.
  *

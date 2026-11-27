@@ -18,7 +18,6 @@
 
 #include "tvtts.h"
 #include "engine.h"
-#include "syn_hifi.h"
 
 extern long tv_diag_max[TV_DIAG_STATES];
 extern long tv_diag_over[TV_DIAG_STATES];
@@ -91,8 +90,7 @@ static void run(const char *name, int voice, int rate_index)
         printf("   every state stayed inside 16 bits\n");
 
     for (i = 6; i <= 8; i++) {
-        long bytes = i == 8 && tvtts_sample_rate_hz(rate_index) == TV_SYNHIFI_RATE
-                   ? (long)sizeof g_synhifi_8 : TABLE_BYTES[i];
+        long bytes = TABLE_BYTES[i];
         if (tv_diag_syn[i] > 0)
             printf("   table %d read to byte %5ld of %ld%s\n", i,
                    tv_diag_syn[i], bytes,
@@ -153,7 +151,6 @@ int main(int argc, char **argv)
             continue;
         run(nm, i, TVTTS_SR_8K);
         run(nm, i, TVTTS_SR_11K);
-        run(nm, i, TVTTS_SR_16K);
     }
     return 0;
 }

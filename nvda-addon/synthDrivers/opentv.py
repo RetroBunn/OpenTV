@@ -104,7 +104,7 @@ class SynthDriver(SynthDriver):
 
 	supportedSettings = (
 		SynthDriver.VoiceSetting(),
-		# The engine has exactly three output rates, each with its own
+		# The engine has exactly two output rates, each with its own
 		# resonator tables, so this is a choice rather than a slider.
 		DriverSetting("samplerate", _("Sample &rate"), defaultVal="1"),
 		SynthDriver.RateSetting(),

@@ -128,20 +128,20 @@ measurements and where the escape was found.
 
 ## Output rate
 
-Three, as an index rather than hertz, because each needs its own resonator
+Two, as an index rather than hertz, because each needs its own resonator
 tables and nothing between them is available:
 
 ```c
-tvtts_set_sample_rate(s, TVTTS_SR_22K);   /* 0 = 8k, 1 = 11k, 2 = 22k */
+tvtts_set_sample_rate(s, TVTTS_SR_8K);    /* 0 = 8k, 1 = 11k */
 ```
 
 11 kHz is the default and is what the voices are known to sound like; 8 kHz
-is the original's narrowband set; 16 kHz is OpenTV's own, with tables
-computed from formulas that reproduce both of the original's sets exactly.
+is the original's narrowband set.  A rate the engine has no tables for is
+refused, at creation as well as here.
 
 Changing rate re-initialises the filters and the output stage, so it is
 refused part way through an utterance -- call it between them.  Going out to
-16 kHz and back returns byte for byte to where it was.
+8 kHz and back returns byte for byte to where it was.
 
 Voice, pitch, rate and volume survive the change.  They have to be put back
 deliberately: the re-initialisation restores the engine's own defaults, and

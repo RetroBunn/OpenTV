@@ -223,10 +223,11 @@ def voices() -> list:
 	return out
 
 
-#: The three output rates the engine has, as (index, hertz, label).  They are
+#: The two output rates the engine has, as (index, hertz, label).  They are
 #: not interchangeable with arbitrary rates: each needs its own resonator
-#: tables, and 16 kHz is OpenTV's own addition.
-SAMPLE_RATES = ((0, 8000, '8 kHz'), (1, 11025, '11 kHz'), (2, 16000, '16 kHz'))
+#: tables.  A setting saved as 2 is from when there was a 16 kHz rate, and the
+#: driver ignores it, leaving the default.
+SAMPLE_RATES = ((0, 8000, '8 kHz'), (1, 11025, '11 kHz'))
 
 
 def sampleRateHz(which: int) -> int:

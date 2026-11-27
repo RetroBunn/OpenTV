@@ -31,11 +31,6 @@ extern int tv_es_ext_rate;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define ES_RATE_ROW_MAX_PUBLIC 44
 
-/* OpenTV's third output rate.  The original offered 8 kHz and 11.025 kHz; this
- * one is an addition, and the tables for it are computed from the formulas that
- * reproduce both of the original's exactly.  See src/syn_hifi.h. */
-#define TV_SR_HIFI_ES 16000
-
 /* in_ring and mid_ring are 0x1000; pre_ring is 0x100 (Preformat_Run masks
  * its index with 0xff). */
 #define TV_ES_RING_SIZE 0x1000

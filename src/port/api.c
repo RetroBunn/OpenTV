@@ -433,18 +433,17 @@ void TVTTS_CALL tvtts_set_textin_mode(tvtts_synth *s, int mode)
 /* ---- the output rate ----------------------------------------------------- */
 
 /*
- * Three rates.  The original offered 8 kHz and 11.025; 16 kHz is OpenTV's, and
- * every engine has it, because the tables for it are computed from formulas that
- * reproduce both of the original's sets exactly and those hold for the 1995
- * engines as well as the 1997 one -- see src/syn_hifi.h.  An engine still gets
- * to refuse a rate, and the answer is passed through rather than assumed here:
- * resampling instead would not be that engine's own sound.
+ * The original's two rates, 8 kHz and 11.025, each with the resonator tables it
+ * shipped for them.  An engine still gets to refuse a rate, and the answer is
+ * passed through rather than assumed here: resampling instead would not be that
+ * engine's own sound.
  */
-static const uint32_t g_sr_hz[3] = { 8000u, 11025u, 16000u };
+#define NRATES 2
+static const uint32_t g_sr_hz[NRATES] = { 8000u, 11025u };
 
 uint32_t TVTTS_CALL tvtts_sample_rate_hz(int which)
 {
-    return (which >= 0 && which < 3) ? g_sr_hz[which] : 0u;
+    return (which >= 0 && which < NRATES) ? g_sr_hz[which] : 0u;
 }
 
 int TVTTS_CALL tvtts_get_sample_rate(const tvtts_synth *s)
@@ -455,7 +454,7 @@ int TVTTS_CALL tvtts_get_sample_rate(const tvtts_synth *s)
     if (s == NULL)
         return -1;
     hz = s->lang->get_rate_hz(s->impl);
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < NRATES; i++)
         if (g_sr_hz[i] == hz)
             return i;
     return -1;
@@ -465,7 +464,7 @@ int TVTTS_CALL tvtts_set_sample_rate(tvtts_synth *s, int which)
 {
     int r;
 
-    if (s == NULL || which < 0 || which >= 3)
+    if (s == NULL || which < 0 || which >= NRATES)
         return -1;
     r = s->lang->set_rate_hz(s->impl, g_sr_hz[which]);
     if (r == 0)

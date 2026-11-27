@@ -60,8 +60,8 @@ typedef struct {
 
     /* The sample rate in hertz rather than as an index, because which indices
      * exist is the dispatcher's business and which rates an engine can be built
-     * for is the engine's.  All of them have all three, as it happens, but that
-     * is the engine's answer to give and not the dispatcher's to assume. */
+     * for is the engine's.  All of them have both, as it happens, but that is
+     * the engine's answer to give and not the dispatcher's to assume. */
     uint32_t    (*get_rate_hz)(const void *s);
     int         (*set_rate_hz)(void *s, uint32_t hz);
 

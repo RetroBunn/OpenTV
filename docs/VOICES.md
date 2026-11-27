@@ -359,15 +359,15 @@ all along -- see **IntonLevel** below.
 exactly.  All eight of the TextAssist voices were built and rendered; counting
 adjacent samples that jump more than 32000, which speech does not do:
 
-| voice | formants | 8 kHz | 11 kHz | 16 kHz |
-| --- | --- | --- | --- | --- |
-| **Frank** | **-9%** | **0** | **0** | **0** |
-| Harry | 0% | 4 | 0 | 0 |
-| Wendy | +23% | 1360 | 262 | 0 |
-| Rita | +23% | 1504 | 302 | 0 |
-| Kit | +30% | 4637 | 1362 | 0 |
-| Timmy | +30% | 4846 | 1528 | 0 |
-| Johnny | +47% | 11453 | 3811 | 0 |
+| voice | formants | 8 kHz | 11 kHz |
+| --- | --- | --- | --- |
+| **Frank** | **-9%** | **0** | **0** |
+| Harry | 0% | 4 | 0 |
+| Wendy | +23% | 1360 | 262 |
+| Rita | +23% | 1504 | 302 |
+| Kit | +30% | 4637 | 1362 |
+| Timmy | +30% | 4846 | 1528 |
+| Johnny | +47% | 11453 | 3811 |
 
 Frank is the one of the eight that asks the filter bank for *less* than Peter
 does rather than more, and he is clean everywhere.  Harry would do as well but
@@ -503,11 +503,16 @@ Peter is 0.  `Frank.tav`'s `Breath` of 0.1 is aspiration mixed into the source
 in a different synthesiser, so there is no conversion between the two and Frank
 leaves the tilt at Peter's 0.
 
-### What a short vocal tract costs below 16 kHz
+### What a short vocal tract costs
 
-Johnny is clean at 16 kHz and tears below it, and so did Kit, less so in
-proportion to how far its formants were raised.  Counting adjacent samples that
-jump more than 32000, which speech does not do:
+These were measured while OpenTV also had a 16 kHz rate of its own, since
+removed after listeners found it did not sound good.  Its columns are left as
+they were measured, because the comparisons against it are what rule causes
+out below.
+
+Johnny was clean at 16 kHz and tears at both of the engine's rates, and so did
+Kit, less so in proportion to how far its formants were raised.  Counting
+adjacent samples that jump more than 32000, which speech does not do:
 
 | | 8 kHz | 11.025 kHz | 16 kHz |
 | --- | --- | --- | --- |
@@ -567,8 +572,9 @@ Ruled out along the way, each measured on its own:
 * **Not a wrapped pole coefficient.**  None of the five Q13-to-Q15 scalings
   leaves int16 for any voice at any rate.
 
-**So: a voice with a tract this short is a 16 kHz voice**, and the next thing to
-find is what feeds `si` so hard at the lower rates, since that is the one term
+**So a voice with a tract this short only ever worked at 16 kHz**, which is why
+none is offered now that the engine has its original two rates.  The next thing
+to find is what feeds `si` so hard at those rates, since that is the one term
 the source gain does not reach.
 
 ### What MindMaker changed, which is nothing
@@ -626,10 +632,10 @@ is where this stands.
 ### Two things the diagnostic found on its way past
 
 `voicediag` also reports how far each resonator table is read.  Table 8 is 700
-int32, 2800 bytes, and **at 16 kHz both Wanda and Johnny read past the end of
-it** -- to byte 3000 and 3016.  It is not what causes the tearing, since the
-rates that tear stay inside it, but it is a real overrun in the 16 kHz path
-this project added, and it wants fixing on its own account.
+int32, 2800 bytes, and at 16 kHz both Wanda and Johnny read past the end of it
+-- to byte 3000 and 3016.  It was not what caused the tearing, since the rates
+that tear stay inside it; it was a real overrun in the 16 kHz path this project
+added, fixed there with a longer table, and it went with that rate.
 
 The `gain` field on a voice definition came out of this and is worth keeping.
 It scales the voiced and the aspiration sources together, as a percentage, and
@@ -757,7 +763,7 @@ English engine and the 1995 Spanish one:
 
 while `g_dur_rate`, `g_pause_rate` and the voice adjustment table are not.
 So the Klatt cascade and its parameter model are the same design across
-both generations -- the formulas in "16 kHz, which the original never had"
+both generations -- the formulas in "The resonator tables are formulas" below
 describe either -- and what differs is the language front end and the
 prosody and timing tables on top of it.
 
@@ -832,11 +838,11 @@ even in English -- `f4max` is 4090 for all ten voices and `pitch_scale` 32766.
 (0, 2, -80, -22, 11, -42, 26, -85, -85, -36, the same in both DLLs), so the
 Spanish voices are missing a breathiness axis that their own data describes.
 
-## 16 kHz, which the original never had
+### The resonator tables are formulas
 
-`Synth_InitFilters` picks between two sets of resonator tables, one for 8
-kHz and one for 11.025, and there was no third.  They turn out to be
-computable.  Tables 6, 7 and 8 are a Klatt two-pole section in Q13:
+`Synth_InitFilters` picks between two sets of resonator tables, one for 8 kHz
+and one for 11.025, and three tables of each set turn out to be computable.
+Tables 6, 7 and 8 are a Klatt two-pole section in Q13:
 
 ```
 t6[i] = round( 8192 * exp(-4*pi*i/Fs) )     pole radius r, i = bandwidth/4 Hz
@@ -844,80 +850,23 @@ t7[i] = round( 8192 * exp(-8*pi*i/Fs) )     the r^2 term
 t8[i] = round(16384 * cos(2*pi*8*i/Fs) )    2*cos(theta), i = frequency/8 Hz
 ```
 
-Those reproduce **all 2120 values of both of the original's sets exactly**,
-which is what makes evaluating them at a third rate trustworthy;
-`python tools/gen_synth_hifi.py --verify` checks it.  The zero crossing of
-table 8 lands on Fs/4 at both rates, which is what pins the 8 Hz step.
+Those reproduce all 2120 values of both sets exactly, in CGRM_EN and in
+CGRM_ES -- whose twenty tables and six resonator constants are byte-identical
+to English's anyway.  The zero crossing of table 8 lands on Fs/4 at both rates,
+which is what pins the 8 Hz step.
 
-Three things are not tables and were missed at first, with an instructive
-result.  `filt_coef[12]`, `[13]` and `[33]` are a fixed resonator, and
-unlike every other coefficient `Synth_Frame` never rewrites them -- they
-keep whatever the initial array gave them.  Left at the 11 kHz values a 22
-kHz render rolled off 12 dB too steeply by 3 kHz.  Solving them across both
-rates puts that resonator at 242 Hz with a 102 Hz bandwidth, and `syn_2038`
-independently implies the same 102 Hz, which is what says the model is the
-right shape rather than a curve fit.
+Three things the tables do not cover.  `filt_coef[12]`, `[13]` and `[33]` are a
+fixed resonator, at 242 Hz with a 102 Hz bandwidth, that `Synth_Frame` never
+rewrites, and `syn_2038` implies the same 102 Hz independently.  Tables 0 to 5
+are not per-rate but wideband against narrowband -- the 8 kHz set substitutes in
+its first few entries -- and tables 3, 4 and 5 and the constants
+`syn_203c`/`syn_2040` are set and never read at all.  Table 9 is mildly
+rate-dependent, 0.25% across the octave, with no exact formula found.
 
-Tables 0 to 5 are *not* per-rate.  The 11 kHz set is uniform where the 8
-kHz one has substitutions in its first few entries -- table 2 entry 0 is
-11354 at 11 kHz, which is also entry 7 and also the initial
-`filt_coef[37]` at both rates, while 8 kHz uses 5000.  They are wideband
-versus narrowband values, so the extra rate shares the wideband ones.  Tables 3,
-4 and 5 and the constants `syn_203c`/`syn_2040` are set and never read at
-all.
-
-Table 9 is the one approximation: mildly rate-dependent, 0.25% across the
-octave from 8 kHz to 11.025, with no exact formula found, so the wideband
-values are used.
-
-The generated frequency table must also cover the extra bandwidth. The
-original 700 entries reach 5592 Hz; keeping that length at 16 kHz caused
-out-of-bounds F5 lookups for Sidney (5970 Hz) and Wanda (6000 Hz). The extra
-rate now has 1001 entries, in 8 Hz steps through the 8000 Hz Nyquist endpoint.
-The endpoint is included because the engine bypasses only frequencies
-*above* Nyquist. The original 8/11 kHz tables and the first 700 generated
-entries are unchanged. This repair affects those stock voices at 16 kHz; it
-does not change the native-rate engine.
-
-### And in the 1995 engine
-
-The section above says the formulas describe either generation, and the Spanish
-engine settled it: the same three formulas reproduce **all 2120 values of
-CGRM_ES's own two sets exactly**, as they do CGRM_EN's.  In fact all twenty
-tables the two engines select between are byte-identical, and so are the six
-resonator constants, so the extension is not merely the same design but the same
-numbers.  That is why there is one copy of the generated tables --
-`src/syn_hifi.c`, behind `src/syn_hifi.h` -- rather than one per language, and
-why each engine's `Synth_InitFilters` only has to point at them.
-
-The three things that are not tables had to be ported with it.  Leaving
-`filt_coef[12]`, `[13]` and `[33]` at the 11 kHz values is the same mistake in
-Spanish as it was in English, and measurably so: the high band (4-7 kHz) against
-the low (300 Hz-3 kHz) comes out at 1.14 with the 11 kHz resonator and 1.35 with
-the 16 kHz one, on the same Spanish sentence -- the roll-off the English note
-above describes, in the same direction.
-
-### Does it work
-
-Measured rather than assumed.  Pitch tracks correctly (F0 within 2% of the
-11 kHz render at every point sampled) and duration is identical, so the
-source and timing are right.  Spectrally, against the long-term average
-spectrum of the same sentence at 11 kHz over 100 Hz to 3.5 kHz:
-
-| | rms difference |
-|---|---|
-| 8 kHz vs 11 kHz, both Centigram's own | 4.0 dB |
-| 16 kHz vs 11 kHz, ours | 3.7 dB |
-
-Ours agrees with 11 kHz more closely than the original's own two rates
-agree with each other.  That is not a fluke of tuning: what separates two
-rates is largely fold-up, the energy above the narrower one's Nyquist
-folding back into its top band, and 16 kHz is nearer 11.025 than 8 kHz is.
-An earlier version of this ran at 22.05 kHz and measured 6.1 dB for the
-same reason in reverse; the rate was brought down because the step from 11
-kHz was larger than wanted, not because anything was wrong with it.  The
-rate is one constant, `TV_SR_HIFI` in `src/engine.h`, plus a re-run of
-`tools/gen_synth_hifi.py --rate`.
+All of this was worked out for a 16 kHz rate that OpenTV computed from these
+formulas, and has since removed after listeners found it did not sound good.
+The generator that checked the formulas against both DLLs,
+`tools/gen_synth_hifi.py`, went with it and is in the history.
 
 ## The other English builds
 

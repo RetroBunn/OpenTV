@@ -124,7 +124,6 @@ int main(int argc, char **argv)
     int voice = 0, phone = 0, i, verbose = 0, textin_mode = 0;
     int nuls = 2, opt_preformat = 1, opt_textin = 1, opt_sing = 0;
     long opt_pitch = -1, opt_speed = -1, opt_volume = -1;
-    int hifi = 0;
     const char *lex_add[16];
     int n_lex = 0;
     const char *textarg, *out;
@@ -138,7 +137,6 @@ int main(int argc, char **argv)
     for (i = 1; i < argc && argv[i][0] == '-' && argv[i][1] != '\0'; i++) {
         if (!strcmp(argv[i], "-v") && i + 1 < argc) voice = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-8")) phone = 1;
-        else if (!strcmp(argv[i], "-H")) hifi = 1;
         else if (!strcmp(argv[i], "-m")) verbose = 1;
         else if (!strcmp(argv[i], "-M") && i + 1 < argc)
             textin_mode = atoi(argv[++i]);
@@ -170,7 +168,7 @@ int main(int argc, char **argv)
         else { fprintf(stderr, "unknown option %s\n", argv[i]); return 2; }
     }
     if (argc - i != 2 || voice < 0 || voice >= tvtts_voice_count()) {
-        fprintf(stderr, "usage: tv [-v voice] [-8] [-H] [-m] [-G] [-M mode] [-p pitch] [-s wpm]"
+        fprintf(stderr, "usage: tv [-v voice] [-8] [-m] [-G] [-M mode] [-p pitch] [-s wpm]"
                         " [-V volume] [-B rate,depth] [-N ms] [-C] [-X mask] [-P0] [-T0] [-z nuls]"
                         " [-L word=phonemes] <text|@file> <out.wav>\n");
         return 2;
@@ -196,7 +194,7 @@ int main(int argc, char **argv)
         }
     }
 
-    rate = phone ? 8000u : (hifi ? tvtts_sample_rate_hz(TVTTS_SR_16K) : 11025u);
+    rate = phone ? 8000u : 11025u;
     s = tvtts_create(rate);
     if (s == NULL) {
         fprintf(stderr, "out of memory\n");

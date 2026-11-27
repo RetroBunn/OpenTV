@@ -1471,45 +1471,39 @@ static void test_rate_extension(void)
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
-/* Three output rates.  8 kHz and 11.025 are the original's; 22.05 is
- * OpenTV's, built from resonator tables computed rather than lifted. */
+/* Two output rates, the original's: 8 kHz and 11.025. */
 static void test_sample_rate(void)
 {
     tvtts_synth *s = tvtts_create(11025);
     sink a, b;
 
     check(tvtts_sample_rate_hz(TVTTS_SR_8K) == 8000 &&
-          tvtts_sample_rate_hz(TVTTS_SR_11K) == 11025 &&
-          tvtts_sample_rate_hz(TVTTS_SR_16K) == 16000, "three rates");
-    check(tvtts_sample_rate_hz(-1) == 0 && tvtts_sample_rate_hz(3) == 0,
+          tvtts_sample_rate_hz(TVTTS_SR_11K) == 11025, "two rates");
+    check(tvtts_sample_rate_hz(-1) == 0 && tvtts_sample_rate_hz(2) == 0,
           "and nothing else");
     check(tvtts_get_sample_rate(s) == TVTTS_SR_11K, "11 kHz by default");
 
     say(s, TEXT, &a);
-    check(tvtts_set_sample_rate(s, TVTTS_SR_16K) == 0, "16 kHz is accepted");
-    check(tvtts_get_sample_rate(s) == TVTTS_SR_16K, "and reported back");
+    check(tvtts_set_sample_rate(s, TVTTS_SR_8K) == 0, "8 kHz is accepted");
+    check(tvtts_get_sample_rate(s) == TVTTS_SR_8K, "and reported back");
     say(s, TEXT, &b);
-    /* Twice the rate, same speech: about twice the samples and no more. */
-    /* 16000/11025 = 1.45, so the same words at the same speed. */
-    check(b.n > a.n * 14 / 10 && b.n < a.n * 15 / 10,
-          "16 kHz gives 1.45x the samples for the same words");
+    /* 8000/11025 = 0.73, so the same words at the same speed. */
+    check(b.n > a.n * 71 / 100 && b.n < a.n * 74 / 100,
+          "8 kHz gives 0.73x the samples for the same words");
 
     check(tvtts_set_sample_rate(s, TVTTS_SR_11K) == 0, "switching back works");
     sink_free(&b);
     say(s, TEXT, &b);
     check(same(&a, &b), "and returns byte for byte to where it was");
 
-    check(tvtts_set_sample_rate(s, 3) < 0 && tvtts_set_sample_rate(s, -1) < 0,
+    /* 2 is where 16 kHz was, so it is the index a stale setting would ask for. */
+    check(tvtts_set_sample_rate(s, 2) < 0 && tvtts_set_sample_rate(s, -1) < 0,
           "an unknown rate is refused");
     check(tvtts_set_sample_rate(NULL, TVTTS_SR_8K) < 0, "so is a null synth");
 
     /*
-     * The decompiled languages have all three rates. The original offered two and 16 kHz
-     * is OpenTV's, computed from the formulas that reproduce both of the
-     * original's sets exactly -- which they do for the 1995 engines as well as
-     * the 1997 one, all 2,120 values, the two being byte-identical here -- so
-     * the extension is not English's alone.  A rate that were quietly refused
-     * would leave the setting doing nothing, which is worse than failing.
+     * Every language has both rates.  A rate that were quietly refused would
+     * leave the setting doing nothing, which is worse than failing.
      */
     {
         int lang, which;
@@ -1518,7 +1512,7 @@ static void test_sample_rate(void)
             const char *code = tvtts_language(lang);
             char what[96];
 
-            for (which = 0; which < 3; which++) {
+            for (which = TVTTS_SR_8K; which <= TVTTS_SR_11K; which++) {
                 tvtts_synth *t = tvtts_create_lang(11025, code);
                 sink c = {0}, d = {0};
                 int ok;
@@ -1566,7 +1560,7 @@ static void test_sample_rate(void)
         tvtts_set_rate(t, 190);
         say(t, TEXT, &here);
 
-        tvtts_set_sample_rate(t, TVTTS_SR_16K);
+        tvtts_set_sample_rate(t, TVTTS_SR_8K);
         check(tvtts_get_voice(t) == 8, "the voice survives a rate change");
         check(tvtts_get_pitch(t) == 133, "so does the pitch");
         check(tvtts_get_rate(t) == 190, "and the rate");
@@ -1578,16 +1572,29 @@ static void test_sample_rate(void)
               "and the audio is identical going out and back again");
 
         /* The giveaway if the settings had silently reset: the engine's own
-         * defaults would make a different, shorter utterance at 16 kHz. */
-        check(there.n > here.n * 14 / 10 && there.n < here.n * 15 / 10,
-              "16 kHz of the same voice is 1.45x the samples, not a reset one");
+         * defaults would make a different utterance, not this one at 8 kHz. */
+        check(there.n > here.n * 71 / 100 && there.n < here.n * 74 / 100,
+              "8 kHz of the same voice is 0.73x the samples, not a reset one");
         tvtts_destroy(t);
         sink_free(&here); sink_free(&there); sink_free(&back);
     }
 
-    s = tvtts_create(16000);
-    check(s != NULL, "16000 can be asked for at creation too");
-    tvtts_destroy(s);
+    /* A rate the engine has no tables for is refused outright, in every
+     * language, rather than spoken through 11 kHz filters at the wrong rate:
+     * anything but 8000 selects the 11 kHz set inside the engine. */
+    {
+        int lang, refused = 1;
+
+        for (lang = 0; lang < tvtts_language_count(); lang++) {
+            tvtts_synth *t = tvtts_create_lang(16000, tvtts_language(lang));
+
+            if (t != NULL) {
+                refused = 0;
+                tvtts_destroy(t);
+            }
+        }
+        check(refused, "16000 is refused at creation, in every language");
+    }
     sink_free(&a); sink_free(&b);
 }
 

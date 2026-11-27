@@ -43,8 +43,8 @@ It is `Synth_InitFilters`, beyond reasonable doubt:
 * the ten `syn_tab` entries assigned in the order 9, 6, 7, 8, 0, 1, 2, 3, 4,
   5 — the same order as the English function
 * two 40-entry coefficient arrays built on the stack from the English
-  `filt_coef_8k` and `filt_coef_11k` values exactly, down to `30905`, the
-  fixed 242 Hz resonator constant derived for the 16 kHz work
+  `filt_coef_8k` and `filt_coef_11k` values exactly, down to `30905`, a
+  constant of the fixed 242 Hz resonator
 * the three per-rate constants written with the English values: -7870,
   7281, -6472 at 8 kHz and -7956, 7521, -6905 at 11 kHz
 
@@ -2623,20 +2623,14 @@ the driver keeps now is a map from that to the index the library wants, since th
 library counts across the languages and the id counts within one.  They part
 company at the eleventh voice.
 
-**And it speaks at 16 kHz.**  That rate is OpenTV's own -- the original offered
-8 kHz and 11.025 and nothing else -- and it had been English's alone, so choosing
-it with a Spanish voice did nothing.  It works now, and the port was smaller than
-the finding that justified it: the same three formulas that reproduce both of
-English's sets exactly reproduce **all 2120 values of Spanish's own two sets**
-too, and in fact all twenty tables the two engines select between are
-byte-identical.  So there is one copy of the generated tables for both engines,
-`src/syn_hifi.c` behind `src/syn_hifi.h`, and each `Synth_InitFilters` points at
-them.  The fixed 242 Hz resonator in `filt_coef[12]`, `[13]` and `[33]` has to be
-replaced with them or the output keeps 11 kHz damping: measured on a Spanish
-sentence, the 4-7 kHz band against 300 Hz-3 kHz is 1.14 with the old resonator
-and 1.35 with the right one.  `api_test` now runs every language at every rate
-and checks the samples scale with the rate, since the same words take the same
-time to say.
+**It spoke at 16 kHz for a while.**  OpenTV had a third rate of its own, and the
+port to Spanish was smaller than the finding behind it: the same three formulas
+that reproduce both of English's sets reproduce **all 2120 values of Spanish's
+own two sets** too, and all twenty tables the two engines select between are
+byte-identical (docs/VOICES.md, "The resonator tables are formulas").  The rate
+has since been removed, after listeners found it did not sound good.  `api_test`
+still runs every language at both of the original's rates and checks the
+samples scale with the rate, since the same words take the same time to say.
 
 Which variety each language is comes from the DLLs themselves.  The version
 resource of CGRM_EN gives LANGID 0x0409, English (United States), and CGRM_ES

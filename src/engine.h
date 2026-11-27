@@ -767,11 +767,6 @@ int tv_gb_mark(const char *word);
 #define TV_RATE_ROWS     26          /* rows the original table has */
 #define TV_RATE_ROW_MAX  44          /* (400 - 46) >> 3 */
 
-/* OpenTV's extra output rate, the one the original never offered.  Changing
- * it means changing this and re-running tools/gen_synth_hifi.py --rate; the
- * generated file static-asserts that the two agree. */
-#define TV_SR_HIFI 16000
-
 /* Non-zero enables the rate rows above the original's table. */
 extern int tv_ext_rate;
 
