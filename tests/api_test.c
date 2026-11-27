@@ -2133,7 +2133,7 @@ static void test_speak_frames_periods(void)
 {
     enum { N = 120 };
     static uint8_t fr[N * TVTTS_FRAME_TRACKS], unv[N * TVTTS_FRAME_TRACKS];
-    static uint16_t per[N], zero[N], big[N], tiny[N], half[N];
+    static uint16_t per[N], zero[N], big[N], tiny[N], half[N], twelve[N], thirteen[N];
     sink a = {0}, b = {0}, c = {0};
     tvtts_synth *s, *t;
     int i, lo, hi, quiet;
@@ -2147,6 +2147,8 @@ static void test_speak_frames_periods(void)
         big[i] = 250 * TVTTS_PERIOD_UNIT;
         tiny[i] = 5 * TVTTS_PERIOD_UNIT;
         half[i] = 101 * TVTTS_PERIOD_UNIT / 2;    /* 50.5 */
+        twelve[i] = 12 * TVTTS_PERIOD_UNIT;
+        thirteen[i] = 13 * TVTTS_PERIOD_UNIT;
     }
 
     /* Every frame heard: the lead, then each frame given, none lost. */
@@ -2242,14 +2244,32 @@ static void test_speak_frames_periods(void)
           "no periods, or periods of 0, are speak_frames itself");
     sink_free(&a); sink_free(&b); sink_free(&c);
 
-    /* held to the engine's own range, 22 to 221 samples at 11025 Hz */
+    /* Past the engine's own periods, 22 to 221 samples at 11025 Hz, both
+     * ways.  One of 250 is played as it is.  One of 12 asks these frames for
+     * a glottal pulse shorter than any in the engine's table, and gets the
+     * shortest there is: as loud, near enough, as one of 13, the shortest
+     * they have a pulse in the table for, where without it the voicing would
+     * all but stop.  And one of 5 is held to 7. */
     tvtts_speak_frames_periods(s, fr, big, N, on_event, &a);
-    periods_of(&a, 50, &lo, &hi);
-    check(lo == 221 && hi == 221, "a period too long is held to 221");
+    periods_of(&a, 44, &lo, &hi);
+    check(lo == 250 && hi == 250, "a period longer than the engine's own, 250, is played as 250");
+    if (lo != 250 || hi != 250)
+        printf("     periods %d to %d\n", lo, hi);
     sink_free(&a);
+    tvtts_speak_frames_periods(s, fr, twelve, N, on_event, &a);
+    each_period(&a, 9, 16, &lo, &hi);
+    check(lo == 12 && hi == 12, "one shorter, 12, is played as 12");
+    if (lo != 12 || hi != 12)
+        printf("     each period %d to %d\n", lo, hi);
+    tvtts_speak_frames_periods(s, fr, thirteen, N, on_event, &b);
+    check(peak(&a) * 4 > peak(&b), "and is voiced: its peak within 12 dB of one of 13");
+    printf("     peak %d at 12 samples, %d at 13\n", peak(&a), peak(&b));
+    sink_free(&a); sink_free(&b);
     tvtts_speak_frames_periods(s, fr, tiny, N, on_event, &a);
-    periods_of(&a, 500, &lo, &hi);
-    check(lo == 22 && hi == 22, "and one too short to 22");
+    each_period(&a, 5, 10, &lo, &hi);
+    check(lo == 7 && hi == 7, "and one too short, 5, is held to 7");
+    if (lo != 7 || hi != 7)
+        printf("     each period %d to %d\n", lo, hi);
     sink_free(&a);
 
     /* With the voice's jitter, which is what a creaky voice's creak is.  The

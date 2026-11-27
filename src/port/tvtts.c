@@ -341,7 +341,7 @@ static void tap_phone(Engine *E, uint32_t sym, uint32_t flags)
 static int32_t tap_period(Engine *E)
 {
     struct en_synth *s = synth_of(E);
-    int32_t at, p, lo, hi;
+    int32_t at, p;
 
     if (s == NULL || s->periods == NULL)
         return 0;
@@ -353,10 +353,13 @@ static int32_t tap_period(Engine *E)
     p = (int32_t)s->periods[at];
     if (p == 0)
         return 0;
-    /* held to the periods the engine's own pitches make, 50 to 510 Hz */
-    lo = ((int32_t)E->sample_rate / 510 + 1) * 256;
-    hi = ((int32_t)E->sample_rate / 50 + 1) * 256;
-    return p < lo ? lo : p > hi ? hi : p;
+    /*
+     * The engine's own pitches make 22 to 221 samples at 11025 Hz.  A period
+     * given can be as long as 16 bits of 256ths go, and is played as it is;
+     * and no shorter than 7 samples, where the fastest glottal pulse there
+     * is, 6.3 samples long (frame.c), still ends before the next begins.
+     */
+    return p < 7 * 256 ? 7 * 256 : p;
 }
 
 /*

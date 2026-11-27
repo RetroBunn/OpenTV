@@ -184,6 +184,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
     int32_t c23, c25, c27, lo, hi, d1, d2, d3, e1, e2, e3;
     int32_t flag;
     int32_t f30, f31;                   /* OpenTV: the two jittered pitches */
+    int32_t given = 0;                  /* OpenTV: a period tv_tap_period gave */
     int16_t w;
 
     if (self->s3_1fe0 + self->trk_04 >= self->trk_0c)
@@ -321,6 +322,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
                 self->filt_coef[30] = (int16_t)((q30 >> 8) - 1);
                 self->filt_coef[31] = (int16_t)((q31 >> 8) - 1);
                 w = self->filt_coef[30];
+                given = 1;
                 if (tv_tap_fraction != NULL)
                     tv_tap_fraction(self, q30 & 0xff, q31 & 0xff);
             }
@@ -332,6 +334,18 @@ void TV_THISCALL Synth_Frame(Engine *self)
         if (v > 0x8b)
             v = 0x8b;
         self->filt_coef[1] = (int16_t)g_tab_5848[v];
+        /*
+         * OpenTV: g_tab_5848 is 102940 over v, and v is how many samples each
+         * half of the glottal pulse takes, a set share of the period.  Under 4
+         * the table has nothing -- 102940 over 3 is past 16 bits -- and a 0
+         * there is a pulse that never opens, so the voicing all but stops.
+         * The engine's own pitches never get there, at 22 samples to the
+         * period or more; a period given shorter does, and gets the fastest
+         * pulse there is, halves of 3.1 samples.  A frame with no pulse at
+         * all, track 19 at 0, keeps none.
+         */
+        if (given && v < 4 && p[19] > 0)
+            self->filt_coef[1] = 0x7fff;
 
         self->filt_coef[34] = (int16_t)g_tab_123a48[p[0]];
         v = Synth_MulQ15((int32_t)self->filt_coef[34], g_tab_5a78[p[18]]);

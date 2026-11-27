@@ -183,9 +183,19 @@ holds the pitch halved, and `Synth_Frame` turns it into a whole number of
 samples to the period, so what a frame asks for and what it gets can be some
 way apart: about a third of a semitone near 400 Hz.  `periods[i]` is instead
 how long each period of frame i lasts, in `TVTTS_PERIOD_UNIT` -- 256ths -- of a
-sample, and 0 leaves the frame to track 17.  A period counts on a voiced frame
-and is held to the periods the engine's own pitches make, 22 to 221 samples at
-11025 Hz.
+sample, and 0 leaves the frame to track 17.  A period counts on a voiced frame.
+
+**A period can go past the engine's own, 22 to 221 samples at 11025 Hz, both
+ways**: as long as 16 bits of 256ths reach, 255.99 samples, which is 43 Hz,
+and as short as 7, which is 1575 Hz and what a shorter one is held to.  The
+glottal pulse is a set share of the period: `g_tab_5848` gives its speed for
+v, how many samples each half of it takes, as 102940 over v, and stops at 4,
+where the next would be past 16 bits; a 0 past its end is a pulse that never
+opens, and the voicing comes out 24 dB down.  The engine's own pitches never
+get there.  A period given shorter can, and `Synth_Frame` gives the frame the
+fastest pulse there is instead, halves of 3.1 samples.  The voicing keeps its
+level to about 9 samples, D6, and under 8 the source's own scaling by the
+period, its whole samples over four, halves it.
 
 **The generator plays whole samples, so a fraction is played as whole
 periods**: `Synth_Frame` puts the whole samples in the frame's two slots and

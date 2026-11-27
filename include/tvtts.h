@@ -262,9 +262,16 @@ TVTTS_API int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s,
  * same proportion.  So a creaky voice keeps its creak, a voice without jitter
  * (Peter, Frank) plays the period exactly, and a frame given a period should
  * keep its pitch in track 17 too, which is what says how deep the jitter goes.
- * A period is held to the ones the engine's own pitches make, 50 to 510 Hz:
- * 22 to 221 samples at 11025 Hz, 16 to 161 at 8000.  `periods` may be NULL,
- * which is tvtts_speak_frames.  English only.
+ *
+ * The engine's own pitches make periods of 22 to 221 samples at 11025 Hz, 16
+ * to 161 at 8000: 510 to 50 Hz.  A period given can go past them both ways,
+ * as long as the 255.99 samples 16 bits of 256ths reach, and as short as 7
+ * samples, which a shorter one is held to.  Under 22 a frame can ask for a
+ * glottal pulse shorter than any in the engine's table, and gets the
+ * shortest there is, 6.3 samples; the voicing keeps its level to about 9
+ * samples, D6 at 11025 Hz, and under 8 the source's own scaling by the period
+ * halves it.  `periods` may be NULL, which is tvtts_speak_frames.  English
+ * only.
  */
 #define TVTTS_PERIOD_UNIT 256
 TVTTS_API int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s,
