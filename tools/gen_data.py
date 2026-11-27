@@ -43,7 +43,6 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pe32 import Image  # noqa: E402
 import tvdata  # noqa: E402
 from gen_hookmap import ANNOT, base_name  # noqa: E402
 
@@ -139,8 +138,13 @@ def main():
     # Either the committed tables or, for whoever has one, the original
     # DLL.  The two are interchangeable here by construction: see
     # tools/extract_data.py.
-    img = (tvdata.TvData(image) if image.endswith('.tvdata')
-           else Image(image))
+    if image.endswith('.tvdata'):
+        img = tvdata.TvData(image)
+    else:
+        # Only reading a DLL needs pefile, so the ordinary build, which reads
+        # the committed tables, does not.
+        from pe32 import Image
+        img = Image(image)
     annots = scan(srcdir)
     defined, undefined = nm_syms(objs)
 
