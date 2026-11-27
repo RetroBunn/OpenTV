@@ -244,17 +244,29 @@ TVTTS_API int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s,
  * holds the pitch halved, and the synthesiser makes it a whole number of
  * samples to the period, so the pitch a frame asks for and the one it gets can
  * be some way apart -- about a third of a semitone near 400 Hz.  Here
- * `periods[i]` is how many samples each period of frame i lasts, in place of
- * the two its pitch and the voice's jitter would make, and 0 leaves a frame to
- * them.  The generator only plays whole samples, so this is as fine as pitch
- * goes; between two whole periods, retune afterwards.
+ * `periods[i]` is how long each period of frame i lasts, in place of the
+ * period its pitch would make, in TVTTS_PERIOD_UNIT to the sample; 0 leaves a
+ * frame to its pitch.
+ *
+ * The generator plays whole samples, so a period with a fraction in it is
+ * played as whole periods, each one a sample longer whenever the fractions
+ * have added up to a sample, and over any stretch they last as long as asked.
+ * That is the pitch exactly, and nothing else is touched -- which on a voice
+ * with no jitter of its own, at a high pitch, is a pattern of periods a sample
+ * apart that can be heard as roughness.  A caller that minds can give whole
+ * periods instead and retune afterwards.
  *
  * A period counts on a voiced frame, one whose voicing (track 0) and pitch
- * (track 17) are both above 0, and is played without the voice's jitter.  It
- * is held to the periods the engine's own pitches make, 50 to 510 Hz: 22 to 221
- * samples at 11025 Hz, 16 to 161 at 8000.  `periods` may be NULL, which is
- * tvtts_speak_frames.  English only.
+ * (track 17) are both above 0, and it carries the voice's jitter: the engine
+ * jitters track 17's pitch as it does in speech, and the period moves by the
+ * same proportion.  So a creaky voice keeps its creak, a voice without jitter
+ * (Peter, Frank) plays the period exactly, and a frame given a period should
+ * keep its pitch in track 17 too, which is what says how deep the jitter goes.
+ * A period is held to the ones the engine's own pitches make, 50 to 510 Hz:
+ * 22 to 221 samples at 11025 Hz, 16 to 161 at 8000.  `periods` may be NULL,
+ * which is tvtts_speak_frames.  English only.
  */
+#define TVTTS_PERIOD_UNIT 256
 TVTTS_API int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s,
                                                     const uint8_t *frames,
                                                     const uint16_t *periods,

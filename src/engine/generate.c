@@ -208,6 +208,11 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
                 self->o_2092[9] = b[0];
                 self->o_20a8 = a[27];
                 self->o_2076 = n_left;
+                /* OpenTV: a sample more, when the fractions of the periods a
+                 * caller gave add up to one (tap.c); never to an empty slot,
+                 * which is how voicing ends */
+                if (tv_tap_latch != NULL && n_left > 0)
+                    self->o_2076 = (int16_t)(self->o_2076 + tv_tap_latch(self));
                 w = n_left;
                 n_left = te;
                 te = w;

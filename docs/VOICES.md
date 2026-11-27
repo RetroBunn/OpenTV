@@ -222,8 +222,9 @@ of.  English only, as the phoneme entry points are.
 The frames to start from can be the engine's own: `tvtts_phonemes_to_frames`
 hands over every frame the synthesiser reads for a phoneme string, with where
 each phoneme begins, and spoken back they are the same audio byte for byte.
-`tvtts_speak_frames_periods` takes a period in whole samples for each frame,
-finer than track 17 can say it.  docs/LIBRARY.md, "Frames", has both.
+`tvtts_speak_frames_periods` takes a period for each frame to a 256th of a
+sample, far finer than track 17 can say it, and keeps the voice's jitter on it.
+docs/LIBRARY.md, "Frames", has both.
 
 ### What a track value means in hertz
 

@@ -182,15 +182,36 @@ none has no pitch, whatever track 17 says.
 holds the pitch halved, and `Synth_Frame` turns it into a whole number of
 samples to the period, so what a frame asks for and what it gets can be some
 way apart: about a third of a semitone near 400 Hz.  `periods[i]` is instead
-how many samples each period of frame i lasts, and 0 leaves the frame to track
-17.  The generator only plays whole samples, so that is as fine as pitch goes
--- a pitch between two periods is a retune afterwards.  A period counts on a
-voiced frame and is played without the voice's jitter (Grandpa Amos's own
-periods wander; given one, they do not), and it is held to the periods the
-engine's own pitches make, 22 to 221 samples at 11025 Hz.  The jitter is
-still drawn, so the shimmer drawn after it is what it would have been.
+how long each period of frame i lasts, in `TVTTS_PERIOD_UNIT` -- 256ths -- of a
+sample, and 0 leaves the frame to track 17.  A period counts on a voiced frame
+and is held to the periods the engine's own pitches make, 22 to 221 samples at
+11025 Hz.
 
-None of it changes speech.  The engine reports through four hook pointers
+**The generator plays whole samples, so a fraction is played as whole
+periods**: `Synth_Frame` puts the whole samples in the frame's two slots and
+hands what is left to the port, and at the start of each period
+`Synth_Generate` asks whether the leftovers have made a sample yet
+(`tv_tap_latch`), and adds it if so.  50.5 is played as 50, 51, 50, 51, and ten
+of them last 505 samples -- over any stretch the periods are as long as asked,
+which is the pitch exactly.  The cost is a pattern of periods a sample apart,
+which a voice with jitter of its own hides and a steady one at a high pitch
+does not: there it can be heard as roughness, and a caller can give whole
+periods and retune afterwards instead.
+
+**A period given keeps the voice's jitter**, because the jitter is most of
+what a voice's creak is (docs/VOICES.md, "Creakiness").  `Synth_Frame` draws it
+as it does in speech, on track 17's pitch, and the period moves by the same
+proportion -- the period given, times the frame's pitch over the jittered
+pitch.  A draw of 0, or a voice with no jitter (Peter, Frank), leaves the
+period exactly as given; Grandpa Amos's, given 50 samples at a pitch of 100,
+wander either side of 50, as his speech does.  Track 17 says how deep it goes,
+so a frame given a period should still carry its pitch there.  The draws are
+the ones speech makes, so the shimmer drawn after them is too.  Singing Voice
+Studio sings its creaking voices this way, and measured period by period they
+keep the creak they have when they speak: Grandpa Amos's periodicity is 0.82
+speaking and 0.80 sung so, where retuned to even periods it was 0.96.
+
+None of it changes speech.  The engine reports through six hook pointers
 (`src/engine/tap.c`), NULL in the hook build and acting only for a synth that
 is tracing or has periods to give; every corpus configuration renders the
 same bytes as before, with the extensions off and with them on.

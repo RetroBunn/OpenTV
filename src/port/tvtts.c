@@ -111,9 +111,13 @@ struct en_synth {
     int            ntrace, ctrace;
     uint32_t       nframes;
     int            trace_stop, trace_failed;
-    /* valid only for the duration of one tvtts_speak_frames_periods call */
+    /* valid only for the duration of one tvtts_speak_frames_periods call: the
+     * periods, in 256ths of a sample, and what is left of the frame's two
+     * past their whole samples, which tap_latch adds up into a sample more */
     const uint16_t *periods;
     uint32_t       nperiods;
+    int32_t        frac[2], frac_sum;
+    int            frac_set, frac_next;
 };
 
 /* Sapi_QueuePush recovers the synth by casting; make that true. */
@@ -333,6 +337,7 @@ static void tap_phone(Engine *E, uint32_t sym, uint32_t flags)
     }
 }
 
+/* The period given the frame Synth_Frame is building, in 256ths of a sample. */
 static int32_t tap_period(Engine *E)
 {
     struct en_synth *s = synth_of(E);
@@ -340,6 +345,8 @@ static int32_t tap_period(Engine *E)
 
     if (s == NULL || s->periods == NULL)
         return 0;
+    /* until tap_fraction says otherwise, this frame has no fractions */
+    s->frac_set = 0;
     at = frame_number(s, E->trk_04);
     if (at < 0 || (uint32_t)at >= s->nperiods)
         return 0;
@@ -347,9 +354,42 @@ static int32_t tap_period(Engine *E)
     if (p == 0)
         return 0;
     /* held to the periods the engine's own pitches make, 50 to 510 Hz */
-    lo = (int32_t)E->sample_rate / 510 + 1;
-    hi = (int32_t)E->sample_rate / 50 + 1;
+    lo = ((int32_t)E->sample_rate / 510 + 1) * 256;
+    hi = ((int32_t)E->sample_rate / 50 + 1) * 256;
     return p < lo ? lo : p > hi ? hi : p;
+}
+
+/*
+ * What is left of the frame's two periods past their whole samples.
+ * Synth_Generate plays the first period that starts in the frame from slot 30
+ * and then alternates, which is what `frac_next` follows.
+ */
+static void tap_fraction(Engine *E, int32_t frac30, int32_t frac31)
+{
+    struct en_synth *s = synth_of(E);
+
+    if (s == NULL)
+        return;
+    s->frac[0] = frac30;
+    s->frac[1] = frac31;
+    s->frac_set = 1;
+    s->frac_next = 0;
+}
+
+/* A period is starting: a sample more whenever the leftovers make one, so
+ * that over any stretch the periods are as long as they were asked to be. */
+static int32_t tap_latch(Engine *E)
+{
+    struct en_synth *s = synth_of(E);
+
+    if (s == NULL || s->periods == NULL || !s->frac_set)
+        return 0;
+    s->frac_sum += s->frac[s->frac_next];
+    s->frac_next ^= 1;
+    if (s->frac_sum < 256)
+        return 0;
+    s->frac_sum -= 256;
+    return 1;
 }
 
 static void tap_rebase(Engine *E)
@@ -572,6 +612,8 @@ void *en_create(uint32_t sample_rate)
     tv_tap_frame = tap_frame;
     tv_tap_phone = tap_phone;
     tv_tap_period = tap_period;
+    tv_tap_fraction = tap_fraction;
+    tv_tap_latch = tap_latch;
     tv_tap_rebase = tap_rebase;
     return s;
 }
@@ -1055,6 +1097,8 @@ int en_speak_frames_periods(void *vs, const uint8_t *frames,
     /* each frame's period, for tap_period; nothing outside them has one */
     s->periods = periods;
     s->nperiods = periods != NULL ? n_frames : 0;
+    s->frac_set = 0;
+    s->frac_sum = 0;
 
     /*
      * No stop marker while frames are still arriving: `Synth_Step` sets

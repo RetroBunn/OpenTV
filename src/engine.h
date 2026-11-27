@@ -763,6 +763,8 @@ extern void (*tv_gb_frame_trace)(int32_t from, int32_t to, char sym);
 extern void (*tv_tap_frame)(Engine *self);
 extern void (*tv_tap_phone)(Engine *self, uint32_t sym, uint32_t flags);
 extern int32_t (*tv_tap_period)(Engine *self);
+extern void (*tv_tap_fraction)(Engine *self, int32_t frac30, int32_t frac31);
+extern int32_t (*tv_tap_latch)(Engine *self);
 extern void (*tv_tap_rebase)(Engine *self);
 
 /*

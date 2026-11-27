@@ -162,6 +162,20 @@ static int32_t syn_at(const Engine *self, int i, int32_t off)
 }
 #endif
 
+/*
+ * OpenTV: a period a caller gave a frame (tv_tap_period), with the voice's
+ * jitter on it.  The engine jitters a frame's pitch, `pitch`, into `jittered`
+ * and makes a period of that; here the period given, `q`, is moved by the same
+ * proportion instead -- q times pitch over jittered, rounded, in whatever units
+ * q is in -- so a draw of 0, or a voice without jitter, leaves it exactly q.
+ */
+static int32_t with_jitter(int32_t q, int32_t pitch, int32_t jittered)
+{
+    if (jittered <= 0 || pitch <= 0)
+        return q;
+    return (int32_t)(((int64_t)q * pitch + jittered / 2) / jittered);
+}
+
 void TV_THISCALL Synth_Frame(Engine *self)
 {
     int32_t p[22];
@@ -169,6 +183,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
     int32_t pos, i, k, v, sr2, jit, t10, t14 = 0, t1c, t18, t20, t24;
     int32_t c23, c25, c27, lo, hi, d1, d2, d3, e1, e2, e3;
     int32_t flag;
+    int32_t f30, f31;                   /* OpenTV: the two jittered pitches */
     int16_t w;
 
     if (self->s3_1fe0 + self->trk_04 >= self->trk_0c)
@@ -274,6 +289,8 @@ void TV_THISCALL Synth_Frame(Engine *self)
         jit = jitter(self);
         v = Synth_MulQ15(t10, g_tab_56c8[jit]);
         self->filt_coef[31] = (int16_t)((int16_t)p[17] + v * 8);
+        f30 = self->filt_coef[30];
+        f31 = self->filt_coef[31];
 
         sr2 = (int32_t)self->sample_rate * 2;
         self->filt_coef[30] = (int16_t)((sr2 / (int32_t)self->filt_coef[30]) / 2);
@@ -282,19 +299,30 @@ void TV_THISCALL Synth_Frame(Engine *self)
 
         /*
          * OpenTV: a period the caller of tvtts_speak_frames_periods gave this
-         * frame, in whole samples, in place of the two that its pitch and the
-         * voice's jitter make.  Each slot holds a period less one, as
-         * Synth_Generate counts it, and w, which the open phase is worked out
-         * from below, follows them.  The jitter has still been drawn, so the
-         * draw that comes after it for the shimmer is the one it always was.
+         * frame, in 256ths of a sample, in place of the two its pitch makes --
+         * each with the voice's jitter on it, as the engine has just drawn it
+         * for this frame's own pitch (with_jitter), so a creaky voice keeps its
+         * creak.  The whole samples go in the slots, each a period less one as
+         * Synth_Generate counts it, and what is left over goes to the port,
+         * which adds a sample at the start of a period (tv_tap_latch) whenever
+         * the leftovers make one.  w, which the open phase is worked out from
+         * below, follows the slots.  The draws are the ones speech makes, so
+         * the shimmer drawn after them is too.
          */
         if (tv_tap_period != NULL) {
-            int32_t n = tv_tap_period(self);
+            int32_t q = tv_tap_period(self);
 
-            if (n > 1) {
-                self->filt_coef[30] = (int16_t)(n - 1);
-                self->filt_coef[31] = (int16_t)(n - 1);
+            if (q >= 2 * 256) {
+                int32_t q30 = with_jitter(q, p[17], f30);
+                int32_t q31 = with_jitter(q, p[17], f31);
+
+                q30 = q30 < 2 * 256 ? 2 * 256 : q30 > 0x7fff * 256 ? 0x7fff * 256 : q30;
+                q31 = q31 < 2 * 256 ? 2 * 256 : q31 > 0x7fff * 256 ? 0x7fff * 256 : q31;
+                self->filt_coef[30] = (int16_t)((q30 >> 8) - 1);
+                self->filt_coef[31] = (int16_t)((q31 >> 8) - 1);
                 w = self->filt_coef[30];
+                if (tv_tap_fraction != NULL)
+                    tv_tap_fraction(self, q30 & 0xff, q31 & 0xff);
             }
         }
 

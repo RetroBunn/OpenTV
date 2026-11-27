@@ -2070,11 +2070,14 @@ static void periods_of(const sink *s, int pitch, int *lo, int *hi)
  * quarter of the shortest period through the frames, past the lead and the
  * voicing's first frames.  The shortest and longest found.
  */
+static int each_period_median;      /* the middle one of the last call's */
+
 static void each_period(const sink *s, int lo, int hi, int *shortest, int *longest)
 {
     size_t w, start = (size_t)(TVTTS_LEAD_FRAMES + 6) * 110;
-    int lag, best, len = hi;
+    int lag, best, len = hi, found = 0, j;
     double r[512];
+    static int seen[4096];
 
     *shortest = 1 << 30;
     *longest = 0;
@@ -2111,14 +2114,26 @@ static void each_period(const sink *s, int lo, int hi, int *shortest, int *longe
             *shortest = best;
         if (best > *longest)
             *longest = best;
+        if (found < 4096)
+            seen[found++] = best;
     }
+    for (j = 1; j < found; j++) {           /* insertion sort */
+        int v = seen[j], k = j - 1;
+
+        while (k >= 0 && seen[k] > v) {
+            seen[k + 1] = seen[k];
+            k--;
+        }
+        seen[k + 1] = v;
+    }
+    each_period_median = found ? seen[found / 2] : 0;
 }
 
 static void test_speak_frames_periods(void)
 {
     enum { N = 120 };
     static uint8_t fr[N * TVTTS_FRAME_TRACKS], unv[N * TVTTS_FRAME_TRACKS];
-    static uint16_t per[N], zero[N], big[N], tiny[N];
+    static uint16_t per[N], zero[N], big[N], tiny[N], half[N];
     sink a = {0}, b = {0}, c = {0};
     tvtts_synth *s, *t;
     int i, lo, hi, quiet;
@@ -2127,10 +2142,11 @@ static void test_speak_frames_periods(void)
     steady(fr, N, 1);
     steady(unv, N, 0);
     for (i = 0; i < N; i++) {
-        per[i] = 50;
+        per[i] = 50 * TVTTS_PERIOD_UNIT;
         zero[i] = 0;
-        big[i] = 1000;
-        tiny[i] = 5;
+        big[i] = 250 * TVTTS_PERIOD_UNIT;
+        tiny[i] = 5 * TVTTS_PERIOD_UNIT;
+        half[i] = 101 * TVTTS_PERIOD_UNIT / 2;    /* 50.5 */
     }
 
     /* Every frame heard: the lead, then each frame given, none lost. */
@@ -2185,6 +2201,40 @@ static void test_speak_frames_periods(void)
         printf("     each period %d to %d\n", lo, hi);
     sink_free(&a);
 
+    /* A fraction: 50.5 is played as 50 and 51, and ten of them last 505
+     * samples, which is where a stretch of ten matches itself best. */
+    tvtts_speak_frames_periods(s, fr, half, N, on_event, &a);
+    each_period(&a, 30, 70, &lo, &hi);
+    check(lo == 50 && hi == 51, "a period of 50.5 is played as 50 and 51");
+    if (lo != 50 || hi != 51)
+        printf("     each period %d to %d\n", lo, hi);
+    {
+        size_t at = (size_t)(TVTTS_LEAD_FRAMES + 20) * 110;
+        int lag, best = 0;
+        double top = -1;
+
+        for (lag = 495; lag <= 515; lag++) {
+            double xy = 0, xx = 0, yy = 0;
+            int k;
+
+            for (k = 0; k < 1500 && at + (size_t)(k + lag) < a.n; k++) {
+                double x = a.pcm[at + (size_t)k], y = a.pcm[at + (size_t)(k + lag)];
+
+                xy += x * y;
+                xx += x * x;
+                yy += y * y;
+            }
+            if (xx > 0 && yy > 0 && xy > 0 && xy * xy / (xx * yy) > top) {
+                top = xy * xy / (xx * yy);
+                best = lag;
+            }
+        }
+        check(best == 505, "and ten of them last 505 samples, as asked");
+        if (best != 505)
+            printf("     ten periods last %d\n", best);
+    }
+    sink_free(&a);
+
     tvtts_speak_frames(s, fr, N, on_event, &a);
     tvtts_speak_frames_periods(s, fr, NULL, N, on_event, &b);
     tvtts_speak_frames_periods(s, fr, zero, N, on_event, &c);
@@ -2202,7 +2252,7 @@ static void test_speak_frames_periods(void)
     check(lo == 22 && hi == 22, "and one too short to 22");
     sink_free(&a);
 
-    /* Without the voice's jitter, which a voice with plenty of it shows.  The
+    /* With the voice's jitter, which is what a creaky voice's creak is.  The
      * voice whose adjustments a frame gets is in its own track 21, the high
      * nibble, as stage 3 writes it -- the synth's voice gives only the breath,
      * aspiration and gain -- so these frames are made Grandpa Amos's. */
@@ -2215,10 +2265,14 @@ static void test_speak_frames_periods(void)
     check(lo > 0 && hi > lo, "Grandpa Amos's own periods vary");
     if (!(lo > 0 && hi > lo))
         printf("     his periods %d to %d\n", lo, hi);
-    each_period(&b, 30, 90, &lo, &hi);
-    check(lo == 50 && hi == 50, "and a period given to him does not");
-    if (lo != 50 || hi != 50)
-        printf("     given, %d to %d\n", lo, hi);
+    /* The engine's jitter at this pitch makes 43, 46, 54 or 60 of 50.  A
+     * window of one period cannot measure periods as unlike as his to the
+     * sample, so what is asked is that they wander, and around 50. */
+    each_period(&b, 30, 70, &lo, &hi);
+    check(lo < 50 && hi > 50 && each_period_median >= 48 && each_period_median <= 52,
+          "and a period given to him keeps his jitter, around it");
+    printf("     given 50, his periods %d to %d, the middle one %d\n", lo, hi,
+           each_period_median);
     sink_free(&a); sink_free(&b);
     tvtts_set_voice(s, 0);
 
