@@ -74,7 +74,24 @@
  * its index within it, and a SAPI token is named by voice and LCID, with the
  * number inside it rewritten whenever the server registers -- so nobody's
  * voice moved with them. */
-static const tvtts_lang g_langs[] = { EN_LANG, ES_LANG, ENGB_LANG };
+static const tvtts_lang g_langs[] = {
+    EN_LANG,
+/*
+ * A program that wants only the American engine can leave the others out of
+ * its build -- -DTVTTS_NO_ES, -DTVTTS_NO_ENGB -- and then has neither the
+ * Spanish engine to compile nor its data to lay out.  English cannot be left
+ * out: it is first, every other language is numbered after it, and the
+ * phoneme and frame entry points are its own.  Leaving Spanish out moves
+ * British down to follow English directly, so the numbers above are this
+ * full library's, not every build's.
+ */
+#ifndef TVTTS_NO_ES
+    ES_LANG,
+#endif
+#ifndef TVTTS_NO_ENGB
+    ENGB_LANG,
+#endif
+};
 
 #define NLANGS ((int)(sizeof g_langs / sizeof g_langs[0]))
 
