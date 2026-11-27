@@ -256,7 +256,7 @@ uint8_t TV_THISCALL UserLex_Try(Engine *self)
 
 #if !defined(TV_HOOK_BUILD)
 /* The user lexicon itself: see the note in engine.h. */
-LexEntry g_lexicon[0x1388];
+LexEntry g_lexicon[TV_USERLEX_MAX];
 uint32_t g_lexicon_count;
 #endif
 
@@ -279,7 +279,7 @@ void TV_CDECL UserLex_Add(const char *word, const char *pron)
     LexEntry *hit;
     char *w, *p;
 
-    if (*count >= 0x1388u)
+    if (*count >= TV_USERLEX_MAX)
         return;
 
     w = (char *)tv_new(strlen(word) + 1);

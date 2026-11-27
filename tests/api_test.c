@@ -1634,6 +1634,36 @@ static void test_pitch_after_escape(void)
 }
 
 /*
+ * The user lexicon.  Nothing here looked at it until tvtts_add_lexicon was
+ * found reporting a stray register byte as its result, which refused every
+ * entry in one build and accepted them all in another.  A made-up word is read
+ * by the letter-to-sound rules until an entry says otherwise, so an entry has
+ * to change how it sounds.  The lexicon is process-wide, which is why the word
+ * is one nothing else here says.
+ */
+static void test_lexicon(void)
+{
+    tvtts_synth *s = tvtts_create(11025);
+    sink rules, entry, again;
+
+    check(tvtts_add_lexicon(NULL, "z%OrblAt") < 0 &&
+          tvtts_add_lexicon("zorblat", NULL) < 0,
+          "a missing word or pronunciation is refused");
+    say(s, "zorblat", &rules);
+    check(tvtts_add_lexicon("zorblat", "z%OrblAt") == 0,
+          "a lexicon entry is accepted");
+    say(s, "zorblat", &entry);
+    check(!same(&rules, &entry), "and the word is said as the entry says");
+    check(tvtts_add_lexicon("ZORBLAT", "z%OrblAt") == 0,
+          "replacing it, spelled in another case, is accepted too");
+    say(s, "zorblat", &again);
+    check(same(&entry, &again), "and the same entry says the same thing");
+
+    tvtts_destroy(s);
+    sink_free(&rules); sink_free(&entry); sink_free(&again);
+}
+
+/*
  * Camel case read as the words it is made of.  The engine has no notion of it --
  * a capital inside a word changes nothing in the letter-to-sound rules -- so
  * this is the library splitting the text, and the test is that a split word says
@@ -1823,6 +1853,7 @@ int main(void)
     test_es_custom_voices();
     test_camel_case();
     test_pitch_after_escape();
+    test_lexicon();
     test_bare_hold();
     test_speak_frames();
     printf("%s\n", failures ? "FAILED" : "all passed");

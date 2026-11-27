@@ -53,8 +53,6 @@ void en_set_extensions(uint32_t mask)
  * was filled from.  See docs/VOICES.md. */
 /* @0x100bf638 */ extern const char g_voice_names[];
 
-extern uint8_t UserLex_Add(const char *word, const char *phonemes);
-
 /* The ten the DLL carries, plus whatever src/engine/voices.c adds. */
 #define TV_VOICES (TV_STOCK_VOICES + (int)tv_extra_voice_count)
 
@@ -654,7 +652,18 @@ int TVTTS_CALL tvtts_add_lexicon(const char *word, const char *phonemes)
 {
     if (word == NULL || phonemes == NULL)
         return -1;
-    return UserLex_Add(word, phonemes) ? 0 : -1;
+    /*
+     * UserLex_Add returns nothing (see engine.h).  This used to test a result
+     * anyway, through a declaration of its own that said uint8_t, so it
+     * reported whatever byte the compiler had left in AL: one build refused
+     * every entry while still adding it, another accepted them all.  Its one
+     * refusal is a full table, tested before anything else -- a replacement
+     * included -- so that is the test here.
+     */
+    if (g_lexicon_count >= TV_USERLEX_MAX)
+        return -1;
+    UserLex_Add(word, phonemes);
+    return 0;
 }
 
 /* ---- synthesis ----------------------------------------------------------- */

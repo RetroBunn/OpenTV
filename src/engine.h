@@ -275,6 +275,20 @@ typedef struct LexEntry {
 /* @0x101312c0 */ extern LexEntry g_lexicon[];
 /* @0x101312b8 */ extern uint32_t g_lexicon_count;
 
+/* How many entries the table holds.  Once it is full UserLex_Add changes
+ * nothing, not even an existing word's pronunciation. */
+#define TV_USERLEX_MAX 0x1388u
+
+/*
+ * Add or replace a user lexicon entry.  It returns nothing: in CGRM_EN.DLL it
+ * leaves EAX as LeaveCriticalSection did, or as its caller did when the table
+ * is full, and the one call to it there never reads the result.  Declared here
+ * rather than beside a caller so that lexicon.c's definition is checked
+ * against it.
+ */
+/* @0x10003d00 */
+void TV_CDECL UserLex_Add(const char *word, const char *pron);
+
 /* @0x10003980 */
 int32_t TV_CDECL UserLex_Compare(const void *a, const void *b);
 /* @0x100039c0 */
