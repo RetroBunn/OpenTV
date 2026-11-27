@@ -1,10 +1,10 @@
-"""Lift the engine's constant data out of a TruVoice DLL into data/.
+"""Lift an engine's constant data out of a TruVoice DLL into lang/<language>/data/.
 
 Usage: python tools/extract_data.py [<dll>] [<out.tvdata>] [<srcdir>]
 
 With no arguments it does English: CGRM_EN.DLL, lang/enu/data/engine.tvdata, src/.
 Spanish is
-  python tools/extract_data.py TruVoice/CGRM_ES.DLL lang/spa/data/engine.tvdata es
+  python tools/extract_data.py TruVoice/CGRM_ES.DLL lang/spa/data/engine.tvdata lang/spa/engine
 
 This is run once, by someone who has the original, and the result is
 committed.  An ordinary build then needs no Centigram binary at all: see
@@ -14,7 +14,7 @@ difference.
 What comes out is the two data sections, .rdata and .data, whole -- they
 have to be whole because the engine deliberately indexes past the end of one
 table into the next -- plus the jump tables the compiler left between
-functions in .text, each cut to the size its C declaration in src/ gives.
+functions in .text, each cut to the size its C declaration gives.
 Nothing else from .text is copied: the engine's code is not wanted here and
 is not taken.
 

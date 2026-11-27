@@ -57,8 +57,9 @@ dkms.conf
 
 # OpenTV: the original Centigram distribution, generated analysis output,
 # build products and reference audio.  The distribution and the
-# disassembly stay out; the engine's constant tables under data/ are
-# deliberately committed instead, so a build needs no Centigram binary.
+# disassembly stay out; the engines' constant tables, in lang/enu/data/ and
+# lang/spa/data/, are deliberately committed instead, so a build needs no
+# Centigram binary.
 # See NOTICE for whose work those are.
 /TruVoice/
 # MindMaker's TextAssist build of TruVoice, kept locally to read voice

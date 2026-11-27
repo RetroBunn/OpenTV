@@ -3,27 +3,28 @@
 
 """OpenTV, as a native NVDA synthesizer.
 
-The engine is a decompilation of the SAPI 4 original, built as an ordinary DLL,
-so none of SAPI is in the way: no COM, no registry, no bridge process.  See the
-project README for what that means and how it is verified.
+The engines are decompilations of the SAPI 4 originals, built as an ordinary
+DLL, so none of SAPI is in the way: no COM, no registry, no bridge process.  See
+the project README for what that means and how it is verified.
 
-The library carries one engine per language it has been taught -- they are not
-variants of one engine but separate decompilations of separate DLLs, two years
-apart -- and it numbers the voices across them.  A voice is listed as its name
-and the language it speaks, "Peter (American English)", because twenty names
-with no language between them would say nothing about which is which.  The id
-stays "<language>:<index within that language>", so adding a language does not
-renumber anybody's saved voice.
+The library carries the engines it has been taught -- not variants of one
+engine but separate decompilations of separate DLLs, two years apart -- with
+British English a second language over the American one, and it numbers the
+voices across every language.  A voice is listed as its name and the language
+it speaks, "Peter (American English)", because names with no language between
+them would say nothing about which is which.  The id stays "<language>:<index
+within that language>", so adding a language does not renumber anybody's saved
+voice.
 
 Rate, pitch and volume are the percentages NVDA hands every driver; the
 engine wants words per minute and its own pitch scale, so they are mapped
 here.  The two sliders do not work the same way.
 
 Rate is relative: fifty percent is the voice's own default, so every voice
-speaks at its intended speed with the slider centred.  Nine of the ten
-share a default of 150 wpm anyway.
+speaks at its intended speed with the slider centred.  All but the elderly
+voice share a default of 150 wpm anyway.
 
-Pitch is absolute: the slider is one scale for all ten voices, so picking
+Pitch is absolute: the slider is one scale for every voice, so picking
 a voice moves it to wherever that voice sits -- Sidney at the very bottom,
 Wanda at 62%.  It is logarithmic, because pitch is heard
 in ratios rather than in steps, which is what spreads the ten out evenly

@@ -206,8 +206,8 @@ def voiceLanguage(index: int) -> str:
 def voices() -> list:
 	"""Every voice the library carries, in its own order.
 
-	The library numbers voices across the languages -- English 0..9, then the
-	next -- and each one says which language it speaks.  What comes back is
+	The library numbers voices across the languages -- English's first, then
+	the next language's -- and each one says which language it speaks.  What comes back is
 	(index, language code, index within that language, name, language name),
 	because the driver's voice ids are "<language>:<index within it>": that way
 	adding a language does not renumber anybody's saved voice, while the index

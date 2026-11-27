@@ -1,20 +1,20 @@
 # OpenTV
 
-**OpenTV** — a decompilation of the Centigram TruVoice text-to-speech system into portable C, verified byte-for-byte against the 1997 binary.
+**OpenTV** — a decompilation of the Centigram TruVoice text-to-speech system into portable C, verified byte-for-byte against the original 1995 and 1997 binaries.
 
 TruVoice was a text-to-speech system that was originally developed by Centigram Communications Corp. as an evolution of the original Speech Plus Prose 2000 system, made famous by the late Stephen Hawking in 1985 up until his death in 2018.
 
-It's most famous use is as the default voice in Microsoft Agent, as well as in Bonzi Buddy, but can also be heard in text-to-speech videos on YouTube that were made with Speakonia.
+Its most famous use is as the default voice in Microsoft Agent, as well as in Bonzi Buddy, but can also be heard in text-to-speech videos on YouTube that were made with Speakonia.
 
 OpenTV is the same engine as ordinary C: no COM, no registry, no 32-bit
-bridge. It builds as a command-line tool, a flat C library, and an NVDA
-add-on, at both 32 and 64 bits.
+bridge. It builds as a command-line tool, a flat C library, an NVDA add-on
+and SAPI 5 voices, at both 32 and 64 bits.
 
 ## Status
 
 | | |
 |---|---|
-| Engine | 26 source files, 223 functions hooked over the original for differential testing |
+| Engine | 223 functions in 24 source files, each hooked over the original for differential testing |
 | Verified | 335/335 configurations byte-identical, in all three builds |
 | Reference | 3/3 against audio recorded from the shipping engine |
 | Word widths | 32-bit and 64-bit, both byte-identical to the original |
@@ -38,8 +38,9 @@ That produces three directories.  `build/bin/` is what you would use:
 
 | | |
 |---|---|
-| `tvtts.dll`, `tvtts64.dll` | the flat C library, 27 exports |
+| `tvtts.dll`, `tvtts64.dll` | the flat C library, 39 exports |
 | `libtvtts.a`, `libtvtts64.a` | import libraries, to link against either |
+| `tvsapi.dll`, `tvsapi64.dll` | the SAPI 5 voices, one per word width |
 | `speakwin.exe` | the speak window |
 
 `build/check/` is the verification machinery, which is not something you
@@ -51,13 +52,16 @@ run by hand -- `tools/difftest.py` drives it:
 | `tvh_hook.exe`, `tvh_hook_es.exe` | the same, with decompiled C patched in over the original |
 | `tv.exe`, `tv64.exe` | command line: text or a file in, WAV out |
 | `api_test*.exe` | library tests |
+| `sapi_test*.exe` | the SAPI 5 server, driven without SAPI |
+| `gb_check.exe` | British English against American |
 
 `build/obj/` is intermediates and can be deleted at any time.  The build
 finishes by printing all of that, so there is no need to go looking.
 
-`tools/extract_data.py` is how `data/` was made, kept in the tree so that
-anyone with the original can check that what is committed is what comes
-out of it. It is not part of a normal build.
+`tools/extract_data.py` is how the engine tables in `lang/enu/data/` and
+`lang/spa/data/` were made, kept in the tree so that anyone with the originals
+can check that what is committed is what comes out of them. It is not part of
+a normal build.
 
 ```sh
 ./build/check/tv64.exe -v 0 "Hello world." out.wav
@@ -103,17 +107,21 @@ See [docs/SPEAKWIN.md](docs/SPEAKWIN.md).
 
 ### The voices
 
-Ten per language, in the engine's own order:
+Ten per language, in the engine's own order.  British English is the American
+engine with its vowels moved, so its ten are the same voices under British
+names:
 
-| 0 | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| Peter | Sidney | Eager Eddie | Deep Douglas | Biff |
-| Pedro | Jorge | Ricardo | Paco | Luis |
+| | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| American | Peter | Sidney | Eager Eddie | Deep Douglas | Biff |
+| Spanish | Pedro | Jorge | Ricardo | Paco | Luis |
+| British | Nigel | Clive | Eager Edwin | Deep Duncan | Rupert |
 
-| 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|
-| Grandpa Amos | Melvin | Alex | Wanda | Julia |
-| Ezequiel | Rogelio | Carlos | Josefa | Isabel |
+| | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|
+| American | Grandpa Amos | Melvin | Alex | Wanda | Julia |
+| Spanish | Ezequiel | Rogelio | Carlos | Josefa | Isabel |
+| British | Gramps Amos | Malcolm | Alistair | Fiona | Imogen |
 
 A voice is not a recording or a model. It is fifteen integers that bend the
 synthesiser's 22 parameter tracks on the way past, stored as percentage
@@ -121,12 +129,13 @@ deviations from voice 0. [docs/VOICES.md](docs/VOICES.md) has the details,
 and `tools/voicedump.py` prints them out of your own binaries.
 
 Which means a voice can be *written*, and the engine carries the voice in four
-bits, so sixteen fit per language where ten are defined. Two of OpenTV's own sit
-above them: **Frank**, a deep male voice ported from MindMaker's TextAssist build
-of this engine, and **Francisco**, who is Frank speaking Spanish. Each is a
-description of how it differs from one of Centigram's, so no table from the
-original binaries is copied into source, and each is inert below voice ten --
-which is why the corpus is unaffected by either.
+bits, so sixteen fit per language where ten are defined. One of OpenTV's own sits
+above them in each language: **Frank**, a deep male voice ported from MindMaker's
+TextAssist build of this engine; **Francisco**, who is Frank speaking Spanish;
+and **Bernard**, who is Frank in General British. Each is a description of how
+it differs from one of Centigram's, so no table from the original binaries is
+copied into source, and each is inert below voice ten -- which is why the corpus
+is unaffected by any of them.
 
 ## How it is verified
 
@@ -203,14 +212,24 @@ underneath is right while callers get the better behaviour by default.
 
 ## What is next
 
-**Spanish is in.**  One library carries both engines, the add-on offers
-twenty-two voices in two languages, and each is listed with the language it
-speaks -- "Peter (American English)", "Pedro (Castilian Spanish)" -- and
-tagged so NVDA's automatic language switching can pick it.  Voices are
-numbered across the languages, so setting one from another language switches
-the engine; `tvtts_set_language` is there for callers that would rather ask
-directly.  The standalone build is byte-identical to the original across both
-corpora at 32 and 64 bits.
+**Spanish is in, and British English beside it.**  One library carries both
+engines and three languages, the add-on offers thirty-three voices, and each is
+listed with the language it speaks -- "Peter (American English)", "Pedro
+(Castilian Spanish)", "Nigel (British English)" -- and tagged so NVDA's
+automatic language switching can pick it.  Voices are numbered across the
+languages, so setting one from another language switches the engine;
+`tvtts_set_language` is there for callers that would rather ask directly.  The
+standalone build is byte-identical to the original across both corpora at 32
+and 64 bits.
+
+**British English is not a third engine.**  It is the American one with stage
+3's vowel targets re-aimed at Cruttenden's measured General British values, and
+a short lexicon for the words whose vowel *choice* differs -- *bath*, *dog*,
+*duty* -- swapped in after stage 1, so the stress, the word class and every
+allophone the American rules work out survive.  It is non-rhotic: /r/ is kept
+before a vowel and nowhere else.  `build/check/gb_check.exe` checks that the
+accent reaches every utterance and leaves American untouched, and
+`lang/eng/research/` holds the sources and what each one settled.
 
 **The Spanish engine is finished.**  Every function the corpus executes is
 decompiled and byte-exact: 196 of 196 functions and 87,277 of 87,277 bytes,
@@ -226,7 +245,7 @@ calls the engine makes upward.  [docs/SPANISH.md](docs/SPANISH.md) ends with
 what remains and how to remeasure.
 
 The SAPI 5 interface is done, at both word widths: `sapi5/` is a COM server
-presenting all twenty-two voices to any SAPI application, with an NSIS installer
+presenting all thirty-three voices to any SAPI application, with an NSIS installer
 beside it.  What a SAPI 5 voice has to implement was taken from Microsoft's
 published porting guide and from its own `sapiddk.h`, and
 `tools/check_sapi_ddk.py` checks the few declarations that had to be restated
@@ -274,15 +293,17 @@ outside `build/` this time.
 | [docs/SPANISH.md](docs/SPANISH.md) | the second engine, and how far it has got |
 | [docs/SAPI5.md](docs/SAPI5.md) | the SAPI 5 voices, and the two traps that cost time |
 | [docs/SPEAKWIN.md](docs/SPEAKWIN.md) | the speak window, and how it stays accessible |
+| [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |
 
 ## Licence
 
 The OpenTV source is MIT — see [LICENSE](LICENSE). The NVDA add-on under
 `nvda-addon/` is GPL v2 or later, as NVDA drivers must be.
 
-**Neither covers `data/`.** Those tables are Centigram's work, included
-so the engine can be built and studied without hunting down a 1997 DLL,
-and for no other reason. See [NOTICE](NOTICE).
+**Neither covers the engine tables**, `lang/enu/data/engine.tvdata` and
+`lang/spa/data/engine.tvdata`. Those are Centigram's work, included so the
+engines can be built and studied without hunting down the original DLLs, and
+for no other reason. See [NOTICE](NOTICE).
 
 OpenTV is an independent reimplementation for interoperability and
 preservation.

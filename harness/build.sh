@@ -125,8 +125,8 @@ fi
 
 # --- standalone build ---------------------------------------------------------
 # No Centigram binary anywhere in here.  The engine is the C in src/, and the
-# constant tables it reads are committed under data/ -- see NOTICE for whose
-# work those are.  Set TV_DLL to build from your own copy of the original
+# constant tables it reads are committed as lang/enu/data/engine.tvdata -- see
+# NOTICE for whose work those are.  Set TV_DLL to build from your own copy of the original
 # instead; tools/extract_data.py says why the two are interchangeable.
 DATA=${TV_DLL:-${TV_DATA:-lang/enu/data/engine.tvdata}}
 if [ ! -f "$DATA" ]; then

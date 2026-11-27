@@ -1,14 +1,15 @@
 """The container the engine's constant data is committed in.
 
-OpenTV builds without any Centigram binary, so the tables the engine reads --
+OpenTV builds without any Centigram binary, so the tables each engine reads --
 letter-to-sound rules, phoneme data, durations, voice parameters -- are kept
-in the repository under data/.  This is the format they are kept in, and a
+in the repository, as lang/enu/data/engine.tvdata and
+lang/spa/data/engine.tvdata.  This is the format they are kept in, and a
 reader that stands in for tools/pe32.Image so tools/gen_data.py cannot tell
 the difference.
 
 Only data is stored.  The engine's *code* is not: the .text section is never
 copied here, except for the handful of jump tables the compiler left sitting
-between functions, which C declarations in src/ name and size explicitly.
+between functions, which C declarations name and size explicitly.
 
 Layout, all little-endian:
 

@@ -404,13 +404,14 @@ an argument, so pointing it at `lang/spa/engine/` was all that was needed.
 
 `lang/spa/engine/engine.fields` feeds `tools/gen_struct.py` exactly as the English one
 does, producing `build/obj/gen/es_engine_struct.h` with a layout assertion per
-field.  Two types it refers to, `TextIn` and `SapiCentral`, are forward
-declared in `lang/spa/engine/es_engine.h` and not laid out yet; declaring them keeps the
-fields that hold them, and every offset after them, honest.
+field.  `TextIn` and `SapiCentral` were only forward declared at first, which
+kept the fields that hold them, and every offset after them, honest; both are
+laid out in `engine.fields` now.
 
-`lang/spa/data/` is empty on purpose.  `tools/extract_data.py` decides what to
-pull from a DLL partly from the address annotations in the source, and there
-are not yet enough Spanish ones to drive it.
+`lang/spa/data/engine.tvdata` holds the Spanish engine's constant tables,
+extracted from CGRM_ES.DLL by `tools/extract_data.py` as English's are; the
+extractor decides what to pull partly from the address annotations in the
+source.  NOTICE says whose work they are.
 
 ## The first Spanish C, and proving it
 
