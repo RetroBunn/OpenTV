@@ -177,6 +177,48 @@ static void test_marks(void)
     sink_free(&out);
 }
 
+/*
+ * A mark more than twenty seconds in.  Every 0x800 frames Tracks_Op takes 0x800
+ * off every frame position to keep them small, and a mark is placed from where
+ * stage 3 is writing; read without that, a mark past the first rebase landed
+ * twenty seconds before its own audio.
+ */
+static void test_marks_late(void)
+{
+    tvtts_synth *s = tvtts_create(11025);
+    static char buf[4096];
+    char m[16];
+    sink out, alone;
+    long tail, tail_alone;
+    int i;
+
+    /* the last sentence on its own: how far from the end its mark is */
+    tvtts_mark_sequence(m, sizeof m, 44);
+    strcpy(buf, m);
+    strcat(buf, "Done.");
+    say(s, buf, &alone);
+
+    buf[0] = 0;
+    for (i = 0; i < 12; i++) {
+        strcat(buf, TEXT);
+        strcat(buf, " ");
+    }
+    strcat(buf, m);
+    strcat(buf, "Done.");
+    say(s, buf, &out);
+    check(out.n > (size_t)25 * 11025, "an utterance of more than twenty seconds");
+    check(out.marks == 1 && out.mark[0] == 44, "has its late mark");
+    tail = (long)out.n - (long)out.mark_pos[0];
+    tail_alone = (long)alone.n - (long)alone.mark_pos[0];
+    check(out.marks == 1 && alone.marks == 1 && tail == tail_alone,
+          "and the mark is where its sentence starts, as it is on its own");
+    printf("     %ld samples after the mark at the end, %ld on its own\n", tail,
+           tail_alone);
+    tvtts_destroy(s);
+    sink_free(&out);
+    sink_free(&alone);
+}
+
 static void test_text(void)
 {
     tvtts_synth *s = tvtts_create(11025);
@@ -2198,6 +2240,7 @@ int main(void)
     test_reuse();
     test_abort();
     test_marks();
+    test_marks_late();
     test_text();
     test_voices();
     test_edges();

@@ -153,6 +153,13 @@ static int emit(struct en_synth *s, int32_t type, const int16_t *smp,
  * scaled by the frame size is where the mark belongs in the stream.  Checked
  * against a mark placed before the first word: it lands within one frame of
  * where speech actually starts.
+ *
+ * OpenTV: the positions are not counted from the start of the utterance for
+ * long.  Every 0x800 frames, about twenty seconds, Tracks_Op takes 0x800 off
+ * all of them, and a mark placed from the position alone then belonged
+ * twenty seconds back -- so it went out the moment it was queued, the twelve
+ * frames early that this is here to prevent.  `rebased` puts back what the
+ * rebases took (tap_rebase).
  */
 static uint32_t mark_position(const struct en_synth *s)
 {
@@ -163,6 +170,7 @@ static uint32_t mark_position(const struct en_synth *s)
     for (i = 1; i < 22; i++)
         if (E->trk_wr[i] < lo)
             lo = E->trk_wr[i];
+    lo += s->rebased;
     if (lo < 0)
         lo = 0;
     return (uint32_t)lo * (s->rate / 100u);
