@@ -8,21 +8,14 @@
  * more than one of them.  Everything below the table is a switch on which
  * language a synth speaks.
  *
- * Voices are numbered across the languages -- English 0..9, then Spanish 10..19
- * -- so a caller that does not care about languages can ask for a voice list and
- * get all of them, with tvtts_voice_language to say what each one speaks.  That
- * also means a voice number keeps its meaning when a language is added: a new
- * one goes on the end.
+ * Voices are numbered across the languages -- English's first, then Spanish's,
+ * and so on down the table -- so a caller that does not care about languages
+ * can ask for a voice list and get all of them, with tvtts_voice_language to
+ * say what each one speaks.  That also means a voice number keeps its meaning
+ * when a language is added: a new one goes on the end.
  *
  * Adding a language is a row in the table below, a file like
  * lang/spa/port/tvtts_es.c, and nothing else.
- *
- * Japanese is the third, and the first that is not a decompilation.  No
- * Japanese TruVoice exists, so there was nothing to be byte-exact against and
- * nothing to decompile; its front end is built from the phonetics literature
- * and it drives the 1997 synthesiser through en_speak_frames, which is the
- * layer below stage 3 and knows nothing about any language.  From here it is a
- * row like the other two, which is the point of this file.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -43,7 +36,7 @@
       en_get_voice, en_get_rate, en_get_pitch,                                \
       en_get_rate_hz, en_set_rate_hz, en_set_compat, en_set_textin_mode,      \
       en_voice_count, en_voice_name, en_voice_rate, en_voice_pitch,           \
-      en_speak_bytes, en_set_extensions, 0 }
+      en_speak_bytes, en_set_extensions }
 
 #define ES_LANG                                                               \
     { "es", "Castilian Spanish", es_create, es_destroy,                   \
@@ -51,38 +44,37 @@
       es_get_voice, es_get_rate, es_get_pitch,                                \
       es_get_rate_hz, es_set_rate_hz, es_set_compat, es_set_textin_mode,      \
       es_voice_count, es_voice_name, es_voice_rate, es_voice_pitch,           \
-      es_speak_bytes, es_set_extensions, 0 }
-
-/*
- * Japanese reads its own script, so it takes UTF-8 where the two cp1252
- * engines take bytes -- the 1 in the last column.  Everything else about the
- * row is the same shape.
- */
-#define JA_LANG                                                               \
-    { "ja", "Japanese", ja_create, ja_destroy,                                \
-      ja_set_voice, ja_set_rate, ja_set_pitch, ja_set_volume,                 \
-      ja_get_voice, ja_get_rate, ja_get_pitch,                                \
-      ja_get_rate_hz, ja_set_rate_hz, ja_set_compat, ja_set_textin_mode,      \
-      ja_voice_count, ja_voice_name, ja_voice_rate, ja_voice_pitch,           \
-      ja_speak_bytes, ja_set_extensions, 1 }
+      es_speak_bytes, es_set_extensions }
 
 /*
  * General British.  Not a front end of its own: the American one, with stage
  * 3 aiming at Cruttenden's GB vowel targets instead of Centigram's American
  * ones.  See lang/eng/port/tvtts_engb.c.
  */
-#define ENGB_LANG                                                                 { "en-GB", "British English", engb_create, engb_destroy,                        engb_set_voice, engb_set_rate, engb_set_pitch, engb_set_volume,               engb_get_voice, engb_get_rate, engb_get_pitch,                                engb_get_rate_hz, engb_set_rate_hz, engb_set_compat,                          engb_set_textin_mode,                                                         engb_voice_count, engb_voice_name, engb_voice_rate, engb_voice_pitch,         engb_speak_bytes, engb_set_extensions, 0 }
+#define ENGB_LANG                                                             \
+    { "en-GB", "British English", engb_create, engb_destroy,                  \
+      engb_set_voice, engb_set_rate, engb_set_pitch, engb_set_volume,         \
+      engb_get_voice, engb_get_rate, engb_get_pitch,                          \
+      engb_get_rate_hz, engb_set_rate_hz, engb_set_compat,                    \
+      engb_set_textin_mode,                                                   \
+      engb_voice_count, engb_voice_name, engb_voice_rate, engb_voice_pitch,   \
+      engb_speak_bytes, engb_set_extensions }
 
 /* In voice order: English first, because it was first and because renumbering
  * anybody's saved voice would be unkind.  A new language goes on the END for
  * the same reason.  Measured, because this numbering has caught us out before
  * -- tvtts_set_voice(s, 0) on a British synth quietly hands back Peter and
  * switches the language to suit -- and because the figures written here
- * before were simply wrong: of 43 voices, en is 0..10 (Peter..Frank), es
- * 11..21 (Pedro..Francisco), ja 22..31 (Taro..Keiko) and en-GB 32..42
- * (Nigel..Bernard). */
-static const tvtts_lang g_langs[] = { EN_LANG, ES_LANG, JA_LANG,
-                                     ENGB_LANG };
+ * before were simply wrong: of 33 voices, en is 0..10 (Peter..Frank), es
+ * 11..21 (Pedro..Francisco) and en-GB 22..32 (Nigel..Bernard).
+ *
+ * The one renumbering so far: Japanese sat between Spanish and British until
+ * it was shelved, and British moved down ten when it went.  No saved choice
+ * depends on these numbers -- the NVDA driver keys a voice by its language and
+ * its index within it, and a SAPI token is named by voice and LCID, with the
+ * number inside it rewritten whenever the server registers -- so nobody's
+ * voice moved with them. */
+static const tvtts_lang g_langs[] = { EN_LANG, ES_LANG, ENGB_LANG };
 
 #define NLANGS ((int)(sizeof g_langs / sizeof g_langs[0]))
 
@@ -98,14 +90,6 @@ struct tvtts_synth {
     uint32_t          rate_hz;
     int               preformat, textin, nuls, compat_set;
 };
-
-/* Which encoding a synth reads its text as.  tvtts_speak_utf8 and _utf16 live
- * in the English file, which cannot see inside a synth, and the answer belongs
- * to the language rather than to either of them. */
-int tv_lang_utf8(const tvtts_synth *s)
-{
-    return (s != NULL && s->lang != NULL) ? s->lang->utf8_text : 0;
-}
 
 /* ---- extensions ---------------------------------------------------------- */
 

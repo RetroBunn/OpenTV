@@ -676,15 +676,14 @@ int main(int argc, char **argv)
          * it had been exercising an English voice, and passed anyway, because
          * the only thing asserted was that some audio came out, which an
          * English voice saying "Hola, buenos dias" does perfectly well.  So
-         * the Spanish path through this server was never covered, the
-         * Japanese one never existed, and Japanese was registered as en-US
-         * besides.
+         * the Spanish path through this server was never covered.  Finding
+         * each language's voice by the LCID it registered under is what keeps
+         * that from happening again.
          */
         {
             /* Fixed strings rather than formatted ones: the 32-bit build
              * links a cut-down runtime with no __ms_vsnprintf behind
-             * snprintf, which is the same reason tests/ja_check.c writes its
-             * own put_int. */
+             * snprintf. */
             static const struct {
                 const WCHAR *lcid;
                 const WCHAR *text;
@@ -694,8 +693,8 @@ int main(int argc, char **argv)
                 { L"40a", L"Hola, buenos dias.",
                   "Castilian Spanish is registered under its own LCID",
                   "  and the voice behind that token speaks" },
-                { L"411", L"\x3053\x3093\x306b\x3061\x306f",
-                  "Japanese is registered under its own LCID",
+                { L"809", L"Good morning.",
+                  "British English is registered under its own LCID",
                   "  and the voice behind that token speaks" },
             };
             size_t li;

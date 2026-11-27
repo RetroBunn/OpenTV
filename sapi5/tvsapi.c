@@ -199,11 +199,11 @@ static int code_is(const char *a, const char *b)
  *
  * MATCHED WHOLE, not by prefix.  The first version of this compared two
  * characters and fell through to American English for anything else, which
- * registered all ten Japanese voices as en-US: a client asking for Japanese
- * could not find them, and one asking for English was offered ten voices that
- * do not speak it.  A prefix test has exactly that trap waiting for British
- * English, whose code begins "en" and which would be swallowed by the American
- * row and registered as 409.
+ * registered a whole language's voices as en-US: a client asking for that
+ * language could not find them, and one asking for English was offered ten
+ * voices that do not speak it.  A prefix test has exactly that trap waiting
+ * for British English, whose code begins "en" and which would be swallowed by
+ * the American row and registered as 409.
  *
  * So an unknown language answers 0, LANG_NEUTRAL.  No client matches that by
  * language and the SAPI test fails on it, which is the point: a language added
@@ -220,7 +220,6 @@ static const WCHAR *voice_langid(int voice)
     } map[] = {
         { "en",    L"409" },            /* en-US */
         { "es",    L"40a" },            /* es-ES */
-        { "ja",    L"411" },            /* ja-JP */
         { "en-GB", L"809" },            /* British English; 0x809 is its LCID */
     };
     const char *lang = tvtts_voice_language(voice);

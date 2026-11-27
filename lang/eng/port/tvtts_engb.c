@@ -1,12 +1,12 @@
 /*
  * General British: a language row over the American engine.
  *
- * Every other language here owns a front end -- Spanish a decompiled one,
- * Japanese one built from the literature.  This one owns none, and should
- * not: GB and GA are the same language, and the text analysis, the lexicon,
- * the letter-to-sound rules, the stress rules and the prosody are wanted
- * exactly as they are.  What differs is the vowels, and src/engine/gb.c moves
- * those by re-aiming stage 3's formant targets.
+ * Every other language here owns a front end, decompiled from its own DLL.
+ * This one owns none, and should not: GB and GA are the same language, and
+ * the text analysis, the lexicon, the letter-to-sound rules, the stress rules
+ * and the prosody are wanted exactly as they are.  What differs is the
+ * vowels, and src/engine/gb.c moves those by re-aiming stage 3's formant
+ * targets.
  *
  * So this file is thin on purpose.  Each entry point turns GB on, calls the
  * American one, and puts the flag back -- which keeps the two rows

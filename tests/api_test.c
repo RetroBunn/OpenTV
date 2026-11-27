@@ -1218,9 +1218,9 @@ static void test_voices(void)
     sink a, b;
     tvtts_synth *s;
 
-    /* The decompiled languages retain their ten stock voices. Japanese has
-     * its own, smaller roster; test each language instead of a pooled count
-     * that could hide an empty roster behind another language's extras. */
+    /* Every language keeps its ten stock voices.  Test each language rather
+     * than a pooled count, which could hide an empty roster behind another
+     * language's extras. */
     {
         int lang, ok = 1;
         for (lang = 0; lang < tvtts_language_count(); lang++) {
@@ -1231,7 +1231,7 @@ static void test_voices(void)
                 if (vl != NULL && strcmp(vl, code) == 0)
                     count++;
             }
-            if (count < ((!strcmp(code, "en") || !strcmp(code, "es")) ? 10 : 1))
+            if (count < 10)
                 ok = 0;
         }
         check(ok, "each language has voices; decompiled stock rosters retained");
@@ -1406,14 +1406,10 @@ static void test_rate_extension(void)
     sink slow, fast, classic, a, b;
     int r;
 
-    /*
-     * TVTTS_EXT_DEFAULT and not TVTTS_EXT_ALL: the Japanese romaji reading is
-     * a CHOICE rather than a fix, and its other side is the one three
-     * shipping Japanese systems make, so it is the one extension that is off
-     * until a caller asks.  See TVTTS_EXT_JA_ROMAJI.
-     */
+    /* TVTTS_EXT_DEFAULT is what a process starts with, which is currently all
+     * of them; include/tvtts.h says why the two names are kept apart. */
     check(tvtts_get_extensions() == TVTTS_EXT_DEFAULT,
-          "extensions are on by default, except the one that is a choice");
+          "extensions are on by default");
 
     /* Below the original's ceiling nothing may change. */
     for (r = 46; r <= 253; r += 23) {
@@ -1526,24 +1522,6 @@ static void test_sample_rate(void)
                 tvtts_synth *t = tvtts_create_lang(11025, code);
                 sink c = {0}, d = {0};
                 int ok;
-
-                /* Japanese's current frontend explicitly refuses 8 kHz.
-                 * Refusal must leave a working 11 kHz synth unchanged. */
-                if (!strcmp(code, "ja") && which == TVTTS_SR_8K) {
-                    tvtts_synth *unsupported = tvtts_create_lang(8000, code);
-                    check(unsupported == NULL, "Japanese refuses creation at 8000 Hz");
-                    tvtts_destroy(unsupported);
-                    say(t, "kakikukeko", &c);
-                    check(tvtts_set_sample_rate(t, which) < 0,
-                          "Japanese refuses switching to 8000 Hz");
-                    say(t, "kakikukeko", &d);
-                    check(tvtts_get_sample_rate(t) == TVTTS_SR_11K && same(&c, &d),
-                          "refused Japanese rate change preserves settings and audio");
-                    sink_free(&c);
-                    sink_free(&d);
-                    tvtts_destroy(t);
-                    continue;
-                }
 
                 _snprintf(what, sizeof what, "%s speaks at %u Hz",
                           tvtts_language_name(code),

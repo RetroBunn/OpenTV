@@ -309,11 +309,6 @@ def binding_tests(_opentv):
 			print("     got: %s" % ", ".join(got_es))
 		check([t[2] for t in table if t[1] == "es"] == list(range(len(got_es))),
 		      "Spanish counts from zero as well")
-	if "ja" in codes:
-		want_ja = ["Taro", "Tsuyoshi", "Kenta", "Daichi", "Takeshi",
-		           "Ojiisan", "Osamu", "Akira", "Hanako", "Keiko"]
-		check([t[3] for t in table if t[1] == "ja"] == want_ja,
-		      "Japanese restores all ten voices in original order")
 
 	# --- a plain utterance ---
 	_opentv.speak("Hello world.")

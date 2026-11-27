@@ -90,12 +90,9 @@ Section "OpenTV SAPI 5 voices" SecMain
     Abort
 
   SetOverwrite on
-  ; The Japanese dictionary, beside the DLLs, which is where the library looks
-  ; for it (ja_dict_path).  Without it the Japanese voices read kana and
-  ; romaji -- exactly as they did before the analyser existed -- and drop
-  ; every kanji, so it is not optional for anyone who wants Japanese.  It is
-  ; 26 MB and it is most of this installer.
-  File "/oname=jadic.bin" "..\lang\jpn\data\jadic.bin"
+  ; Versions that spoke Japanese installed its 26 MB dictionary here.  Nothing
+  ; reads it now, so an upgrade takes it out rather than leaving it behind.
+  Delete "$INSTDIR\jadic.bin"
   File "/oname=LICENSE.txt" "..\LICENSE"
   File "/oname=NOTICE.txt"  "..\NOTICE"
 
@@ -117,6 +114,7 @@ Section "Uninstall"
 
   Delete /REBOOTOK "$INSTDIR\tvsapi64.dll"
   Delete /REBOOTOK "$INSTDIR\tvsapi.dll"
+  ; left by a version that spoke Japanese, if this one was installed over it
   Delete "$INSTDIR\jadic.bin"
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\NOTICE.txt"
