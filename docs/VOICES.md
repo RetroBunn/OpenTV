@@ -219,6 +219,12 @@ Stages 0 to 3 are bypassed completely -- nothing is read and no phoneme is
 looked up -- so this is how to synthesise something the front end has no notion
 of.  English only, as the phoneme entry points are.
 
+The frames to start from can be the engine's own: `tvtts_phonemes_to_frames`
+hands over every frame the synthesiser reads for a phoneme string, with where
+each phoneme begins, and spoken back they are the same audio byte for byte.
+`tvtts_speak_frames_periods` takes a period in whole samples for each frame,
+finer than track 17 can say it.  docs/LIBRARY.md, "Frames", has both.
+
 ### What a track value means in hertz
 
 The track numbers above say which formant; they do not say what the byte is

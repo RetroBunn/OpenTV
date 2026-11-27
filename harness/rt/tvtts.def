@@ -14,6 +14,7 @@ EXPORTS
     tvtts_language_count
     tvtts_language_name
     tvtts_mark_sequence
+    tvtts_phonemes_to_frames
     tvtts_pitch_sequence
     tvtts_punctuation_sequence
     tvtts_rate_sequence
@@ -30,6 +31,7 @@ EXPORTS
     tvtts_speak_bytes
     tvtts_speak_phonemes
     tvtts_speak_frames
+    tvtts_speak_frames_periods
     tvtts_speak_utf16
     tvtts_speak_utf8
     tvtts_text_to_phonemes

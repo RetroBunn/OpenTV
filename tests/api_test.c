@@ -1833,6 +1833,366 @@ static void test_speak_frames(void)
     tvtts_destroy(s);
 }
 
+/* ---- phonemes in, frames out --------------------------------------------- */
+
+#define MAX_PHONES 2048
+
+/* What tvtts_phonemes_to_frames hands over, kept, and anything out of order. */
+typedef struct {
+    uint8_t *tracks;            /* TVTTS_FRAME_TRACKS to a frame */
+    uint32_t n, cap;
+    char     sym[MAX_PHONES];
+    uint32_t sym_frame[MAX_PHONES], sym_stress[MAX_PHONES];
+    int      nsym;
+    int      ended;
+    uint32_t end_frames;
+    int      gaps;              /* a frame that was not the one after the last */
+    int      late;              /* a phoneme after its own first frame */
+    int      after_end;         /* anything after TVTTS_END */
+    uint32_t stop_after;        /* stop after this many frames, 0 for never */
+} frames;
+
+static int on_frame(const tvtts_frame_event *ev, void *user)
+{
+    frames *f = (frames *)user;
+
+    if (f->ended)
+        f->after_end++;
+    if (ev->type == TVTTS_FRAME) {
+        if (ev->frame != f->n)
+            f->gaps++;
+        if (f->n == f->cap) {
+            f->cap = f->cap ? f->cap * 2 : 1024;
+            f->tracks = (uint8_t *)realloc(f->tracks,
+                                           (size_t)f->cap * TVTTS_FRAME_TRACKS);
+        }
+        memcpy(f->tracks + (size_t)f->n * TVTTS_FRAME_TRACKS, ev->tracks,
+               TVTTS_FRAME_TRACKS);
+        f->n++;
+        if (f->stop_after && f->n >= f->stop_after)
+            return 1;
+    } else if (ev->type == TVTTS_PHONEME) {
+        if (ev->frame < f->n)
+            f->late++;
+        if (f->nsym < MAX_PHONES) {
+            f->sym[f->nsym] = (char)ev->phoneme;
+            f->sym_frame[f->nsym] = ev->frame;
+            f->sym_stress[f->nsym] = ev->stress;
+        }
+        f->nsym++;
+    } else if (ev->type == TVTTS_END) {
+        f->ended = 1;
+        f->end_frames = ev->frame;
+    }
+    return 0;
+}
+
+static void frames_free(frames *f)
+{
+    free(f->tracks);
+    memset(f, 0, sizeof *f);
+}
+
+/* Spoken as phonemes, and the same phonemes traced and their frames spoken
+ * back, on one synth that has already spoken once. */
+static int round_trip(int voice, const char *phonemes, uint32_t *n_frames)
+{
+    tvtts_synth *s = tvtts_create(11025);
+    sink a = {0}, a2 = {0}, b = {0};
+    frames f;
+    int ok;
+
+    memset(&f, 0, sizeof f);
+    tvtts_set_voice(s, voice);
+    say(s, " ", &a);                    /* past a synth's first utterance */
+    sink_free(&a);
+    tvtts_speak_phonemes(s, phonemes, on_event, &a);
+    tvtts_speak_phonemes(s, phonemes, on_event, &a2);
+    tvtts_phonemes_to_frames(s, phonemes, on_frame, &f);
+    tvtts_speak_frames(s, f.tracks, f.n, on_event, &b);
+    tvtts_destroy(s);
+    /* the comparison means something only if speaking it twice agrees */
+    ok = a.n > 0 && same(&a, &a2) && same(&a, &b) && f.gaps == 0;
+    if (!ok)
+        printf("     voice %d: spoken %u, again %u, from %u frames %u samples\n",
+               voice, (unsigned)a.n, (unsigned)a2.n, (unsigned)f.n,
+               (unsigned)b.n);
+    if (n_frames)
+        *n_frames = f.n;
+    sink_free(&a); sink_free(&a2); sink_free(&b);
+    frames_free(&f);
+    return ok;
+}
+
+static void test_frames_out(void)
+{
+    tvtts_synth *s = tvtts_create(11025);
+    frames f;
+    char buf[1024];
+    static char longer[16384];
+    uint32_t n = 0;
+    int i, r, ok;
+
+    memset(&f, 0, sizeof f);
+    r = tvtts_phonemes_to_frames(s, "HeLO1", on_frame, &f);
+    check(r == 0 && f.n > 0, "phonemes come out as frames");
+    check(f.ended && f.end_frames == f.n && f.after_end == 0,
+          "and END comes last, counting them");
+    check(f.gaps == 0, "numbered from 0 with none missing");
+    check(f.late == 0, "every phoneme before its own first frame");
+    /* stage 3's commit points, the running sum of stage 2's durations */
+    ok = f.nsym >= 4 && f.sym[0] == 'H' && f.sym[1] == 'e' && f.sym[2] == 'L' &&
+         f.sym[3] == 'O' && f.sym_frame[0] == 0 && f.sym_frame[1] == 7 &&
+         f.sym_frame[2] == 15 && f.sym_frame[3] == 22;
+    check(ok, "hello is H e L O, from frames 0, 7, 15 and 22");
+    if (!ok)
+        for (i = 0; i < f.nsym && i < 12; i++)
+            printf("     [%c] at %u stress %u\n", f.sym[i],
+                   (unsigned)f.sym_frame[i], (unsigned)f.sym_stress[i]);
+    check(f.nsym >= 4 && f.sym_stress[3] == 1 && f.sym_stress[0] == 0 &&
+              f.sym_stress[1] == 0 && f.sym_stress[2] == 0,
+          "with the stress on the O alone");
+    check(f.nsym > 4 && f.sym[f.nsym - 1] == ' ',
+          "and the pause it ends on, as a space");
+    frames_free(&f);
+
+    /* what the frames are for: spoken back, the same thing again */
+    check(round_trip(0, "HeLO1", NULL), "the frames say hello again, byte for byte");
+    tvtts_text_to_phonemes(s, TEXT, buf, sizeof buf);
+    check(round_trip(0, buf, NULL), "and a sentence with its pauses");
+    check(round_trip(5, buf, NULL), "in a voice with jitter of its own");
+    check(round_trip(10, buf, NULL), "and in Frank, a voice of OpenTV's");
+
+    /* Past twenty seconds Tracks_Op takes 0x800 off every position; the
+     * numbering has to carry on through it. */
+    longer[0] = 0;
+    for (i = 0; i < 90; i++)
+        strcat(longer, "&HeLO1");
+    check(round_trip(0, longer, &n) && n > 0x900,
+          "a trace past twenty seconds still says it again exactly");
+
+    /* stopping */
+    memset(&f, 0, sizeof f);
+    f.stop_after = 10;
+    r = tvtts_phonemes_to_frames(s, "HeLO1", on_frame, &f);
+    check(r == 1 && f.n == 10 && !f.ended, "the callback can stop a trace");
+    frames_free(&f);
+    memset(&f, 0, sizeof f);
+    check(tvtts_phonemes_to_frames(s, "HeLO1", on_frame, &f) == 0 &&
+              f.ended && f.gaps == 0,
+          "and the synth traces again after it");
+    frames_free(&f);
+
+    check(tvtts_phonemes_to_frames(NULL, "HeLO1", on_frame, &f) < 0 &&
+              tvtts_phonemes_to_frames(s, NULL, on_frame, &f) < 0 &&
+              tvtts_phonemes_to_frames(s, "HeLO1", NULL, NULL) < 0,
+          "a null synth, string or callback is refused");
+    tvtts_destroy(s);
+    s = tvtts_create_lang(11025, "es");
+    check(tvtts_phonemes_to_frames(s, "HeLO1", on_frame, &f) == -1,
+          "phonemes_to_frames is English only");
+    tvtts_destroy(s);
+}
+
+/* A steady vowel, voiced at pitch 100 (track 17 is half of it). */
+static void steady(uint8_t *fr, int n, int voiced)
+{
+    int i, k;
+
+    for (i = 0; i < n; i++) {
+        uint8_t *f = fr + (size_t)i * TVTTS_FRAME_TRACKS;
+
+        for (k = 0; k < TVTTS_FRAME_TRACKS; k++)
+            f[k] = 0;
+        f[0] = voiced ? 60 : 0; f[16] = 14; f[17] = 50; f[18] = 16; f[19] = 8;
+        f[9] = 175; f[10] = 70; f[11] = 142; f[12] = 207;
+        f[13] = 60; f[14] = 50; f[15] = 70;
+    }
+}
+
+/* The middle eight tenths of a rendering's periods, shortest and longest. */
+static void periods_of(const sink *s, int pitch, int *lo, int *hi)
+{
+    static int lags[4096];
+    int n = period_lags(s, pitch, lags, 4096);
+
+    *lo = n >= 8 ? lags[n / 10] : 0;
+    *hi = n >= 8 ? lags[n - 1 - n / 10] : 0;
+}
+
+/*
+ * Period by period, which period_lags is not: its windows hold several periods
+ * and average a voice's jitter away.  Here each step takes `lo`..`hi` samples
+ * of lag against a window of about one period -- the shortest lag whose match
+ * is within a hair of the best, so not a multiple of the period -- and steps a
+ * quarter of the shortest period through the frames, past the lead and the
+ * voicing's first frames.  The shortest and longest found.
+ */
+static void each_period(const sink *s, int lo, int hi, int *shortest, int *longest)
+{
+    size_t w, start = (size_t)(TVTTS_LEAD_FRAMES + 6) * 110;
+    int lag, best, len = hi;
+    double r[512];
+
+    *shortest = 1 << 30;
+    *longest = 0;
+    for (w = start; w + (size_t)(2 * hi + len) < s->n; w += (size_t)(lo / 4)) {
+        double top = 0;
+
+        for (lag = lo; lag <= hi; lag++) {
+            double xy = 0, xx = 0, yy = 0;
+            int k;
+
+            for (k = 0; k < len; k++) {
+                double x = s->pcm[w + (size_t)k];
+                double y = s->pcm[w + (size_t)(k + lag)];
+
+                xy += x * y;
+                xx += x * x;
+                yy += y * y;
+            }
+            /* the correlation squared, kept positive: no sqrt needed */
+            r[lag] = (xy > 0 && xx > 0 && yy > 0) ? xy * xy / (xx * yy) : 0;
+            if (r[lag] > top)
+                top = r[lag];
+        }
+        if (top < 0.25)
+            continue;                   /* not voiced enough to say */
+        best = hi;
+        for (lag = lo; lag <= hi; lag++)
+            if (r[lag] >= top * 0.94 && (lag == lo || r[lag] >= r[lag - 1]) &&
+                (lag == hi || r[lag] >= r[lag + 1])) {
+                best = lag;
+                break;
+            }
+        if (best < *shortest)
+            *shortest = best;
+        if (best > *longest)
+            *longest = best;
+    }
+}
+
+static void test_speak_frames_periods(void)
+{
+    enum { N = 120 };
+    static uint8_t fr[N * TVTTS_FRAME_TRACKS], unv[N * TVTTS_FRAME_TRACKS];
+    static uint16_t per[N], zero[N], big[N], tiny[N];
+    sink a = {0}, b = {0}, c = {0};
+    tvtts_synth *s, *t;
+    int i, lo, hi, quiet;
+    size_t j;
+
+    steady(fr, N, 1);
+    steady(unv, N, 0);
+    for (i = 0; i < N; i++) {
+        per[i] = 50;
+        zero[i] = 0;
+        big[i] = 1000;
+        tiny[i] = 5;
+    }
+
+    /* Every frame heard: the lead, then each frame given, none lost. */
+    s = tvtts_create(11025);
+    tvtts_speak_frames(s, fr, N, on_event, &a);
+    check(a.n == (size_t)(TVTTS_LEAD_FRAMES + N) * 110,
+          "speak_frames renders the lead and every frame, to the sample");
+    quiet = 1;
+    for (j = 0; j < (size_t)TVTTS_LEAD_FRAMES * 110 && j < a.n; j++)
+        if (a.pcm[j] != 0)
+            quiet = 0;
+    check(quiet, "and the lead is silence");
+    if (a.n != (size_t)(TVTTS_LEAD_FRAMES + N) * 110)
+        printf("     %u samples for %d frames\n", (unsigned)a.n, N);
+    sink_free(&a);
+    memset(&a, 0, sizeof a);
+    tvtts_speak_frames(s, fr, 0, on_event, &a);
+    check(a.n == (size_t)TVTTS_LEAD_FRAMES * 110 && a.ended,
+          "no frames at all is just the lead");
+    sink_free(&a);
+
+    /* a fresh synth speaks frames in the voice it was given, as speaking
+     * does -- the breath, aspiration and gain come from the engine */
+    for (i = 0; i < 2; i++) {
+        int v = i ? 10 : 5;
+
+        t = tvtts_create(11025);
+        tvtts_set_voice(t, v);
+        memset(&a, 0, sizeof a);
+        tvtts_speak_frames(t, fr, N, on_event, &a);
+        tvtts_destroy(t);
+        t = tvtts_create(11025);
+        tvtts_set_voice(t, v);
+        say(t, " ", &b);
+        sink_free(&b);
+        tvtts_speak_frames(t, fr, N, on_event, &b);
+        tvtts_destroy(t);
+        check(same(&a, &b), v == 5 ? "a fresh synth speaks frames in its own voice"
+                                   : "and so does one in Frank");
+        sink_free(&a); sink_free(&b);
+    }
+
+    /* A period given is the period played, every one of them. */
+    tvtts_speak_frames_periods(s, fr, per, N, on_event, &a);
+    periods_of(&a, 220, &lo, &hi);
+    check(lo == 50 && hi == 50, "a period of 50 samples is played as 50");
+    if (lo != 50 || hi != 50)
+        printf("     periods %d to %d\n", lo, hi);
+    each_period(&a, 30, 90, &lo, &hi);
+    check(lo == 50 && hi == 50, "period after period");
+    if (lo != 50 || hi != 50)
+        printf("     each period %d to %d\n", lo, hi);
+    sink_free(&a);
+
+    tvtts_speak_frames(s, fr, N, on_event, &a);
+    tvtts_speak_frames_periods(s, fr, NULL, N, on_event, &b);
+    tvtts_speak_frames_periods(s, fr, zero, N, on_event, &c);
+    check(same(&a, &b) && same(&a, &c),
+          "no periods, or periods of 0, are speak_frames itself");
+    sink_free(&a); sink_free(&b); sink_free(&c);
+
+    /* held to the engine's own range, 22 to 221 samples at 11025 Hz */
+    tvtts_speak_frames_periods(s, fr, big, N, on_event, &a);
+    periods_of(&a, 50, &lo, &hi);
+    check(lo == 221 && hi == 221, "a period too long is held to 221");
+    sink_free(&a);
+    tvtts_speak_frames_periods(s, fr, tiny, N, on_event, &a);
+    periods_of(&a, 500, &lo, &hi);
+    check(lo == 22 && hi == 22, "and one too short to 22");
+    sink_free(&a);
+
+    /* Without the voice's jitter, which a voice with plenty of it shows.  The
+     * voice whose adjustments a frame gets is in its own track 21, the high
+     * nibble, as stage 3 writes it -- the synth's voice gives only the breath,
+     * aspiration and gain -- so these frames are made Grandpa Amos's. */
+    for (i = 0; i < N; i++)
+        fr[(size_t)i * TVTTS_FRAME_TRACKS + 21] = 5 << 4;
+    tvtts_set_voice(s, 5);
+    tvtts_speak_frames(s, fr, N, on_event, &a);
+    tvtts_speak_frames_periods(s, fr, per, N, on_event, &b);
+    each_period(&a, 60, 180, &lo, &hi);
+    check(lo > 0 && hi > lo, "Grandpa Amos's own periods vary");
+    if (!(lo > 0 && hi > lo))
+        printf("     his periods %d to %d\n", lo, hi);
+    each_period(&b, 30, 90, &lo, &hi);
+    check(lo == 50 && hi == 50, "and a period given to him does not");
+    if (lo != 50 || hi != 50)
+        printf("     given, %d to %d\n", lo, hi);
+    sink_free(&a); sink_free(&b);
+    tvtts_set_voice(s, 0);
+
+    /* an unvoiced frame has no period to give */
+    tvtts_speak_frames(s, unv, N, on_event, &a);
+    tvtts_speak_frames_periods(s, unv, per, N, on_event, &b);
+    check(same(&a, &b), "a period on an unvoiced frame changes nothing");
+    sink_free(&a); sink_free(&b);
+    tvtts_destroy(s);
+
+    s = tvtts_create_lang(11025, "es");
+    check(tvtts_speak_frames_periods(s, fr, per, N, on_event, NULL) == -1,
+          "speak_frames_periods is English only");
+    tvtts_destroy(s);
+}
+
 int main(void)
 {
     test_reuse();
@@ -1856,6 +2216,8 @@ int main(void)
     test_lexicon();
     test_bare_hold();
     test_speak_frames();
+    test_frames_out();
+    test_speak_frames_periods();
     printf("%s\n", failures ? "FAILED" : "all passed");
     return failures != 0;
 }

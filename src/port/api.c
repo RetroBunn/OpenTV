@@ -513,6 +513,46 @@ int TVTTS_CALL tvtts_speak_frames(tvtts_synth *s, const uint8_t *frames,
     return rc;
 }
 
+int en_speak_frames_periods(void *vs, const uint8_t *frames,
+                            const uint16_t *periods, uint32_t n_frames,
+                            tvtts_callback cb, void *user);
+
+int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s, const uint8_t *frames,
+                                          const uint16_t *periods,
+                                          uint32_t n_frames,
+                                          tvtts_callback cb, void *user)
+{
+    int gb, was, rc;
+
+    if (!en_row(s, &gb))
+        return -1;
+    was = tv_gb_get();
+    tv_gb_set(gb);
+    rc = en_speak_frames_periods(s->impl, frames, periods, n_frames, cb, user);
+    tv_gb_set(was);
+    return rc;
+}
+
+int en_phonemes_to_frames(void *vs, const char *phonemes,
+                          tvtts_frame_callback cb, void *user);
+
+int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s, const char *phonemes,
+                                        tvtts_frame_callback cb, void *user)
+{
+    int gb, was, rc;
+
+    if (!en_row(s, &gb))
+        return -1;
+    /* British is the American engine with its vowels moved in stage 3, so
+     * its frames are British too: the flag goes round this as it does round
+     * speaking. */
+    was = tv_gb_get();
+    tv_gb_set(gb);
+    rc = en_phonemes_to_frames(s->impl, phonemes, cb, user);
+    tv_gb_set(was);
+    return rc;
+}
+
 int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s, const char *text,
                                       char *buf, uint32_t cap)
 {

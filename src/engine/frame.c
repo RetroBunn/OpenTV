@@ -197,6 +197,10 @@ void TV_THISCALL Synth_Frame(Engine *self)
     for (i = 0; i < 22; i++)
         p[i] = self->trk_buf[i][pos];
 
+    /* OpenTV: the frame as it was read, for tvtts_phonemes_to_frames. */
+    if (tv_tap_frame != NULL)
+        tv_tap_frame(self);
+
     /* ---- per-voice adjustments -------------------------------------- */
     t1c = (p[21] & 0xf0) >> 4;
     adj = tv_v_adjust(t1c);
@@ -275,6 +279,24 @@ void TV_THISCALL Synth_Frame(Engine *self)
         self->filt_coef[30] = (int16_t)((sr2 / (int32_t)self->filt_coef[30]) / 2);
         w = self->filt_coef[30];
         self->filt_coef[31] = (int16_t)((sr2 / (int32_t)self->filt_coef[31]) / 2);
+
+        /*
+         * OpenTV: a period the caller of tvtts_speak_frames_periods gave this
+         * frame, in whole samples, in place of the two that its pitch and the
+         * voice's jitter make.  Each slot holds a period less one, as
+         * Synth_Generate counts it, and w, which the open phase is worked out
+         * from below, follows them.  The jitter has still been drawn, so the
+         * draw that comes after it for the shimmer is the one it always was.
+         */
+        if (tv_tap_period != NULL) {
+            int32_t n = tv_tap_period(self);
+
+            if (n > 1) {
+                self->filt_coef[30] = (int16_t)(n - 1);
+                self->filt_coef[31] = (int16_t)(n - 1);
+                w = self->filt_coef[30];
+            }
+        }
 
         self->filt_coef[0] = (int16_t)p[18];
         v = Synth_MulQ15((int32_t)w, p[19] << 11);

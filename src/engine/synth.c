@@ -183,6 +183,9 @@ uint8_t TV_THISCALL Tracks_Op(Engine *self, int32_t op, int32_t n)
                 self->trk_08 -= 0x800;
             self->trk_0c -= 0x800;
             self->trk_10 -= 0x800;
+            /* OpenTV: so that a count of frames stays true (tap.c). */
+            if (tv_tap_rebase != NULL)
+                tv_tap_rebase(self);
         }
         return 1;
     case 3:

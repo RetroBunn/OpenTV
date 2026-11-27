@@ -56,6 +56,13 @@ void en_set_extensions(uint32_t mask)
 /* The ten the DLL carries, plus whatever src/engine/voices.c adds. */
 #define TV_VOICES (TV_STOCK_VOICES + (int)tv_extra_voice_count)
 
+/* One thing tvtts_phonemes_to_frames has seen: a frame, or a phoneme starting. */
+struct trace_ev {
+    int32_t  type;
+    uint32_t frame, phoneme, stress;
+    uint8_t  tracks[22];
+};
+
 struct en_synth {
     /* First, so Sapi_QueuePush can get back here from Engine.sapi. */
     SapiCentral host;
@@ -89,6 +96,24 @@ struct en_synth {
     /* Marks waiting for the audio to reach them; see queue_mark. */
     struct { uint32_t mark, pos; } *pending;
     int            npending, cpending;
+    /*
+     * OpenTV: counting frames (src/engine/tap.c).  `rebased` is what Tracks_Op
+     * has taken off every position so far in this utterance, which turns a
+     * position back into a count from its start, and `first` is where in that
+     * count the first frame after the lead sits.
+     */
+    int32_t        rebased, first;
+    /* valid only for the duration of one tvtts_phonemes_to_frames call: what
+     * the taps saw, kept until the audio loop hands it on (trace_flush) */
+    tvtts_frame_callback fcb;
+    void          *fuser;
+    struct trace_ev *trace;
+    int            ntrace, ctrace;
+    uint32_t       nframes;
+    int            trace_stop, trace_failed;
+    /* valid only for the duration of one tvtts_speak_frames_periods call */
+    const uint16_t *periods;
+    uint32_t       nperiods;
 };
 
 /* Sapi_QueuePush recovers the synth by casting; make that true. */
@@ -220,6 +245,111 @@ int32_t Sapi_QueuePush(SapiCentral *ctl, const void *data, uint32_t size)
         queue_mark(s, rec[2], mark_position(s));
     tv_delete(rec);
     return 0;
+}
+
+/* ---- watching the synthesiser (src/engine/tap.c) ------------------------- */
+
+/*
+ * The engine calls these for every synth this layer makes; each acts only for
+ * the synth it belongs to, found from Engine.sapi as Sapi_QueuePush finds it,
+ * and only while that synth is tracing (`fcb`) or has periods to give.
+ */
+static struct en_synth *synth_of(Engine *E)
+{
+    return (struct en_synth *)E->sapi;
+}
+
+/* A ring position as a frame counted from the first after the lead. */
+static int32_t frame_number(const struct en_synth *s, int32_t pos)
+{
+    return pos + s->rebased - s->first;
+}
+
+static struct trace_ev *trace_add(struct en_synth *s, int32_t type,
+                                  int32_t frame)
+{
+    struct trace_ev *ev;
+
+    if (s->ntrace == s->ctrace) {
+        int cap = s->ctrace ? s->ctrace * 2 : 256;
+        void *p = realloc(s->trace, (size_t)cap * sizeof *s->trace);
+
+        if (p == NULL) {
+            s->trace_failed = 1;
+            return NULL;
+        }
+        s->trace = (struct trace_ev *)p;
+        s->ctrace = cap;
+    }
+    ev = &s->trace[s->ntrace++];
+    memset(ev, 0, sizeof *ev);
+    ev->type = type;
+    ev->frame = (uint32_t)(frame < 0 ? 0 : frame);
+    return ev;
+}
+
+static void tap_frame(Engine *E)
+{
+    struct en_synth *s = synth_of(E);
+    struct trace_ev *ev;
+    int32_t at;
+    int i;
+
+    if (s == NULL || s->fcb == NULL)
+        return;
+    at = frame_number(s, E->trk_04);
+    if (at < 0)
+        return;                         /* the lead */
+    ev = trace_add(s, TVTTS_FRAME, at);
+    if (ev == NULL)
+        return;
+    for (i = 0; i < 22; i++)
+        ev->tracks[i] = E->trk_buf[i][E->trk_04 & 0xff];
+}
+
+static void tap_phone(Engine *E, uint32_t sym, uint32_t flags)
+{
+    struct en_synth *s = synth_of(E);
+    struct trace_ev *ev;
+
+    if (s == NULL || s->fcb == NULL)
+        return;
+    ev = trace_add(s, TVTTS_PHONEME, frame_number(s, E->trk_0c));
+    if (ev == NULL)
+        return;
+    ev->phoneme = sym & 0xffu;
+    /* as stage 2's own trace prints it: 0x10 and 0x18 are '1', 0x08 is '2' */
+    if (ev->phoneme != ' ') {
+        flags &= 0x18u;
+        ev->stress = flags > 8 ? 1u : flags == 8 ? 2u : 0u;
+    }
+}
+
+static int32_t tap_period(Engine *E)
+{
+    struct en_synth *s = synth_of(E);
+    int32_t at, p, lo, hi;
+
+    if (s == NULL || s->periods == NULL)
+        return 0;
+    at = frame_number(s, E->trk_04);
+    if (at < 0 || (uint32_t)at >= s->nperiods)
+        return 0;
+    p = (int32_t)s->periods[at];
+    if (p == 0)
+        return 0;
+    /* held to the periods the engine's own pitches make, 50 to 510 Hz */
+    lo = (int32_t)E->sample_rate / 510 + 1;
+    hi = (int32_t)E->sample_rate / 50 + 1;
+    return p < lo ? lo : p > hi ? hi : p;
+}
+
+static void tap_rebase(Engine *E)
+{
+    struct en_synth *s = synth_of(E);
+
+    if (s != NULL)
+        s->rebased += 0x800;
 }
 
 /* ---- text ---------------------------------------------------------------- */
@@ -428,6 +558,13 @@ void *en_create(uint32_t sample_rate)
     s->eng->out_buf = s->outbuf;
     s->eng->out_count = 0;
     Engine_CreateTextIn(s->eng);
+    /* OpenTV: the frame count and the trace (src/engine/tap.c).  Setting them
+     * again for every synth is harmless: they are the same four functions,
+     * and each looks after only the synth it is called for. */
+    tv_tap_frame = tap_frame;
+    tv_tap_phone = tap_phone;
+    tv_tap_period = tap_period;
+    tv_tap_rebase = tap_rebase;
     return s;
 }
 
@@ -440,6 +577,7 @@ void en_destroy(void *vs)
     free(s->eng);
     free(s->outbuf);
     free(s->pending);
+    free(s->trace);
     free(s);
 }
 
@@ -668,6 +806,75 @@ int TVTTS_CALL tvtts_add_lexicon(const char *word, const char *phonemes)
 
 /* ---- synthesis ----------------------------------------------------------- */
 
+/*
+ * The start of every utterance, however it comes in: the engine reset if it has
+ * spoken before, the caller's settings put back, and the frame count begun
+ * again (src/engine/tap.c), every position having just gone back to the start.
+ */
+static void begin_utterance(struct en_synth *s)
+{
+    Engine *E = s->eng;
+
+    if (s->started) {
+        Engine_Reset(E);
+        /*
+         * OpenTV: and give the caller's settings back.
+         *
+         * `ESC[<n>p` moves the engine's pitch and reports itself into `host`,
+         * so by the end of an utterance both the engine and this layer's idea
+         * of the pitch are the escape's rather than the caller's.  Engine_Reset
+         * does not touch either, so without this the escape's pitch would carry
+         * into every utterance after it.
+         *
+         * So `host` is put back from `cfg` -- which only the setters write --
+         * and the pitch is pushed into the engine, the two places it lives.
+         * push_settings then finds speed, volume and voice changed and re-sends
+         * those for the same reason.
+         */
+        s->host.voice = s->cfg.voice;
+        s->host.pitch = s->cfg.pitch;
+        s->host.speed = s->cfg.speed;
+        s->host.volume = s->cfg.volume;
+        s->host.ctx = s->cfg.ctx;
+        E->cur_pitch = (uint32_t)(uint16_t)s->cfg.pitch;
+        Engine_SetPitch(E, (int32_t)E->cur_pitch);
+    }
+    s->started = 1;
+    s->rebased = 0;
+    s->first = E->trk_0c;
+}
+
+/*
+ * The caller's pitch, speed, volume and voice, into the engine wherever it holds
+ * something else.  Speaking does this before every step, since an escape part
+ * way through moves them; speaking frames does it once, and needs it as much --
+ * the synthesiser takes a voice's breath, aspiration and gain from the engine's
+ * own idea of the voice, not from the frames.
+ */
+static void push_settings(struct en_synth *s)
+{
+    Engine *E = s->eng;
+
+    if (E->cur_pitch != (uint32_t)(uint16_t)s->host.pitch) {
+        E->cur_pitch = (uint32_t)(uint16_t)s->host.pitch;
+        Engine_SetPitch(E, (int32_t)E->cur_pitch);
+    }
+    if (E->cur_speed != (uint32_t)s->host.speed) {
+        E->cur_speed = (uint32_t)s->host.speed;
+        Engine_SetSpeed(E, (int32_t)E->cur_speed);
+    }
+    if (E->cur_volume != (uint32_t)s->host.volume) {
+        E->cur_volume = (uint32_t)s->host.volume;
+        Engine_SetVolume(E, E->cur_volume);
+    }
+    if (E->cur_bac != (uint32_t)s->host.ctx)
+        E->cur_bac = (uint32_t)s->host.ctx;
+    if ((int32_t)E->cur_voice != s->host.voice) {
+        E->cur_voice = (int16_t)s->host.voice;
+        Engine_SetVoice(E, (uint32_t)(int32_t)E->cur_voice);
+    }
+}
+
 int en_speak_bytes(void *vs, const void *text, uint32_t len,
                    tvtts_callback cb, void *user)
 {
@@ -709,31 +916,7 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
     memset(buf + len, 0, (size_t)s->nuls + 1);
     textlen = len + (uint32_t)s->nuls;
 
-    if (s->started) {
-        Engine_Reset(E);
-        /*
-         * OpenTV: and give the caller's settings back.
-         *
-         * `ESC[<n>p` moves the engine's pitch and reports itself into `host`,
-         * so by the end of an utterance both the engine and this layer's idea
-         * of the pitch are the escape's rather than the caller's.  Engine_Reset
-         * does not touch either, so without this the escape's pitch would carry
-         * into every utterance after it.
-         *
-         * So `host` is put back from `cfg` -- which only the setters write --
-         * and the pitch is pushed into the engine, the two places it lives.
-         * The block further down then finds speed, volume and voice changed
-         * and re-sends those for the same reason.
-         */
-        s->host.voice = s->cfg.voice;
-        s->host.pitch = s->cfg.pitch;
-        s->host.speed = s->cfg.speed;
-        s->host.volume = s->cfg.volume;
-        s->host.ctx = s->cfg.ctx;
-        E->cur_pitch = (uint32_t)(uint16_t)s->cfg.pitch;
-        Engine_SetPitch(E, (int32_t)E->cur_pitch);
-    }
-    s->started = 1;
+    begin_utterance(s);
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     E->out_count = 0;
@@ -778,24 +961,7 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
             pending = 1;
         }
     params:
-        if (E->cur_pitch != (uint32_t)(uint16_t)s->host.pitch) {
-            E->cur_pitch = (uint32_t)(uint16_t)s->host.pitch;
-            Engine_SetPitch(E, (int32_t)E->cur_pitch);
-        }
-        if (E->cur_speed != (uint32_t)s->host.speed) {
-            E->cur_speed = (uint32_t)s->host.speed;
-            Engine_SetSpeed(E, (int32_t)E->cur_speed);
-        }
-        if (E->cur_volume != (uint32_t)s->host.volume) {
-            E->cur_volume = (uint32_t)s->host.volume;
-            Engine_SetVolume(E, E->cur_volume);
-        }
-        if (E->cur_bac != (uint32_t)s->host.ctx)
-            E->cur_bac = (uint32_t)s->host.ctx;
-        if ((int32_t)E->cur_voice != s->host.voice) {
-            E->cur_voice = (int16_t)s->host.voice;
-            Engine_SetVoice(E, (uint32_t)(int32_t)E->cur_voice);
-        }
+        push_settings(s);
 
         r = Engine_Step(E);
         if (r & 2) {
@@ -856,12 +1022,14 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
  * English only, as the phoneme entry points are: the Spanish engine is a
  * separate object with its own tracks.
  */
-int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
-                    tvtts_callback cb, void *user)
+int en_speak_frames_periods(void *vs, const uint8_t *frames,
+                            const uint16_t *periods, uint32_t n_frames,
+                            tvtts_callback cb, void *user)
 {
     struct en_synth *s = (struct en_synth *)vs;
     Engine *E;
     uint32_t f = 0;
+    int32_t end = -1, pad = 0;
     long steps = 0;
     int i;
 
@@ -869,14 +1037,16 @@ int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
         return -1;
     E = s->eng;
 
-    if (s->started)
-        Engine_Reset(E);
-    s->started = 1;
+    begin_utterance(s);
+    push_settings(s);
     E->out_count = 0;
     s->cb = cb;
     s->user = user;
     s->pos = 0;
     s->aborted = 0;
+    /* each frame's period, for tap_period; nothing outside them has one */
+    s->periods = periods;
+    s->nperiods = periods != NULL ? n_frames : 0;
 
     /*
      * No stop marker while frames are still arriving: `Synth_Step` sets
@@ -891,12 +1061,27 @@ int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
     E->synth_hold = 0;
 
     while (!s->aborted) {
-        /* Fill while the 256-frame ring has room. */
-        while (f < n_frames && Tracks_Op(E, 1, 1)) {
+        /*
+         * Fill while the 256-frame ring has room: the caller's frames, then as
+         * many again of the last of them as the reader keeps between itself
+         * and the writer (s3_1fe0).  Those few are never voiced -- the reader
+         * stops before them -- but without them it could never reach the last
+         * frames that are, and an utterance lost its final three.
+         */
+        while ((f < n_frames || pad < E->s3_1fe0) && Tracks_Op(E, 1, 1)) {
             int32_t pos = E->trk_0c;
 
-            for (i = 0; i < 22; i++)
-                E->trk_buf[i][pos & 0xff] = frames[f * 22 + (uint32_t)i];
+            if (f < n_frames) {
+                for (i = 0; i < 22; i++)
+                    E->trk_buf[i][pos & 0xff] = frames[f * 22 + (uint32_t)i];
+                f++;
+            } else {
+                if (end < 0)
+                    end = pos;
+                for (i = 0; i < 22; i++)
+                    E->trk_buf[i][pos & 0xff] = E->trk_buf[i][(pos - 1) & 0xff];
+                pad++;
+            }
             pos++;
             for (i = 0; i < 22; i++) {
                 E->trk_rd[i] = pos - E->s3_1fe0;
@@ -904,13 +1089,14 @@ int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
             }
             E->trk_0c = pos;
             E->trk_10 = pos;
-            f++;
         }
-        if (f >= n_frames) {
-            /* Everything is in; let the reader run out and stop cleanly. */
+        if (end >= 0 && pad >= E->s3_1fe0) {
+            /* Everything is in: stop once the last frame asked for has been
+             * voiced, which Synth_Step reports by setting synth_busy when the
+             * reader reaches `end`. */
             if (E->trk_08 == -1)
-                E->trk_08 = E->trk_0c - 2;
-            if (E->trk_04 >= E->trk_08)
+                E->trk_08 = end;
+            if (E->synth_busy)
                 break;
         }
         Synth_Step(E);
@@ -933,7 +1119,15 @@ int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
         emit(s, TVTTS_END, NULL, 0, 0, s->pos);
     s->cb = NULL;
     s->user = NULL;
+    s->periods = NULL;
+    s->nperiods = 0;
     return s->aborted;
+}
+
+int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
+                    tvtts_callback cb, void *user)
+{
+    return en_speak_frames_periods(vs, frames, NULL, n_frames, cb, user);
 }
 
 /* ---- phonemes ------------------------------------------------------------ */
@@ -1007,6 +1201,76 @@ int en_text_to_phonemes(void *vs, const char *text,
     }
     tv_bytelist_free(&list);
     return (int)need;
+}
+
+/* ---- phonemes in, frames out --------------------------------------------- */
+
+/*
+ * What the taps have seen, handed on in the order they saw it.  It is done
+ * from here, between the engine's steps, rather than from the taps themselves,
+ * so the caller is never called from inside the engine.  Non-zero once the
+ * caller has asked to stop.
+ */
+static int trace_flush(struct en_synth *s)
+{
+    int i;
+
+    for (i = 0; i < s->ntrace && !s->trace_stop; i++) {
+        const struct trace_ev *t = &s->trace[i];
+        tvtts_frame_event ev;
+
+        ev.type = t->type;
+        ev.frame = t->frame;
+        ev.tracks = t->type == TVTTS_FRAME ? t->tracks : NULL;
+        ev.phoneme = t->phoneme;
+        ev.stress = t->stress;
+        if (t->type == TVTTS_FRAME)
+            s->nframes = t->frame + 1;
+        if (s->fcb(&ev, s->fuser) != 0)
+            s->trace_stop = 1;
+    }
+    s->ntrace = 0;
+    return s->trace_stop;
+}
+
+/* The trace's audio is not wanted; its arrival is when to hand the rest on. */
+static int TVTTS_CALL trace_audio(const tvtts_event *ev, void *user)
+{
+    (void)ev;
+    return trace_flush((struct en_synth *)user);
+}
+
+int en_phonemes_to_frames(void *vs, const char *phonemes,
+                          tvtts_frame_callback cb, void *user)
+{
+    struct en_synth *s = (struct en_synth *)vs;
+    int r;
+
+    if (s == NULL || phonemes == NULL || cb == NULL)
+        return -1;
+    s->fcb = cb;
+    s->fuser = user;
+    s->ntrace = 0;
+    s->nframes = 0;
+    s->trace_stop = 0;
+    s->trace_failed = 0;
+    r = en_speak_phonemes(s, phonemes, trace_audio, s);
+    if (r == 0 && trace_flush(s))
+        r = 1;
+    if (r == 0 && s->trace_failed)
+        r = -1;                         /* some of it is missing */
+    if (r == 0) {
+        tvtts_frame_event ev;
+
+        memset(&ev, 0, sizeof ev);
+        ev.type = TVTTS_END;
+        ev.frame = s->nframes;
+        cb(&ev, user);
+    }
+    s->fcb = NULL;
+    s->fuser = NULL;
+    s->ntrace = 0;
+    return r;
 }
 
 int TVTTS_CALL tvtts_speak_utf8(tvtts_synth *s, const char *text,

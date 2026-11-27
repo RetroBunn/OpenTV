@@ -185,6 +185,82 @@ TVTTS_API int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s,
                                                 char *buf, uint32_t cap);
 
 /*
+ * Every utterance begins with the synthesiser at rest: TVTTS_LEAD_FRAMES frames
+ * of its tracks' starting values, which are silence, before the first frame
+ * anybody asked for.  So the audio of the first frame given to
+ * tvtts_speak_frames starts that many frames into what comes back, and a frame
+ * is a hundredth of the sample rate rounded down: 110 samples at 11025 Hz, 80
+ * at 8000.
+ */
+#define TVTTS_LEAD_FRAMES 12
+
+/*
+ * Phonemes in, frames out: the other side of tvtts_speak_frames.  The string
+ * is spoken as tvtts_speak_phonemes speaks it, and instead of its audio the
+ * callback is handed every frame the synthesiser reads for it, TVTTS_FRAME, and
+ * the start of every phoneme it plays, TVTTS_PHONEME.  That is after the rules
+ * have run, so a phoneme they put in is there and one they took out is not; a
+ * pause, a breath or a held tone is a phoneme of its own, a space.
+ *
+ * Frames are numbered from 0, the first after the lead, and a phoneme's `frame`
+ * is the first of its own.  A phoneme arrives before its first frame, and
+ * TVTTS_END comes last, with `frame` the number of frames there were.  The
+ * tracks are the 22 bytes as the synthesiser reads them, before a voice's
+ * adjustments are made to them -- the form tvtts_speak_frames takes -- so on a
+ * synth set the same way, the frames handed back say the same thing again.
+ * That is the use: take a phrase's frames, change their timing or their pitch,
+ * and speak them.
+ *
+ * It costs what speaking costs and leaves the synth as speaking does.  Returns
+ * 0, 1 if the callback stopped it, or negative on bad arguments or if it ran
+ * out of memory.  English only, as the phoneme entry points are.
+ */
+enum {
+    TVTTS_FRAME   = 3,      /* a frame the synthesiser read */
+    TVTTS_PHONEME = 4       /* a phoneme starts */
+};
+
+typedef struct {
+    int32_t        type;     /* TVTTS_FRAME, TVTTS_PHONEME or TVTTS_END */
+    uint32_t       frame;    /* the frame, or the first of the phoneme's */
+    const uint8_t *tracks;   /* TVTTS_FRAME: TVTTS_FRAME_TRACKS bytes */
+    uint32_t       phoneme;  /* TVTTS_PHONEME: its symbol, ' ' for a pause */
+    uint32_t       stress;   /* TVTTS_PHONEME: 1 primary, 2 secondary, else 0 */
+} tvtts_frame_event;
+
+/* Return non-zero to stop.  It must not call back into the same synth. */
+typedef int (TVTTS_CALL *tvtts_frame_callback)(const tvtts_frame_event *ev,
+                                               void *user);
+
+TVTTS_API int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s,
+                                                  const char *phonemes,
+                                                  tvtts_frame_callback cb,
+                                                  void *user);
+
+/*
+ * tvtts_speak_frames, with a pitch finer than track 17 can give.  That byte
+ * holds the pitch halved, and the synthesiser makes it a whole number of
+ * samples to the period, so the pitch a frame asks for and the one it gets can
+ * be some way apart -- about a third of a semitone near 400 Hz.  Here
+ * `periods[i]` is how many samples each period of frame i lasts, in place of
+ * the two its pitch and the voice's jitter would make, and 0 leaves a frame to
+ * them.  The generator only plays whole samples, so this is as fine as pitch
+ * goes; between two whole periods, retune afterwards.
+ *
+ * A period counts on a voiced frame, one whose voicing (track 0) and pitch
+ * (track 17) are both above 0, and is played without the voice's jitter.  It
+ * is held to the periods the engine's own pitches make, 50 to 510 Hz: 22 to 221
+ * samples at 11025 Hz, 16 to 161 at 8000.  `periods` may be NULL, which is
+ * tvtts_speak_frames.  English only.
+ */
+TVTTS_API int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s,
+                                                    const uint8_t *frames,
+                                                    const uint16_t *periods,
+                                                    uint32_t n_frames,
+                                                    tvtts_callback cb,
+                                                    void *user);
+
+/*
  * Index marks.  The engine takes them inline in the text, so a caller with
  * a sequence of (text, bookmark) pieces writes the escape between them.
  * Writes at most 16 bytes including the terminator and returns the length,

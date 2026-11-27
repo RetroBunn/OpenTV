@@ -126,6 +126,72 @@ for "hi" it matches in length and differs by at most 192 of a full-scale
 32,768, a small difference in the final fall.  docs/VOICES.md has the
 measurements and where the escape was found.
 
+## Frames
+
+Underneath the phonemes the synthesiser is driven by frames: 22 bytes of
+parameter tracks, one frame to a hundredth of a second -- 110 samples at
+11025 Hz, 80 at 8000.  docs/VOICES.md has what each track is and what a value
+in it is worth.  Three entry points work at this level, all English only.
+
+```c
+tvtts_speak_frames(s, frames, n, on_event, NULL);           /* frames in */
+tvtts_phonemes_to_frames(s, "HeLO1", on_frame, NULL);       /* frames out */
+tvtts_speak_frames_periods(s, frames, periods, n, on_event, NULL);
+```
+
+**Every utterance starts on `TVTTS_LEAD_FRAMES` frames of silence**, twelve,
+the tracks' starting values, before the first frame anybody asked for.  So
+`tvtts_speak_frames` renders that lead and then every frame it is given:
+exactly `(TVTTS_LEAD_FRAMES + n) * 110` samples at 11025 Hz.  It used to stop
+three frames short, because the reader keeps two frames behind the writer and
+had nothing behind the last ones to let it reach them; the ring is now padded
+past the end and the reader stopped at the caller's last frame.  And on a
+synth that had not yet spoken, it used to give the frames voice 0's breath,
+aspiration and gain whatever voice was set, because only speaking pushed the
+voice into the engine; frames now push it the same way.
+
+**`tvtts_phonemes_to_frames` is the other direction.**  It speaks the phonemes
+as `tvtts_speak_phonemes` does and, in place of the audio, hands the callback
+every frame the synthesiser reads (`TVTTS_FRAME`) and the start of every
+phoneme it plays (`TVTTS_PHONEME`), then `TVTTS_END` with the number of frames.
+Frames are numbered from 0, the first after the lead; a phoneme's `frame` is
+its first, and it arrives before that frame does.  The phonemes are the ones
+stage 3 commits, so after the rules: a phoneme they inserted is there, and a
+pause, a breath or a held tone is a phoneme of its own, a space.  "HeLO1"
+comes out as H, e, L and O from frames 0, 7, 15 and 22, the running sum of
+stage 2's durations, with the stress on the O, and then the pause.
+
+The frames are taken where `Synth_Frame` reads them, before a voice's
+adjustments, so **spoken back on a synth set the same way they say the same
+thing again, byte for byte** -- for "hello", for a sentence with its pauses,
+in a voice with jitter of its own and in Frank, and for an utterance long
+enough that `Tracks_Op` rebases every position by 0x800 part way through.
+The tests check all of those (`test_frames_out`).  That is what it is for:
+take what the engine would say, change its timing or its pitch, and speak it.
+
+Two things a caller changing frames should know.  The voice whose
+adjustments a frame gets is in the frame, the high nibble of track 21, as
+stage 3 writes it; the synth's own voice gives only the breath, the
+aspiration and the gain.  And the voicing amplitude is track 0: a frame with
+none has no pitch, whatever track 17 says.
+
+**`tvtts_speak_frames_periods` gives a frame its pitch exactly.**  Track 17
+holds the pitch halved, and `Synth_Frame` turns it into a whole number of
+samples to the period, so what a frame asks for and what it gets can be some
+way apart: about a third of a semitone near 400 Hz.  `periods[i]` is instead
+how many samples each period of frame i lasts, and 0 leaves the frame to track
+17.  The generator only plays whole samples, so that is as fine as pitch goes
+-- a pitch between two periods is a retune afterwards.  A period counts on a
+voiced frame and is played without the voice's jitter (Grandpa Amos's own
+periods wander; given one, they do not), and it is held to the periods the
+engine's own pitches make, 22 to 221 samples at 11025 Hz.  The jitter is
+still drawn, so the shimmer drawn after it is what it would have been.
+
+None of it changes speech.  The engine reports through four hook pointers
+(`src/engine/tap.c`), NULL in the hook build and acting only for a synth that
+is tracing or has periods to give; every corpus configuration renders the
+same bytes as before, with the extensions off and with them on.
+
 ## Output rate
 
 Two, as an index rather than hertz, because each needs its own resonator

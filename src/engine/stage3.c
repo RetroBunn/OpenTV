@@ -193,6 +193,10 @@ advance:
             self->s3_1fb4 = 2;
     }
 
+    /* OpenTV: where this phoneme begins, for tvtts_phonemes_to_frames. */
+    if (tv_tap_phone != NULL)
+        tv_tap_phone(self, st->ctl->value, st->ctl->flags);
+
     Stage3_Phone(self);
     Stage3_Emit(self);
 
@@ -413,6 +417,9 @@ int32_t TV_THISCALL Stage3_Pause(Engine *self)
         self->s3_1fb0 = 3;
         self->s3_1fae = 0;
         self->s3_hold_start = 1;
+        /* OpenTV: a held sound begins here, which is reported as a pause. */
+        if (tv_tap_phone != NULL)
+            tv_tap_phone(self, ' ', 0);
     }
 
     room = self->trk_04 - self->s3_1fe4 - self->trk_10 + 0x100;

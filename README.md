@@ -38,7 +38,7 @@ That produces three directories.  `build/bin/` is what you would use:
 
 | | |
 |---|---|
-| `tvtts.dll`, `tvtts64.dll` | the flat C library, 39 exports |
+| `tvtts.dll`, `tvtts64.dll` | the flat C library, 41 exports |
 | `libtvtts.a`, `libtvtts64.a` | import libraries, to link against either |
 | `tvsapi.dll`, `tvsapi64.dll` | the SAPI 5 voices, one per word width |
 | `speakwin.exe` | the speak window |
