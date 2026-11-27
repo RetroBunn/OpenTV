@@ -44,13 +44,17 @@ the voices and a 32-bit reader shows none.
 `DllRegisterServer` writes everything itself: the class under
 `HKLM\SOFTWARE\Classes\CLSID`, and one token per voice under
 `HKLM\SOFTWARE\Microsoft\Speech\Voices\Tokens`.  `regsvr32 /u` takes out
-exactly what it wrote.
+every token whose CLSID is this server's, and registering clears them the same
+way before it writes, so a voice an older build had and this one does not
+cannot leave a token behind.  That matters because the voice number in a token
+outlives the voice: when Japanese was shelved its ten tokens would have gone on
+naming numbers that had become British voices.
 
 ## How it is put together
 
 SAPI knows about engines; applications know about *voices*.  One engine
 implementation can stand for any number of voices, so there is **one CLSID and
-twenty tokens**, each token naming the same server and carrying an
+a token per voice**, each token naming the same server and carrying an
 `OpenTVVoice` value that says which voice it is.  SAPI creates the object from
 the token and then calls `ISpObjectWithToken::SetObjectToken`, which is where
 that number is read.
@@ -155,12 +159,14 @@ build\check\sapi_test32.exe build\bin\tvsapi.dll
 it with an `ISpTTSEngineSite` and an `ISpObjectToken` of its own, so it needs
 no registry entries and no administrator.  It checks the exports, the
 reference counting, the output format, audio, bookmarks by name and by number,
-the JAWS pattern, abort, silence, an empty utterance, both languages, and that
-a foreign CLSID and an unknown token are refused -- 47 checks, at both word
+the JAWS pattern, abort, silence, an empty utterance, every language, and that
+a foreign CLSID and an unknown token are refused -- 54 checks, at both word
 widths.
 
-The last fourteen of those check what `DllRegisterServer` actually writes, which
-would otherwise be the one untested part.  Setting `OPENTV_SAPI_TEST_HIVE`
+The last twenty-four of those check what `DllRegisterServer` actually writes,
+which would otherwise be the one untested part -- including that it clears a
+stale token of its own and leaves another vendor's alone.  Setting
+`OPENTV_SAPI_TEST_HIVE`
 sends the registration to `HKEY_CURRENT_USER` under a key of this project's
 own instead of to `HKEY_LOCAL_MACHINE`, so the real registration path runs --
 key names, labels, attributes -- without an administrator and without

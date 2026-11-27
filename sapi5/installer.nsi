@@ -12,7 +12,8 @@
 ;
 ; Registration is the DLL's own: regsvr32 calls DllRegisterServer, which writes
 ; the class and one token per voice.  Uninstalling calls DllUnregisterServer,
-; which takes out exactly what it wrote.
+; which takes out every token naming this server -- including one an older
+; version wrote for a voice this one no longer has.
 
 !include "MUI2.nsh"
 !include "LogicLib.nsh"

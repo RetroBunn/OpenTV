@@ -924,6 +924,89 @@ static void token_key(WCHAR *key, int cap, int voice)
     wide_cat(key, cap, voice_langid(voice));
 }
 
+/* ASCII case folding is all a CLSID string needs. */
+static int wide_ieq(const WCHAR *a, const WCHAR *b)
+{
+    for (; *a && *b; a++, b++) {
+        WCHAR x = *a, y = *b;
+
+        if (x >= L'a' && x <= L'z')
+            x = (WCHAR)(x - L'a' + L'A');
+        if (y >= L'a' && y <= L'z')
+            y = (WCHAR)(y - L'a' + L'A');
+        if (x != y)
+            return 0;
+    }
+    return *a == *b;
+}
+
+/*
+ * Take out every token that names this server, whichever voice it was for.
+ *
+ * Registration writes a token for each voice the library has now, named for
+ * that voice.  A voice the library no longer has would keep the token an older
+ * build wrote for it -- still naming this CLSID, and still carrying a voice
+ * number that now belongs to somebody else.  That is what shelving Japanese
+ * would have done: its ten tokens held 22..31, and 22..31 became the British
+ * voices, so a client choosing "OpenTV Taro (Japanese)" would have heard Nigel.
+ *
+ * So a token is ours by the CLSID inside it, which is the same thing SAPI goes
+ * by when it loads one, rather than by the names of today's voices; both
+ * registering and unregistering start here.  Enumerating a key while deleting
+ * from it is not defined, so each pass deletes at most one token and the scan
+ * starts again -- and only after a delete that worked, so a token that cannot
+ * be removed is passed over rather than retried for ever.
+ */
+static void remove_our_tokens(void)
+{
+    WCHAR root[256], clsid[64], name[256], got[64], full[512];
+    HKEY tokens, tok;
+    DWORD i, n, size, type;
+    int again = 1;
+
+    if (!StringFromGUID2(&CLSID_OpenTVEngine, clsid, 64))
+        return;
+    reg_prefix(root, 256);
+    wide_cat(root, 256, TV_TOKENS_KEY);
+    if (RegOpenKeyExW(reg_hive(), root, 0, KEY_READ, &tokens) != ERROR_SUCCESS)
+        return;                         /* no voices at all, so none of ours */
+    while (again) {
+        again = 0;
+        for (i = 0; ; i++) {
+            int ours = 0;
+
+            n = 256;
+            if (RegEnumKeyExW(tokens, i, name, &n, NULL, NULL, NULL, NULL)
+                != ERROR_SUCCESS)
+                break;
+            if (RegOpenKeyExW(tokens, name, 0, KEY_READ, &tok) != ERROR_SUCCESS)
+                continue;
+            size = sizeof got;
+            type = 0;
+            if (RegQueryValueExW(tok, SPTOKENVALUE_CLSID, NULL, &type,
+                                 (BYTE *)got, &size) == ERROR_SUCCESS
+                && type == REG_SZ) {
+                DWORD chars = size / sizeof(WCHAR);
+
+                got[chars < 63 ? chars : 63] = 0;
+                ours = wide_ieq(got, clsid);
+            }
+            RegCloseKey(tok);
+            if (!ours)
+                continue;
+            full[0] = 0;
+            wide_cat(full, 512, root);
+            wide_cat(full, 512, L"\\");
+            wide_cat(full, 512, name);
+            if (RegDeleteTreeW(reg_hive(), full) == ERROR_SUCCESS) {
+                again = 1;
+                break;
+            }
+        }
+    }
+    RegCloseKey(tokens);
+}
+
 #ifndef GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT
 #define GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT 0x00000002
 #endif
@@ -995,6 +1078,9 @@ static HRESULT register_tokens(void)
     if (!StringFromGUID2(&CLSID_OpenTVEngine, clsid, 64))
         return SELFREG_E_CLASS;
 
+    /* Registering over an older registration replaces it, tokens for voices
+     * this build no longer has included. */
+    remove_our_tokens();
     for (i = 0; i < count; i++) {
         WCHAR key[256], label[192], name[64], lang[96], num[16];
         HKEY h, attrs;
@@ -1041,12 +1127,8 @@ static HRESULT register_tokens(void)
 static void unregister_all(void)
 {
     WCHAR clsid[64], key[256];
-    int count = tvtts_voice_count(), i;
 
-    for (i = 0; i < count; i++) {
-        token_key(key, 256, i);
-        RegDeleteTreeW(reg_hive(), key);
-    }
+    remove_our_tokens();
     if (StringFromGUID2(&CLSID_OpenTVEngine, clsid, 64)) {
         reg_prefix(key, 256);
         wide_cat(key, 256, L"SOFTWARE\\Classes\\CLSID\\");

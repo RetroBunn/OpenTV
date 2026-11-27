@@ -268,6 +268,25 @@ static int reg_is(const WCHAR *subkey, const WCHAR *value, const WCHAR *want)
     return got && wcscmp(got, want) == 0;
 }
 
+/* Write a value at HKCU\<test root>\<subkey>, as something else would have. */
+static int reg_put(const WCHAR *subkey, const WCHAR *value, const WCHAR *data)
+{
+    WCHAR path[512];
+    HKEY k;
+    LONG rc;
+
+    path[0] = 0;
+    wcsncat(path, TEST_ROOT, 500);
+    wcsncat(path, subkey, 500);
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, path, 0, NULL, 0, KEY_WRITE, NULL,
+                        &k, NULL) != ERROR_SUCCESS)
+        return 0;
+    rc = RegSetValueExW(k, value, 0, REG_SZ, (const BYTE *)data,
+                        (DWORD)((wcslen(data) + 1) * sizeof(WCHAR)));
+    RegCloseKey(k);
+    return rc == ERROR_SUCCESS;
+}
+
 /*
  * The first voice registered under this LCID, or -1.  Resolving a voice this
  * way rather than by number is the point: it ties the registered language to
@@ -541,8 +560,38 @@ int main(int argc, char **argv)
             GetProcAddress(mod, "DllUnregisterServer");
 
         SetEnvironmentVariableW(L"OPENTV_SAPI_TEST_HIVE", L"1");
+
+        /*
+         * What an older build leaves behind.  Registration writes a token per
+         * voice the library has now, so a voice an older build had and this
+         * one does not keeps its token -- still naming this server, and still
+         * carrying a voice number that may now be another voice's.  When
+         * Japanese was shelved, ten such tokens named what had become the
+         * British voices.  So registering has to take out every token whose
+         * CLSID is ours, by the CLSID, and leave another vendor's alone.  The
+         * planted voice is one no build has had, so this holds whatever
+         * languages a build carries.
+         */
+        {
+            WCHAR clsid[64];
+
+            ok(StringFromGUID2(&CLSID_OpenTVEngine, clsid, 64) > 0
+               && reg_put(TOKENS L"OpenTV Retired 411", NULL,
+                          L"OpenTV Retired (Japanese)")
+               && reg_put(TOKENS L"OpenTV Retired 411", L"CLSID", clsid)
+               && reg_put(TOKENS L"OpenTV Retired 411", L"OpenTVVoice", L"22")
+               && reg_put(TOKENS L"Elsewhere Voice", L"CLSID",
+                          L"{00000000-0000-0000-0000-000000000001}"),
+               "a stale token of ours and another vendor's are planted");
+        }
         ok(reg && unreg && SUCCEEDED(reg()),
            "DllRegisterServer succeeds into the test hive");
+        ok(reg_str(TOKENS L"OpenTV Retired 411", NULL) == NULL,
+           "  and takes out the token an older build left for a voice it "
+           "no longer has");
+        ok(reg_is(TOKENS L"Elsewhere Voice", L"CLSID",
+                  L"{00000000-0000-0000-0000-000000000001}"),
+           "  but leaves another server's token alone");
 
         ok(reg_is(TOKENS L"OpenTV Peter 409", NULL,
                   L"OpenTV Peter (American English)"),
