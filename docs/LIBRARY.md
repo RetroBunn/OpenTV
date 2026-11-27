@@ -159,7 +159,10 @@ its first, and it arrives before that frame does.  The phonemes are the ones
 stage 3 commits, so after the rules: a phoneme they inserted is there, and a
 pause, a breath or a held tone is a phoneme of its own, a space.  "HeLO1"
 comes out as H, e, L and O from frames 0, 7, 15 and 22, the running sum of
-stage 2's durations, with the stress on the O, and then the pause.
+stage 2's durations, with the stress on the O, and then the pause.  The
+closing pause can come as several holds, the last of them starting past the
+final frame, because the synthesiser stops part way into the closing silence
+rather than at its end.
 
 The frames are taken where `Synth_Frame` reads them, before a voice's
 adjustments, so **spoken back on a synth set the same way they say the same

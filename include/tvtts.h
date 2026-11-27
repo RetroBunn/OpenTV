@@ -205,6 +205,8 @@ TVTTS_API int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s,
  * Frames are numbered from 0, the first after the lead, and a phoneme's `frame`
  * is the first of its own.  A phoneme arrives before its first frame, and
  * TVTTS_END comes last, with `frame` the number of frames there were.  The
+ * closing pause can come as several, and the last of them can start past the
+ * last frame: the synthesiser stops part way into the closing silence.  The
  * tracks are the 22 bytes as the synthesiser reads them, before a voice's
  * adjustments are made to them -- the form tvtts_speak_frames takes -- so on a
  * synth set the same way, the frames handed back say the same thing again.
