@@ -376,15 +376,11 @@ The rule is the conventional one, over ASCII letters and digits:
 That second row is what keeps an initialism whole: without it `HTMLParser`
 comes out `H T M L Parser`.
 
-**It runs after the `[:phone ...]` rewrite and never before**, which took a
-failed attempt to see.  Before, it splits the command's own name -- `[:phone Tru
-Voice on]` matches nothing -- and then splits the phoneme text that command
-introduces, where a capital names a different phoneme: `HeLO` became `He LO`.
-Afterwards there is one thing to avoid rather than two, and it is keyed off a
-single byte: nothing inside `ESC [ ... <letter>` is touched, and `ESC[1I` and
-`ESC[0I` are watched going past, because between them the text is phonemes
-rather than words.  `tvtts_speak_phonemes` and `tvtts_sing` do not pass this way
-at all.
+**Phoneme text is left alone**, because a capital names a different phoneme
+there and splitting `HeLO` would make `He LO`.  It is keyed off a single byte:
+nothing inside `ESC [ ... <letter>` is touched, and `ESC[1I` and `ESC[0I` are
+watched going past, because between them the text is phonemes rather than
+words.  `tvtts_speak_phonemes` does not pass this way at all.
 
 Accented capitals are not split; the rule is ASCII only.
 

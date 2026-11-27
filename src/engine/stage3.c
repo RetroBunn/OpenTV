@@ -322,82 +322,10 @@ int32_t TV_THISCALL Stage3_Hold(Engine *self, int32_t ch, int32_t n,
     if (restart != 0) {
         self->s3_hold_pitch = 0;
         if ((uint8_t)ch == 'g') {
-            /*
-             * The comment this replaced said "hold whatever the parameters were
-             * left at", which is what it looks like and is not what it does:
-             * s3_param_raw is written only from cfg_bytes, so what `g` holds is
-             * the engine's *configured defaults* -- a neutral vowel at the
-             * default pitch.  Sustaining a sung note that way drops it to about
-             * 99 Hz and changes the vowel, which is exactly what it sounds
-             * like.
-             *
-             * OpenTV holds the note instead, which is what a held note means.
-             * Gated, so the original behaviour is what the corpus still sees.
-             *
-             * Which frame to freeze is the whole question.  The last one
-             * written is the obvious answer and it is wrong: a phoneme is
-             * already releasing where it ends -- sung alone, `A` for 600 ms
-             * fades over its last 500, down 6.5 dB before it is a third of
-             * the way out -- so freezing its final frame holds the fade, and
-             * a 1500 ms note steps down 6.6 dB two fifths of the way through
-             * and sits there.  That step is heard as the next note arriving
-             * early, which is exactly what it sounds like.
-             *
-             * So walk back out of the release first.  What the release moves
-             * is not the amplitude -- track 0 holds its 60 right through --
-             * but the three bandwidths, and it moves them abruptly: through
-             * the note they drift about one a frame, and in the two frames
-             * where the phoneme ends they go 94, 89, 83 and 163, 167, 171.
-             * Stepping back while a frame differs sharply from the one before
-             * it leaves that edge behind and lands on the note's own last
-             * steady frame.  Eight frames is the most it will give up, which
-             * is 80 ms, so a phoneme that really is moving that fast keeps
-             * nearly all of itself.
-             */
-            {
-                int32_t back = 0;
-
-                if (tv_ext_sing) {
-                    int32_t j = (self->trk_wr[0] - 1) & 0xff;
-
-                    while (back < 8) {
-                        int32_t prev = (j - 1) & 0xff;
-                        int32_t moved = 0;
-
-                        for (i = 0; i < 22; i++) {
-                            int32_t d = (int32_t)self->trk_buf[i][j] -
-                                        (int32_t)self->trk_buf[i][prev];
-                            moved += d < 0 ? -d : d;
-                        }
-                        if (moved <= 3)
-                            break;
-                        j = prev;
-                        back++;
-                    }
-                }
-                /*
-                 * Freezing the note needs there to be a note.  `g` with nothing
-                 * sounding in front of it is the bare formant-frame synthesiser
-                 * docs/VOICES.md documents -- set the tracks by hand, then hold
-                 * them -- and there the ring has nothing in it yet, so the frame
-                 * this would freeze is empty and holding it is silence.  Track 0
-                 * is the amplitude the engine's own silence frame zeroes
-                 * (`g_hold_silence[0]`), so when the frame about to be frozen
-                 * carries none, hold what the original holds instead.  A sung
-                 * note always has its phoneme in front and never takes this
-                 * branch, which is why the fault survived: the corpus runs with
-                 * the extensions off and sees only the second arm.
-                 */
-                if (tv_ext_sing &&
-                    self->trk_buf[0][(self->trk_wr[0] - 1 - back) & 0xff] != 0) {
-                    for (i = 0; i < 22; i++)
-                        self->s3_hold[i] =
-                            self->trk_buf[i][(self->trk_wr[i] - 1 - back) & 0xff];
-                } else {
-                    for (i = 0; i < 22; i++)
-                        self->s3_hold[i] = self->s3_param_raw[i];
-                }
-            }
+            /* hold the parameters as cfg_bytes configured them: s3_param_raw
+             * is written only from there, not from the phoneme before */
+            for (i = 0; i < 22; i++)
+                self->s3_hold[i] = self->s3_param_raw[i];
         } else if ((uint8_t)ch == 's') {
             for (i = 0; i < 22; i++)
                 self->s3_hold[i] = g_hold_silence[i];
@@ -706,42 +634,6 @@ void TV_THISCALL Stage3_Write(Engine *self, int32_t param)
     if (start < 0)
         start = 0;
 
-    /*
-     * OpenTV: a sung note is held, not approached.  The rules lay track 17
-     * down as a travel -- lead, then start, then target -- and across a
-     * phoneme that reads as a glide: six flat notes of 200 ms measured 101,
-     * 105, 108, 111, 115 Hz climbing towards 131 and never arriving.  A long
-     * note gets close enough that its median looks right, which is how this
-     * hid behind phrase-length measurements; a short one never lands, and that
-     * is the melody smearing.
-     */
-    /*
-     * OpenTV: a sung phoneme laid down as part of a longer note.
-     *
-     * Track 17 is held flat across a sung phoneme, because a note is held at
-     * its pitch rather than approached.
-     *
-     * Track 0 was held flat too, for a while, because the amplitude took 500 ms
-     * to come up on a long note.  That is no longer true -- the hold and the
-     * glide work differently now -- and holding it flat had become purely
-     * harmful: it is the attack, so removing it left a note starting at full
-     * level out of nothing.  Measured out of a rest, the level reached half its
-     * peak in **6 ms** flat against 25 ms natural, which is heard as a click.
-     * With the natural curve back, a 1800 ms note measures the same 6.5 dB of
-     * range it did flattened, so nothing was gained by it at all.
-     *
-     * The articulation across a join is *not* dealt with here, and it was
-     * tried: a note sung as the same phoneme repeated has the engine widen B2
-     * from 60 to 125 and B3 from 100 to 200 across every join, which takes the
-     * resonance gain with it, and setting lead, start and target to the same
-     * value for all 22 parameters changes none of it.  The bandwidth travel at
-     * a boundary is drawn by the rule passes rather than from these three, so
-     * it is held off in frame.c instead -- see tv_sing_bw.
-     */
-    if (tv_ext_sing && tv_sing_dur[3] != 0 && param == 17)
-        lead = start = target;
-
-
     /* the formants and the amplitudes are held wider than a byte */
     switch (param) {
     case 9:
@@ -853,15 +745,6 @@ void TV_THISCALL Stage3_Phone(Engine *self)
     uint8_t c, d;
 
     c = st->ctl->value;
-    /*
-     * OpenTV: is this the same phoneme over again?  A note longer than stage 3
-     * will give one phoneme is sung as that phoneme repeated, and the engine
-     * treats every pair of phonemes as a boundary to articulate across: at an
-     * A-to-A seam it widens B2 from 60 to 125 and B3 from 100 to 200, which
-     * takes the resonance gain with it and drops the level **13 dB** for about
-     * 150 ms.  A repeat is not a boundary, so it is marked here and laid down
-     * flat in Stage3_Write.
-     */
     Stage3_Targets(self);
     Stage3_Defaults(self);
 

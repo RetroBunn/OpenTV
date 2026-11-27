@@ -58,17 +58,6 @@ uint8_t TV_THISCALL Engine_RunControl(Engine *self)
     case 'I':
         st->p_1c = arg;
         break;
-    case 'd':
-        /* OpenTV: the sung duration, taken where the phoneme it belongs to is
-         * about to be measured.  Stage 2 is the only stage that spends it. */
-        if (stage >= 0 && stage < 5)
-            tv_sing_dur[stage] = arg;
-        break;
-    case 'q':
-        /* OpenTV: the exact pitch wanted, rebuilt from its two bytes. */
-        if (stage >= 0 && stage < 5)
-            tv_sing_f0q[stage] = ((int32_t)b15 << 8) | arg;
-        break;
     case 'N':
         st->p_34 = ((int32_t)b15 << 8) | arg;
         break;

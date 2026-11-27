@@ -55,39 +55,6 @@ reason.
 If you hold these rights and would rather the data were not distributed
 here, please open an issue on the repository and it will be removed.
 
-Read from DECtalk
------------------
-
-How a sung note moves in `src/engine/frame.c` follows DECtalk's model rather
-than one invented here, because the score syntax this engine's demo songs are
-written in is DECtalk's and so, in all likelihood, was the behaviour the
-product expected. What was taken is the shape of it:
-
-  - a note is approached linearly over 100 ms rather than jumped to
-  - it wavers at 6.25 Hz by plus and minus 2.05 Hz, as a free-running cosine
-  - a pitch written as a frequency rather than a note travels over the whole
-    phoneme instead, and does not waver
-  - the speech flutter is switched off while singing
-
-No DECtalk code is in this repository and none was copied; the two
-implementations do not resemble each other. Its note table was worked through
-as a check on ours rather than adopted -- it agrees with equal temperament to
-1.5 cents -- and ours is computed, not tabulated. See docs/SINGING.md.
-
-The checkout read was:
-
-    https://github.com/dectalk/dectalk
-
-whose own README states that the files were shared by their original
-developer, the late Edward Bruckert, on the DECtalk mailing list in 2015 and
-have been publicly preserved since. Individual files in it carry headers
-asserting that they embody confidential technology of FONIX Corporation. The
-two accounts disagree; the checkout is kept out of this repository by
-`.gitignore` either way, and nothing here is derived from its text.
-
-If you hold rights in DECtalk and would rather this behaviour were not
-modelled here, please open an issue on the repository and it will be removed.
-
 Borrowed from TGSpeechBox
 -------------------------
 

@@ -207,18 +207,7 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
                 self->o_2092[8] = a[23];
                 self->o_2092[9] = b[0];
                 self->o_20a8 = a[27];
-                /*
-                 * OpenTV: a sung note counts its own period, which frame.c
-                 * works out in half samples and always as an even number of
-                 * them -- one whole-sample period, the same in both slots, so
-                 * nothing alternates.  o_2076 counts down *through* zero, so
-                 * the period it yields is one more than it holds.
-                 */
-                if (tv_ext_sing && tv_sing_per > 0) {
-                    self->o_2076 = (int16_t)((tv_sing_per >> 1) - 1);
-                } else {
-                    self->o_2076 = n_left;
-                }
+                self->o_2076 = n_left;
                 w = n_left;
                 n_left = te;
                 te = w;

@@ -65,10 +65,10 @@ dkms.conf
 # definitions out of.  Another company's product, and not ours to
 # redistribute -- what OpenTV takes from it is described in NOTICE.
 /TruVoice from text assist/
-# The DECtalk source release, kept locally to read its singing model out of.
-# Someone else's code under someone else's licence: it is read, never copied,
-# and never redistributed from here.  What was read is described in NOTICE and
-# in docs/SINGING.md.
+# The DECtalk source release, which was read locally for the singing OpenTV has
+# since removed.  Someone else's code under someone else's licence: never
+# copied, and never redistributed from here, so a checkout left on disk stays
+# out.
 /dectalk/
 # Japanese is shelved (see README), but wherever it was worked on may still
 # hold its Open JTalk checkout and, in lang/jpn/research/, the phonetics papers

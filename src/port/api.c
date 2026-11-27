@@ -114,56 +114,6 @@ void TVTTS_CALL tvtts_set_extensions(uint32_t mask)
         g_langs[i].set_extensions(g_ext);
 }
 
-void TVTTS_CALL tvtts_set_portamento(int ms)
-{
-    extern int32_t tv_sing_glide_ms;
-
-    if (ms < 0)
-        ms = 0;
-    else if (ms > 1000)
-        ms = 1000;
-    tv_sing_glide_ms = ms;
-}
-
-int TVTTS_CALL tvtts_get_portamento(void)
-{
-    extern int32_t tv_sing_glide_ms;
-
-    return (int)tv_sing_glide_ms;
-}
-
-/*
- * The waver a sung note carries.  English is the only language that sings, so
- * this reaches into its engine rather than going through the language table.
- */
-void TVTTS_CALL tvtts_set_vibrato(int rate_chz, int depth_chz)
-{
-    extern int32_t tv_sing_vib_rate;
-    extern int32_t tv_sing_vib_depth;
-
-    if (rate_chz < 1)
-        rate_chz = 1;
-    else if (rate_chz > 5000)
-        rate_chz = 5000;
-    if (depth_chz < 0)
-        depth_chz = 0;
-    else if (depth_chz > 5000)
-        depth_chz = 5000;
-    tv_sing_vib_rate = rate_chz;
-    tv_sing_vib_depth = depth_chz;
-}
-
-void TVTTS_CALL tvtts_get_vibrato(int *rate_chz, int *depth_chz)
-{
-    extern int32_t tv_sing_vib_rate;
-    extern int32_t tv_sing_vib_depth;
-
-    if (rate_chz != NULL)
-        *rate_chz = (int)tv_sing_vib_rate;
-    if (depth_chz != NULL)
-        *depth_chz = (int)tv_sing_vib_depth;
-}
-
 uint32_t TVTTS_CALL tvtts_get_extensions(void)
 {
     return g_ext;
@@ -489,7 +439,7 @@ int TVTTS_CALL tvtts_speak_bytes(tvtts_synth *s, const void *text, uint32_t len,
  * one would be a separate piece of work rather than a dispatch.
  */
 /*
- * The phoneme, frame and singing entry points read this engine's own alphabet,
+ * The phoneme and frame entry points read this engine's own alphabet,
  * so they belong to the two rows that ARE this engine: American English and
  * General British.  Returns 0 for anything else, and otherwise says whether
  * stage 3 should be aiming at GB vowels for the call -- which is the only
@@ -543,36 +493,6 @@ int TVTTS_CALL tvtts_speak_frames(tvtts_synth *s, const uint8_t *frames,
     tv_gb_set(gb);
     rc = en_speak_frames(s->impl, frames, n_frames, cb, user);
     tv_gb_set(was);
-    return rc;
-}
-
-/*
- * Sing a score.  English only, for the same reason the phoneme entry points
- * are: the alphabet is this engine's and the 1995 engines do not share it.
- *
- * The compiler is pure and lives in sing.c, so what it produces can be checked
- * without listening to anything; all this does is give it somewhere to write
- * and hand the result to the ordinary byte path.
- */
-int TVTTS_CALL tvtts_sing(tvtts_synth *s, const char *score,
-                          tvtts_callback cb, void *user)
-{
-    char *buf;
-    int n, rc;
-
-    int gb;
-
-    if (score == NULL || !en_row(s, &gb))
-        return -1;
-    n = tvtts_sing_compile(score, NULL, 0);
-    if (n <= 0)
-        return -1;
-    buf = (char *)malloc((size_t)n);
-    if (buf == NULL)
-        return -1;
-    tvtts_sing_compile(score, buf, (size_t)n);
-    rc = s->lang->speak_bytes(s->impl, buf, (uint32_t)(n - 1), cb, user);
-    free(buf);
     return rc;
 }
 

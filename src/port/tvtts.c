@@ -37,8 +37,6 @@ void en_set_extensions(uint32_t mask)
 {
     tv_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
-    tv_ext_sing = (mask & TVTTS_EXT_SING) != 0;
-    tv_ext_pitch = (mask & TVTTS_EXT_PITCH) != 0;
 }
 
 /* The engine object has no allocator of its own -- in the original it lives
@@ -68,9 +66,10 @@ struct en_synth {
      * `host` is the block the engine reports into -- Engine.sapi points at it
      * -- and an `ESC[<n>p` in the text writes its new pitch straight back
      * there (see control.c, `case 'p'`).  That is right for a host being told
-     * what is playing and wrong for a record of what was configured: a score
-     * sets the pitch for every note, so the setting the caller made is gone by
-     * the end of the song.  These four are only ever written from the setters.
+     * what is playing and wrong for a record of what was configured: one pitch
+     * escape in a text would otherwise outlive the text, and the setting the
+     * caller made would be gone.  These four are only ever written from the
+     * setters.
      */
     struct {
         int      voice;
@@ -682,19 +681,8 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
         return -1;
     if (len != 0)
         memcpy(buf, text, len);
-    /*
-     * `[:phone TruVoice on|off]` is a command in the text rather than an
-     * escape, so it is turned into one here, before the engine sees any of
-     * it.  Gated, and the rewrite only shortens, so the buffer above still
-     * holds it.
-     */
-    if (tv_ext_sing && len != 0)
-        len = (uint32_t)tv_phone_commands(buf, len);
-    /*
-     * And `CamelCase` read as the words it is made of, which the engine has no
-     * notion of.  After the command rewrite, never before: before, it splits
-     * the command's own name and then the phoneme text the command introduces.
-     */
+    /* `CamelCase` read as the words it is made of, which the engine has no
+     * notion of; see src/port/camel.c. */
     if ((tvtts_get_extensions() & TVTTS_EXT_CAMEL) && len != 0) {
         uint32_t add = (uint32_t)tv_camel_split(buf, len, NULL);
 
@@ -719,10 +707,9 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
          *
          * `ESC[<n>p` moves the engine's pitch and reports itself into `host`,
          * so by the end of an utterance both the engine and this layer's idea
-         * of the pitch are the song's rather than the caller's.  Engine_Reset
-         * does not touch either.  Measured: "hello there" after one 300 ms C4
-         * came out at 355 Hz against 105 on a synth that had not sung, and
-         * stayed there for every utterance after it.
+         * of the pitch are the escape's rather than the caller's.  Engine_Reset
+         * does not touch either, so without this the escape's pitch would carry
+         * into every utterance after it.
          *
          * So `host` is put back from `cfg` -- which only the setters write --
          * and the pitch is pushed into the engine, the two places it lives.
@@ -737,35 +724,6 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
         E->cur_pitch = (uint32_t)(uint16_t)s->cfg.pitch;
         Engine_SetPitch(E, (int32_t)E->cur_pitch);
     }
-    /*
-     * OpenTV: start every utterance with the singing state clear.
-     *
-     * tv_sing_dur and tv_sing_f0q are globals -- they have to be, since they
-     * carry a value from one stage of the pipeline to the next -- so
-     * Engine_Reset cannot reach them.  A score ends with `ESC[0;0q` to hand the
-     * pitch back, and that is not enough on its own: the pitch is applied at
-     * stage 4, which only advances as the synthesiser consumes frames, so an
-     * escape sitting after the last phoneme of a score has nothing left to
-     * carry it and never runs.  The forced period then survives into whatever
-     * the synth says next.
-     *
-     * The utterance boundary is this layer's to know, so this is where they are
-     * cleared.
-     */
-    {
-        int k;
-
-        for (k = 0; k < 5; k++) {
-            tv_sing_dur[k] = 0;
-            tv_sing_f0q[k] = 0;
-        }
-        tv_sing_per = 0;
-        tv_sing_f0_fx = 0;
-        tv_sing_f0_tgt = 0;
-        tv_sing_f0_step = 0;
-        tv_sing_vib_ph = 0;
-    }
-
     s->started = 1;
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;

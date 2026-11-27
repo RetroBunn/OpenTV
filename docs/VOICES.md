@@ -173,17 +173,15 @@ ESC[<index>l                reset that track to g_default_params[index]
 ```
 
 `Preformat_Run` clamps and records it in `Engine.cfg_bytes`;
-`Engine_RunControl` (`src/engine/control.c:151`) writes it into
+`Engine_RunControl` (`src/engine/control.c:150`) writes it into
 `Engine.s3_param_raw`.
 
-`TVTTS_EXT_SING` changes what `ESC[<n>g` freezes -- a sung note rather than the
-configured defaults, see [SINGING.md](SINGING.md) -- but only when there is a
-note to freeze.  With nothing sounding in front of it, which is this mode, the
-hold falls back to `s3_param_raw` and the three lines below render the same
-audio with the extensions on or off.
+`ESC[<n>g` holds `s3_param_raw` -- the tracks as these commands set them, not
+the phoneme before -- so the three lines below render the same audio with the
+extensions on or off.
 
 **It does not affect running speech.**  `s3_param_raw` is read only by the
-held-frame path in `Stage3_Hold` (`src/engine/stage3.c:327`), because
+held-frame path in `Stage3_Hold` (`src/engine/stage3.c:328`), because
 ordinary speech rewrites all 22 targets from the phoneme tables at every
 phoneme.  Sending `ESC[9;180l` before a sentence gives byte-identical
 audio.  Paired with the hold command it works, and the three lines below

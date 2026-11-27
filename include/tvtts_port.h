@@ -26,18 +26,9 @@
 #include "tvtts.h"
 
 /*
- * OpenTV: `[:phone TruVoice on|off]` rewritten in place into the engine's
- * phoneme-mode escape, `ESC[1I` / `ESC[0I`.  Returns the new length; the
- * text only ever shrinks, so the caller's buffer is always big enough.
- * English spells the command, so English calls this.  See src/port/sing.c.
- */
-size_t tv_phone_commands(char *text, size_t len);
-
-/*
  * OpenTV: `CamelCase` split into `Camel Case`, gated on TVTTS_EXT_CAMEL.
  * Returns the spaces wanted; with buf non-NULL it writes the result, which
- * needs len plus that many bytes.  Run it *after* tv_phone_commands.  See
- * src/port/sing.c.
+ * needs len plus that many bytes.  See src/port/camel.c.
  */
 size_t tv_camel_split(const char *t, size_t len, char *buf);
 

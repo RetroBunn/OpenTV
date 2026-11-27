@@ -786,44 +786,5 @@ extern int tv_ext_rate;
 #define TV_BW_MAX_Q8    333          /* 1.3 in Q8 */
 
 extern int tv_ext_clarity;
-/* OpenTV: singing.  tv_sing_dur is the duration ESC[<n>d asked for, in
- * hundredths of a second, or 0 for "as the rules say".  See stage2.c. */
-extern int tv_ext_sing;
-extern int tv_ext_pitch;
-/* The highest pitch a node may carry.  Stage 2 has always stopped at 500;
- * the byte it goes into holds half the pitch, so 510 is what fits. */
-#define TV_PITCH_MAX (tv_ext_pitch ? 0x1fe : 0x1f4)
-extern int32_t tv_sing_dur[5];
-/* OpenTV: a sung note's exact pitch, in quarter-hertz, and the period it works
- * out to -- in *half* samples, since the two period slots alternate.  See
- * stage2.c. */
-extern int32_t tv_sing_f0q[5];
-extern int32_t tv_sing_per;
-
-/*
- * OpenTV: how a sung note moves, which is DECtalk's model rather than a
- * freshly invented one.  See docs/SINGING.md.
- *
- * The pitch escape carries quarter-hertz in the low bits; TV_SING_Q_HZ says
- * the score wrote a frequency rather than a note, which changes both how long
- * the glide takes and whether it wavers.
- */
-#define TV_SING_Q_MASK   0x3fff
-#define TV_SING_Q_HZ     0x4000
-/*
- * How long a note takes to arrive, in milliseconds; a frame is 10 ms at every
- * sample rate, so this is also the frame count times ten.  DECtalk uses 16 of
- * its frames, which is 100 ms; 70 is a little quicker than that and still well
- * clear of the point where an interval stops sounding sung and starts sounding
- * switched.  tvtts_set_portamento changes it.
- */
-#define TV_SING_GLIDE_MS_DEFAULT 70
-extern int32_t tv_sing_glide_ms;
-extern int32_t tv_sing_f0_fx;       /* where the pitch is now, quarter-Hz<<8 */
-extern int32_t tv_sing_f0_tgt;      /* where it is going, quarter-Hz */
-extern int32_t tv_sing_f0_step;     /* and how fast, quarter-Hz<<8 a frame */
-extern int32_t tv_sing_vib_ph;      /* the waver's phase, Q16 of a cycle */
-extern int32_t tv_sing_vib_rate;    /* its rate, hundredths of a hertz */
-extern int32_t tv_sing_vib_depth;   /* and its depth, likewise; 0 is off */
 
 #endif

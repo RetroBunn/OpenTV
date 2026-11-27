@@ -540,6 +540,15 @@ static int yin_excursion(const sink *s)
     return r > 1000 ? r - 1000 : 0;
 }
 
+/* The median pitch, in whole hertz, from the periods yin_taus finds. */
+static int median_hz(const sink *s)
+{
+    static int tau[4096];
+    int n = yin_taus(s, tau, 4096);
+
+    return n < 8 ? 0 : 11025 / tau[n / 2];
+}
+
 static void say_rate(const char *lang, int voice, int wpm, unsigned ext,
                      const char *text, sink *out)
 {
@@ -574,57 +583,6 @@ static void say_at(const char *lang, int voice, int pitch, unsigned ext,
  * src/engine/voices.c for where those two numbers come from and NOTICE for
  * what was and was not taken from that product.
  */
-/* How many times a character appears, for checking a compiled score. */
-static int count_char(const char *s, char c)
-{
-    int n = 0;
-    while (*s != '\0')
-        if (*s++ == c)
-            n++;
-    return n;
-}
-
-/* The value of the pitch escape in a compiled score -- the one ending in 'p',
- * which is not the first escape in the string. */
-static int pitch_esc(const char *s)
-{
-    const char *e;
-
-    for (e = strchr(s, '['); e != NULL; e = strchr(e + 1, '[')) {
-        const char *q = e + 1;
-
-        while (*q >= '0' && *q <= '9')
-            q++;
-        if (*q == 'p' && q > e + 1)
-            return atoi(e + 1);
-    }
-    return 0;
-}
-
-/* Sing a score into a sink, at the default voice. */
-static void sing_at(const char *score, sink *out)
-{
-    tvtts_synth *s;
-
-    memset(out, 0, sizeof *out);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
-    s = tvtts_create_lang(11025, "en");
-    tvtts_sing(s, score, on_event, out);
-    tvtts_destroy(s);
-}
-
-/*
- * The pitch a sung note came out at, in whole hertz: the median of the
- * per-frame periods yin_spread already finds, turned back into a frequency.
- */
-static int sung_hz(const sink *s)
-{
-    static int tau[4096];
-    int n = yin_taus(s, tau, 4096);
-
-    return n < 8 ? 0 : 11025 / tau[n / 2];
-}
-
 static void test_custom_voices(void)
 {
     static const char *const TXT = "Hello there, my name is Frank.";
@@ -1650,44 +1608,29 @@ static void test_clarity(void)
 }
 
 /*
- * Singing.  The score compiler is pure, so most of this needs no audio: what
- * it produces is checked directly, and only the pitch of a sung note is
- * measured out of the sound.
+ * An ESC[<n>p in the text moves the engine's pitch and reports itself back
+ * into the layer above, and Engine_Reset touches neither, so the utterance
+ * after one has to be checked, not assumed, to start from the caller's pitch.
  */
-/*
- * `[:phone TruVoice on|off]`: the command in the text, against the phoneme
- * entry point it stands for.  Reachable from the API, from `tv` and from the
- * speak window; NVDA and the SAPI driver strip inline commands before the
- * text arrives, so neither route sees it.
- */
-/*
- * A score sets the engine's pitch with ESC[<n>p, and nothing puts it back:
- * Engine_Reset does not touch self->pitch, and the port only re-applies pitch
- * when it differs from what it last sent.  So speech after a song has to be
- * checked, not assumed.
- */
-static void test_pitch_after_song(void)
+static void test_pitch_after_escape(void)
 {
     tvtts_synth *s1 = tvtts_create(11025);
     tvtts_synth *s2 = tvtts_create(11025);
-    sink sung, after, fresh;
+    sink high, after, fresh;
     int fa, ff;
 
-    memset(&sung, 0, sizeof sung);
-    tvtts_sing(s1, "A<300,25>", on_event, &sung);   /* C4, well above speech */
-    sink_free(&sung);
-
+    say(s1, "\x1b[200p hello there", &high);    /* 400 Hz, well above speech */
     say(s1, "hello there, this is a test", &after);
     say(s2, "hello there, this is a test", &fresh);
 
-    fa = sung_hz(&after);
-    ff = sung_hz(&fresh);
-    printf("     [after a song %d Hz, on a fresh synth %d Hz]\n", fa, ff);
+    fa = median_hz(&after);
+    ff = median_hz(&fresh);
+    printf("     [after a pitch escape %d Hz, on a fresh synth %d Hz]\n", fa, ff);
     check(fa > 0 && ff > 0, "both utterances have a pitch to measure");
-    check(fa < ff * 5 / 4, "speech after a song is not pitched up by the song");
+    check(fa < ff * 5 / 4, "speech after a pitch escape is not pitched up by it");
 
     tvtts_destroy(s1); tvtts_destroy(s2);
-    sink_free(&after); sink_free(&fresh);
+    sink_free(&high); sink_free(&after); sink_free(&fresh);
 }
 
 /*
@@ -1730,8 +1673,8 @@ static void test_camel_case(void)
     sink_free(&a); sink_free(&b);
 
     /*
-     * Phonemes and scores are text to nobody: a capital names a different
-     * phoneme there, so neither entry may be split.
+     * Phonemes are text to nobody: a capital names a different phoneme there,
+     * so that entry may not be split.
      */
     memset(&a, 0, sizeof a);
     tvtts_speak_phonemes(s, "HeLO", on_event, &a);
@@ -1742,188 +1685,17 @@ static void test_camel_case(void)
     check(same(&a, &b), "phonemes are never split");
     sink_free(&a); sink_free(&b);
 
-    memset(&a, 0, sizeof a);
-    tvtts_sing(s, "H<100,20>e<600,20>L<100,20>O<400,20>", on_event, &a);
-    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_CAMEL);
-    memset(&b, 0, sizeof b);
-    tvtts_sing(s, "H<100,20>e<600,20>L<100,20>O<400,20>", on_event, &b);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
-    check(same(&a, &b), "and neither is a score");
-    sink_free(&a); sink_free(&b);
-
     tvtts_destroy(s);
-}
-
-static void test_phone_command(void)
-{
-    tvtts_synth *s = tvtts_create(11025);
-    sink viacmd, viaapi, a, b;
-
-    memset(&viaapi, 0, sizeof viaapi);
-    tvtts_speak_phonemes(s, "HeLO", on_event, &viaapi);
-
-    say(s, "[:phone TruVoice on]HeLO[:phone TruVoice off]", &viacmd);
-    check(viacmd.n > 0, "the command produces audio");
-    check(same(&viacmd, &viaapi),
-          "and says what tvtts_speak_phonemes says, byte for byte");
-
-    /* Case and spacing are not the point of the command. */
-    say(s, "[: PHONE   truvoice   ON ]HeLO[:phone TruVoice off]", &a);
-    check(same(&a, &viaapi), "case and spacing do not matter");
-    sink_free(&a);
-
-    /*
-     * Anything that is not the command is text and has to come through
-     * untouched, which is strongest said this way: with the rewrite off, the
-     * same text must render the same.  A fresh synth either side, because an
-     * utterance in phoneme mode colours the first word of the next one -- see
-     * docs/SINGING.md, which is a separate fault and not this one.
-     */
-    {
-        tvtts_synth *f1, *f2;
-
-        f1 = tvtts_create(11025);
-        say(f1, "a [b] c, and [:phone arpa] as well", &a);
-        tvtts_destroy(f1);
-        tvtts_set_extensions(0);
-        f2 = tvtts_create(11025);
-        say(f2, "a [b] c, and [:phone arpa] as well", &b);
-        tvtts_destroy(f2);
-        tvtts_set_extensions(TVTTS_EXT_ALL);
-    }
-    check(same(&a, &b), "text that is not the command is left byte for byte");
-    sink_free(&a); sink_free(&b);
-
-    /* Off again hands what follows back to the letter rules. */
-    say(s, "[:phone TruVoice on]HeLO[:phone TruVoice off]hello", &a);
-    say(s, "[:phone TruVoice on]HeLO[:phone TruVoice off]", &b);
-    check(a.n > b.n, "off ends phoneme input");
-    sink_free(&a); sink_free(&b);
-
-    /* Gated, like every other extension. */
-    tvtts_set_extensions(0);
-    say(s, "[:phone TruVoice on]HeLO[:phone TruVoice off]", &a);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
-    check(!same(&a, &viaapi), "with the extensions off it is only text");
-    sink_free(&a);
-
-    tvtts_destroy(s);
-    sink_free(&viacmd); sink_free(&viaapi);
-}
-
-
-static void test_singing(void)
-{
-    char buf[512];
-    int n;
-
-    printf("%csinging%c", 10, 10);
-
-    /* The note table is DECtalk's: 1..37 chromatic from C2, 38 up is hertz. */
-    check(tvtts_note_hz(1) == 65, "note 1 is low C at 65 Hz");
-    check(tvtts_note_hz(22) == 220, "note 22 is A3 at 220 Hz");
-    check(tvtts_note_hz(34) == 440, "note 34 is A4 at 440 Hz");
-    check(tvtts_note_hz(37) == 523, "note 37 is C5, the top of the scale");
-    /* Within the rounding: C2 is 65.41 and rounds down, C3 is 130.81 and
-     * rounds up, so the whole-hertz table is an octave plus one. */
-    check(tvtts_note_hz(13) - 2 * tvtts_note_hz(1) == 1 &&
-          tvtts_note_hz(25) - 2 * tvtts_note_hz(13) == 0,
-          "twelve semitones up is an octave, to the rounding");
-    check(tvtts_note_hz(200) == 200, "200 is past the scale, so it is hertz");
-    check(tvtts_note_hz(0) == 0, "0 is a rest");
-
-    /* The compiler reports what it wants the way snprintf does. */
-    n = tvtts_sing_compile("A<600,20>", NULL, 0);
-    check(n > 0, "compiling with no buffer still says how much is needed");
-    check(tvtts_sing_compile("A<600,20>", buf, sizeof buf) == n,
-          "and writing it wants exactly as much");
-    check((int)strlen(buf) == n - 1, "the count includes the terminator");
-
-    /* A note becomes a pitch escape, a duration escape and its phoneme. */
-    /*
-     * A pitch escape is emitted, and a higher note emits a larger one.  The
-     * exact number is deliberately not asserted: the compiler corrects for the
-     * engine singing flat, so pinning it here would only re-state the
-     * correction.  What the note is actually sung at is measured below, out of
-     * the audio, which is the check that matters.
-     */
-    check(strstr(buf, "\x1b[") != NULL && strchr(buf, 'p') != NULL,
-          "a note compiles to a pitch escape");
-    {
-        char lo[256], hi[256];
-
-        tvtts_sing_compile("A<600,8>", lo, sizeof lo);
-        tvtts_sing_compile("A<600,20>", hi, sizeof hi);
-        check(pitch_esc(hi) > pitch_esc(lo) && pitch_esc(lo) > 0,
-              "and a higher note compiles to a higher one");
-    }
-    check(strstr(buf, "\x1b[1I") != NULL && strstr(buf, "\x1b[0I") != NULL,
-          "and the score is wrapped in phoneme mode");
-
-    /* 600 ms fits one phoneme; 1500 does not, and is sung as repeats. */
-    tvtts_sing_compile("A<600,20>", buf, sizeof buf);
-    check(count_char(buf, 'A') == 1, "a 600 ms note is one phoneme");
-    /*
-     * A long note is one phoneme and then a hold.  Singing the remainder as
-     * more of the same phoneme re-articulates it -- the engine treats every
-     * pair of phonemes as a boundary -- and suppressing that needs a frame to
-     * hold, which no rule picked reliably across phonemes.  See
-     * docs/SINGING.md.
-     */
-    tvtts_sing_compile("A<1500,20>", buf, sizeof buf);
-    check(count_char(buf, 'A') == 1,
-          "a 1500 ms note is still one phoneme");
-    check(strchr(buf, 'g') != NULL,
-          "and the rest of it is held, not sung again");
-
-    /*
-     * A rest with no length of its own takes the default one, which is what the
-     * demo's own `_<0,100>` asks for: a zero duration means "not specified", so
-     * the rest is the length the rules would give it rather than nothing.  An
-     * explicit length is still exactly itself.
-     */
-    tvtts_sing_compile("A<400,20>_<0,100>A<400,25>", buf, sizeof buf);
-    check(strstr(buf, "[10s") != NULL,
-          "a rest with no length given is the default 100 ms");
-    tvtts_sing_compile("A<400,20>_<300,0>A<400,25>", buf, sizeof buf);
-    check(strstr(buf, "[30s") != NULL,
-          "and an explicit length is itself");
-    tvtts_sing_compile("A<400,20>A<0,20>A<400,25>", buf, sizeof buf);
-    check(count_char(buf, 'A') == 2,
-          "a zero length on a phoneme is still nothing");
-
-    /* A phoneme with no note keeps its ordinary length. */
-    tvtts_sing_compile("HeLO", buf, sizeof buf);
-    check(strstr(buf, "\x1b[98p") == NULL, "a score with no notes sets no pitch");
-
-    /* And the sung pitch is the note, not the note plus an intonation
-     * contour -- which is what it was before the contour was gated. */
-    {
-        sink lo = {0}, hi = {0};
-        int flo, fhi;
-
-        sing_at("A<600,8>A<600,8>A<600,8>", &lo);
-        sing_at("A<600,20>A<600,20>A<600,20>", &hi);
-        flo = sung_hz(&lo);
-        fhi = sung_hz(&hi);
-        printf("    [sung: note 8 wants 98 Hz got %d, note 20 wants 196 got %d]\n",
-               flo, fhi);
-        check(flo > 88 && flo < 108, "note 8 sings within a semitone of 98 Hz");
-        check(fhi > 186 && fhi < 206, "note 20 sings within a semitone of 196 Hz");
-        sink_free(&lo);
-        sink_free(&hi);
-    }
 }
 
 /*
  * The bare formant-frame synthesiser: set the tracks by hand, then hold them.
  *
  * docs/VOICES.md documents this and it is how a parameter frame is driven
- * without going through a phoneme at all.  TVTTS_EXT_SING changes what `g`
- * freezes -- the sung note rather than the configured defaults -- and a hold
- * with nothing sounding in front of it has no note to freeze, so for a while it
- * rendered **silence**.  The corpus cannot catch that, because difftest runs
- * with the extensions off and only ever sees the original arm.
+ * without going through a phoneme at all.  An extension once changed what `g`
+ * froze, and with nothing sounding in front of it that rendered **silence** --
+ * which the corpus cannot catch, because difftest runs with the extensions off.
+ * So the hold is checked with them on as well as off.
  */
 static void test_bare_hold(void)
 {
@@ -1938,8 +1710,7 @@ static void test_bare_hold(void)
     sink w[3];
     int i;
 
-    /* A hold on its own sounds, and sounds the same either way: there is no
-     * note to freeze, so the extension must defer to what the engine does. */
+    /* A hold on its own sounds, and sounds the same either way. */
     say_at("en", 0, 0, 0, "\x1b[120g", &off);
     say_at("en", 0, 0, TVTTS_EXT_ALL, "\x1b[120g", &on);
     check(off.n > 4000, "a hold with nothing before it renders frames");
@@ -2050,10 +1821,8 @@ int main(void)
     test_es_rate();
     test_custom_voices();
     test_es_custom_voices();
-    test_singing();
     test_camel_case();
-    test_phone_command();
-    test_pitch_after_song();
+    test_pitch_after_escape();
     test_bare_hold();
     test_speak_frames();
     printf("%s\n", failures ? "FAILED" : "all passed");
