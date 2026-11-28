@@ -1,0 +1,4 @@
+Salve. Mi chiamo Piero e sono un sintetizzatore vocale.
+Questa è una prova del motore TruVoice in italiano.
+Buongiorno. Come sta?
+A presto.

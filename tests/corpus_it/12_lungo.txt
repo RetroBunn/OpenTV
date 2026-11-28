@@ -1,0 +1,82 @@
+La sintesi vocale è la produzione artificiale della voce umana.
+Un sistema che trasforma il testo in voce si chiama sintetizzatore vocale,
+e può essere realizzato sia come programma sia come apparecchio dedicato. I primi
+sistemi elettronici comparvero verso la metà del secolo scorso e suonavano molto
+diversi da una persona che parla, ma permettevano già di capire parole isolate.
+
+Un sintetizzatore a formanti non conserva registrazioni di voce. Al loro posto
+modella il tratto vocale con un insieme di filtri risonanti, e ne cambia le
+frequenze e le larghezze di banda nel corso del tempo. Il risultato non suona mai
+esattamente come una persona, però è piccolissimo, funziona su qualunque
+calcolatore per quanto modesto, e resta perfettamente comprensibile anche a
+velocità molto alte, che è proprio ciò di cui ha bisogno chi usa un lettore
+di schermo per ore ogni giorno.
+
+Il motore riceve il testo carattere per carattere e lo fa passare per una serie di
+stadi. Il primo ripulisce il testo e decide dove finiscono le frasi. Il
+secondo trasforma le parole in fonemi, consultando prima un dizionario
+di eccezioni e applicando poi regole da lettera a suono. Il terzo assegna
+le durate e una curva di intonazione. Il quarto trasforma tutto questo in
+parametri dei filtri, e l'ultimo genera i campioni audio.
+
+Ognuno di questi stadi lavora su una lista concatenata di nodi, e ogni stadio
+avanza lungo la lista al proprio ritmo. Quando uno stadio resta senza lavoro,
+cede il passo al precedente perché produca altri nodi. Così l'intero sistema
+funziona senza bisogno di thread né di attese, dentro un solo ciclo che il
+programma che lo usa chiama più e più volte finché non resta niente da dire.
+
+Questo testo è volutamente lungo. L'anello di ingresso del motore è di
+quattromilanovantasei byte, e finché non si riempie non vengono esercitati i
+percorsi che controllano se c'è ancora posto. Un corpus che contiene solo frasi
+brevi non prova mai quella parte del codice, e una prova che non arriva a
+toccare il codice non dice niente sul fatto che il codice sia corretto.
+
+Per questo conviene ripetere. La sintesi vocale è la produzione
+artificiale della voce umana. Un sistema che trasforma il testo in voce si chiama
+sintetizzatore vocale, e può essere realizzato sia come programma sia come
+apparecchio dedicato. Un sintetizzatore a formanti non conserva registrazioni di voce:
+modella il tratto vocale con filtri risonanti e ne cambia le frequenze e le
+larghezze di banda nel corso del tempo.
+
+Il motore riceve il testo carattere per carattere e lo fa passare per una serie di
+stadi, e ognuno di essi lavora su una lista concatenata di nodi. Quando
+uno stadio resta senza lavoro, cede il passo al precedente. L'anello di
+ingresso è di quattromilanovantasei byte e quello di uscita altrettanti.
+Con un testo di queste dimensioni entrambi si riempiono e si svuotano più volte, che è
+esattamente quello che volevamo controllare.
+
+Per questo il testo si ripete tutto ancora una volta. L'anello di ingresso è di quattromilanovantasei byte, e un file più corto di così non arriva mai a riempirlo.
+
+La sintesi vocale è la produzione artificiale della voce umana.
+Un sistema che trasforma il testo in voce si chiama sintetizzatore vocale,
+e può essere realizzato sia come programma sia come apparecchio dedicato. I primi
+sistemi elettronici comparvero verso la metà del secolo scorso e suonavano molto
+diversi da una persona che parla, ma permettevano già di capire parole isolate.
+
+Un sintetizzatore a formanti non conserva registrazioni di voce. Al loro posto
+modella il tratto vocale con un insieme di filtri risonanti, e ne cambia le
+frequenze e le larghezze di banda nel corso del tempo. Il risultato non suona mai
+esattamente come una persona, però è piccolissimo, funziona su qualunque
+calcolatore per quanto modesto, e resta perfettamente comprensibile anche a
+velocità molto alte, che è proprio ciò di cui ha bisogno chi usa un lettore
+di schermo per ore ogni giorno.
+
+Il motore riceve il testo carattere per carattere e lo fa passare per una serie di
+stadi. Il primo ripulisce il testo e decide dove finiscono le frasi. Il
+secondo trasforma le parole in fonemi, consultando prima un dizionario
+di eccezioni e applicando poi regole da lettera a suono. Il terzo assegna
+le durate e una curva di intonazione. Il quarto trasforma tutto questo in
+parametri dei filtri, e l'ultimo genera i campioni audio.
+
+Ognuno di questi stadi lavora su una lista concatenata di nodi, e ogni stadio
+avanza lungo la lista al proprio ritmo. Quando uno stadio resta senza lavoro,
+cede il passo al precedente perché produca altri nodi. Così l'intero sistema
+funziona senza bisogno di thread né di attese, dentro un solo ciclo che il
+programma che lo usa chiama più e più volte finché non resta niente da dire.
+
+Questo testo è volutamente lungo. L'anello di ingresso del motore è di
+quattromilanovantasei byte, e finché non si riempie non vengono esercitati i
+percorsi che controllano se c'è ancora posto. Un corpus che contiene solo frasi
+brevi non prova mai quella parte del codice, e una prova che non arriva a
+toccare il codice non dice niente sul fatto che il codice sia corretto.
+

@@ -1,0 +1,8 @@
+Uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci.
+Il numero di serie è 1234567890.
+Ho 25 anni e abito al piano 3.
+La temperatura è di meno 15 gradi.
+Il 50 per cento di 200 è 100.
+È costato 1.234,56 euro.
+Sono arrivati 1.000.000 di visitatori.
+È il 1º, il 2º e il 3º della lista.

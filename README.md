@@ -254,12 +254,19 @@ by hand against that header rather than asking to be trusted.
 
 One thing remains.
 
-1. **French, German and Italian.**  All four 1995 engines are one build
-   with the same layout displaced in blocks, and `tools/xmatch.py` already
-   puts a confident counterpart on 454 of Spanish's 766 functions in
-   Italian, 439 in French and 423 in German -- before `--near` is used at
-   all.  Finishing Spanish first is what makes these three cheap, and it is
-   now done.
+1. **Italian, then French and German.**  Italian is under way.  The harness
+   drives `CGRM_IT.DLL`, a recording of the real engine is reproduced sample
+   for sample, and 123 functions are written and byte-identical over an
+   Italian corpus -- 36.5% of the code that corpus runs.  It is not in the
+   library yet, so there is no Italian voice to install.
+
+   It is less of a copy of Spanish than this paragraph used to expect.  The
+   two were compiled within the hour, from source trees a few revisions
+   apart: `tools/xmatch.py` puts a confident counterpart on 454 of Spanish's
+   766 functions, but only one byte in seven of the Spanish C is Italian C as
+   it stands, and the spelling rules, the durations and the number grammar
+   are Italian's own.  [docs/ITALIAN.md](docs/ITALIAN.md) is the working
+   record.  French and German follow, with the tools Italian needed.
 
 ## Japanese, shelved
 
@@ -291,6 +298,7 @@ outside `build/` this time.
 | [docs/NVDA.md](docs/NVDA.md) | the add-on, and the engine quirks a driver has to handle |
 | [docs/VOICES.md](docs/VOICES.md) | voices, the 22 parameter tracks, phoneme input |
 | [docs/SPANISH.md](docs/SPANISH.md) | the second engine, and how far it has got |
+| [docs/ITALIAN.md](docs/ITALIAN.md) | the third, in progress: what carries over from Spanish and what does not |
 | [docs/SAPI5.md](docs/SAPI5.md) | the SAPI 5 voices, and the two traps that cost time |
 | [docs/SPEAKWIN.md](docs/SPEAKWIN.md) | the speak window, and how it stays accessible |
 | [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |

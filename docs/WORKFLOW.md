@@ -14,7 +14,7 @@ binaries are not part of this repository; place your own copy in
 | `python tools/calltree.py TruVoice/CGRM_EN.DLL work/cgrm_en <addr> [depth]` | static call tree |
 | `python tools/dataflow.py TruVoice/CGRM_ES.DLL work/cgrm_es <addr> [--from addr]` | the arithmetic as expressions rather than instructions, for the runs of imul/add/sar that have no calls to break them up |
 | `python tools/blocklist.py ...` / `tvh.exe -c blocks -C hits` / `tools/covreport.py` | basic-block coverage of real runs |
-| `python tools/covrun.py --decompiled --full [--lang es]` | which basic blocks of the decompiled functions the corpus never runs |
+| `python tools/covrun.py --decompiled --full [--lang es\|it]` | which basic blocks of the decompiled functions the corpus never runs |
 | `python tools/covgen.py ...` | grows `tests/corpus/` by keeping only generated lines that reach new blocks |
 | `sh harness/build.sh` | builds `tvh.exe` (oracle), `tvh_hook.exe` (decompiled code hooked in), `tv.exe` (standalone), `tvtts.dll` (the library) and the API tests |
 | `build/check/api_test.exe`, `api_test_dll.exe` | the library tests, statically linked and across the DLL boundary |
@@ -24,6 +24,12 @@ binaries are not part of this repository; place your own copy in
 | `python tools/difftest.py --port [--full]` | the same comparison for `tv.exe`, the standalone build |
 | `python tools/difftest.py --port64 [--full]` | the same comparison for `tv64.exe`, the 64-bit build |
 | `python tools/difftest.py --ref` | checks all three builds against recordings of the real installed engine in `ref/` |
+| `python tools/xport.py A.DLL work/a B.DLL work/b --out work/a_b` | pairs the functions of two sibling engines and says exactly how alike each pair is; writes the function and address maps the next three read (see docs/ITALIAN.md) |
+| `python tools/xsame.py A.DLL work/a B.DLL work/b work/a_b NAME...` | reads two paired functions through each other: registers, frame slots, constants and where each call goes, and prints only what really differs |
+| `python tools/xsame.py ... --confirm` | reads every differing pair that way and marks in the maps what the clean ones vouch for |
+| `python tools/port_sibling.py work/a_b SRC DST --from es --to it [--add NAME \| --prune \| --rebind]` | starts one sibling engine's tree from another's, then brings single functions across, drops what nothing uses, and binds declarations the maps have become sure of |
+| `python tools/it_reftest.py` | reproduces a recording of the real Italian engine, with and without the decompiled C hooked in |
+| `build/check/tvh_hook_it.exe -H none -U all TruVoice/CGRM_IT.DLL x x` | Italian's unit suite: the original and the C on the same state (`tvh_hook_es.exe` for Spanish's) |
 | `python tools/voicedump.py [dll...]` | prints the per-voice parameter tables out of a language DLL (see docs/VOICES.md) |
 | `python tools/voicedump.py --compare A.DLL B.DLL` | prints only what differs between two DLLs' voice blocks |
 | `python tools/check_sapi_ddk.py` | checks `sapi5/sapi_ddk.h` against Microsoft's own `sapiddk.h` |

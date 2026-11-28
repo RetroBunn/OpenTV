@@ -1,6 +1,6 @@
 """Run the oracle with block coverage over the difftest matrix and report.
 
-Usage: python tools/covrun.py [--full] [-j N] [--decompiled] [--lang en|es]
+Usage: python tools/covrun.py [--full] [-j N] [--decompiled] [--lang en|es|it]
 
 Writes work/cov_merged.txt (work/cov_es_merged.txt for --lang es).  With
 --decompiled, lists the decompiled functions that still have unexecuted
@@ -26,7 +26,7 @@ def main():
     ap.add_argument("--full", action="store_true")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--decompiled", action="store_true")
-    ap.add_argument("--lang", default="en", choices=("en", "es"),
+    ap.add_argument("--lang", default="en", choices=("en", "es", "it"),
                     help="which engine to measure; see docs/SPANISH.md")
     a = ap.parse_args()
 

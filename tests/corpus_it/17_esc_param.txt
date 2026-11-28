@@ -1,0 +1,4 @@
+Velocità normale. [220rAdesso più veloce. [90rE adesso piano. [150r
+[140pTono acuto. [30pTono grave. [p Tono normale.
+[3VParla Mauro. [7VAdesso Franco. [0V Di nuovo Piero.
+[8aPiù basso. [16aMolto più basso. [0a Volume normale.

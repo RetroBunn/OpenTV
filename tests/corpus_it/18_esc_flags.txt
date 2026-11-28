@@ -1,0 +1,4 @@
+[1;2;3ABandiere attivate. [2DUna disattivata. [3;4;5NAltre bandiere. [4;16FNe cancella alcune.
+Segno uno [1i e due [1;2;3;4i e tre [7i fatto.
+[9;120lParametro cambiato. [13l Ripristinato. [21;999l Al massimo.
+[2;120;60tTimbro. [12tSbagliato.

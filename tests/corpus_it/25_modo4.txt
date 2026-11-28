@@ -1,0 +1,3 @@
+Salve. Questa è una prova del modo quattro del tokenizzatore.
+Con numeri 123 e 45,67 e abbreviazioni come Sig. e Dott.
+E accenti: citta, perche, piu, cosi.

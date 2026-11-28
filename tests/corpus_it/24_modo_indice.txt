@@ -1,0 +1,5 @@
+Testo normale con accenti: città, perché, più.
+[1IAdesso in modo indice: città, perché, più.
+[0IE di nuovo normale: città, perché, più.
+[IPredefinito: è, ùmido, così.
+[2I Fuori intervallo. [1;2I Due parametri.

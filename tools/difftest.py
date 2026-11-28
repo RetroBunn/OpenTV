@@ -58,6 +58,7 @@ SUBSET = ("01_basic", "03_dates_times", "10_punct", "12_long")
 SUBSETS = {
     "en": SUBSET,
     "es": ("01_basico", "02_numeros", "03_acentos", "04_punt"),
+    "it": ("01_base", "02_numeri", "03_accenti", "04_punt"),
 }
 
 
@@ -65,7 +66,7 @@ SUBSETS = {
 #: asked whenever possible: OpenTV adds voices of its own (src/engine/voices.c)
 #: and every language listed after the one they join shifts along, so a table
 #: written here goes stale the moment a voice is added.  Kit did exactly that.
-VOICE_BASE_FALLBACK = {"en": 0, "es": 10}
+VOICE_BASE_FALLBACK = {"en": 0, "es": 10, "it": 20}
 
 
 def voice_base(lang):
@@ -322,10 +323,11 @@ def main():
     ap.add_argument("--port64", action="store_true",
                     help="test build/check/tv64.exe, the 64-bit standalone "
                          "build")
-    ap.add_argument("--lang", default="en", choices=("en", "es"),
+    ap.add_argument("--lang", default="en", choices=("en", "es", "it"),
                     help="which engine to test.  es uses the Spanish DLL, "
-                         "tests/corpus_es and build/check/tvh_hook_es.exe; "
-                         "see docs/SPANISH.md")
+                         "tests/corpus_es and build/check/tvh_hook_es.exe, "
+                         "and it the Italian ones the same way; see "
+                         "docs/SPANISH.md and docs/ITALIAN.md")
     ap.add_argument("--ref", action="store_true",
                     help="instead of the corpus, check every build against "
                          "the recordings in ref/, made with the real "
@@ -335,11 +337,13 @@ def main():
     set_lang(a.lang)
     if a.lang != "en":
         if a.ref:
-            print("ref/ holds English recordings; use tools/es_reftest.py")
+            print("ref/ holds English recordings; use tools/es_reftest.py "
+                  "or tools/it_reftest.py")
             return 2
         if not os.path.exists(TVH_HOOK):
             print("no %s: build it first (harness/build.sh builds it when "
-                  "es/ has C in it)" % os.path.relpath(TVH_HOOK, ROOT))
+                  "that language's engine directory has C in it)"
+                  % os.path.relpath(TVH_HOOK, ROOT))
             return 2
 
     # This test exists to compare against the original, so it is the one

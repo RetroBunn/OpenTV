@@ -1,0 +1,5 @@
+Caratteri di controllo: tra le parole.
+Un DEL qui: e il testo prosegue.
+Tabulazione	verticalee saltodi pagina.
+Escape isolato  senza parentesi, e [ senza lettera.
+Fine della prova.

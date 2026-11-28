@@ -123,6 +123,31 @@ if [ -n "$(find lang/spa/engine -name '*.c' 2>/dev/null)" ]; then
   echo "built $CHECK/tvh_hook_es.exe"
 fi
 
+# --- Italian hook build -------------------------------------------------------
+# And again against CGRM_IT.DLL.  Italian is the third decompilation and the
+# second of the 1995 family: its tree began as the Spanish functions that
+# tools/xport.py shows came out of the compiler as the same code, and grows
+# from there (docs/ITALIAN.md).  harness/unit_it.c is its unit suite, which so
+# far is the synthesiser's.
+if [ -n "$(find lang/ita/engine -name '*.c' 2>/dev/null)" ]; then
+  HOOKIT=$OBJ/hook_it
+  mkdir -p "$HOOKIT/obj"
+  python tools/gen_struct.py lang/ita/engine/engine.fields "$GEN/it_engine_struct.h"
+  IT_OBJS=""
+  for src in $(find lang/ita/engine -name '*.c' | sort); do
+    obj="$HOOKIT/obj/$(echo "$src" | sed 's|^lang/ita/engine/||; s|/|_|g; s|\.c$|.o|')"
+    gcc $CFLAGS -DTV_HOOK_BUILD -Ilang/ita/engine -Isrc -I"$GEN" -c "$src" -o "$obj"
+    IT_OBJS="$IT_OBJS $obj"
+  done
+  python tools/gen_hookmap.py lang/ita/engine "$HOOKIT/hooks_gen.c" "$HOOKIT/defsyms.txt" $IT_OBJS
+  gcc $CFLAGS -c "$HOOKIT/hooks_gen.c" -o "$HOOKIT/hooks_gen.o"
+  gcc $CFLAGS -DTV_WITH_HOOKS -c harness/tvh.c -o "$HOOKIT/tvh_hook.o"
+  gcc $CFLAGS -DTV_HOOK_BUILD -Ilang/ita/engine -Isrc -I"$GEN" -c harness/unit_it.c -o "$HOOKIT/unit_it.o"
+  link "$CHECK/tvh_hook_it.exe" @"$HOOKIT/defsyms.txt" "$HOOKIT/tvh_hook.o" "$HOOK/hooks.o" \
+    "$HOOKIT/unit_it.o" "$HOOKIT/hooks_gen.o" $IT_OBJS
+  echo "built $CHECK/tvh_hook_it.exe"
+fi
+
 # --- standalone build ---------------------------------------------------------
 # No Centigram binary anywhere in here.  The engine is the C in src/, and the
 # constant tables it reads are committed as lang/enu/data/engine.tvdata -- see

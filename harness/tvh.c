@@ -8,7 +8,7 @@
  * step function until it reports idle, and collect every PCM buffer it
  * hands to the audio queue.
  *
- * usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls] [-e en|es]
+ * usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls] [-e en|es|it]
  *             [-L word=phonemes] <dll> <text|@file> <out.wav>
  *
  * -i queues one TextData item per line instead of one for the whole text,
@@ -84,6 +84,23 @@ static const tv_abi abi_es = {
     0x740, 0x742, 0x744, 0x748,
 };
 
+/* CGRM_IT.DLL, the November 1995 Italian engine: built an hour before the
+ * Spanish one, from the same tree.  The methods are Spanish's a few bytes
+ * away, and the object is Spanish's with twelve more bytes somewhere between
+ * 0x58c and 0x5b4, so every field past that sits 0xc higher.  Each value is
+ * the Spanish one carried across by tools/xport.py; docs/ITALIAN.md says how. */
+static const tv_abi abi_it = {
+    "it",
+    0x1000dde0, 0x100085c0, 0x10023610, 0x10023260, 0x10023660, 0x1000e5c0, 0x100086f0,
+    0x10008960, 0x10008990, 0x100089c0, 0x10008a30,
+    0x1004c740, 0x1004c790, 0x10037c68, 0x10001390, 0,
+    0x710, 0x711, 0x712, 0x718,
+    0x71c, 0x720, 0x724, 0x1d8, 0x728,
+    0x72c, 0x72e, 0x731, 0x732,
+    0x744, 0x748,
+    0x74c, 0x74e, 0x750, 0x754,
+};
+
 static const tv_abi *A = &abi_en;
 
 /* Pick the engine from a voice name only that engine has.  Both tables are
@@ -91,7 +108,7 @@ static const tv_abi *A = &abi_en;
 static const tv_abi *abi_detect(pe_image *img)
 {
     static const struct { const char *mark; const tv_abi *abi; } known[] = {
-        {"Peter", &abi_en}, {"Pedro", &abi_es},
+        {"Peter", &abi_en}, {"Pedro", &abi_es}, {"Piero", &abi_it},
     };
     size_t k;
     uint32_t i;
@@ -228,7 +245,7 @@ int main(int argc, char **argv)
     }
     if (argc - i != 3 || voice < 0 || voice > 9) {
         fprintf(stderr, "usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls]"
-                        " [-e en|es] [-M textin-mode] [-L word=phonemes]"
+                        " [-e en|es|it] [-M textin-mode] [-L word=phonemes]"
                         " <dll> <text|@file> <out.wav>\n");
         return 2;
     }
@@ -240,6 +257,7 @@ int main(int argc, char **argv)
     if (eng) {
         if (!strcmp(eng, "en")) A = &abi_en;
         else if (!strcmp(eng, "es")) A = &abi_es;
+        else if (!strcmp(eng, "it")) A = &abi_it;
         else { fprintf(stderr, "unknown engine %s\n", eng); return 2; }
     } else if ((A = abi_detect(&g_img)) == NULL) {
         fprintf(stderr, "cannot tell which engine %s is; pass -e en|es\n", dll);

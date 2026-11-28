@@ -62,6 +62,10 @@ dkms.conf
 # Centigram binary.
 # See NOTICE for whose work those are.
 /TruVoice/
+# Help files that came with a Centigram engine, kept beside its DLL in case
+# they explain something.  Centigram's, like the DLLs, and not ours to publish.
+*.hlp
+*.HLP
 # MindMaker's TextAssist build of TruVoice, kept locally to read voice
 # definitions out of.  Another company's product, and not ours to
 # redistribute -- what OpenTV takes from it is described in NOTICE.

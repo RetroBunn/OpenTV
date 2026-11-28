@@ -1,0 +1,3 @@
+Escape senza parentesi X qui. Parentesi senza fine [12;34 e testo.
+Lunghezza massima [1;2;3;4;5;6;7;8i ecco. Doppio [5V escape. [;;;;5r strano.
+Lettera sconosciuta [5Z e un'altra [9Q ancora.

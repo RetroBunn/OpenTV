@@ -1,0 +1,6 @@
+Due  spazi  tra  le  parole.
+	Una tabulazione all'inizio.
+Spazi alla fine.   
+
+Una riga vuota qui sopra.
+Fine.
