@@ -298,7 +298,7 @@ static int32_t s0_cls100(uint8_t v)
  * a written stress -- and the answer is yes.  A run that passes every pair
  * but never gets there keeps going past the cursor until one fails.
  *
- * No input in tests/corpus_it reaches this; tools/it_fuzz.py's do.
+ * No input in tests/corpus_it reaches this; tools/fuzz.py's do.
  */
 /* @0x10019e90 */
 uint8_t TV_THISCALL Stage0_SayAsWord(Engine *self)

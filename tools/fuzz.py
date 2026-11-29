@@ -1,22 +1,22 @@
-"""Compare the Italian C with CGRM_IT.DLL on made-up text.
+"""Compare one language's C with its DLL on made-up text.
 
-The corpus in tests/corpus_it/ was written by hand, and what a person thinks
-to write leaves whole tables unread.  This makes its inputs instead.  The
-words come out of the engine itself -- the two packed dictionaries and the
-list of words known by their stress; the exception lexicon is empty as shipped
--- so every one of them gets said sooner or later, and around them go numbers,
-dates, times, abbreviations, acronyms, punctuation, stray bytes, host escapes
-and, for some inputs, a mail header in mode 4, words given in phonemes, or
-entries added to the lexicon.  The voice, rate,
-pitch, volume and sampling rate are drawn as well.
+The corpora in tests/ were written by hand, and what a person thinks to write
+leaves whole tables unread.  This makes its inputs instead.  The words come out
+of the engine itself -- Italian's two packed dictionaries and its list of words
+known by their stress, German's packed list of words and its dictionaries of
+prefixes, stems and endings -- so every one of them gets said sooner or later,
+and around them go numbers, dates, times, abbreviations, acronyms, punctuation,
+stray bytes, host escapes and, for some inputs, a mail header in mode 4, words
+given in phonemes, or entries added to the lexicon.  The voice, rate, pitch,
+volume and sampling rate are drawn as well.
 
 Each input is said by build/check/tvh.exe, which drives the original, and by
-build/check/tvh_hook_it.exe, which has the C in place of it, and the two have
-to agree to the byte.  An input the original crashes on is counted apart and
-not held against the C.
+the language's hook build, which has the C in place of it, and the two have to
+agree to the byte.  An input the original crashes on is counted apart and not
+held against the C.
 
-Usage: python tools/it_fuzz.py [-n COUNT] [--seed S] [-j N] [--keep DIR]
-                               [--hook EXE] [--cover FILE]
+Usage: python tools/fuzz.py [--lang it|de] [-n COUNT] [--seed S] [-j N]
+                            [--keep DIR] [--hook EXE] [--cover FILE]
 
 --hook build/check/tv64.exe, or tv.exe, puts the library itself to the test.
 
@@ -28,6 +28,7 @@ import concurrent.futures as cf
 import hashlib
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -37,10 +38,25 @@ import difftest  # noqa: E402
 import pe32  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DLL = os.path.join(ROOT, "TruVoice", "CGRM_IT.DLL")
 TVH = os.path.join(ROOT, "build", "check", "tvh.exe")
-HOOK = os.path.join(ROOT, "build", "check", "tvh_hook_it.exe")
-BLOCKS = os.path.join(ROOT, "work", "cgrm_it", "blocks.txt")
+LANG = "it"
+DLL = BLOCKS = None
+
+
+def set_lang(lang):
+    """Point everything at one language; the default hook build for it."""
+    global LANG, DLL, BLOCKS
+    LANG = lang
+    DLL = os.path.join(ROOT, "TruVoice", "CGRM_%s.DLL" % lang.upper())
+    BLOCKS = os.path.join(ROOT, "work", "cgrm_" + lang, "blocks.txt")
+    if lang == "de":
+        g = globals()
+        for name in ("ABBR", "MONTHS", "CAPS", "SMALL", "PHON", "MAIL", "ODD_TLD",
+                     "LETTERS"):
+            g[name] = DE[name]
+        for name in ("number", "dress", "nonsense", "odd_runs"):
+            g[name] = g["de_" + name]
+    return os.path.join(ROOT, "build", "check", "tvh_hook_%s.exe" % lang)
 
 
 def cstr(img, a):
@@ -192,18 +208,26 @@ def nonsense(r):
     return s
 
 
-def odd(r):
-    """Things nobody writes, that a screen reader reads all the same."""
-    k = r.randrange(9)
+def odd_runs(r, k):
     if k == 0:
         return "".join(r.choice("bcdfghklmnprstvz")
                        for _ in range(r.randrange(2, 12)))
-    if k == 1:
-        return "".join(r.choice("aeiouàì") for _ in range(r.randrange(2, 22)))
+    return "".join(r.choice("aeiou\xe0\xec") for _ in range(r.randrange(2, 22)))
+
+
+LETTERS = ("abcdefghilmnopqrstuvz", "BCDFGLMNPRSTVZAEIO", "abcdefghijlmnopqrstuvz")
+ODD_TLD = [".it", ".exe", ""]
+
+
+def odd(r):
+    """Things nobody writes, that a screen reader reads all the same."""
+    k = r.randrange(9)
+    if k < 2:
+        return odd_runs(r, k)
     if k == 2:
         return "".join(nonsense(r) for _ in range(r.randrange(4, 18)))
     if k == 3:
-        return ", ".join(r.choice("abcdefghilmnopqrstuvz")
+        return ", ".join(r.choice(LETTERS[0])
                          for _ in range(r.randrange(8, 24)))
     if k == 4:
         return str(r.randrange(10 ** 30))
@@ -213,7 +237,7 @@ def odd(r):
         return "".join(chr(r.randrange(32, 256)) for _ in range(r.randrange(1, 14)))
     if k == 7:
         return r.choice(["http://www.", "c:\\", ""]) + nonsense(r) + r.choice(
-            ["@", ".", "\\", "/", "_"]) + nonsense(r) + r.choice([".it", ".exe", ""])
+            ["@", ".", "\\", "/", "_"]) + nonsense(r) + r.choice(ODD_TLD)
     return r.choice(words_en) if r.random() < .5 else (
         nonsense(r).upper() + r.choice("0123456789") + nonsense(r))
 
@@ -248,6 +272,12 @@ def escape(r):
 
 
 PHON = "AEIOUaeiouBCDFGKLMNPRSTVZWYbdfgjlnqrstwyz3@|~"
+SMALL = ["il", "la", "lo", "i", "gli", "le", "un", "una", "di",
+         "a", "da", "in", "con", "su", "per", "tra", "e",
+         "\xe8", "non", "che", "chi", "cosa", "come", "dove",
+         "quando", "perch\xe9", "quale", "quanto", "se", "ma"]
+MAIL = (" <x.y@z.it>\n", ["Mario Rossi <mario.rossi@ditta.it>", "a.b@c.it (Aldo)"],
+        "niente", "c@d.it")
 
 
 def phonemes(r):
@@ -270,21 +300,18 @@ def sentence(r, words):
             t = r.choice(ABBR)
         elif k < .90:
             t = r.choice(CAPS) if r.random() < .6 else "".join(
-                r.choice("BCDFGLMNPRSTVZAEIO") + r.choice(["", "."])
+                r.choice(LETTERS[1]) + r.choice(["", "."])
                 for _ in range(r.randrange(1, 6)))
         elif k < .92:
             t = roman(r)
         elif k < .93:
             t = odd(r)
         elif k < .95:
-            t = r.choice("abcdefghijlmnopqrstuvz") + r.choice(["", ".", ")"])
+            t = r.choice(LETTERS[2]) + r.choice(["", ".", ")"])
         elif k < .965:
             t = escape(r)
         else:
-            t = r.choice(["il", "la", "lo", "i", "gli", "le", "un", "una", "di",
-                          "a", "da", "in", "con", "su", "per", "tra", "e",
-                          "\xe8", "non", "che", "chi", "cosa", "come", "dove",
-                          "quando", "perch\xe9", "quale", "quanto", "se", "ma"])
+            t = r.choice(SMALL)
         out.append(t)
         out.append(r.choice([" "] * 14 + [", ", "; ", ": ", " - ", " (", ") ",
                                           "/", "'", '"', "  ", "\r\n", ".",
@@ -326,24 +353,211 @@ def make(seed, words):
             opts.append("-P0")
         # the first line decides whether this is a message at all
         head = r.choice(["Received:", "Return-Path:", "Message-Id:", "Xref:",
-                         "From", "X-Nothing:"]) + " <x.y@z.it>\n"
+                         "From", "X-Nothing:"]) + MAIL[0]
         for h in ("From", "To", "Subject", "Date", "Cc", "Bcc", "X-Mailer"):
             if r.random() < .6:
-                head += "%s: %s\n" % (h, r.choice([
-                    "Mario Rossi <mario.rossi@ditta.it>", "a.b@c.it (Aldo)",
+                head += "%s: %s\n" % (h, r.choice(MAIL[1] + [
                     "Thu, 3 Mar 1994 12:34:56 +0100", "3 Mar 94 1:02:03",
-                    "19 Dec 1995", "" if h == "X-Mailer" else "niente",
+                    "19 Dec 1995", "" if h == "X-Mailer" else MAIL[2],
                     sentence(r, words)]))
         quoted = "".join(r.choice(["> ", ">", "| ", ": ", "", "+ "]) +
                          sentence(r, words) + "\n"
                          for _ in range(r.randrange(5)))
         text = head + r.choice(["\n", ".\n", ""]) + quoted + text
     elif r.random() < .03:
-        text = (text[:20] + "\x1b[4XReceived: a b\nFrom: c@d.it\n\n" +
+        text = (text[:20] + "\x1b[4XReceived: a b\nFrom: %s\n\n" % MAIL[3] +
                 text[20:])
     elif r.random() < .1:
         text = phonemes(r) + " " + text
-    return opts, text.encode("cp1252", "replace")
+    data = text.encode("cp1252", "replace")
+    if LANG == "de":
+        # TextIn_ReadEscape in CGRM_DE.DLL has room for an escape of nineteen
+        # characters, and the next two go over its return address
+        data = re.sub(rb"(\[[^A-Za-z]{15})(?=[^A-Za-z])", rb"r", data)
+    return opts, data
+
+
+# ---- German ------------------------------------------------------------------
+
+def de_words(img):
+    """The packed list of words, and the dictionaries of morphs: by themselves,
+    and a few thousand joined the ways German joins them."""
+    out = []
+    T = img.u32(0x1004E99C)
+    last = img.u32(T + 4 * 26)
+    for li in range(26):
+        tab, nxt = img.u32(T + 4 * li), img.u32(T + 4 * (li + 1))
+        for n in range(0, 32):
+            if tab + 4 * n + 4 > last or tab + 4 * n >= nxt:
+                break
+            p, stop = img.u32(tab + 4 * n), img.u32(tab + 4 * n + 4)
+            # how many bytes the letters take, and the state they end in
+            state, k = 1, 0
+            for _ in range(n):
+                state = {1: 2, 2: 0, 0: 1}[state]
+                if state:
+                    k += 1
+            if state == 2:
+                k -= 1
+            while p < stop:
+                m = img.u8(p) & 0x1F
+                key = [img.u8(p + 1 + i) for i in range(k + 2)]
+                key[0] &= 0xFC
+                word = chr(0x41 + li)
+                for i in range(n):
+                    b = i // 3 * 2
+                    if i % 3 == 0:
+                        v = key[b] >> 2 & 0x1F
+                    elif i % 3 == 1:
+                        v = key[b + 1] & 0x1F
+                    else:
+                        v = (key[b + 1] >> 3 & 0x1C) | (key[b + 2] & 3)
+                    word += chr(0x40 + v)
+                out.append(word)
+                st = 1 if n == 0 else state
+                p += (img.u8(0x1004E938 + st * 33 + m) + k) if m else k + 3
+    morphs = {}
+    for kind in (2, 3, 4, 5, 6):
+        t = img.u32(0x1004E9B8 + 4 * kind)
+        h = [img.u16(t + 2 * i) for i in range(5)]
+        for i in range(h[0]):
+            e = t + img.u16(t + h[2] + 2 * i)
+            w = "".join(chr(img.u8(e + 2 + j)) for j in range(img.u8(e + 1)))
+            if w.isalpha():
+                morphs.setdefault(kind, []).append(w)
+    r = random.Random(7)
+    joined = []
+    pre, stem = morphs.get(5, []), list(out)
+    end = morphs.get(4, []) + morphs.get(6, [])
+    for _ in range(6000):
+        w = r.choice(stem)
+        if r.random() < .5 and pre:
+            w = r.choice(pre) + w
+        if r.random() < .5 and end:
+            w += r.choice(end)
+        if r.random() < .35:
+            w += r.choice(["", "", "S", "EN", "ER"]) + r.choice(stem)
+        joined.append(w)
+    for kind in morphs:
+        out += morphs[kind]
+    return out + joined
+
+
+DE = {
+    "ABBR": ("hr. fr. dr. prof. ing. dipl. usw. z.B. d.h. u.a. bzw. ca. vgl. "
+             "evtl. ggf. inkl. exkl. st. str. nr. tel. km kg cm mm m g l h min "
+             "sek mrd mio dm pf. fr. sfr. km/h m\xb2 v.Chr. n.Chr. Abb. Abs. "
+             "Art. Aufl. Bd. S. Jh. Jan. Feb. M\xe4r. Apr. Jun. Jul. Aug. Sep. "
+             "Okt. Nov. Dez. Mo. Di. Mi. Do. Fr. Sa. So. GmbH AG KG e.V. "
+             "Hauptstr. Telefonnr. $ % & + = # * / @").split(),
+    "MONTHS": ("Januar Februar M\xe4rz April Mai Juni Juli August September "
+               "Oktober November Dezember").split(),
+    "CAPS": ("USA UNO ARD ZDF ADAC BMW VW AEG TV CD PC IBM KGB EG NATO DGB "
+             "SPD CDU FDP GMBH").split(),
+    "SMALL": ("der die das den dem des ein eine einen einem und oder aber in "
+              "im am zu zum zur von vom mit bei nach aus auf f\xfcr \xfcber "
+              "nicht ist sind war ich du er sie es wir ihr wer was wo wie wann "
+              "warum welche da\xdf wenn um bis seit").split(),
+    "PHON": "AEIOUYCWaeiouyphdfgBDGPTKLMNRrFVSZszxXHJclmn~@Qqjtbkvw|",
+    "MAIL": (" <x.y@z.de>\n", ["Hans Meier <hans.meier@firma.de>", "a.b@c.de (Otto)"],
+             "nichts", "c@d.de"),
+    "ODD_TLD": [".de", ".exe", ""],
+    "LETTERS": ("abcdefghijklmnopqrstuvwxyz\xe4\xf6\xfc\xdf", "BCDFGHKLMNPRSTVWZAEIOU",
+                "abcdefghijklmnopqrstuvwxyz\xe4\xf6\xfc"),
+}
+
+
+def de_odd_runs(r, k):
+    if k == 0:
+        return "".join(r.choice("bcdfghjklmnpqrstvwxz\xdf")
+                       for _ in range(r.randrange(2, 12)))
+    return "".join(r.choice("aeiouy\xe4\xf6\xfc") for _ in range(r.randrange(2, 22)))
+
+
+def de_number(r):
+    k = r.randrange(16)
+    n = r.choice([r.randrange(10), r.randrange(100), r.randrange(1000),
+                  r.randrange(10 ** 6), r.randrange(10 ** 10)])
+    d, m, y = r.randrange(1, 33), r.randrange(1, 14), r.randrange(1900, 2110)
+    if k == 0:
+        return str(n)
+    if k == 1:
+        return "{:,}".format(n).replace(",", r.choice(". "))
+    if k == 2:
+        return "%d,%d" % (n, r.randrange(1000))
+    if k == 3:
+        return "%s%d%s%d%s%s" % (r.choice(["", "am ", "der ", "den ", "vom "]), d,
+                                 r.choice("-/."), m, r.choice("-/."),
+                                 r.choice([str(y), "%02d" % (y % 100), ""]))
+    if k == 4:
+        return "%s%d. %s %s" % (r.choice(["", "am ", "der ", "dem ", "des "]), d,
+                                r.choice(MONTHS), r.choice([str(y), ""]))
+    if k == 5:
+        return "%d%s%02d%s" % (r.randrange(26), r.choice(":."), r.randrange(62),
+                               r.choice(["", " Uhr", ":%02d" % r.randrange(60)]))
+    if k == 6:
+        return "%d/%d" % (r.randrange(1, 12), r.randrange(1, 22))
+    if k == 7:
+        return "%s%d." % (r.choice(["", "der ", "dem ", "am ", "die ", "eines "]),
+                          r.randrange(1, 3000))
+    if k == 8:
+        return "%d%s%%" % (n, r.choice(["", " "]))
+    if k == 9:
+        return r.choice(["DM ", "Fr. ", "$", "$ ", "\xa3"]) + str(n)
+    if k == 10:
+        return "%d %s" % (n, r.choice(["km", "kg", "cm", "g", "m", "l", "h", "min",
+                                       "sek", "Mio", "Mrd", "Mio DM", "Mrd. DM",
+                                       "\xb0", "Pf.", "DM", "Mark"]))
+    if k == 11:
+        return "0" * r.randrange(1, 4) + str(n)
+    if k == 12:
+        return "%d-%d-%d" % (r.randrange(100), r.randrange(1000),
+                             r.randrange(10000))
+    if k == 13:
+        return "%d Uhr%s" % (r.randrange(26), r.choice(["", " %d" % r.randrange(60)]))
+    if k == 14:
+        return "%05d %s" % (r.randrange(10 ** 5), r.choice(["Berlin", "Bonn"]))
+    return "(0%d) %d" % (r.randrange(100), r.randrange(10 ** 7))
+
+
+def de_dress(r, w):
+    k = r.randrange(14)
+    w = w.lower()
+    if r.random() < .45:
+        for a, b in (("ae", "\xe4"), ("oe", "\xf6"), ("ue", "\xfc"), ("ss", "\xdf")):
+            w = w.replace(a, b)
+    if k == 0:
+        return w.upper()
+    if k < 6:
+        return w.capitalize()
+    if k == 6:
+        return w + r.choice(["en", "e", "er", "es", "em", "s", "n", "t", "te",
+                             "ung", "heit", "keit", "lich", "isch", "bar", "chen"])
+    if k == 7:
+        return r.choice(["ge", "be", "ver", "ent", "zer", "un", "an", "auf", "aus",
+                         "ein", "vor", "\xfcber", "unter", "mi\xdf", "er"]) + w
+    if k == 8:
+        return w + r.choice(["strasse", "str.", "weg", "platz", "gasse", "allee",
+                             "nr.", "graben", "'s", "'"])
+    if k == 9:
+        i = r.randrange(len(w))
+        return w[:i] + r.choice("\xe4\xf6\xfc\xdf\xe9\xe0\xf1\xe7`'1~@") + w[i:]
+    return w
+
+
+def de_nonsense(r):
+    s = ""
+    for _ in range(r.randrange(1, 5)):
+        s += r.choice(["", "b", "bl", "br", "c", "ch", "ck", "d", "f", "fl", "g",
+                       "gr", "h", "j", "k", "kn", "l", "m", "n", "p", "pf", "ph",
+                       "qu", "r", "rh", "s", "sch", "sp", "st", "str", "t", "th",
+                       "tsch", "tz", "v", "w", "x", "y", "z", "zw"])
+        s += r.choice(["a", "e", "i", "o", "u", "\xe4", "\xf6", "\xfc", "ei", "ai",
+                       "au", "eu", "\xe4u", "ie", "aa", "ee", "oo", "ah", "eh",
+                       "ieh", "oe", "ue", "ae", "y"])
+        s += r.choice(["", "", "", "n", "r", "l", "s", "m", "ng", "nk", "ch", "ck",
+                       "tz", "\xdf", "ss", "ll", "tt", "cht", "g", "d", "b"])
+    return s
 
 
 def library(opts):
@@ -355,9 +569,9 @@ def library(opts):
     o = list(opts)
     if "-v" in o:
         k = o.index("-v") + 1
-        o[k] = str(int(o[k]) + difftest.voice_base("it"))
+        o[k] = str(int(o[k]) + difftest.voice_base(LANG))
     else:
-        o += ["-v", str(difftest.voice_base("it"))]
+        o += ["-v", str(difftest.voice_base(LANG))]
     return ["-C"] + o
 
 
@@ -399,35 +613,40 @@ def one(args):
     for w in (a_wav, b_wav):
         if os.path.exists(w):
             os.remove(w)
-    if a == b:
+    if a == b and a not in ("crash", "timeout"):
         os.remove(path)
     return seed, opts, a, b, path, ran
 
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", default="it", choices=("it", "de"))
     ap.add_argument("-n", type=int, default=500)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("-j", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--keep", help="keep the inputs that differ here")
-    ap.add_argument("--hook", default=HOOK)
+    ap.add_argument("--hook")
     ap.add_argument("--cover", help="write the blocks the original ran")
     ap.add_argument("--show", action="store_true",
                     help="print input --seed and stop")
     a = ap.parse_args()
 
+    default_hook = set_lang(a.lang)
     img = pe32.Image(DLL)
-    words = (packed(img, 0x1005B500) + packed(img, 0x100578C0) +
-             stress_words(img))
+    if a.lang == "de":
+        words = de_words(img)
+    else:
+        words = (packed(img, 0x1005B500) + packed(img, 0x100578C0) +
+                 stress_words(img))
     words = sorted(set(w for w in words if w.isalpha()))
     if a.show:
         opts, text = make(a.seed, words)
         print(opts)
         print(text)
         return 0
-    tmp = a.keep or tempfile.mkdtemp(prefix="itfuzz")
+    tmp = a.keep or tempfile.mkdtemp(prefix="%sfuzz" % a.lang)
     os.makedirs(tmp, exist_ok=True)
-    hook = os.path.abspath(a.hook)
+    hook = os.path.abspath(a.hook or default_hook)
     same = bad = crashed = 0
     blocks = set()
     print("%d words" % len(words))

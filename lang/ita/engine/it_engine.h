@@ -9,7 +9,7 @@
  *
  *   - annotated with an address: where the function is in CGRM_IT.DLL, checked
  *     by tools/xport.py or tools/xsame.py showing the two engines compiled to
- *     the same code, or by the corpus and tools/it_fuzz.py, and usually both;
+ *     the same code, or by the corpus and tools/fuzz.py, and usually both;
  *   - annotated, and defined in lang/ita/port rather than here: the C runtime's
  *     and the host's, which the hook build calls in the DLL and the library
  *     brings its own of.

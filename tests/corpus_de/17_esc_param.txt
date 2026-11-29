@@ -1,0 +1,4 @@
+Normale Geschwindigkeit. [220rJetzt schneller. [90rUnd jetzt langsam. [150r
+[140pHoher Ton. [30pTiefer Ton. [p Normaler Ton.
+[3VHier spricht Helmut. [7VJetzt Fritz. [0V Wieder Dieter.
+[8aLeiser. [16aViel leiser. [0a Normale Lautstärke.

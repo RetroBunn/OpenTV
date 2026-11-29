@@ -341,6 +341,10 @@ def main():
                      ("TV_%s_" % st.upper(), "TV_%s_" % dt.upper()),
                      ("tv_%s_" % st, "tv_%s_" % dt)):
             res = res.replace(a, b)
+        # the names a tree gives what is its own: voices and extension tables
+        res = re.sub(r"\b%s_(?=v_|extra_)" % st, dt + "_", res)
+        res = re.sub(r"\b%s_(?=STOCK_|RATE_)" % st.upper(), dt.upper() + "_", res)
+        res = re.sub(r"\b%s(?=VoiceDef\b)" % st.capitalize(), dt.capitalize(), res)
         return res
 
     def convert(text, keep):

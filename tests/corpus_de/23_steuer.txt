@@ -1,0 +1,5 @@
+Steuerzeichen: zwischen den Wörtern.
+Ein DEL hier: und der Text geht weiter.
+SenkrechterTabulator	und Seitenvorschub.
+Ein einzelnes Escape  ohne Klammer, und [ ohne Buchstaben.
+Ende der Probe.

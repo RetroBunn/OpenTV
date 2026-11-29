@@ -1,0 +1,6 @@
+Zwei  Leerzeichen  zwischen  den  Wörtern.
+	Ein Tabulator am Anfang.
+Leerzeichen am Ende.   
+
+Eine Leerzeile darüber.
+Ende.

@@ -1,0 +1,45 @@
+Sprachsynthese ist die künstliche Erzeugung der menschlichen Stimme.
+Ein System, das Text in Sprache verwandelt, heißt Sprachsynthesizer
+und kann sowohl als Programm wie auch als eigenes Gerät gebaut werden. Die ersten
+elektronischen Systeme erschienen um die Mitte des vorigen Jahrhunderts und klangen
+ganz anders als ein sprechender Mensch, doch einzelne Wörter konnte man verstehen.
+
+Ein Formantsynthesizer bewahrt keine Aufnahmen einer Stimme auf. Stattdessen bildet
+er den Vokaltrakt mit einer Reihe von Resonanzfiltern nach und ändert deren
+Frequenzen und Bandbreiten im Laufe der Zeit. Das Ergebnis klingt nie genau
+wie ein Mensch, dafür ist es winzig klein, läuft auf jedem noch so bescheidenen
+Rechner und bleibt auch bei sehr hohen Geschwindigkeiten vollkommen verständlich,
+und genau das braucht jemand, der täglich stundenlang einen Bildschirmleser benutzt.
+
+Das Programm empfängt den Text Zeichen für Zeichen und schickt ihn durch mehrere
+Stufen. Die erste säubert den Text und entscheidet, wo die Sätze aufhören. Die
+zweite macht aus den Wörtern Phoneme, indem sie zuerst in einem Ausnahmewörterbuch
+nachschlägt und dann Regeln von Buchstaben zu Lauten anwendet. Die dritte verteilt
+die Dauern und eine Intonationskurve. Die vierte macht aus all dem Filterparameter,
+und die letzte erzeugt die einzelnen Abtastwerte.
+
+Jede dieser Stufen arbeitet auf einer verketteten Liste von Knoten, und jede Stufe
+rückt in ihrem eigenen Takt auf der Liste vor. Wenn einer Stufe die Arbeit ausgeht,
+lässt sie der vorigen den Vortritt, damit diese neue Knoten liefert. So kommt das
+ganze System ohne Threads und ohne Warten aus, in einer einzigen Schleife, die das
+Programm, das es benutzt, immer wieder aufruft, bis nichts mehr zu sagen ist.
+
+Dieser Text ist mit Absicht lang. Der Eingaberingpuffer hat viertausendsechsundneunzig
+Bytes, und solange er nicht voll wird, werden die Wege nicht geprüft, die nachsehen,
+ob noch Platz ist. Eine Sammlung, die nur kurze Sätze enthält, erreicht diesen Teil
+des Programms nie, und eine Prüfung, die ein Programm nicht erreicht, sagt nichts
+darüber aus, ob das Programm stimmt.
+
+Darum lohnt es sich zu wiederholen. Sprachsynthese ist die künstliche Erzeugung
+der menschlichen Stimme. Ein System, das Text in Sprache verwandelt, heißt
+Sprachsynthesizer und kann sowohl als Programm wie auch als eigenes Gerät gebaut
+werden. Ein Formantsynthesizer bewahrt keine Aufnahmen einer Stimme auf: er bildet
+den Vokaltrakt mit Resonanzfiltern nach und ändert deren Frequenzen und
+Bandbreiten im Laufe der Zeit.
+
+Das Programm empfängt den Text Zeichen für Zeichen und schickt ihn durch mehrere
+Stufen, und jede von ihnen arbeitet auf einer verketteten Liste von Knoten. Wenn
+einer Stufe die Arbeit ausgeht, lässt sie der vorigen den Vortritt. Der
+Eingaberingpuffer hat viertausendsechsundneunzig Bytes und der der Ausgabe ebenso.
+Bei einem Text von dieser Größe werden beide mehrmals gefüllt und geleert, und genau
+das wollten wir prüfen.

@@ -1,0 +1,4 @@
+Guten Tag. Ich heiße Dieter und bin ein Sprachsynthesizer.
+Das ist eine Probe des TruVoice-Programms auf Deutsch.
+Guten Morgen. Wie geht es Ihnen?
+Auf Wiedersehen.

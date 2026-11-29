@@ -33,7 +33,7 @@ or checked.
 
 Usage:
     python tools/xsame.py <src.dll> <src-work> <dst.dll> <dst-work> <map-prefix>
-                          [--names srcdir] [--shift lo:hi:delta] name|addr ...
+                          [--names srcdir] [--shift lo:hi:delta,...] name|addr ...
     python tools/xsame.py <src.dll> <src-work> <dst.dll> <dst-work> <map-prefix>
                           --confirm
 """
@@ -250,7 +250,6 @@ def fine_keys(side, funcs, data, shift, is_src):
     """Per instruction, what the alignment cannot see: frame offsets, the
     larger constants, the addresses -- the source side's put through the maps,
     so that equal keys mean the two instructions touch the same things."""
-    lo, hi, delta = shift
     keys = [[] for _ in side.addrs]
     for i, c in enumerate(side.ci):
         for o in c.operands:
@@ -259,8 +258,8 @@ def fine_keys(side, funcs, data, shift, is_src):
     for i, k, base, v in side.fn.vals:
         if base in ("esp", "ebp"):
             continue
-        if is_src and k == "disp" and lo <= v < hi:
-            v += delta
+        if is_src and k == "disp":
+            v = shift.to(v)
         keys[i].append((k, v))
     for i, v in side.fn.addrs:
         if is_src:
@@ -579,7 +578,6 @@ def check_pairs(S, D, pairs, funcs, data, shift):
                               "above" % (a, b)))
 
     # constants, addresses, calls and branches
-    lo, hi, delta = shift
     sv, dv = defaultdict(list), defaultdict(list)
     for i, k, base, v in S.fn.vals:
         sv[i].append((k, base, v))
@@ -595,7 +593,7 @@ def check_pairs(S, D, pairs, funcs, data, shift):
         for (k, base, a), (k2, base2, b) in zip(sv.get(i, ()), dv.get(j, ())):
             if a == b or base in ("esp", "ebp"):
                 continue
-            if lo <= a < hi and b - a == delta:
+            if shift.to(a) == b:
                 continue
             out.append((i, j, "%s 0x%x against 0x%x" % (k, a, b)))
         for a, b in zip(sa.get(i, ()), da.get(j, ())):
@@ -645,9 +643,9 @@ def main():
     ap.add_argument("prefix")
     ap.add_argument("--names")
     ap.add_argument("--shift", default="0x448:0x8788:0xc",
-                    help="lo:hi:delta -- a displacement in [lo, hi) may be delta "
-                         "higher in the destination.  The default is Spanish to "
-                         "Italian.")
+                    help="lo:hi:delta[,...] or a file of them -- a displacement in "
+                         "[lo, hi) may be delta higher in the destination.  The "
+                         "default is Spanish to Italian.")
     ap.add_argument("--context", type=int, default=1)
     ap.add_argument("--quiet", action="store_true", help="one line per function")
     ap.add_argument("--confirm", action="store_true",
@@ -656,10 +654,10 @@ def main():
     ap.add_argument("what", nargs="*")
     args = ap.parse_args()
 
-    san, SF = xport.load(args.src_dll, args.src_work)
-    dan, DF = xport.load(args.dst_dll, args.dst_work)
+    shift = xport.Shift(args.shift)
+    san, SF = xport.load(args.src_dll, args.src_work, shift, True)
+    dan, DF = xport.load(args.dst_dll, args.dst_work, shift, False)
     funcs, data = load_maps(args.prefix)
-    shift = tuple(int(v, 0) for v in args.shift.split(":"))
     names = {}
     if args.names:
         for d in args.names.split(","):

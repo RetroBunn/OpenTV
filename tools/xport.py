@@ -70,10 +70,40 @@ def blind(r):
     return "R" + REGS[r][1] if r in REGS else str(r)
 
 
+class Shift:
+    """Where the fields of the source's object went in the destination's.
+
+    Written lo:hi:delta[,lo:hi:delta...], or as a file of such lines: a
+    displacement in [lo, hi) is delta higher in the destination."""
+
+    def __init__(self, text=""):
+        if text and os.path.exists(text):
+            text = ",".join(l.split("#")[0].strip() for l in open(text))
+        self.ranges = [tuple(int(v, 0) for v in r.split(":"))
+                       for r in text.split(",") if r.strip()]
+
+    def to(self, v):
+        """The destination's displacement for the source's."""
+        for lo, hi, delta in self.ranges:
+            if lo <= v < hi:
+                return v + delta
+        return v
+
+    def small(self, v, is_src):
+        """A displacement too small to be masked on one side and not on the
+        other, as it reads on the side where it is small; or None."""
+        for lo, hi, delta in self.ranges:
+            if is_src and v >= 0x100 and lo <= v < hi and 0 <= v + delta < 0x100:
+                return v + delta
+            if not is_src and v >= 0x100 and lo + delta <= v < hi + delta and                     v - delta < 0x100:
+                return v - delta
+        return None
+
+
 class Fn:
     """One function, canonicalised at each level."""
 
-    def __init__(self, an, f):
+    def __init__(self, an, f, shift=None, is_src=True):
         img = an.img
         self.entry = f.entry
         self.size = f.end - f.entry
@@ -135,7 +165,11 @@ class Fn:
                         p2.append(bhead + "+ADDR]")
                     else:
                         p0.append(head + "+%x]" % disp)
-                        if abs(s32(disp)) >= 0x100:
+                        near = shift.small(disp, is_src) if shift else None
+                        if near is not None:
+                            p1.append(head + "+%x]" % near)
+                            p2.append(bhead + "+%x]" % near)
+                        elif abs(s32(disp)) >= 0x100:
                             p1.append(head + "+N]")
                             self.vals.append((n, "disp", base, disp))
                             p2.append(bhead + "+N]")
@@ -155,9 +189,9 @@ class Fn:
         self.h2 = hash(tuple(self.t2))
 
 
-def load(dll, work):
+def load(dll, work, shift=None, is_src=True):
     an = load_analysis(dll, os.path.join(work, "analysis.pickle"))
-    return an, {e: Fn(an, f) for e, f in an.funcs.items()}
+    return an, {e: Fn(an, f, shift, is_src) for e, f in an.funcs.items()}
 
 
 def main():
@@ -170,12 +204,17 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--pins", help="a file of settled pairs, '<src> <dst>' or "
                                    "'<src> -' for a function with no partner")
+    ap.add_argument("--shift", default="",
+                    help="lo:hi:delta[,...] or a file of them: where the object's "
+                         "fields went, for an engine whose layout moved some past "
+                         "the size LAYOUT masks")
     ap.add_argument("--min", type=float, default=0.5,
                     help="lowest similarity that still counts as a DIFF pair")
     args = ap.parse_args()
 
-    san, S = load(args.src_dll, args.src_work)
-    dan, D = load(args.dst_dll, args.dst_work)
+    shift = Shift(args.shift)
+    san, S = load(args.src_dll, args.src_work, shift, True)
+    dan, D = load(args.dst_dll, args.dst_work, shift, False)
     names = {}
     if args.names:
         for d in args.names.split(","):

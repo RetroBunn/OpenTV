@@ -1,0 +1,232 @@
+# German
+
+The fourth decompilation, and the third of the 1995 family.  Every engine
+function that any input has been seen to run is written and byte-exact, and the
+language is in the library.  This file is the record.  It leans on
+docs/SPANISH.md for the 1995 engine and docs/ITALIAN.md for the tools and the
+method, and says only what is German's.
+
+## What the DLL is
+
+`CGRM_DE.DLL` is "German TruVoice", version 2.0.0.14, LANGID 0x0407.  Its PE
+timestamp is 1995-11-04 03:35:05, three and a half weeks before the Italian and
+Spanish engines, and it has 834 functions where they have 778 and 766.
+
+It has ten voices and offers nine.  Their names are in `.data` at 0x1004783c, and
+in the order of the voice tables they are:
+
+| voice | name | wpm | pitch | the English voice in that slot |
+| --- | --- | --- | --- | --- |
+| 0 | Dieter | 150 | 85 | Peter |
+| 1 | Horst | 150 | 50 | Sidney |
+| 2 | Willi | 150 | 125 | Eager Eddie |
+| 3 | Helmut | 150 | 73 | Deep Douglas |
+| 4 | Klaus | 150 | 129 | Biff |
+| 5 | Opa | 120 | 89 | Grandpa Amos |
+| 6 | Heinz | 150 | 117 | Melvin |
+| 7 | Fritz | 150 | 203 | Alex |
+| 8 | Petra | 150 | 152 | Julia |
+| 9 | Marga | 150 | 208 | Wanda |
+
+The women are the other way round from the other engines, where the higher of
+the two is the first.
+
+**Marga is not on offer.**  The function that makes the list of modes SAPI is
+shown, at 0x10008350, has a case for each of the ten names, and goes round them
+by the remainder after division by *nine* -- ten in Italian and Spanish.  So the
+tenth case is never reached and no SAPI 4 program ever sees Marga.
+`Engine_SetVoice` agrees, and ignores any number above eight, where the others'
+ignore any above nine.  Everything else of the voice is there: name, pitch,
+speed, and a row of adjustments that differs from Italian's Grazia in one number
+of fifteen.  `ESC[9V` in the text reaches it.  Having the higher of the two women
+last, where the other engines have her first, is what makes Marga the one cut.
+
+`TVTTS_EXT_VOICE` puts the voice on offer.  With that flag alone, choosing it in
+the library is byte for byte what `ESC[9V` says in the original.
+
+## How much of it is Italian
+
+Less than Italian was Spanish.  Of the 277 functions written, against the
+Italian engine's:
+
+| level | functions | bytes |
+| --- | --- | --- |
+| SAME or LAYOUT | 61 | 7,735 (9%) |
+| DIFF: a partner, but not the same code | 112 | 52,296 (58%) |
+| NONE: no partner | 104 | 30,014 (33%) |
+
+and against Spanish it is 60 and 6,905.  Some of the DIFF ones are the
+same source compiled differently, which `xsame` read through as it did between
+Italian and Spanish; the rest, with all of stages 1 and 2, the adjustments of
+stage 3 and the number grammar, were read cold.
+
+## The object
+
+Spanish's, with the parameter tracks moved to the front.  The twenty-two track
+buffers are at offset nought, and everything else Spanish has below its tracks
+is 0x19ac higher, four less or four more as the stage contexts go by: a
+`StageCtx` is 0x48 here and not 0x44.  Stage 2's scratch state is at 0x1d34 and
+from 0x8854 to the end, stage 1's from 0x87b0, and the object is 0x895c bytes.
+`lang/deu/engine/es_de.shift` and `it_de.shift` are the maps, which
+`tools/xport.py --shift` and `tools/xsame.py --shift` learned to read.
+
+A `Token` is 0x40, four more than elsewhere, for two int16 fields at the end; a
+`TextIn` is 0xb0, with a word put in at 0x58.
+
+Fields keep the names the Spanish C gave them.  What only German has is named by
+its German offset: `d2_88fc`, `s1_87b0`.
+
+**The token flags are numbered differently again**, and the phoneme flag table
+is six rows at 0x10048f08 with its own assignment of rows and bits.  Each use was
+read at its own instruction.
+
+**The letters are seven bits wide.**  German text is folded into the old German
+variant of ASCII before anything looks at it: `[ \ ]` are Ä Ö Ü, `{ | }` ä ö ü,
+and `~` is ß, with `^` beside it.  So a test for a capital runs to `]` and one
+for a small letter to `~`, throughout, and a bracket or brace in the text itself
+is dropped, because it would be a letter.
+
+## Stage 1: taking words to pieces
+
+`word.c`, `morph.c` and `letters.c`.  A word is tried against, in order:
+
+  * the exception lexicon, which as shipped is empty;
+  * a list of 1,614 whole words, packed five bits to a letter by first letter
+    and length, with their sounds packed six bits each (`Word_Find`);
+  * the same list, with an ending taken off;
+  * dictionaries of 235 prefixes and first parts, 154 suffixes and 52 endings
+    (`Morph_Split`), between which the word is cut wherever a syllable can
+    begin -- 32 rows of consonants that can begin one, 80 that can end one;
+  * rules, letter by letter, for whatever is left.
+
+An entry in a dictionary of morphs carries its sounds and a little program of
+conditions on what stands before and after: these letters, a vowel, the edge of
+a syllable, an onset that the dictionary allows.  `Cond_Step` runs it.  Before
+any of that, seven lists of words put a cut where the dictionaries would get it
+wrong: `ang-`, `ein-g`, and then what may come before -st- and -sp- and before a
+vowel (`Stage1_Cuts`).
+
+Stress comes last.  Each part of a compound is prefixes, a stem and suffixes, and
+the high bits of a prefix's or suffix's entry say how it behaves: that it takes
+the stress, sends it to the stem, or pulls it to the syllable before.  The first
+part gets the strongest.
+
+The array a word is taken apart in is a global in the DLL, so two engines in one
+process could not spell at once.  Here it is the caller's.
+
+## Stage 2
+
+`stage2.c`, `length.c`, `contour.c`.  Lengths are products of percentages, as in
+Italian, with other percentages.  The pitch is in hertz, as in Spanish: a line
+that falls by 30 across the sentence, accents of 50, 30 or 20 on it, and after
+the last of them a fall in steps or a climb of 30 or 40.  So
+`TVTTS_EXT_CONTOUR` has the same work to do as in Spanish.  A vowel with the
+strongest stress is said as two.
+
+## The rest
+
+Stage 3's adjustments (`adjust.c`) are one function apiece on the three phonemes
+the stage holds.  Numbers (`number.c`) run together, as German's do:
+*dreiundzwanzig*, *zweitausendsechsundzwanzig*, in the seven-bit spelling, and
+the spelling rules say them.  Stage 0 is Italian's machine with eight registers
+of flags that its rules set and test.
+
+## The harness
+
+`abi_de` in `harness/tvh.c`, picked when the image holds the name `Dieter`.
+`German.wav`, in the repository root and not in the repository, is the real
+engine recorded through Balabolka saying *Hallo. Dies ist ein Beispiel für
+Sprachsynthese auf Deutsch mit dem TruVoice-System.*  `tools/reftest.py`
+reproduces it sample for sample, 66,990 frames, as two `TextData` items.
+
+**Two registers are pinned.**  `Stage2_Breaks` reads a table of rows past its
+end when the speech is slow: what is there is its caller's saved EBP and EDI, and
+those are whatever the host had in them, since nothing in between touches either.
+So the oracle's audio depended on how the compiler of *this* file used its
+registers.  The harness now calls `Engine_Step` with both as nought, which is as
+right as anything; the C adds nothing.  The other languages are the same either
+way.
+
+## What the original does by accident
+
+These are reproduced:
+
+  * a morph of one letter has no room for the count that says which of its
+    vowels is stressed, and `Stress_Set` takes a byte off the stack instead.
+    What is there is the top byte of the register `Stage1_Spell` kept the word's
+    last letter in, which is nought, unless that letter was ä, ö, ü or ß: then it
+    is an address, 0x10 at the top, and the part of the word loses its stress;
+  * the rule for *ch* means to look at the letter three along for a t, and looks
+    at the next one;
+  * the rule for *y* loses the wrong one of two pointers at the end of a word;
+  * the fraction *eine halbe* writes its *eine* into a buffer that is then
+    started again;
+  * `Stage1_Allophone` asks a question of a field of the node that nothing
+    writes, so a pause it would put in is never put in.
+
+And a lesson, learned for the third time: `je` and `jne` are not to be trusted to
+memory.  Every mistake found in the logic of what had been read cold was one
+read as the other.
+
+## What it was tested on
+
+    difftest --lang de --full             236/236 hooked
+    difftest --lang de --full --port      235/235, and --port64 the same
+    tvh_hook_de.exe -H none -U all        537/537
+    reftest --lang de                     66,990 frames, the same
+    fuzz --lang de, 12,000 inputs         three differ: the stress byte above
+    fuzz --lang de, 11,500 since          no differences
+    fuzz --hook tv64.exe, 6,000           no differences
+
+The corpus is 34 inputs in `tests/corpus_de/`.  (The one left out of the
+library's adds to the user lexicon, which the library offers for English.)
+`tools/fuzz.py` is Italian's fuzzer with German words, out of the packed list and
+the dictionaries of morphs, joined the way German joins them.
+
+Over all 277 functions, 90,045 bytes, the corpus runs 5,436 of 6,768 blocks and
+the two together 5,947.  Five have never been entered by anything: `Rule_Op78`,
+`Rule_Op85` and `Rule_SayNumber`, which no rule in the tables asks for,
+`TextIn_PublishMode` and `TextIn_Error`.
+
+## Where the original falls over
+
+Fewer than one in a thousand of the fuzzer's inputs crash `CGRM_DE.DLL`.  A screen
+reader can be handed any of them, so the C does not, and this is what it does
+instead:
+
+| input | in the original | here |
+| --- | --- | --- |
+| 240 phonemes and no end of a word among them | stage 2's window ends at nothing, and it walks off the list | the window ends there |
+| a window that ends on a stress mark that is then taken out | its end is never met, and it walks off the list | the end moves back by one |
+| a long number, or the words of one over a fraction or a decimal | the words overrun a buffer and the return address | bigger buffers |
+| a long *From:* line in mode 4 | overruns a 276-byte buffer | likewise |
+| an escape sequence of twenty characters or more | the twentieth lands on the low byte of the return address | a bigger buffer |
+| a word of the list longer than its letters | the array of letters, 50 of them, is written past | 96 |
+
+The escape is kept out of the fuzzer's inputs, because the original does not
+always crash on it: it goes on from somewhere else.
+
+## In the library
+
+German is the fifth language: code `de`, voices 44 to 54, SAPI LCID 407.
+`lang/deu/data/engine.tvdata` is its data, `lang/deu/port/` the layer that owns
+an engine, and `harness/build.sh` compiles it all with every name prefixed `de_`.
+
+**Frank** is the eleventh voice, and his name is Frank: it is a German name
+already, where Francisco, Bernard and Federico had to be found.  So there are two
+Franks in the library, told apart by their language, and a name is unique within
+a language and not between them.  He is the same definition over Dieter.
+
+Of OpenTV's extensions, the rate one holds the row to the 26 there are and scales
+lengths past it; the pitch one lifts the line's ceiling from 400 to the 500
+everything else allows; the contour and floor ones are Spanish's; and the voice
+one is for Marga.  Each is off in the comparisons above.
+
+## Rerunning it
+
+    python tools/extract_data.py TruVoice/CGRM_DE.DLL \
+                          lang/deu/data/engine.tvdata lang/deu/engine,lang/deu/port
+    python tools/covrun.py --lang de --full --decompiled
+    python tools/reftest.py --lang de
+    python tools/fuzz.py --lang de -n 5000
+    python tools/fuzz.py --lang de -n 5000 --hook build/check/tv64.exe

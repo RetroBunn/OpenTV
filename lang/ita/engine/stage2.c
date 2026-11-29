@@ -923,7 +923,7 @@ Node *TV_THISCALL Stage2_NextMark(Engine *self, Node *n)
  * lightest of them was above 2, it gives its stress up unless the one after
  * has; and if the heaviest was not, it keeps it.
  *
- * No input in tests/corpus_it reaches this; tools/it_fuzz.py's do.  Where a
+ * No input in tests/corpus_it reaches this; tools/fuzz.py's do.  Where a
  * word's category is outside 0x1a to 0x26 the original leaves its lightest and
  * heaviest unset, but its only caller has already looked.
  */

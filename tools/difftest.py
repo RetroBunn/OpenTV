@@ -59,6 +59,7 @@ SUBSETS = {
     "en": SUBSET,
     "es": ("01_basico", "02_numeros", "03_acentos", "04_punt"),
     "it": ("01_base", "02_numeri", "03_accenti", "04_punt"),
+    "de": ("01_grund", "02_zahlen", "03_umlaute", "04_punkt"),
 }
 
 
@@ -66,7 +67,7 @@ SUBSETS = {
 #: asked whenever possible: OpenTV adds voices of its own (src/engine/voices.c)
 #: and every language listed after the one they join shifts along, so a table
 #: written here goes stale the moment a voice is added.  Kit did exactly that.
-VOICE_BASE_FALLBACK = {"en": 0, "es": 11, "it": 33}
+VOICE_BASE_FALLBACK = {"en": 0, "es": 11, "it": 33, "de": 44}
 
 
 def voice_base(lang):
@@ -323,7 +324,7 @@ def main():
     ap.add_argument("--port64", action="store_true",
                     help="test build/check/tv64.exe, the 64-bit standalone "
                          "build")
-    ap.add_argument("--lang", default="en", choices=("en", "es", "it"),
+    ap.add_argument("--lang", default="en", choices=("en", "es", "it", "de"),
                     help="which engine to test.  es uses the Spanish DLL, "
                          "tests/corpus_es and build/check/tvh_hook_es.exe, "
                          "and it the Italian ones the same way; see "
@@ -338,7 +339,7 @@ def main():
     if a.lang != "en":
         if a.ref:
             print("ref/ holds English recordings; use tools/es_reftest.py "
-                  "or tools/it_reftest.py")
+                  "or tools/reftest.py")
             return 2
         if not os.path.exists(TVH_HOOK):
             print("no %s: build it first (harness/build.sh builds it when "

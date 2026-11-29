@@ -161,7 +161,7 @@ in the other and no measure of similarity pairs them.
 
 `Italian.wav`, in the repository root and not in the repository, is the real
 engine recorded through Balabolka saying *Salve. Questo è un esempio di
-sintesi vocale in italiano con TruVoice.*  `tools/it_reftest.py` reproduces
+sintesi vocale in italiano con TruVoice.*  `tools/reftest.py` reproduces
 it sample for sample -- 74,250 frames -- as two `TextData` items, each spoken
 by an engine in its starting state.  One engine fed the whole line is 3,080
 frames short, and a CRLF leading the second item, which is what the Spanish
@@ -351,7 +351,7 @@ eighteen.  The others are a constant taken from the instruction it belongs to,
 which is good evidence and not the same thing as a test, or something with no
 effect that can be heard.
 
-So there is a second test.  `tools/it_fuzz.py` makes its own inputs, out of the
+So there is a second test.  `tools/fuzz.py` makes its own inputs, out of the
 engine's own dictionaries, with numbers, dates, abbreviations, stray bytes,
 escapes, mail headers and odd settings mixed in, and says each with the original
 and with the C.  The first 24,000 found the last of the seven, an inverted test
@@ -360,7 +360,7 @@ that 232 configurations of the corpus had never reached:
     difftest --lang it --full             232/232 hooked
     difftest --lang it --full --port      231/231, and --port64 the same
     tvh_hook_it.exe -H none -U synth      537/537
-    it_fuzz, 38,000 inputs since          no differences
+    fuzz, 38,000 inputs since             no differences
 
 (The one left out of the library's is an input that adds to the user lexicon,
 which the library offers for English.)
@@ -416,8 +416,8 @@ Each is off in the comparisons above.
     python tools/xsame.py TruVoice/CGRM_ES.DLL work/cgrm_es \
                           TruVoice/CGRM_IT.DLL work/cgrm_it work/es_it --confirm
     python tools/covrun.py --lang it --full --decompiled
-    python tools/it_fuzz.py -n 5000
-    python tools/it_fuzz.py -n 5000 --hook build/check/tv64.exe
+    python tools/fuzz.py --lang it -n 5000
+    python tools/fuzz.py --lang it -n 5000 --hook build/check/tv64.exe
 
 and read any pair with
 

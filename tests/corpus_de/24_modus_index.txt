@@ -1,0 +1,5 @@
+Normaler Text mit Umlauten: größer, Mädchen, über.
+[1IJetzt im Indexmodus: größer, Mädchen, über.
+[0IUnd wieder normal: größer, Mädchen, über.
+[IVorgabe: ä, übrig, schön.
+[2I Außerhalb. [1;2I Zwei Parameter.

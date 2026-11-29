@@ -1,0 +1,4 @@
+[1;2;3ASchalter an. [2DEiner aus. [3;4;5NAndere Schalter. [4;16FEinige gelöscht.
+Marke eins [1i und zwei [1;2;3;4i und drei [7i fertig.
+[9;120lParameter geändert. [13l Zurückgesetzt. [21;999l Höchstwert.
+[2;120;60tKlang. [12tFalsch.

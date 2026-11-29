@@ -1477,7 +1477,7 @@ extern const tv_ref g_month_names[13];
  * are feminine if the first token carries flag 0x52 or one beside it does.
  * Spanish's opcode 0x82 is a different thing, an ordinal with a plural.
  *
- * No input in tests/corpus_it reaches this; tools/it_fuzz.py's do.
+ * No input in tests/corpus_it reaches this; tools/fuzz.py's do.
  */
 /* @0x1001f3c0 */
 int32_t TV_THISCALL Rule_Op82(TextIn *self, Token *t, uint32_t v)
@@ -1533,7 +1533,7 @@ int32_t TV_THISCALL Rule_Op82(TextIn *self, Token *t, uint32_t v)
  *
  * Italian puts nothing between the parts, where Spanish says "de" and "del".
  *
- * No input in tests/corpus_it reaches this; tools/it_fuzz.py's do.
+ * No input in tests/corpus_it reaches this; tools/fuzz.py's do.
  */
 /* @0x1001f590 */
 int32_t TV_THISCALL Rule_Op78(TextIn *self, Token **tp, uint32_t v)

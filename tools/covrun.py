@@ -26,7 +26,7 @@ def main():
     ap.add_argument("--full", action="store_true")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--decompiled", action="store_true")
-    ap.add_argument("--lang", default="en", choices=("en", "es", "it"),
+    ap.add_argument("--lang", default="en", choices=("en", "es", "it", "de"),
                     help="which engine to measure; see docs/SPANISH.md")
     a = ap.parse_args()
 

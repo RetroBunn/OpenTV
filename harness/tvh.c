@@ -8,7 +8,7 @@
  * step function until it reports idle, and collect every PCM buffer it
  * hands to the audio queue.
  *
- * usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls] [-e en|es|it]
+ * usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls] [-e en|es|it|de]
  *             [-L word=phonemes] <dll> <text|@file> <out.wav>
  *
  * -i queues one TextData item per line instead of one for the whole text,
@@ -101,6 +101,22 @@ static const tv_abi abi_it = {
     0x74c, 0x74e, 0x750, 0x754,
 };
 
+/* CGRM_DE.DLL, 4 November 1995, three weeks and more before Spanish and
+ * Italian.  Its object is Spanish's with the parameter tracks in front, which
+ * is where the 1997 English engine has them, so every field here is Spanish's
+ * and 0x19ac. docs/GERMAN.md says how that was established. */
+static const tv_abi abi_de = {
+    "de",
+    0x1000dfb0, 0x100087b0, 0x10022860, 0x100224b0, 0x100228b0, 0x1001b0f0, 0x10008900,
+    0x10008b70, 0x10008ba0, 0x10008bd0, 0x10008c50,
+    0x10054a50, 0x10054aa0, 0x10036c68, 0x10001390, 0,
+    0x20b0, 0x20b1, 0x20b2, 0x20b8,
+    0x20bc, 0x20c0, 0x20c4, 0x1b84, 0x20c8,
+    0x20cc, 0x20ce, 0x20d1, 0x20d2,
+    0x20e4, 0x20e8,
+    0x20ec, 0x20ee, 0x20f0, 0x20f4,
+};
+
 static const tv_abi *A = &abi_en;
 
 /* Pick the engine from a voice name only that engine has.  Both tables are
@@ -109,6 +125,7 @@ static const tv_abi *abi_detect(pe_image *img)
 {
     static const struct { const char *mark; const tv_abi *abi; } known[] = {
         {"Peter", &abi_en}, {"Pedro", &abi_es}, {"Piero", &abi_it},
+        {"Dieter", &abi_de},
     };
     size_t k;
     uint32_t i;
@@ -138,6 +155,25 @@ typedef void(THISCALL *m_feed)(void *, const char *, uint32_t, uint32_t *);
 
 static pe_image g_img;
 #define FN(type, va) ((type)pe_va(&g_img, (va)))
+
+/* Engine_Step, with EBP and EDI as nought.  CGRM_DE.DLL's Stage2_Breaks reads
+ * a row of a table it has missed by five or six, and what is there is whatever
+ * its caller's caller had in those two registers: here, whatever the compiler
+ * of this file happened to keep in them.  No host's values are any more right
+ * than another's, so they are pinned.  See docs/GERMAN.md. */
+static int call_step(void *fn, void *self)
+{
+    int r;
+
+    __asm__ volatile("pushl %%ebp; pushl %%edi; "
+                     "xorl %%ebp, %%ebp; xorl %%edi, %%edi; "
+                     "call *%%eax; "
+                     "popl %%edi; popl %%ebp"
+                     : "=a"(r), "+c"(self)
+                     : "0"(fn)
+                     : "edx", "cc", "memory");
+    return r;
+}
 
 typedef struct {
     uint8_t *data;
@@ -245,7 +281,7 @@ int main(int argc, char **argv)
     }
     if (argc - i != 3 || voice < 0 || voice > 9) {
         fprintf(stderr, "usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls]"
-                        " [-e en|es|it] [-M textin-mode] [-L word=phonemes]"
+                        " [-e en|es|it|de] [-M textin-mode] [-L word=phonemes]"
                         " <dll> <text|@file> <out.wav>\n");
         return 2;
     }
@@ -258,9 +294,10 @@ int main(int argc, char **argv)
         if (!strcmp(eng, "en")) A = &abi_en;
         else if (!strcmp(eng, "es")) A = &abi_es;
         else if (!strcmp(eng, "it")) A = &abi_it;
+        else if (!strcmp(eng, "de")) A = &abi_de;
         else { fprintf(stderr, "unknown engine %s\n", eng); return 2; }
     } else if ((A = abi_detect(&g_img)) == NULL) {
-        fprintf(stderr, "cannot tell which engine %s is; pass -e en|es\n", dll);
+        fprintf(stderr, "cannot tell which engine %s is; pass -e en|es|it|de\n", dll);
         return 1;
     }
     fprintf(stderr, "mapped at %p, %s engine, calling DllMain\n",
@@ -460,7 +497,7 @@ int main(int argc, char **argv)
             U16(E, A->o_cur_voice) = (uint16_t)U32(S, 0x64);
             FN(m_vi, A->set_voice)(E, (int)S16(E, A->o_cur_voice));
         }
-        r = FN(m_i, A->step)(E);
+        r = call_step(FN(void *, A->step), E);
         steps++;
         if (r & 2) {
             bb_append(&pcm, PTR(E, A->o_out_buf), U32(E, A->o_out_count));
