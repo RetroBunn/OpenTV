@@ -564,4 +564,91 @@ struct Engine 0x8a24
 0x87f4 uint8_t  s2_87f4          # the latched node's value (Spanish s2_880c)
 0x87f8 int32_t  s2_87f8          # its b15, low byte sign-extended (s2_8810)
 0x87fc Node    *s2_87fc          # the node those two were latched from (s2_8814)
+0x8964 Node    *s2_8964          # the next word (Spanish s2_8820)
+0x0318 int32_t  s1_318           # words counted, modulo the rate class
+0x0321 uint8_t  s1_321           # which vowel from the end takes the stress, or 0
+0x0324 uint8_t  s1_324           # the word's category, for its mark's b15
+0x0328 Node    *s1_328           # the word being finished: its mark
+0x032c Node    *s1_32c           # ... and its last node
+0x0330 int32_t  s1_330           # the last phoneme passed on
+0x0334 Node    *s1_334           # the word being read: its mark
+0x0340 Node    *s1_340           # how far ahead stage 1 has looked
+0x0344 int32_t  s1_344           # ... and how many nodes that is
+0x0348 uint8_t  s1_348
+0x038c int32_t  s2_38c
+0x039c int32_t  s2_39c
+0x03a0 uint8_t  s2_3a0
+0x03b8 int32_t  s2_3b8
+0x0404 uint8_t  s2_404
+0x044c int32_t  s2_44c
+0x8794 uint8_t  s1_key[12]       # the word packed five bits a letter
+0x87a0 uint8_t  s1_out[52]       # where the original collects a word's phonemes; see letters.c
+0x8934 int32_t  s2_8934
+0x89a0 int32_t  s2_89a0
+0x89d4 Node    *s1_at            # the stress rules' cursor
+0x89d8 Node    *s1_vowel[13]     # the word's vowels, last first
+0x8a0c int32_t  s1_nvowel
+0x8a18 uint8_t  s1_found         # the word came whole out of a lexicon
+0x8a19 uint8_t  s1_agr           # this word's ending class
+0x8a1a uint8_t  s1_cat           # this word's category
+0x8a1b uint8_t  s1_lvl           # this word's stress position
+0x8a1c uint8_t  s1_d1            # the two bytes and the nibble a dictionary entry carries
+0x8a1d uint8_t  s1_d2
+0x8a1e uint8_t  s1_d3
+0x8a1f uint8_t  s1_prev2[2]      # category and ending class of the word two back
+0x8a21 uint8_t  s1_prev[2]       # ... and of the word before
+0x0388 int32_t  s2_388           # steps left before the output ring is asked about
+0x0390 int32_t  s2_390
+0x0394 int32_t  s2_394           # <- s2_390 at the end of a sentence
+0x0408 int32_t  s2_408           # the phoneme's own length, in tenths
+0x040c int32_t  s2_40c           # ... and the least it may be
+0x0410 int32_t  s2_410[15]       # percentages to apply, [0] the running product
+0x87d4 int32_t  s2_87d4          # what s2_39c was before the window was walked
+0x87d8 int32_t  s2_87d8          # 1 before the first node, 2 in it, 3 at its last
+0x87dc uint8_t  s2_87dc          # the next word begins a run
+0x87e0 int32_t  s2_87e0          # phonemes in the window
+0x87e4 Node    *s2_87e4          # the last thing that was not a phoneme
+0x87e8 int32_t  s2_87e8          # nodes in the window
+0x87ec int32_t  s2_87ec          # emphasised phonemes since s2_87e4
+0x87f0 int32_t  s2_87f0          # phonemes since s2_87e4
+0x8800 int32_t  s2_8800          # runs of words between pauses
+0x8804 Node    *s2_8804[15]      # ... the first word of each
+0x8840 int32_t  s2_8840[15]      # ... and how many words it has
+0x887c uint8_t  s2_887c          # slow enough for extra pauses
+0x8880 int32_t  s2_8880
+0x8884 int32_t  s2_8884          # nothing stressed yet in this sentence
+0x8888 int32_t  s2_8888          # -1 at the start of a sentence
+0x888c int32_t  s2_888c          # the pitch
+0x8890 int32_t  s2_8890          # which tone is under way
+0x8894 int32_t  s2_8894[20]      # for each stretch between pauses, its height
+0x88e4 int32_t  s2_88e4[20]      # ... and its slope
+0x8938 int32_t  s2_8938
+0x893c int32_t  s2_893c
+0x8940 int32_t  s2_8940
+0x8944 int32_t  s2_8944
+0x8948 int32_t  s2_8948          # syllables the glide has left
+0x894c int32_t  s2_894c
+0x8950 int32_t  s2_8950          # the glide's step, and its remainder
+0x8954 int32_t  s2_8954
+0x8958 uint8_t  s2_8958
+0x8959 uint8_t  s2_8959
+0x895a uint8_t  s2_895a          # a question with a question word
+0x895b uint8_t  s2_895b          # the sentence begins with a question word
+0x895c uint8_t  s2_895c          # a question without one
+0x895d uint8_t  s2_895d          # an exclamation
+0x8960 Node    *s2_8960          # the boundary behind
+0x8968 Node    *s2_8968          # the last pause behind
+0x896c Node    *s2_896c          # the next phoneme
+0x8970 int32_t  s2_8970[6]       # what to do with the stress of the words to come
+0x8988 int32_t  s2_8988          # the category of the word before
+0x898c int32_t  s2_898c          # the length is settled but for the percentages
+0x8990 int32_t  s2_8990          # ... or settled outright
+0x8994 int32_t  s2_8994
+0x8998 uint8_t  s2_8998          # row 4 bit 0x10 of this phoneme
+0x8999 uint8_t  s2_8999          # ... of the one behind
+0x899a uint8_t  s2_899a          # the one behind
+0x899b uint8_t  s2_899b          # row 4 bit 0x10 of the one ahead
+0x899c uint8_t  s2_899c          # the one ahead
+0x89a4 int32_t  s2_89a4[6]
+0x89d0 uint8_t  s3_89d0          # the first L of two has been built
 end

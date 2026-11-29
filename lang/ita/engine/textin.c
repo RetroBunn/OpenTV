@@ -753,6 +753,368 @@ extern const char g_str_mode4_start[];   /* ". Inizio del testo inserito.  " */
 extern const char g_str_mode4_end[];     /* ". Fine del testo inserito.  " */
 
 /*
+ * An apostrophe typed after a vowel is the accent the keyboard has no key
+ * for: citta' is read as citt and an a with a grave, e' as an e with one.
+ * Both tokenizers turn the vowel they have just stored into its grave form
+ * (0xc0 to 0xf9 in cp1252) and drop the apostrophe.  Only A E I O U take one,
+ * in either case; after anything else the apostrophe is read as itself.  It
+ * is always the grave -- perche' comes out with 0xe8, not the acute 0xe9.
+ *
+ * Spanish's tokenizers have nothing in this place.
+ */
+static int grave_before_apostrophe(char *prev)
+{
+    switch ((uint8_t)*prev) {
+    case 'A': *prev = (char)0xc0; return 1;
+    case 'E': *prev = (char)0xc8; return 1;
+    case 'I': *prev = (char)0xcc; return 1;
+    case 'O': *prev = (char)0xd2; return 1;
+    case 'U': *prev = (char)0xd9; return 1;
+    case 'a': *prev = (char)0xe0; return 1;
+    case 'e': *prev = (char)0xe8; return 1;
+    case 'i': *prev = (char)0xec; return 1;
+    case 'o': *prev = (char)0xf2; return 1;
+    case 'u': *prev = (char)0xf9; return 1;
+    default:
+        return 0;
+    }
+}
+
+/*
+ * Read one token from the input.
+ *
+ * A hundred characters at most.  A NUL or a carriage return counts as a space;
+ * an ESC begins a control sequence, which TextIn_ReadEscape takes over when it
+ * is the first character of the token and otherwise ends the token; a newline
+ * is a token of its own.  Whitespace ends a token, and so does any character
+ * that cannot follow what came before: punctuation after a letter or a digit, a
+ * digit after a leading space run, a letter after one, a digit right after
+ * punctuation.  The character that ended the token becomes the token's trailing
+ * character, and when it was a letter, a digit or one of # $ % & @ ` ~ it is
+ * pushed back instead so that the next token starts with it.
+ *
+ * Three marks come out of the walk, one per character, for TextIn_Split to
+ * divide the token on later: 1 for "no split", 2 where a letter and a digit
+ * meet in either order, and 3 for one of - . / between two letters.  The marks
+ * are only kept when at least one of them is not 1.
+ *
+ * Trailing punctuation is given back to the input a character at a time, so
+ * "casa." leaves the full stop to be read as its own token.  The loop stops at
+ * the first character that is not punctuation, which it can rely on being
+ * there: a token of nothing but punctuation has every character counted in the
+ * leading run and the trimming is skipped entirely.
+ *
+ * All digits and nothing else makes the token a number, with its value in
+ * Token.num.  Returns 0 at end of input with nothing read, otherwise 1 with
+ * the new token in *out.
+ */
+/* @0x1001d030 */
+int32_t TV_THISCALL TextIn_ReadToken(TextIn *self, Token **out)
+{
+    char buf[0x65];
+    uint8_t marks[0x64];
+    Token *tok;
+    uint32_t cls = 0;          /* the class of the character in hand */
+    uint32_t prevcls = 0;      /* and of the one before it */
+    int32_t c = 0;
+    int32_t n = 0;             /* characters collected */
+    int32_t lead = 0;          /* leading punctuation */
+    int32_t nmarks = 0;        /* marks other than 1 */
+    int32_t seen_digit = 0, seen_letter = 0;
+    int32_t i;
+
+    memset(buf, 0, sizeof buf);
+    for (;;) {
+        if (n >= 0x64) {
+            c = 0;
+            cls = 0;
+            break;
+        }
+        c = TextIn_GetChar(self);
+        if (c == -2) {
+            c = 0;
+            if (n == 0)
+                return 0;
+            cls = 0;
+            break;
+        }
+        if (c == 0x1b) {
+            if (n != 0) {
+                cls = g_tok_class[c];
+                break;
+            }
+            TextIn_ReadEscape(self, NULL, NULL, 0);
+            continue;
+        }
+        if (c == '\'' && n != 0 && grave_before_apostrophe(&buf[n - 1]))
+            continue;
+        if (c == 0 || c == 0x0d)
+            c = ' ';
+        cls = g_tok_class[c];
+        marks[n] = 1;
+        if (c == '\n') {
+            if (n != 0)
+                break;
+            buf[n] = '\n';
+            n++;
+            c = 0;
+            cls = 0;
+            break;
+        }
+        if (cls & 0x20)                     /* whitespace ends it */
+            break;
+        if ((cls & 2) && seen_letter != 0) {
+            /* one of - . / between two letters: a mark, not a break */
+            if (prevcls != 4)
+                break;
+            marks[n] = 3;
+            nmarks++;
+        } else if (cls & 1) {
+            if (seen_digit != 0 || seen_letter != 0)
+                break;
+            lead++;
+        } else if (cls & 8) {
+            if (n == 0) {
+                seen_digit = 1;
+            } else {
+                if (lead != 0)
+                    break;
+                if (prevcls & 1)
+                    break;
+            }
+            if (prevcls == 4) {
+                marks[n] = 2;
+                nmarks++;
+            }
+            seen_letter = 0;
+        } else if (cls & 4) {
+            if (n == 0) {
+                seen_letter = 1;
+            } else if (lead != 0) {
+                break;
+            }
+            if (prevcls == 8) {
+                marks[n] = 2;
+                nmarks++;
+            }
+            seen_digit = 0;
+        }
+        buf[n] = (char)c;
+        n++;
+        prevcls = cls;
+    }
+
+    /* Trailing punctuation goes back into the input.  The n > 0 guard is this
+     * translation's: the original reads the byte before the buffer when the
+     * whole of it is punctuation, and cannot reach that because such a token
+     * has lead == n and never enters the loop at all. */
+    if (n > lead && (g_tok_class[(uint8_t)buf[n - 1]] & 1)) {
+        do {
+            if (c != 0)
+                TextIn_Unget(self);
+            n--;
+            c = (uint8_t)buf[n];
+            buf[n] = 0;
+            cls = g_tok_class[c];
+        } while (n > 0 && (g_tok_class[(uint8_t)buf[n - 1]] & 1));
+    }
+
+    buf[n] = 0;
+    tok = TextIn_InsertAfter(self, self->tail);
+    if (tok == NULL)
+        return TextIn_Error(self, 1);
+    if (n > 0) {
+        if (AllocString(&tok->text, n + 1) == -1)
+            return TextIn_Error(self, 0);
+        strcpy(tok->text, buf);
+    }
+    tok->len = (int16_t)n;
+    if (cls & 0x1c) {
+        /* a letter, a digit or one of # $ % & @ ` ~ ended the token: the next
+         * one starts with it */
+        c = 0;
+        TextIn_Unget(self);
+    }
+    tok->trail = (uint8_t)c;
+    if (seen_digit != 0) {
+        tok->num = tv_atol(buf);
+        tok->w34 = 0;
+        tok->is_number = 1;
+    } else {
+        if (nmarks != 0) {
+            if (AllocString(&tok->types, n + 1) == -1)
+                return TextIn_Error(self, 0);
+            for (i = 0; i < n; i++)
+                tok->types[i] = (char)marks[i];
+            tok->types[n] = 1;
+        }
+        tok->w34 = 1;
+        tok->is_number = 0;
+    }
+    *out = tok;
+    return 1;
+}
+
+/*
+ * Tokenize a string, the way TextIn_ReadToken tokenizes the input.
+ *
+ * Character for character the same walk, with the same marks and the same
+ * rules about what ends a token; only where the characters come from differs,
+ * and so does what "putting one back" means -- the position in the string goes
+ * back by one instead of a character going back into the input ring.  Each
+ * token is split as it is made, rather than by the caller, and when `mark` is
+ * set every one of them also gets flag 3.
+ *
+ * Used by the mode 4 machinery, which has text of its own to turn into tokens.
+ * Always returns 1 unless a token could not be made.
+ */
+/* @0x1001d420 */
+int32_t TV_THISCALL TextIn_TokenizeText(TextIn *self, const char *text,
+                                        int32_t mark)
+{
+    char buf[0x65];
+    uint8_t marks[0x64];
+    int32_t pos = 0;
+    int32_t len = (int32_t)strlen(text);
+
+    if (len <= 0)
+        return 1;
+
+    do {
+        Token *tok;
+        uint32_t cls = 0;
+        uint32_t prevcls = 0;
+        int32_t c = 0;
+        int32_t n = 0;
+        int32_t lead = 0;
+        int32_t nmarks = 0;
+        int32_t seen_digit = 0, seen_letter = 0;
+        int32_t i;
+
+        memset(buf, 0, sizeof buf);
+        for (;;) {
+            c = (uint8_t)text[pos];
+            pos++;
+            if (c == 0x1b) {
+                if (n != 0) {
+                    c = 0;
+                    pos--;
+                    cls = 0;
+                    break;
+                }
+                TextIn_ReadEscape(self, text, &pos, 1);
+                continue;
+            }
+            if (c == '\'' && n != 0 && grave_before_apostrophe(&buf[n - 1]))
+                continue;
+            if (c == 0 || c == 0x0d)
+                c = ' ';
+            cls = g_tok_class[c];
+            marks[n] = 1;
+            if (c == '\n') {
+                if (n != 0)
+                    break;
+                n++;
+                c = 0;
+                cls = 0;
+                buf[n - 1] = '\n';
+                break;
+            }
+            if (cls & 0x20)
+                break;
+            if ((cls & 2) && seen_letter != 0) {
+                if (prevcls != 4)
+                    break;
+                marks[n] = 3;
+                nmarks++;
+            } else if (cls & 1) {
+                if (seen_digit != 0 || seen_letter != 0)
+                    break;
+                lead++;
+            } else if (cls & 8) {
+                if (n == 0) {
+                    seen_digit = 1;
+                } else {
+                    if (lead != 0)
+                        break;
+                    if (prevcls & 1)
+                        break;
+                }
+                if (prevcls == 4) {
+                    marks[n] = 2;
+                    nmarks++;
+                }
+                seen_letter = 0;
+            } else if (cls & 4) {
+                if (n == 0) {
+                    seen_letter = 1;
+                } else if (lead != 0) {
+                    break;
+                }
+                if (prevcls == 8) {
+                    marks[n] = 2;
+                    nmarks++;
+                }
+                seen_digit = 0;
+            }
+            buf[n] = (char)c;
+            n++;
+            prevcls = cls;
+            if (n >= 0x64)
+                break;
+        }
+
+        /* trailing punctuation goes back to the string; the n > 0 guard is
+         * this translation's, as in TextIn_ReadToken */
+        if (lead < n && (g_tok_class[(uint8_t)buf[n - 1]] & 1)) {
+            do {
+                if (c != 0)
+                    pos--;
+                n--;
+                c = (uint8_t)buf[n];
+                buf[n] = 0;
+                cls = g_tok_class[c];
+            } while (n > 0 && (g_tok_class[(uint8_t)buf[n - 1]] & 1));
+        }
+
+        buf[n] = 0;
+        tok = TextIn_InsertAfter(self, self->tail);
+        if (tok == NULL)
+            return TextIn_Error(self, 1);
+        if (n > 0) {
+            if (AllocString(&tok->text, n + 1) == -1)
+                return TextIn_Error(self, 0);
+            strcpy(tok->text, buf);
+        }
+        tok->len = (int16_t)n;
+        if (cls & 0x1c) {
+            c = 0;
+            pos--;
+        }
+        tok->trail = (uint8_t)c;
+        if (seen_digit != 0) {
+            tok->num = tv_atol(buf);
+            tok->w34 = 0;
+            tok->is_number = 1;
+        } else {
+            if (nmarks != 0) {
+                if (AllocString(&tok->types, n + 1) == -1)
+                    return TextIn_Error(self, 0);
+                for (i = 0; i < n; i++)
+                    tok->types[i] = (char)marks[i];
+                tok->types[n] = 1;
+            }
+            tok->w34 = 1;
+            tok->is_number = 0;
+        }
+        TextIn_Split(self, &tok);
+        if (mark != 0)
+            Bits_Set(3, tok->bits);
+    } while (len > pos);
+    return 1;
+}
+
+/*
  * Put a string into the list as a token's replacement text.
  *
  * A new token goes before the one given when `dir` is -1 and after it
@@ -1028,7 +1390,8 @@ int32_t TV_THISCALL TextIn_Mode4Reset(TextIn *self)
     tok->trail = ' ';
     tok->d1c = 3;
     return 1;
-}      /* " Punto: " */
+}
+
 /* @0x1005fb50 */
 extern const char g_str_subject[];     /* " Asunto: " */
 /* @0x1005fb60 */
@@ -1041,6 +1404,64 @@ extern const char g_str_bcc[];         /* " B C C : " */
 extern const char g_str_dot_nl[];      /* ".\n" */
 /* @0x1006c244 */
 extern const char g_str_sp_dot_nl[];   /* " .\n" */
+
+/* The labels mode 4 reads a header out with, and the two endings it puts after
+ * one.  Italian's are all in Italian, where Spanish's at sign is still the
+ * German " Ett: ". */
+/* @0x1005fb30 */
+extern const char g_str_from[];        /* " Da: " */
+/* @0x1005fb38 */
+extern const char g_str_at[];          /* " A: " */
+/* @0x1005fb40 */
+extern const char g_str_period[];      /* " Punto: " */
+
+/*
+ * Mode 4: the From: header.
+ *
+ * A name in brackets after the address -- "someone@somewhere (Nombre)" -- is
+ * the whole of what is said, and everything else is dropped.  Otherwise an
+ * address in angle brackets is cut off, but only when the '<' is more than four
+ * characters in, and what is left is read a character at a time with '.' said
+ * as " Punto: " and '@' as " Ett: ".
+ */
+/* @0x10023a60 */
+int32_t TV_THISCALL Mode4_From(TextIn *self, char *text)
+{
+    char buf[0x1000];           /* 276 in the original; a '.' takes eight */
+    char *open, *close;
+
+    strcpy(buf, g_str_from);
+    open = tv_strchr(text, '(');
+    close = open != NULL ? tv_strchr(text, ')') : NULL;
+    if (open != NULL && close != NULL) {
+        *close = 0;
+        strcat(buf, open + 1);
+    } else {
+        char *lt = tv_strchr(text, '<');
+        int32_t at, n;
+
+        if (lt != NULL && tv_strchr(text, '>') != NULL && text + 4 < lt)
+            *lt = 0;
+        n = (int32_t)strlen(buf);
+        for (at = 0; text[at] != 0; at++) {
+            char c = text[at];
+
+            if (c == '.') {
+                strcat(buf, g_str_period);
+                n = (int32_t)strlen(buf);
+            } else if (c == '@') {
+                strcat(buf, g_str_at);
+                n = (int32_t)strlen(buf);
+            } else {
+                buf[n++] = c;
+                buf[n] = 0;
+            }
+        }
+    }
+    strcat(buf, g_str_dot_nl);
+    TextIn_TokenizeText(self, buf, 0);
+    return 1;
+}
 
 /*
  * Mode 4: the Subject:, Cc: and Bcc: headers, which differ only in the label.

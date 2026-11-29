@@ -1,7 +1,9 @@
 # Italian
 
-The third decompilation, and the second of the 1995 family.  This file is the
-working record: what has been established, how, and what is left.  It leans on
+The third decompilation, and the second of the 1995 family.  Every engine
+function that any input has been seen to run is written and byte-exact, and the
+language is in the library.  This file is the record: what was established, and
+how.  It leans on
 docs/SPANISH.md throughout, because nearly everything said there about the
 1995 engine is true of this one too, and says only what is different.
 
@@ -99,10 +101,11 @@ keeps its scratch state from 0x8788 to 0x8838, Italian's own runs to 0x8a24 --
 and Italian also uses gaps Spanish leaves alone (0x388 to 0x3b8, 0x404 to
 0x424).
 
-`lang/ita/engine/engine.fields` is Spanish's file put through that rule, with
-the 45 fields past the tracks left out until Italian's stage 2 is read.  The
-field names still carry Spanish offsets (`s3_448` is at 0x454), because the
-Spanish C is what named them.
+`lang/ita/engine/engine.fields` was Spanish's file put through that rule, with
+everything past the tracks left out and then filled in as Italian's stages 1 and
+2 were read.  The field names still carry Spanish offsets (`s3_448` is at
+0x454), because the Spanish C is what named them, except past the tracks, where
+they are Italian's own.
 
 `TextIn`, `Token`, `Node`, `StageCtx` and the SAPI central object have not been
 seen to differ.
@@ -290,66 +293,131 @@ samples and the whole object afterwards.
     tvh_hook_it.exe -H none -U synth      537/537 identical
     difftest --lang it --full             205/205, 123 functions hooked
 
+## The fourteen
+
+The functions between 0.80 and 0.95 came next: `Prosody_Build`, `Stage3_Run`,
+the two tokenizers, `Rule_ClassifyToken`, `Stage3_LoadPhone`, `Stage1_Lexicon`,
+`Track_Emit` and six smaller ones.  `Stage3_LoadPhone` was written by hand from
+the listing, its tables being laid out otherwise; the rest were carried across
+and mended.  Nine inputs aimed at what they do went into the corpus with them,
+26 to 34, which makes 232 configurations.
+
+## What is Italian's own
+
+The rest was read cold.  What is there:
+
+**Stage 1** (`word.c`, `stress.c`, `letters.c`, `stage1.c`) shares nothing with
+Spanish's, which is one switch on the letter.  A word is looked up in two
+packed dictionaries -- 1,593 function words and 1,156 stems, five bits to a
+letter, three letters to two bytes, with the stem's final vowel taken off and
+kept as its ending class -- and then, if neither knows it, in a list of 682
+words by where their stress falls, mostly imperatives with a pronoun on the
+end.  Then come rules for the stress, and 278 spelling rules written as
+strings: `1S,C,E,R,V=ts` is the C of -scerv-.  An entry can be a word with two
+readings, and which is taken depends on the categories of the two words before.
+The exception lexicon, which Spanish ships full, is empty.
+
+**Stage 2** (`stage2.c`, `length.c`, `contour.c`).  Words carry a category, and
+the categories of neighbours decide which of them lose their stress.  Lengths
+are products of percentages, one for each rule that applies, over the part of a
+phoneme's length above its least.  Word-initial consonants are doubled where
+the word before asks for it -- *raddoppiamento sintattico* -- by 20 to 85
+percent as the letter goes.  Pitch is in tenths of a semitone over a line that
+falls across the sentence, with a small state machine for the tones; it is
+nothing like Spanish's one formula, and is why Spanish's contour extension has
+nothing to do here.
+
+**Stage 3** (`adjust.c`, `pair.c`) begins by looking the pair of phonemes up in
+a bit matrix.  A pair that is in it has numbers of its own and skips the general
+corrections.
+
+**The rules and the numbers** (`rule.c`, `number.c`): numbers into words,
+ordinals made from cardinals the way Italian makes them, fractions, dates with
+nothing between their parts, abbreviations that agree with what they stand
+beside.
+
+Two things that came up in reading, both the sort of thing that is easy to get
+wrong twice.  `Stage2_Phoneme` tests an uninitialised stack slot: what is there
+is always the same return address, so it reads a byte of its own code, and the
+answer is always no.  And `je` and `jne` are not to be trusted to memory: seven
+mistakes were found in stages 2 and 3 by running them, and every one was one of
+those read as the other.
+
 ## What the corpus can and cannot see
 
-Eleven of the edits above were undone one at a time, back to what Spanish does,
-to see whether the corpus noticed:
+Thirty-two of the edits that make a function Italian's rather than Spanish's
+were undone one at a time, to see whether the corpus noticed.  It noticed
+eighteen.  The others are a constant taken from the instruction it belongs to,
+which is good evidence and not the same thing as a test, or something with no
+effect that can be heard.
 
-| put back to Spanish's | configurations still identical |
-| --- | --- |
-| `Abbrev_Find` searching 506 entries | 170 of 205 |
-| `Stage0_Finish` without its sweep | 169 |
-| `Stage0_IsStray` never true | 169 |
-| `Stage3_Pause` testing bit 0x80 | 201 |
-| a voice change keeping the old rate row | 201 |
-| `Rule_MatchAbbrev`'s exact-text bit as 0x45 | 202 |
-| `Stage2_Adjust` cutting a space at 0x32 | **205** |
-| `Stage2_Adjust` giving a levelless space 0x32 | **205** |
-| the rule walk's transparent flag as 0x51 | **205** |
-| `Rule_Select` picking flag 9's table for flag 8 | **205** |
-| the number rules setting flag 0x31 for 0x36 | **205** |
+So there is a second test.  `tools/it_fuzz.py` makes its own inputs, out of the
+engine's own dictionaries, with numbers, dates, abbreviations, stray bytes,
+escapes, mail headers and odd settings mixed in, and says each with the original
+and with the C.  The first 24,000 found the last of the seven, an inverted test
+that 232 configurations of the corpus had never reached:
 
-So the hooks are installed, they run, and the test can tell -- and for five of
-the eleven it cannot.  Those five stand on the reading alone: each is a
-constant taken from the Italian instruction it belongs to, which is good
-evidence, and it is not the same thing as a test.  Over all 123 hooked
-functions the corpus runs 1,341 of the 1,991 blocks in the 63 that have a block
-it misses, and never enters eight of them.
+    difftest --lang it --full             232/232 hooked
+    difftest --lang it --full --port      231/231, and --port64 the same
+    tvh_hook_it.exe -H none -U synth      537/537
+    it_fuzz, 38,000 inputs since          no differences
 
-Closing that is its own piece of work, and there are two tools for it already:
-`tools/covgen.py`, which grows a corpus by keeping only generated lines that
-reach new blocks, and unit suites, of which Italian has the one.
+(The one left out of the library's is an input that adds to the user lexicon,
+which the library offers for English.)
 
-## What is left
+Over all the functions written, the corpus runs 5,400 of 6,759 blocks and the
+two together 6,097.  Four functions have never been entered by anything:
+`Rule_Op77` and `Rule_Op85`, which no rule in the tables asks for,
+`TextIn_PublishMode` and `TextIn_Error`.
 
-Counting what the corpus executes, the C runtime excluded (it begins at
-0x10023e92): **209 functions, 89,514 bytes.  115 functions and 32,703 bytes of
-that are written, 36.5%.**
+**One difference is known between the library and the harness, and it is the
+harness's.**  `ESC[nc` sets a context value, and `harness/tvh.c` puts it back to the host's after every step,
+which is what the 1997 SAPI layer does and the 1995 one does not; the library
+keeps it.  Both 1995 engines are the same here.
 
-| what | functions | bytes |
+## Where the original falls over
+
+Three in a hundred of the fuzzer's inputs crash `CGRM_IT.DLL`.  A screen reader
+can be handed any of them, so the C does not, and this is what it does instead:
+
+| input | in the original | here |
 | --- | --- | --- |
-| similar to Spanish C (0.80 to 0.95) | 14 | 10,546 |
-| has a Spanish partner, but different | 22 | 9,698 |
-| Italian's own | 58 | 36,567 |
+| more than fifteen items between commas | the sixteenth's first word overwrites a count, and `Stage2_Breaks` walks off the list | the window ends before it |
+| some words, *backspace* among them | a word category past the end of a table, and a wild pointer | in no group |
+| a grave accent after an accented vowel, or more than twelve vowels after one | the spelling rules of the thirty-second letter | passed over |
+| a fraction of a few dozen digits | the words overrun a 256-byte buffer | a bigger buffer |
+| a 20-character escape sequence | its last byte lands on the return address | a bigger buffer |
+| a long *From:* line in mode 4 | can overrun a 276-byte buffer | likewise |
+| a word of more than 52 phonemes | overwrites stage 2's state; no effect that has been seen | a buffer of its own |
 
-The first row is `Prosody_Build`, `Stage3_Run`, the two tokenizers,
-`Rule_ClassifyToken`, `Stage3_LoadPhone`, `Stage1_Lexicon`, `Track_Emit` and
-six smaller ones.  The second is led by `Stage0_Run` and `Stage3_Build`.  The
-third is reading 37 KB of disassembly cold, the way Spanish's stages were.
+## In the library
 
-Not started, and each needed before Italian can be in the library: the rest of
-a unit suite, the data file `lang/ita/data/engine.tvdata`, the C runtime shims,
-and a row in `src/port/api.c`.  OpenTV's own eleventh voice will be Federico:
-`Franco`, the obvious Italian for Frank, is the DLL's name for its Alex.
+Italian is the fourth language: code `it`, voices 33 to 43, SAPI LCID 410.
+`lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns
+an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.
 
-Rerun the measurements with
+**Federico** is the eleventh voice, Frank's definition over Piero.  `Franco`, the
+obvious Italian for Frank, is the DLL's name for its Alex.  Italian has three
+tables by voice that Spanish does not, in stage 2, of which only the first two
+of ten entries are not zero; he takes Piero's.
+
+Of OpenTV's extensions, the rate one holds the row to the 26 there are and
+scales lengths past it, to 40% at 400 wpm; the original reads a bit pattern as
+a percentage at 254 and all but stops.  The pitch one lifts the falling line's
+ceiling from 400 to the 500 everything else allows.  The floor one is Spanish's.
+Each is off in the comparisons above.
+
+## Rerunning it
 
     python tools/xport.py TruVoice/CGRM_ES.DLL work/cgrm_es \
                           TruVoice/CGRM_IT.DLL work/cgrm_it \
-                          --names lang/spa/engine,lang/spa/port --out work/es_it
+                          --names lang/spa/engine,lang/spa/port \
+                          --pins lang/ita/engine/xport.pins --out work/es_it
     python tools/xsame.py TruVoice/CGRM_ES.DLL work/cgrm_es \
                           TruVoice/CGRM_IT.DLL work/cgrm_it work/es_it --confirm
     python tools/covrun.py --lang it --full --decompiled
+    python tools/it_fuzz.py -n 5000
+    python tools/it_fuzz.py -n 5000 --hook build/check/tv64.exe
 
 and read any pair with
 

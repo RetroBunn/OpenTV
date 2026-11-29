@@ -32,6 +32,32 @@ Engine *TV_THISCALL Engine_Construct(Engine *self)
     return self;
 }
 
+/* @0x1005c190 */
+extern const uint8_t g_default_params[22];
+
+/* Default voice parameters, then a full reset.  The original tail-jumps into
+ * Engine_Reset rather than calling it. */
+/* @0x100085c0 */
+int32_t TV_THISCALL Engine_Init(Engine *self)
+{
+    int i;
+
+    self->mode_P = 1;
+    self->rate_index = 13;
+    self->speed_wpm = 150;
+    self->pitch = 85;
+    self->flags_N = 0x1780;
+    self->flags_A = 0x40;
+    self->mode_I = 0;
+    self->volume_atten = 0;
+    self->rate_class = 0;
+    self->voice = 0;
+    for (i = 0; i < 22; i++)
+        self->cfg_bytes[i] = g_default_params[i];
+    self->stop_mark = 0;
+    return Engine_Reset(self);
+}
+
 /* Clear all pipeline state.  Returns reset_value when a reset was asked for
  * with a stop mark pending, else -1. */
 /* @0x10008620 */

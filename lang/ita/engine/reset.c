@@ -91,6 +91,41 @@ static const int16_t filt_coef_11k[40] = {
     0, 0, 0, 30905, 0, 0, 0, 11354, 0, 0,
 };
 
+/* Initial raw value of each synthesis parameter track.  Byte for byte the
+ * same 22 values as the English g_param_init at 0x100f8438. */
+/* @0x1005c098 */
+extern const uint8_t g_param_init[22];
+
+/* Every track restarts with its write cursor at 12 and its initial value in
+ * the first 22 frames of its buffer -- ten more than the cursor covers, and
+ * ten more than Spanish and English write.  The trailing -1 into trk_08 is the
+ * 1995 engines', and it makes the store above it dead. */
+/* @0x10018bf0 */
+void TV_THISCALL Synth_ResetTracks(Engine *self)
+{
+    int i, j;
+
+    for (i = 0; i < 22; i++) {
+        self->trk_rd[i] = 10;
+        self->trk_wr[i] = 12;
+        self->trk_buf[i] = self->trk_data[i];
+        for (j = 0; j < 22; j++)
+            self->trk_buf[i][j] = g_param_init[i];
+    }
+    self->trk_04 = 0;
+    self->trk_38 = 0;
+    self->trk_10 = 12;
+    self->trk_0c = 12;
+    self->trk_34 = 0;
+    for (i = 0; i < 32; i++) {
+        self->trk_14[i] = 0;
+        self->s3_1fbd[i] = 0;
+    }
+    self->trk_08 = self->trk_0c - 2;
+    self->synth_busy = 0;
+    self->trk_08 = -1;
+}
+
 /* @0x1000e710 */
 void TV_THISCALL Synth_InitFilters(Engine *self)
 {
@@ -164,4 +199,24 @@ void TV_THISCALL Output_Reset(Engine *self, int16_t sample_rate)
     self->o_20a8 = 0;
     self->o_2088 = 0xaaaa;
     self->o_rate_div100 = (int16_t)(sample_rate / 100);
+}
+
+/* Stage 2's own state.  Spanish seeds five fields here and clears five; the
+ * Italian stage 2 is a different program and keeps different things. */
+/* @0x10016740 */
+void TV_THISCALL Stage2_Reset(Engine *self)
+{
+    self->stage_ctx[2].type_mask = 0x1c;
+    self->s2_39c = 3;
+    self->s2_38c = 0xc8;
+    self->s3_1fe0 = 0xc;
+    self->s2_3a0 = 0;
+    self->s2_1d55 = 0;
+    self->s2_378 = 0;
+    self->s2_1d54 = 0;
+    self->s2_3b8 = 0;
+    self->s2_404 = 0;
+    self->s2_44c = 0;
+    self->s2_8934 = 0;
+    self->s2_89a0 = 0;
 }

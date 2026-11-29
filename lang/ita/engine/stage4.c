@@ -61,6 +61,17 @@ int32_t TV_THISCALL Stage4_Run(Engine *self)
     return ret;
 }
 
+/* @0x100113e0 */
+void TV_STDCALL Track_Fill(uint8_t *buf, int32_t pos, int32_t n, uint8_t value)
+{
+    int32_t i;
+
+    for (i = n; i != 0; i--) {
+        buf[pos & 0xff] = value;
+        pos++;
+    }
+}
+
 /* @0x1000b080 */
 void TV_THISCALL Track_BlendFwd(Engine *self, uint8_t *buf, int32_t pos,
                                 int32_t shape, int32_t n, uint8_t target)

@@ -289,3 +289,52 @@ uint8_t TV_CDECL Accent_Fold(uint8_t *p)
         *p = (uint8_t)(mark + 0x20);
     return base;
 }
+
+/* Which bytes below 0x80 the text reader lets through. */
+/* @0x1005b670 */
+extern const uint8_t g_ascii_ok[128];
+/* The mark each accented letter leaves behind, and the letter under it, for
+ * 0xc0 to 0xff folded onto 0 to 0x1f. */
+/* @0x10048998 */
+extern const uint8_t g_accent_mark[32];
+/* @0x100489b8 */
+extern const uint8_t g_accent_base[32];
+
+/*
+ * One Latin-1 byte in, the letter under it out, and the mark it carried left
+ * behind in the caller's byte for the next read.
+ *
+ * Italian's is the other way round from Spanish's: the letter comes first
+ * and the mark after it, so 0xe0 is an 'A' with a '`' waiting where it was.
+ * Every vowel with an accent of either slope leaves a '`', the cedilla
+ * leaves an 'e' and the tilde on an N a 'j', and the rest leave nothing.
+ * The ordinal signs and the degree sign come out as a, o and o, 0xdf as a
+ * single s, and everything else from 0x80 to 0xbf is dropped.
+ */
+/* @0x10017450 */
+uint8_t TV_CDECL Accent_Split(uint8_t *p)
+{
+    uint8_t c = *p;
+    int32_t i;
+
+    *p = 0;
+    if (c < 0x80)
+        return g_ascii_ok[c] != 0 ? c : 0;
+    switch (c) {
+    case 0xaa:
+        return 'a';
+    case 0xb0:
+    case 0xba:
+        return 'o';
+    case 0xdf:
+        return 's';
+    default:
+        break;
+    }
+    if (c < 0xc0)
+        return 0;
+    /* the add is a byte add, so both halves of the range land on 0 to 0x1f */
+    i = (uint8_t)(c >= 0xe0 ? c + 0x20 : c + 0x40);
+    *p = g_accent_mark[i];
+    return g_accent_base[i];
+}

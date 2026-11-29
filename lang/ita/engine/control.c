@@ -154,18 +154,21 @@ uint8_t TV_THISCALL Engine_RunControl(Engine *self)
         break;
     case 'V':
         st->voice = arg;
-        self->stage->pitch = g_voice_pitch[self->stage->voice];
-        self->stage->rate_index = g_voice_rate_index[self->stage->voice];
+        self->stage->pitch = it_v_pitch(self->stage->voice);
+        self->stage->rate_index = it_v_rate_index(self->stage->voice);
         if (stage != 3)
             break;
         self->cur_voice = (int16_t)arg;
-        self->cur_speed = (uint32_t)g_voice_speed[(int16_t)arg];
+        self->cur_speed = (uint32_t)it_v_speed((int16_t)arg);
         self->cur_pitch = (uint32_t)self->stage->pitch;
         if (sapi == NULL)
             break;
         sapi->voice = (int16_t)arg;
-        memcpy(sapi->mode_info, g_mode_info + (int32_t)self->cur_voice * MODE_INFO_SIZE,
-               MODE_INFO_SIZE);
+        /* ten of them; a voice of ours has none */
+        if (self->cur_voice < IT_STOCK_VOICES)
+            memcpy(sapi->mode_info,
+                   g_mode_info + (int32_t)self->cur_voice * MODE_INFO_SIZE,
+                   MODE_INFO_SIZE);
         sapi->pitch = (int16_t)self->cur_pitch;
         sapi->speed = (int32_t)self->cur_speed;
         break;

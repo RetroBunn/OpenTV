@@ -4,19 +4,15 @@
  * CGRM_IT.DLL is the third decompilation and the second of the 1995 family:
  * it was built an hour before CGRM_ES.DLL from the same source tree, a few
  * revisions apart.  This header began as lang/spa/engine/es_engine.h with
- * every address carried across by tools/port_sibling.py, and it is being
- * turned into Italian's own one function at a time.  Until that is finished
- * it holds three kinds of declaration, and they are not equally sure:
+ * every address carried across by tools/port_sibling.py, and what had no
+ * Italian counterpart was taken out.  It holds two kinds of declaration:
  *
- *   - annotated with an address, and the function is defined in this tree:
- *     checked against CGRM_IT.DLL, by tools/xport.py showing the two engines
- *     compiled to the same code or by the corpus, and usually both;
- *   - annotated with an address, not defined here: where the Italian engine
- *     keeps the function that does that job.  The hook build calls the
- *     original for it.  The prototype and the comment are still Spanish's,
- *     and the Italian function may not agree with either;
- *   - marked "not located in the IT image yet": Spanish's, with no Italian
- *     address.  Nothing in this tree may call one; the link fails if it does.
+ *   - annotated with an address: where the function is in CGRM_IT.DLL, checked
+ *     by tools/xport.py or tools/xsame.py showing the two engines compiled to
+ *     the same code, or by the corpus and tools/it_fuzz.py, and usually both;
+ *   - annotated, and defined in lang/ita/port rather than here: the C runtime's
+ *     and the host's, which the hook build calls in the DLL and the library
+ *     brings its own of.
  *
  * Field names such as s3_448 carry Spanish offsets, because the Spanish C is
  * what they were named in.  The offsets themselves are Italian, and are in
@@ -144,16 +140,8 @@ int32_t TV_CDECL Bits_AnyIn(const uint32_t *want, const uint32_t *have);
 /* @0x10018450 */
 int32_t TV_CDECL Synth_ScaleParam(int32_t index, uint8_t raw);
 
-/* The Spanish five vowels.  Vowel_Index exists twice in the image, byte for
- * byte the same; see the note in util.c. */
-/* ES 0x100132b0: not located in the IT image yet */
-int32_t TV_STDCALL Vowel_Index(uint8_t c);
-/* ES 0x100121f0: not located in the IT image yet */
-int32_t TV_STDCALL Vowel_Index2(uint8_t c);
-/* ES 0x100132e0: not located in the IT image yet */
-uint8_t TV_STDCALL Is_Vowel(uint8_t c);
 /* A Roman numeral's value, or -1 when the string is not one. */
-/* ES 0x10022380: not confirmed in the IT image yet (0x10022c70 is likely) */
+/* @0x10022c70 */
 int32_t TV_CDECL Roman_Value(const char *s);
 /* Latin-1 in, the letter under the accent out, and the mark it carried left
  * in the caller's byte so the next read picks it up. */
@@ -309,20 +297,10 @@ void TV_THISCALL Stage1_Reset(Engine *self);
 uint8_t TV_THISCALL Stage0_Run(Engine *self);
 /* @0x10011fa0 */
 uint8_t TV_THISCALL Stage1_Run(Engine *self);
-/* The same over the loanword lexicon. */
-/* ES 0x10023250: not located in the IT image yet */
-uint8_t TV_THISCALL Stage1_Loanword(Engine *self);
 /* Looks the word between stage 1's cursors up in the exception lexicon and
  * replaces it when it is there. */
-/* ES 0x10001040: not confirmed in the IT image yet (0x10001040 is likely) */
+/* @0x10001040 */
 uint8_t TV_THISCALL Stage1_Lexicon(Engine *self);
-/* One phoneme of stage 1: the Spanish spelling rules, one arm each. */
-/* ES 0x1000fca0: not located in the IT image yet */
-uint8_t TV_THISCALL Stage1_Phoneme(Engine *self);
-/* Looks ahead for the end of the word and puts a '&' at it; see lang/spa/engine/stage1.c
- * for what the four results mean. */
-/* ES 0x10010480: not located in the IT image yet */
-int32_t TV_THISCALL Stage1_WordMark(Engine *self);
 /* @0x100160c0 */
 uint8_t TV_THISCALL Stage2_Run(Engine *self);
 /* Appends one byte to a growable byte list; the host's, not the engine's. */
@@ -365,8 +343,8 @@ uint8_t TV_THISCALL Engine_RunControl(Engine *self);
 
 /* @0x10019110 */
 void TV_THISCALL Stage0_Reset(Engine *self);
-/* ES 0x100141d0: not confirmed in the IT image yet (0x10019fd0 is likely) */
-uint8_t TV_CDECL Stage0_CharClass(int32_t cls, uint8_t c);
+/* @0x10019fd0 */
+uint8_t TV_THISCALL Stage0_CharClass(Engine *self, int32_t cls, uint8_t c);
 /* @0x10019df0 */
 uint8_t TV_THISCALL Stage0_MatchWord(Engine *self, uint8_t list, uint8_t fold_case);
 /* @0x10019d10 */
@@ -379,18 +357,11 @@ int32_t TV_THISCALL Stage0_IsStray(Engine *self, uint8_t value, int32_t type);
 int32_t TV_THISCALL Stage0_Sweep(Engine *self);
 /* Appends one node to stage 0's output, in front of the control node while
  * there is one and on the end of the work list once there is not. */
-/* ES 0x10014090: not confirmed in the IT image yet (0x10019d90 is likely) */
-void TV_THISCALL Stage0_Emit(Engine *self, int32_t type, uint8_t value,
-                             uint8_t mark);
+/* @0x10019d90 */
+void TV_THISCALL Stage0_Emit(Engine *self, int32_t type, uint8_t value);
 /* Whether a character is one the rules can name: not C, F, I, N or x. */
 /* @0x1001a0c0 */
 uint8_t TV_CDECL Stage0_IsPlain(uint8_t c);
-/* Puts the stress flag on one vowel of stage 0's window. */
-/* ES 0x10014310: not located in the IT image yet */
-void TV_THISCALL Stage0_Stress(Engine *self, uint8_t adverb);
-/* The nearest node behind this one whose value is A E I O or U. */
-/* ES 0x10014720: not located in the IT image yet */
-Node *TV_THISCALL Stage0_PrevVowel(Engine *self, Node *n);
 
 /* ---- stage 4 and the parameter tracks (stage4.c) ------------------------- */
 
@@ -398,7 +369,7 @@ Node *TV_THISCALL Stage0_PrevVowel(Engine *self, Node *n);
 void TV_THISCALL Stage4_Reset(Engine *self);
 /* @0x10004840 */
 int32_t TV_THISCALL Stage4_Run(Engine *self);
-/* ES 0x10017d90: not located in the IT image yet */
+/* @0x100113e0 */
 void TV_STDCALL Track_Fill(uint8_t *buf, int32_t pos, int32_t n, uint8_t value);
 /* @0x1000b080 */
 void TV_THISCALL Track_BlendFwd(Engine *self, uint8_t *buf, int32_t pos,
@@ -449,7 +420,7 @@ int32_t TV_THISCALL Rule_Acronym(TextIn *self, Token *t, uint32_t v);
 int32_t TV_CDECL Number_Words(char *digits, char *out,
                               int32_t style, int32_t mode);
 /* and the six-argument formatter behind it, which recurses on itself */
-/* ES 0x100200d0: not located in the IT image yet */
+/* @0x1001ece0 */
 int32_t TV_CDECL Number_WordsEx(char *digits, char *out,
                                 int32_t style, int32_t mode, int32_t a, int32_t b);
 /* @0x10022010 */
@@ -502,12 +473,6 @@ int32_t TV_THISCALL Rule_Op85(TextIn *self, Token *t, uint32_t v);
 
 /* @0x1001fbc0 */
 int32_t TV_CDECL Abbrev_Init(void);
-/* ES 0x10023120: not located in the IT image yet */
-int32_t TV_CDECL Lexicon_Init(void);
-/* Binary-searches the loanword lexicon; returns how many entries match and
- * puts the first matching index in *first. */
-/* ES 0x10023160: not located in the IT image yet */
-int32_t TV_CDECL Lexicon_Find(const char *word, int32_t *first);
 /* The same search over the abbreviation table. */
 /* @0x1001fc00 */
 int32_t TV_CDECL Abbrev_Find(const char *word, int32_t *first);
@@ -517,7 +482,7 @@ int32_t TV_CDECL Abbrev_Find(const char *word, int32_t *first);
 int32_t TV_CDECL Rule_MatchAbbrev(Token *t);
 /* Flags a numeric token as a plain number, an ordinal, a day, a month, a year,
  * an hour or minutes, from what follows it and what came before. */
-/* ES 0x1001fde0: not confirmed in the IT image yet (0x1001e9b0 is likely) */
+/* @0x1001e9b0 */
 int32_t TV_STDCALL Rule_ClassifyNumber(Token *t);
 /* Counts what the token's characters are and turns the counts into flags: all
  * capitals, all punctuation, a Roman numeral, a dotted abbreviation, a number.
@@ -530,68 +495,82 @@ int32_t TV_THISCALL Rule_ClassifyToken(TextIn *self, Token *t);
 /* @0x100168c0 */
 uint8_t TV_THISCALL Stage2_Scan(Engine *self, int32_t dir, int32_t count,
                                 int32_t mask1, int32_t mask2, int32_t mode);
-/* Runs the control nodes at the head of stage 2's window, stopping at the
- * first phoneme. */
-/* ES 0x1001a7e0: not located in the IT image yet */
-void TV_THISCALL Stage2_RunControls(Engine *self);
+/* Caches the control node's class bits and its two neighbours. */
+/* @0x10012ad0 */
+void TV_THISCALL Stage2_Cache(Engine *self);
+/* Finds the end of the window: a sentence, or as much of one as will fit. */
+/* @0x10016320 */
+int32_t TV_THISCALL Stage2_ScanWord(Engine *self);
+/* Puts pauses into it where it needs them. */
+/* @0x10012c30 */
+void TV_THISCALL Stage2_Breaks(Engine *self, int32_t unused);
+/* @0x10012e60 */
+void TV_THISCALL Stage2_Detach(Engine *self, Node *n, int32_t after);
+/* Moves on by a node; the result is what Stage2_Run switches on. */
+/* @0x100161f0 */
+int32_t TV_THISCALL Stage2_Advance(Engine *self);
+/* One phoneme, from latching its length to writing it back. */
+/* @0x10016860 */
+void TV_THISCALL Stage2_Word(Engine *self);
+/* Its stress, its pitch and its length. */
+/* @0x100151b0 */
+void TV_THISCALL Stage2_Phoneme(Engine *self);
 /* Inserts the pause a punctuation mark is worth. */
-/* ES 0x10019eb0: not confirmed in the IT image yet (0x1001cc10 is likely) */
+/* @0x1001cc10 */
 void TV_THISCALL Stage2_Punctuation(Engine *self);
-/* One word boundary: the two neighbour searches, then the class, the level
- * and the duration. */
-/* ES 0x10019b10: not located in the IT image yet */
-void TV_THISCALL Stage2_Boundary(Engine *self);
-/* The phoneme substitutions: N to ~, the stops lowered, and the fourteen
- * diphthongs merged into one node each. */
-/* ES 0x10018270: not located in the IT image yet */
-void TV_THISCALL Stage2_Substitute(Engine *self);
-/* Works out how long the phoneme lasts and writes it to the control node. */
-/* ES 0x10018aa0: not located in the IT image yet */
-void TV_THISCALL Stage2_Duration(Engine *self);
-/* Merges the boundary node behind the control node into it. */
-/* ES 0x10018a10: not located in the IT image yet */
-void TV_THISCALL Stage2_MergeBack(Engine *self);
-/* Walks to the end of the word, inserting the pauses and marks it finds
- * reason for; returns the node the caller should treat as the last. */
-/* ES 0x1001a380: not located in the IT image yet */
-Node *TV_THISCALL Stage2_ScanWord(Engine *self);
-/* Moves the window on by a node or a word; returns whether the cursor
- * moved. */
-/* ES 0x1001a220: not located in the IT image yet */
-uint8_t TV_THISCALL Stage2_Advance(Engine *self);
-/* One word's phonemes, folding their stress marks in.  Returns whether the
- * word is finished with. */
-/* ES 0x1001a6d0: not located in the IT image yet */
-uint8_t TV_THISCALL Stage2_Word(Engine *self);
-/* Works out the phoneme's level and writes it to the control node's b15. */
-/* ES 0x10019710: not located in the IT image yet */
-void TV_THISCALL Stage2_Contour(Engine *self);
-/* Two words meeting on the same phoneme: drops one.  Returns whether it did. */
-/* ES 0x10019d10: not located in the IT image yet */
-uint8_t TV_THISCALL Stage2_Elide(Engine *self);
 /* Works out what kind of word boundary this is, into s2_3c8, s2_3c9 and
  * s2_3d0. */
-/* ES 0x100195c0: not confirmed in the IT image yet (0x10015070 is likely) */
+/* @0x10015070 */
 void TV_THISCALL Stage2_Classify(Engine *self);
 /* Latches the control node's length and level, or writes them back. */
-/* ES 0x1001ab90: not confirmed in the IT image yet (0x100169f0 is likely) */
+/* @0x100169f0 */
 void TV_THISCALL Stage2_Adjust(Engine *self, int32_t apply);
-/* Caches the control node's class bits and its three neighbours. */
-/* ES 0x10019bd0: not confirmed in the IT image yet (0x10012ad0 is likely) */
-void TV_THISCALL Stage2_Cache(Engine *self);
-/* Counts the vowels ahead of or behind a node, treating two together as one. */
-/* ES 0x10019490: not located in the IT image yet */
-int32_t TV_THISCALL Stage2_CountVowels(Engine *self, Node *from,
-                                       uint8_t forward);
-/* Clears the state stage 2 keeps for one utterance. */
-/* ES 0x1001a9e0: not located in the IT image yet */
-void TV_THISCALL Stage2_ClearRun(Engine *self);
-/* Sets flag 0x20 on a node and on up to three more behind it. */
-/* ES 0x10019a00: not located in the IT image yet */
-void TV_THISCALL Stage2_MarkBack(Engine *self, Node *n);
-/* Folds a '1', '2' or '\"' stress mark into the vowel before it. */
-/* ES 0x10019a80: not located in the IT image yet */
-Node *TV_THISCALL Stage2_ApplyStress(Engine *self, Node *n);
+/* Whether the node `count` along matches a mask, or is a phoneme. */
+/* @0x10016b70 */
+uint8_t TV_THISCALL Stage2_At(Engine *self, int32_t dir, int32_t count,
+                              int32_t mask, int32_t mode);
+/* @0x10016c20 */
+uint8_t TV_THISCALL Stage2_Is(Engine *self, int32_t dir, int32_t count,
+                              int32_t value);
+/* Whether at least `n` nodes match a mask before one that ends the count. */
+/* @0x10016c80 */
+uint8_t TV_THISCALL Stage2_Count(Engine *self, int32_t dir, int32_t what,
+                                 int32_t last, int32_t stop, int32_t n);
+/* length.c */
+/* @0x10013320 */
+uint8_t TV_THISCALL Stage2_VowelLength(Engine *self);
+/* @0x10013f30 */
+uint8_t TV_THISCALL Stage2_ConsLength(Engine *self);
+/* @0x100146c0 */
+void TV_THISCALL Stage2_VowelContext(Engine *self);
+/* @0x10014aa0 */
+void TV_THISCALL Stage2_ConsContext(Engine *self);
+/* @0x10014f60 */
+void TV_THISCALL Stage2_SetLength(Engine *self);
+/* @0x10012ed0 */
+void TV_THISCALL Stage2_Doubling(Engine *self);
+/* contour.c */
+/* @0x1001bde0 */
+void TV_THISCALL Stage2_Contour(Engine *self);
+/* @0x1001c990 */
+int32_t TV_THISCALL Stage2_PickTone(Engine *self);
+/* @0x1001bae0 */
+int32_t TV_THISCALL Stage2_BasePitch(Engine *self);
+/* @0x1001bb40 */
+int32_t TV_THISCALL Stage2_AtPause(Engine *self, int32_t no, int32_t yes);
+/* @0x1001bb70 */
+void TV_THISCALL Stage2_Glide(Engine *self, int32_t step, int32_t then);
+/* @0x1001bbc0 */
+void TV_THISCALL Stage2_StartGlide(Engine *self, int32_t by, int32_t until,
+                                   int32_t tone, int32_t otherwise);
+/* @0x1001ba10 */
+int32_t TV_STDCALL Pitch_Transpose(int32_t pitch, int32_t tenths);
+/* @0x10015a20 */
+uint8_t TV_CDECL Stage2_InRanges(int32_t v, const int32_t *list);
+/* @0x10015a60 */
+Node *TV_THISCALL Stage2_NextMark(Engine *self, Node *n);
+/* @0x10015ad0 */
+void TV_THISCALL Stage2_Group(Engine *self, int32_t n, const int32_t *cats);
 /* @0x10017c70 */
 void TV_THISCALL Stage3_Reset(Engine *self);
 /* One phoneme's worth of stage 3: every correction pass in turn, then the
@@ -621,139 +600,125 @@ int32_t TV_THISCALL Stage3_Fill(Engine *self);
 /* @0x10018580 */
 Node *TV_THISCALL Stage3_Pause(Engine *self);
 
-/* A sparse-record index over a bitmap: BitTable_Rank gives the packed
- * position of the record at (a, b) in table `kind`, or -1 when there is
- * none, and BitTable_Count gives the set bits in the first `nbytes` of a
- * row -- which callers use as the count of records.  See lang/spa/engine/bittab.c on
- * what the arguments are not yet known to mean. */
-/* ES 0x100122f0: not located in the IT image yet */
-int32_t TV_STDCALL BitTable_Count(int32_t kind, int32_t nbytes);
-/* ES 0x10012220: not located in the IT image yet */
-int32_t TV_STDCALL BitTable_Rank(int32_t a, int32_t b, int32_t kind);
-/* ES 0x10012df0: not located in the IT image yet */
-int32_t TV_THISCALL Variant_Find(Engine *self, int32_t rec, int32_t vowel,
-                                 int32_t ctx0, int32_t ctx1, int32_t nctx);
-/* Selects the record for the consonant pair around the vowel that
- * stage 3's scan node sits on, and sets four track parameters from
- * it.  Returns 1 when it set them and 0 when it found nothing. */
-/* ES 0x10012f30: not located in the IT image yet */
-uint8_t TV_THISCALL Cluster_SetTracks(Engine *self, int32_t vowel);
-/* Writes a straight line from `from` to `to` into `n` bytes of a track
- * buffer, starting at `start` and wrapping at 256. */
-/* ES 0x10012ed0: not confirmed in the IT image yet (0x100113e0 is likely) */
-void TV_STDCALL Ramp_Fill(uint8_t *buf, int32_t start, int32_t n,
-                          int32_t from, int32_t to);
-/* Sets track `track` (9..12) and its partner at track + 4. */
-/* ES 0x10012cb0: not located in the IT image yet */
-void TV_THISCALL Track_Set(Engine *self, int32_t a, int32_t b, int32_t c,
-                           int32_t unused4, int32_t track,
-                           int32_t unused6);
 /* Glides a track from `to` back to `from` over `tcon` samples and holds
  * at `from` for the rest of the `n` bytes.  Arith.c's Extend(). */
 /* @0x1000af40 */
 void TV_THISCALL Extend(Engine *self, uint8_t *buf, int32_t start,
                         int32_t tcon, int32_t n, int32_t to,
                         int32_t from);
-/* Lays a whole parameter contour -- six levels, four breakpoints -- across
- * one segment of a track, and a three-run contour across its partner. */
-/* ES 0x10012390: not located in the IT image yet */
-void TV_THISCALL Track_Contour(Engine *self,
-                               int32_t l1, int32_t l2, int32_t l3,
-                               int32_t l4, int32_t t0, int32_t t1,
-                               int32_t t2, int32_t t3, int32_t p2,
-                               int32_t l5, int32_t p3, int32_t l0,
-                               int32_t p1, int32_t track,
-                               int32_t unused15);
-/* Builds the whole parameter set for one phoneme segment: finds the
- * record for the consonant pair, unpacks it as a bit stream and drives
- * Track_Contour, Track_Set and Ramp_Fill over four tracks. */
-/* ES 0x100117e0: not located in the IT image yet */
-uint8_t TV_THISCALL Segment_Apply(Engine *self, int32_t vowel);
-/* The per-phoneme corrections to the track parameters: two dozen tests on
- * stage 3's three phonemes, each nudging particular trk_param cells. */
-/* ES 0x10010ba0: not located in the IT image yet */
-void TV_THISCALL Track_Adjust(Engine *self);
 /* Emits one track's pending shape into its buffer, choosing among the two
  * blends and Extend by the mode in trk_param[track][0]. */
-/* ES 0x10017aa0: not confirmed in the IT image yet (0x10011130 is likely) */
+/* @0x10011130 */
 void TV_THISCALL Track_Emit(Engine *self, int32_t track);
-/* One phoneme segment of stage 3: Segment_Apply when the control node is a
- * vowel, otherwise the consonant corrections and a pass over tracks 9 to
- * 11 that emits each and then restores its parameters. */
-/* ES 0x10015720: not located in the IT image yet */
-void TV_THISCALL Stage3_Segment(Engine *self);
-/* Three more of sub_1001b880's correction passes; see lang/spa/engine/adjust.c on why
- * the grouping is the original's rather than a derived one. */
-/* ES 0x10014f20: not located in the IT image yet */
-void TV_THISCALL Track_AdjustWeights(Engine *self);
-/* ES 0x10016220: not located in the IT image yet */
-void TV_THISCALL Track_AdjustBeforeR(Engine *self);
-/* ES 0x100162b0: not confirmed in the IT image yet (0x1001aa60 is likely) */
-void TV_THISCALL Track_AdjustGap(Engine *self);
-/* Pulls tracks 10 and 11 toward each other over a run of samples. */
-/* ES 0x100179d0: not located in the IT image yet */
-void TV_THISCALL Track_Couple(Engine *self, int32_t pos, int32_t count,
-                              int32_t gain);
-/* Sets the emit mode on every track and the blend shape on 9 to 16. */
-/* ES 0x10016350: not confirmed in the IT image yet (0x1001ab20 is likely) */
-void TV_THISCALL Track_SetModes(Engine *self);
-/* The trill/tap adjacency cases. */
-/* ES 0x10014fb0: not located in the IT image yet */
-void TV_THISCALL Track_AdjustTrill(Engine *self);
-/* Track_SetModes' sibling, keyed on the current phoneme. */
-/* ES 0x10015410: not confirmed in the IT image yet (0x1001a400 is likely) */
-void TV_THISCALL Track_SetShapes(Engine *self);
 /* Blends a track backward by a fixed delta rather than toward a target. */
 /* @0x10011410 */
 void TV_THISCALL Track_BlendDelta(Engine *self, uint8_t *buf, int32_t mode,
                                   int32_t pos, int32_t tcon, int32_t n,
                                   int32_t delta);
 /* Winds tracks 0 and 2 back by s3_458 and redraws the vacated run. */
-/* ES 0x10017e60: not confirmed in the IT image yet (0x100114b0 is likely) */
+/* @0x100114b0 */
 void TV_THISCALL Track_Shorten(Engine *self);
-/* ES 0x10015090: not confirmed in the IT image yet (0x1001a250 is likely) */
-void TV_THISCALL Track_AdjustPause(Engine *self);
-/* ES 0x10010a30: not located in the IT image yet */
-void TV_THISCALL Track_AdjustVelar(Engine *self);
-/* Averages each track's old level with its new one, within a limit. */
-/* ES 0x10011660: not located in the IT image yet */
-void TV_THISCALL Track_Average(Engine *self);
 /* Emits a run of fixed values into tracks 0, 2 and 13 and accounts for it. */
-/* ES 0x10017f90: not confirmed in the IT image yet (0x1001b7a0 is likely) */
+/* @0x1001b7a0 */
 void TV_THISCALL Track_EmitPause(Engine *self);
-/* The phoneme boundary: whether to emit a pause, and what follows it. */
-/* ES 0x10015540: not located in the IT image yet */
-void TV_THISCALL Track_AdjustBoundary(Engine *self);
-/* Writes a stop's release burst back into already-laid audio. */
-/* ES 0x100150f0: not located in the IT image yet */
-void TV_THISCALL Track_StopBurst(Engine *self);
 /* Loads a phoneme's voice parameters into the whole track set. */
-/* ES 0x1001b440: not confirmed in the IT image yet (0x10018780 is likely) */
+/* @0x10018780 */
 void TV_THISCALL Stage3_LoadPhone(Engine *self);
-/* Which of stage 3's two phonemes are flagged, as two bits. */
-/* ES 0x10017550: not located in the IT image yet */
-int32_t TV_THISCALL Stage3_BlendMode(Engine *self);
-/* Sets tracks 9 to 11 from one of two triples, or their average. */
-/* ES 0x10017630: not located in the IT image yet */
-void TV_THISCALL Track_SetTriple(Engine *self, int32_t a1, int32_t a2,
-                                 int32_t a3, int32_t b1, int32_t b2,
-                                 int32_t b3, int32_t mode);
-/* Puts one or both phonemes into a vowel class, 1 to 5. */
-/* ES 0x100176c0: not located in the IT image yet */
-void TV_THISCALL Stage3_VowelClass(Engine *self, int32_t mode);
-/* Corrections for the transition between two phonemes, either direction. */
-/* ES 0x10010630: not located in the IT image yet */
-void TV_THISCALL Track_AdjustTransition(Engine *self);
-/* Loads the two level triples for a transition from the per-vowel-class
- * tables and hands them to Track_SetTriple. */
-/* ES 0x10016fe0: not located in the IT image yet */
-void TV_THISCALL Stage3_LoadTriples(Engine *self);
-/* Stage3_LoadTriples' sibling: fills both triples when both phonemes are
- * flagged, and lets Track_SetTriple average them. */
-/* ES 0x10015b30: not located in the IT image yet */
-void TV_THISCALL Stage3_BlendTriples(Engine *self);
-/* A stop closure, and then the triples for whatever follows it. */
-/* ES 0x10016460: not located in the IT image yet */
+
+/* The corrections Stage3_Build makes, in the order it makes them (adjust.c) */
+/* @0x1001a140 */
+void TV_THISCALL Track_AdjustVoice(Engine *self);
+/* @0x1001a240 */
+void TV_THISCALL Track_AdjustVoiced(Engine *self);
+/* @0x1001a250 */
+void TV_THISCALL Track_AdjustPause(Engine *self);
+/* @0x1001a310 */
+void TV_THISCALL Track_AfterStop(Engine *self);
+/* @0x1001a400 */
+void TV_THISCALL Track_SetShapes(Engine *self);
+/* @0x1001a4b0 */
+void TV_THISCALL Track_AdjustBoundary(Engine *self);
+/* @0x1001a570 */
+void TV_THISCALL Stage3_Segment(Engine *self);
+/* @0x1001a850 */
+void TV_THISCALL Track_AdjustSonorant(Engine *self);
+/* @0x1001a980 */
+void TV_THISCALL Track_AdjustBurst(Engine *self);
+/* @0x1001aa60 */
+void TV_THISCALL Track_AdjustGap(Engine *self);
+/* @0x1001ab20 */
+void TV_THISCALL Track_SetModes(Engine *self);
+/* @0x1001abf0 */
 void TV_THISCALL Stage3_StopClosure(Engine *self);
+/* @0x1001adc0 */
+void TV_THISCALL Track_AdjustNasal(Engine *self);
+/* @0x1001ae20 */
+void TV_THISCALL Track_AdjustTransition(Engine *self);
+/* @0x1001b1e0 */
+void TV_THISCALL Track_AdjustLoci(Engine *self);
+/* @0x1001b2e0 */
+void TV_THISCALL Track_Adjust(Engine *self);
+/* @0x1001b520 */
+void TV_THISCALL Track_Average(Engine *self);
+/* Two phonemes the engine has numbers of its own for (pair.c) */
+/* @0x1000fa10 */
+void TV_THISCALL Pair_Build(Engine *self);
+/* @0x10010510 */
+void TV_THISCALL Pair_Closure(Engine *self);
+/* @0x10010bc0 */
+void TV_THISCALL Pair_Double(Engine *self);
+/* @0x10010c80 */
+void TV_THISCALL Pair_Release(Engine *self);
+
+/*
+ * OpenTV's extensions, each off unless the library turns it on: see tvtts.h.
+ * Pitch lifts Stage2_BasePitch's ceiling of 400 to the 500 that everything
+ * after it allows; floor lets the voice below 60 Hz; rate makes sense of
+ * speeds above the engine's tables.  The contour extension Spanish has means
+ * nothing here, because this engine's contour is in semitones to begin with.
+ */
+extern int tv_it_ext_pitch;
+extern int tv_it_ext_floor;
+extern int tv_it_ext_rate;
+/* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
+#define IT_RATE_ROW_MAX 44
+
+/*
+ * OpenTV: voices of our own, past the ten the DLL carries.  The mechanism is
+ * the English engine's mirrored for this one; see lang/ita/engine/voices.c.
+ */
+#define IT_STOCK_VOICES 10
+#define IT_V_INHERIT    (-0x7fffffff)
+
+typedef struct {
+    const char *name;
+    int32_t     base;           /* the stock voice anything unset comes from */
+    int32_t     adjust[15];     /* the fifteen-wide row, or IT_V_INHERIT */
+    int32_t     pitch, speed, rate_index;
+    int32_t     p18, p19, p20, p21;
+    int32_t     voice_c;
+    int32_t     len_a, len_b, len_c;
+    int32_t     gain;           /* OpenTV's own: source level, per cent */
+    int32_t     inton;          /* OpenTV's own: contour depth, per cent */
+    int32_t     aspir;          /* OpenTV's own: breathiness floor */
+} ItVoiceDef;
+
+extern const int32_t it_extra_voice_count;
+const char *it_extra_voice_name(int32_t v);
+const int32_t *it_v_adjust(int32_t v);
+int32_t it_v_gain(int32_t voice, int32_t v);
+int32_t it_v_aspir(int32_t voice);
+int32_t it_v_inton(int32_t voice);
+int32_t it_v_pitch(int32_t v);
+int32_t it_v_rate_index(int32_t v);
+int32_t it_v_speed(int32_t v);
+int32_t it_v_p18(int32_t v);
+int32_t it_v_p19(int32_t v);
+int32_t it_v_p20(int32_t v);
+int32_t it_v_p21(int32_t v);
+int32_t it_v_voice_c(int32_t v);
+int32_t it_v_len_a(int32_t v);
+int32_t it_v_len_b(int32_t v);
+int32_t it_v_len_c(int32_t v);
 
 #endif /* TV_IT_ENGINE_H */

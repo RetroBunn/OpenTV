@@ -7,10 +7,8 @@
  * all five stage contexts, because a stage reads its own context and never
  * the engine.  Engine_SetSpeed's rate index is the same (wpm - 46) >> 3,
  * including the same two faults -- it runs off the end of a 26-row table
- * above row 25 and wraps unsigned below 46 wpm.  TVTTS_EXT_RATE, which
- * clamps those for English, is deliberately not wired up here: the
- * extension is only half a fix without the duration scaling that lives in
- * stage 2, and Italian's stage 2 has not been read yet.
+ * above row 25 and wraps unsigned below 46 wpm.  TVTTS_EXT_RATE clamps those
+ * here, and Stage2_SetLength in length.c does the rest of what it does.
  *
  * Engine_SetVolume is the one that differs from English.  English scans a
  * table of boundaries; this computes the decibels in x87 and truncates:
@@ -90,6 +88,14 @@ void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
     int32_t idx = (int32_t)((uint32_t)(wpm - 46) >> 3);
     int i;
 
+    /* OpenTV: held inside the rows there are with the extension on, and left
+     * alone with it off, so the corpus still checks both faults. */
+    if (tv_it_ext_rate) {
+        if (wpm < 46)
+            idx = 0;
+        else if (idx > IT_RATE_ROW_MAX)
+            idx = IT_RATE_ROW_MAX;
+    }
     self->speed_wpm = wpm;
     self->rate_index = idx;
     for (i = 0; i < 5; i++)
@@ -120,8 +126,9 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
 {
     int i;
 
-    /* Ten voices, and a number past them is ignored without a word. */
-    if (voice >= 10)
+    /* Ten voices and OpenTV's own, and a number past them is ignored without a
+     * word. */
+    if (voice >= (uint32_t)(IT_STOCK_VOICES + it_extra_voice_count))
         return;
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)
