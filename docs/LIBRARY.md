@@ -368,13 +368,14 @@ range that used to be broken behaves differently.
 
 ### TVTTS_EXT_PITCH
 
-Spanish only.  Stage 2 clamps every contour node before storing it, and the
-1995 engine clamps to 0x32..0xc8 where the 1997 one clamps to 0x32..0x1f4 --
+Spanish, and a little of Italian.  Stage 2 clamps every contour node before
+storing it, and the 1995 Spanish engine clamps to 0x32..0xc8 where the 1997 one clamps to 0x32..0x1f4 --
 but both DLLs ship the same ten-voice table, in which Carlos is 203 and Josefa
 208.  Those two sit above their own engine's ceiling, so their whole contour
 pins to it and they speak in a monotone.  The flag moves that one constant to
 the value the other generation of the same engine uses.  Below the old ceiling
-nothing changes at all.
+nothing changes at all.  Italian already clamps a node to the same 500, but the
+line its contour falls along to 400, and the flag moves that one up with it.
 
 ### TVTTS_EXT_CONTOUR
 
@@ -389,22 +390,23 @@ the pitch at which the two engines' contours already agree, measured rather than
 chosen -- so the interval is restored across the range and the centre tracks
 what English does.  One reference serves every voice, because neither engine's
 contour depends on who is speaking; at 85 itself the scale is one and every
-voice is byte-identical either way.  Above about pitch 300 the widened contour
+voice is byte-identical either way.  Italian's contour is in semitones and has
+no need of it.  Above about pitch 300 the widened contour
 starts to reach the 0x1f4 ceiling and have its peaks taken off, which is the
 same limit English runs into.  See docs/SPANISH.md for the measurements.
 
 ### TVTTS_EXT_FLOOR
 
-Spanish only, for now.  The 1995 engine calls a pitch track under 60 an error
+Spanish and Italian.  The 1995 engine calls a pitch track under 60 an error
 and substitutes 65 -- a low C at 65.41 Hz, and audibly where the bottom of the
 range stops.  The 1997 engine has no such check, and nothing needs it: Stage 2
 has already clamped the track to 50, which is the floor English works down to.
 
 It matters most for whichever voice sits lowest.  Jorge and Sidney both have a
 pitch of 50, and without this only Sidney can get there.  Above the
-substitution the flag changes nothing at all.  The same code is in the German,
-French and Italian DLLs and not in the English one, so those three will want it
-too.  See docs/SPANISH.md.
+substitution the flag changes nothing at all.  The same code is in the German
+and French DLLs and not in the English one, so those two will want it too.  See
+docs/SPANISH.md.
 
 ### TVTTS_EXT_CLARITY
 

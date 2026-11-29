@@ -26,9 +26,10 @@
 /*
  * What each language calls itself, for a person to read.  The variety comes from
  * the LANGID in each DLL's own version resource -- 0x0409 is English (United
- * States) and 0x040a is Spanish (Spain) -- and not from a guess about the
- * voices; Centigram's own strings say only "English TruVoice" and "Spanish
- * TruVoice", which does not distinguish a variety.
+ * States), 0x040a is Spanish (Spain) and 0x0410 is Italian (Italy) -- and not
+ * from a guess about the voices; Centigram's own strings say only "English
+ * TruVoice" and "Spanish TruVoice", which does not distinguish a variety.
+ * Italian is called Italian because there is no other one to tell it from.
  */
 #define EN_LANG                                                               \
     { "en", "American English", en_create, en_destroy,                    \
@@ -45,6 +46,14 @@
       es_get_rate_hz, es_set_rate_hz, es_set_compat, es_set_textin_mode,      \
       es_voice_count, es_voice_name, es_voice_rate, es_voice_pitch,           \
       es_speak_bytes, es_set_extensions }
+
+#define IT_LANG                                                               \
+    { "it", "Italian", it_create, it_destroy,                             \
+      it_set_voice, it_set_rate, it_set_pitch, it_set_volume,                 \
+      it_get_voice, it_get_rate, it_get_pitch,                                \
+      it_get_rate_hz, it_set_rate_hz, it_set_compat, it_set_textin_mode,      \
+      it_voice_count, it_voice_name, it_voice_rate, it_voice_pitch,           \
+      it_speak_bytes, it_set_extensions }
 
 /*
  * General British.  Not a front end of its own: the American one, with stage
@@ -65,8 +74,9 @@
  * the same reason.  Measured, because this numbering has caught us out before
  * -- tvtts_set_voice(s, 0) on a British synth quietly hands back Peter and
  * switches the language to suit -- and because the figures written here
- * before were simply wrong: of 33 voices, en is 0..10 (Peter..Frank), es
- * 11..21 (Pedro..Francisco) and en-GB 22..32 (Nigel..Bernard).
+ * before were simply wrong: of 44 voices, en is 0..10 (Peter..Frank), es
+ * 11..21 (Pedro..Francisco), en-GB 22..32 (Nigel..Bernard) and it 33..43
+ * (Piero..Federico).
  *
  * The one renumbering so far: Japanese sat between Spanish and British until
  * it was shelved, and British moved down ten when it went.  No saved choice
@@ -78,8 +88,9 @@ static const tvtts_lang g_langs[] = {
     EN_LANG,
 /*
  * A program that wants only the American engine can leave the others out of
- * its build -- -DTVTTS_NO_ES, -DTVTTS_NO_ENGB -- and then has neither the
- * Spanish engine to compile nor its data to lay out.  English cannot be left
+ * its build -- -DTVTTS_NO_ES, -DTVTTS_NO_ENGB, -DTVTTS_NO_IT -- and then has
+ * neither the Spanish nor the Italian engine to compile, nor their data to lay
+ * out.  English cannot be left
  * out: it is first, every other language is numbered after it, and the
  * phoneme and frame entry points are its own.  Leaving Spanish out moves
  * British down to follow English directly, so the numbers above are this
@@ -90,6 +101,9 @@ static const tvtts_lang g_langs[] = {
 #endif
 #ifndef TVTTS_NO_ENGB
     ENGB_LANG,
+#endif
+#ifndef TVTTS_NO_IT
+    IT_LANG,
 #endif
 };
 
@@ -106,6 +120,7 @@ struct tvtts_synth {
     /* kept here so a language change can carry them over */
     uint32_t          rate_hz;
     int               preformat, textin, nuls, compat_set;
+    int               textin_mode;
 };
 
 /* ---- extensions ---------------------------------------------------------- */
@@ -314,6 +329,8 @@ int TVTTS_CALL tvtts_set_language(tvtts_synth *s, const char *lang)
     s->impl = impl;
     if (s->compat_set)
         l->set_compat(impl, s->preformat, s->textin, s->nuls);
+    if (s->textin_mode != 0)
+        l->set_textin_mode(impl, s->textin_mode);
     /* Rate and pitch are the caller's numbers, so they are kept; the engine's
      * own default for the new voice would be a surprise to a caller that had
      * set them.  Volume is the engine's default, which is full. */
@@ -393,8 +410,10 @@ void TVTTS_CALL tvtts_set_compat(tvtts_synth *s, int preformat, int textin,
 
 void TVTTS_CALL tvtts_set_textin_mode(tvtts_synth *s, int mode)
 {
-    if (s != NULL)
-        s->lang->set_textin_mode(s->impl, mode);
+    if (s == NULL)
+        return;
+    s->textin_mode = mode;
+    s->lang->set_textin_mode(s->impl, mode);
 }
 
 /* ---- the output rate ----------------------------------------------------- */

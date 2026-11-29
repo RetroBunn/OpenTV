@@ -147,13 +147,14 @@ static void wbuf_add_ch(WBuf *b, WCHAR c)
 
 /* ---- the voice table ------------------------------------------------------ */
 /*
- * The library numbers voices across every language it carries (English 0..9,
- * then Spanish), and SAPI wants one token per voice with a gender, an age and
- * a language on it.  Two of those the engine does not record, so they are
- * derived from the position a voice holds within its own language, which is
- * the same in all five of the original's DLLs: the last two voices are the
- * female ones and voice 5 is the elderly one -- Grandpa Amos in English, Opa
- * in German, Ezequiel in Spanish.  docs/VOICES.md establishes both.
+ * The library numbers voices across every language it carries, and SAPI wants
+ * one token per voice with a gender, an age and a language on it.  Two of those
+ * the engine does not record, so they are derived from the position a voice
+ * holds within its own language, which is the same in all five of the
+ * original's DLLs: of its ten voices the last two are the female ones and voice
+ * 5 is the elderly one -- Grandpa Amos in English, Opa in German, Ezequiel in
+ * Spanish, Armando in Italian.  docs/VOICES.md establishes both.  What comes
+ * after the ten is OpenTV's own -- Frank and his namesakes -- and male.
  */
 
 static int voice_index_in_language(int voice)
@@ -172,7 +173,9 @@ static int voice_index_in_language(int voice)
 
 static const WCHAR *voice_gender(int voice)
 {
-    return voice_index_in_language(voice) >= 8 ? L"Female" : L"Male";
+    int i = voice_index_in_language(voice);
+
+    return i == 8 || i == 9 ? L"Female" : L"Male";
 }
 
 static const WCHAR *voice_age(int voice)
@@ -221,6 +224,7 @@ static const WCHAR *voice_langid(int voice)
         { "en",    L"409" },            /* en-US */
         { "es",    L"40a" },            /* es-ES */
         { "en-GB", L"809" },            /* British English; 0x809 is its LCID */
+        { "it",    L"410" },            /* it-IT */
     };
     const char *lang = tvtts_voice_language(voice);
     size_t i;

@@ -3,12 +3,12 @@
 `sapi5/` is a COM in-process server that presents the decompiled engines to any
 SAPI 5 application: book readers, audio games, the Windows Speech control
 panel, screen readers that have no driver of their own.  It is built at both
-word widths and installs thirty-three voices, eleven each in American English,
-Castilian Spanish and British English.
+word widths and installs forty-four voices, eleven each in American English,
+Castilian Spanish, British English and Italian.
 
 It sits on top of `include/tvtts.h` and knows nothing about the engines'
-internals, so it gained Spanish and British English for free and will gain
-French, German and Italian the same way.
+internals, so it gained Spanish, British English and Italian for free and will
+gain French and German the same way.
 
 | | |
 |---|---|

@@ -802,6 +802,181 @@ static void test_es_custom_voices(void)
 }
 
 /*
+ * Federico: the same mechanism again, on the 1995 Italian engine, which has
+ * per-voice tables of its own that Spanish lacks.
+ */
+static void test_it_custom_voices(void)
+{
+    static const char *const TXT = "Salve, mi chiamo Federico e parlo italiano.";
+    int i, n = tvtts_voice_count(), fed = -1, piero = -1;
+
+    for (i = 0; i < n; i++) {
+        const char *nm = tvtts_voice_name(i);
+        if (nm == NULL || strcmp(tvtts_voice_language(i), "it") != 0)
+            continue;
+        if (strcmp(nm, "Federico") == 0)
+            fed = i;
+        else if (strcmp(nm, "Piero") == 0)
+            piero = i;
+    }
+    if (piero < 0)
+        return;                         /* no Italian in this build */
+    check(fed >= 0, "Federico is one of the Italian voices");
+    if (fed < 0)
+        return;
+    check(tvtts_voice_pitch(fed) == 72, "his pitch is Frank's 72, not Piero's");
+    check(tvtts_voice_rate(fed) == tvtts_voice_rate(piero),
+          "and what the definition leaves out is Piero's");
+
+    {
+        sink f = {0}, p_same = {0}, p_own = {0};
+
+        say_at("it", fed, tvtts_voice_pitch(fed), TVTTS_EXT_ALL, TXT, &f);
+        say_at("it", piero, 72, TVTTS_EXT_ALL, TXT, &p_same);
+        say_at("it", piero, tvtts_voice_pitch(piero), TVTTS_EXT_ALL, TXT,
+               &p_own);
+        check(f.n > 4000, "Federico speaks");
+        check(!same(&f, &p_own), "and does not sound like Piero");
+        check(!same(&f, &p_same),
+              "nor like Piero moved to the same pitch -- the tract differs too");
+        /* His lengths are Piero's: were the three tables stage 2 keeps by
+         * voice read past their ten entries, they would not be. */
+        check(f.n == p_same.n, "and he takes exactly as long over it as Piero");
+        sink_free(&f);
+        sink_free(&p_same);
+        sink_free(&p_own);
+    }
+    /* IntonLevel, out of the audio.  All sonorants, because his breath over a
+     * stop is enough to lose the period to, and at 130 rather than his own 72,
+     * from which this engine's contour falls below the 60 Hz the measurement
+     * goes down to. */
+    {
+        static const char *const SUNG =
+            "Mamma mia, la luna illumina la mano e il mare lontano.";
+        sink f = {0}, p = {0};
+        int ef, ep;
+
+        say_at("it", fed, 130, TVTTS_EXT_ALL, SUNG, &f);
+        say_at("it", piero, 130, TVTTS_EXT_ALL, SUNG, &p);
+        ef = yin_excursion(&f);
+        ep = yin_excursion(&p);
+        printf("    [inton, contour in parts per thousand of period: Federico "
+               "%d, Piero %d, both at pitch 130]\n", ef, ep);
+        check(ef > 0 && ep > 0, "both voices have a contour at pitch 130");
+        check(ef * 10 < ep * 9,
+              "Federico's contour reaches less far than Piero's, as "
+              "IntonLevel asks");
+        sink_free(&f);
+        sink_free(&p);
+    }
+}
+
+/*
+ * TVTTS_EXT_RATE, PITCH and FLOOR on the Italian engine, and the things the
+ * original cannot be made to say.
+ */
+static void test_it_extensions(void)
+{
+    static const char *const TXT =
+        "Uno due tre quattro cinque sei sette otto nove dieci.";
+    const unsigned NOR = TVTTS_EXT_ALL & ~TVTTS_EXT_RATE;
+    int i, piero = -1, sergio = -1, lowest = 1000;
+
+    for (i = 0; i < tvtts_voice_count(); i++) {
+        if (strcmp(tvtts_voice_language(i), "it") != 0)
+            continue;
+        if (piero < 0)
+            piero = i;
+        if (tvtts_voice_pitch(i) < lowest) {
+            lowest = tvtts_voice_pitch(i);
+            sergio = i;
+        }
+    }
+    if (piero < 0)
+        return;
+
+    {
+        static const int SAME[] = { 46, 100, 150, 200, 237, 253 };
+        int all_same = 1;
+
+        for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
+            sink a = {0}, b = {0};
+            say_rate("it", piero, SAME[i], NOR, TXT, &a);
+            say_rate("it", piero, SAME[i], TVTTS_EXT_ALL, TXT, &b);
+            if (!same(&a, &b))
+                all_same = 0;
+            sink_free(&a);
+            sink_free(&b);
+        }
+        check(all_same, "Italian: up to 253 wpm the rate extension changes nothing");
+    }
+    {
+        static const int STEP[] = { 253, 270, 300, 340, 370, 400 };
+        unsigned last = 0;
+        int shorter = 1;
+
+        printf("    [Italian rate, samples:");
+        for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
+            sink a = {0};
+            say_rate("it", piero, STEP[i], TVTTS_EXT_ALL, TXT, &a);
+            printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
+                   i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
+            if (a.n == 0 || (i > 0 && a.n >= last))
+                shorter = 0;
+            last = (unsigned)a.n;
+            sink_free(&a);
+        }
+        check(shorter, "Italian: past it each step up in rate is shorter");
+    }
+    {
+        sink off = {0}, on = {0};
+        int p_off, p_on;
+        static const char *const LOW =
+            "La mamma, la luna, la lana, la mela e la mano.";
+
+        check(lowest == 50, "Italian: the lowest voice sits at pitch 50");
+        say_at("it", sergio, 50, TVTTS_EXT_ALL & ~TVTTS_EXT_FLOOR, LOW, &off);
+        say_at("it", sergio, 50, TVTTS_EXT_ALL, LOW, &on);
+        p_off = lowest_period(&off, 50);
+        p_on = lowest_period(&on, 50);
+        printf("    [Italian floor, longest period in samples: off %d, on %d]\n",
+               p_off, p_on);
+        check(p_on > p_off, "Italian: with the floor lifted the voice reaches lower");
+        sink_free(&off);
+        sink_free(&on);
+    }
+    {
+        /*
+         * Each of these is an access violation in CGRM_IT.DLL: more than
+         * fifteen items between commas, a word of a category the tables do not
+         * reach, an accent followed by a grave of its own, and a number of more
+         * digits than its buffer holds the words for.
+         */
+        static const char *const BAD[] = {
+            "a, b, c, d, e, f, g, h, i, l, m, n, o, p, q, r, s, t, u, v, z.",
+            "backspace r",
+            "citt\xe0` piccola",
+            "\xec" "iioeaiiueiae",
+            "9442313383651117390653161846/3",
+        };
+        int ok = 1;
+
+        for (i = 0; i < (int)(sizeof BAD / sizeof BAD[0]); i++) {
+            sink a = {0};
+            tvtts_synth *t = tvtts_create_lang(11025, "it");
+
+            tvtts_speak_bytes(t, BAD[i], (uint32_t)strlen(BAD[i]), on_event, &a);
+            tvtts_destroy(t);
+            if (a.n < 2000)
+                ok = 0;
+            sink_free(&a);
+        }
+        check(ok, "Italian: what the original falls over on is spoken");
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_RATE on the Spanish engine, which never had it until now.
  *
  * Engine_SetSpeed hands (wpm - 46) >> 3 to three tables of 26, 24 and 16 rows,
@@ -1286,6 +1461,30 @@ static void test_voices(void)
                     strcmp(tvtts_voice_name(es_base + i), want_es[i]) != 0)
                     ok = 0;
             check(ok, "and so are the Spanish ones");
+        }
+        {
+            /* Italian's, which come last of all: a new language goes on the
+             * end so that nobody's voice number moves. */
+            static const char *const want_it[11] = {
+                "Piero", "Sergio", "Giorgio", "Mauro", "Massimo", "Armando",
+                "Enzo", "Franco", "Grazia", "Licia", "Federico"
+            };
+            int it_base = -1;
+
+            for (i = 0; i < n && it_base < 0; i++)
+                if (strcmp(tvtts_voice_language(i), "it") == 0)
+                    it_base = i;
+            if (it_base >= 0) {
+                check(it_base + 11 == n, "the Italian voices come last");
+                ok = 1;
+                for (i = 0; i < 11; i++)
+                    if (tvtts_voice_name(it_base + i) == NULL ||
+                        strcmp(tvtts_voice_name(it_base + i), want_it[i]) != 0)
+                        ok = 0;
+                check(ok, "and in their engine's order, with Federico after");
+                check(tvtts_voice_rate(it_base + 5) == 120,
+                      "Armando is the one who takes his time");
+            }
         }
     }
     check(tvtts_voice_name(-1) == NULL && tvtts_voice_name(n) == NULL,
@@ -2328,6 +2527,8 @@ int main(void)
     test_es_rate();
     test_custom_voices();
     test_es_custom_voices();
+    test_it_custom_voices();
+    test_it_extensions();
     test_camel_case();
     test_pitch_after_escape();
     test_lexicon();

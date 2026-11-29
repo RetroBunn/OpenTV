@@ -73,7 +73,7 @@ MIN_WPM, MAX_WPM = 46, 400
 #: The Spanish engine clamped at 200 rather than 500 until OpenTV lifted it --
 #: which is why Josefa and Carlos, both above 200, used to speak in a monotone.
 #: That is TVTTS_EXT_PITCH, on by default, so the range here holds for every
-#: language.
+#: language, Italian included, whose contour stopped at 400.
 MIN_PITCH, MAX_PITCH = 50, 500
 
 

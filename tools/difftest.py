@@ -66,7 +66,7 @@ SUBSETS = {
 #: asked whenever possible: OpenTV adds voices of its own (src/engine/voices.c)
 #: and every language listed after the one they join shifts along, so a table
 #: written here goes stale the moment a voice is added.  Kit did exactly that.
-VOICE_BASE_FALLBACK = {"en": 0, "es": 10, "it": 20}
+VOICE_BASE_FALLBACK = {"en": 0, "es": 11, "it": 33}
 
 
 def voice_base(lang):
@@ -378,6 +378,15 @@ def main():
             os.replace(o, out)
             return t, out, None
         return t, None, err
+
+    # The library's user lexicon is the English engine's, so an input that adds
+    # to another one cannot be put to it.
+    if (a.port or a.port64) and a.lang != "en":
+        left = [r for r in runs if "-L" not in r[5]]
+        if len(left) != len(runs):
+            print("%d left out: they use the user lexicon, which the library "
+                  "offers for English only" % (len(runs) - len(left)))
+        runs = left
 
     fails = 0
     with cf.ThreadPoolExecutor(a.j) as ex:

@@ -728,8 +728,8 @@ DLL calls its Alex.
 
 ## The other language DLLs
 
-American English and Castilian Spanish are decompiled; French, German and
-Italian are not, yet.  All five share the *voice* layout, and
+American English, Castilian Spanish and Italian are decompiled; French and
+German are not, yet.  All five share the *voice* layout, and
 `tools/voicedump.py` reads them all, but English is not the same engine as the
 other four, and that is worth knowing before assuming a language can be added
 by swapping data.

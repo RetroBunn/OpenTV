@@ -282,11 +282,11 @@ against a binary that has no extensions.
   already agree.  One reference for every voice, because neither engine's
   contour depends on the voice.  See docs/SPANISH.md.
 
-* **`TVTTS_EXT_FLOOR`** -- Spanish only, for now: the 1995 engine treats a pitch
+* **`TVTTS_EXT_FLOOR`** -- Spanish and Italian: the 1995 engine treats a pitch
   track under 60 as an error and substitutes 65, a low C, so the lowest voice of
   a language cannot reach the pitch it is given.  The 1997 engine has no such
-  check.  The same code is in the German, French and Italian DLLs, so they will
-  want it too.  See docs/SPANISH.md.
+  check.  The same code is in the German and French DLLs, so they will want it
+  too.  See docs/SPANISH.md.
 
 ## Test corpus
 

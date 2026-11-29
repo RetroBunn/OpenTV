@@ -204,7 +204,28 @@ if [ -n "$(find lang/spa/engine -name '*.c' 2>/dev/null)" ] && [ -f "$ES_DATA" ]
   gcc $CFLAGS -c "$GEN/tvdata_es.s" -o "$ESPORT/obj/tvdata_es.o"
   PORT_OBJS="$PORT_OBJS $ES_LIB_OBJS $ESPORT/obj/tvdata_es.o"
 else
-  echo "no Spanish data at $ES_DATA: the library will carry English only" >&2
+  echo "no Spanish data at $ES_DATA: the library will go without it" >&2
+fi
+
+# --- the Italian engine, likewise ---------------------------------------------
+IT_DATA=${TV_DLL_IT:-${TV_DATA_IT:-lang/ita/data/engine.tvdata}}
+if [ -n "$(find lang/ita/engine -name '*.c' 2>/dev/null)" ] && [ -f "$IT_DATA" ]; then
+  ITPORT=$OBJ/itport
+  mkdir -p "$ITPORT/obj"
+  python tools/gen_rename.py lang/ita/engine,lang/ita/port it_ "$GEN/it_rename.h"
+  IT_LIB_OBJS=""
+  for src in $(find lang/ita/engine lang/ita/port -name '*.c' | sort); do
+    obj="$ITPORT/obj/$(echo "$src" | sed 's|/|_|g; s|\.c$|.o|')"
+    gcc $CFLAGS -Ilang/ita/engine -Isrc -Iinclude -I"$GEN" -include "$GEN/it_rename.h" \
+      -c "$src" -o "$obj"
+    IT_LIB_OBJS="$IT_LIB_OBJS $obj"
+  done
+  python tools/gen_data.py --prefix it_ "$IT_DATA" lang/ita/engine,lang/ita/port \
+    "$GEN/tvdata_it.s" $IT_LIB_OBJS
+  gcc $CFLAGS -c "$GEN/tvdata_it.s" -o "$ITPORT/obj/tvdata_it.o"
+  PORT_OBJS="$PORT_OBJS $IT_LIB_OBJS $ITPORT/obj/tvdata_it.o"
+else
+  echo "no Italian data at $IT_DATA: the library will go without it" >&2
 fi
 
 RTLIBS="$RT_MIN"
@@ -293,6 +314,20 @@ if [ -n "$(find lang/spa/engine -name '*.c' 2>/dev/null)" ] && [ -f "$ES_DATA" ]
     "$GEN/tvdata64_es.s" $ES64
   gcc -m64 -c "$GEN/tvdata64_es.s" -o "$P64/obj/tvdata_es.o"
   OBJ64="$OBJ64 $ES64 $P64/obj/tvdata_es.o"
+fi
+
+# ...and Italian.
+if [ -n "$(find lang/ita/engine -name '*.c' 2>/dev/null)" ] && [ -f "$IT_DATA" ]; then
+  IT64=""
+  for src in $(find lang/ita/engine lang/ita/port -name '*.c' | sort); do
+    obj="$P64/obj/$(echo "$src" | sed 's|/|_|g; s|\.c$|.o|')"
+    gcc $CF64 -Ilang/ita/engine -include "$GEN/it_rename.h" -c "$src" -o "$obj"
+    IT64="$IT64 $obj"
+  done
+  python tools/gen_data.py --prefix it_ "$IT_DATA" lang/ita/engine,lang/ita/port \
+    "$GEN/tvdata64_it.s" $IT64
+  gcc -m64 -c "$GEN/tvdata64_it.s" -o "$P64/obj/tvdata_it.o"
+  OBJ64="$OBJ64 $IT64 $P64/obj/tvdata_it.o"
 fi
 
 gcc -m64 -o "$CHECK/tv64.exe" $OBJ64

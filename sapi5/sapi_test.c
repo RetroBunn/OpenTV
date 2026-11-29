@@ -665,6 +665,20 @@ int main(int argc, char **argv)
         ok(reg_is(TOKENS L"OpenTV Josefa 40a\\Attributes", L"Language",
                   L"40a"),
            "  and Castilian Spanish is 40a");
+        ok(reg_is(TOKENS L"OpenTV Piero 410", NULL,
+                  L"OpenTV Piero (Italian)"),
+           "Italian voices likewise");
+        ok(reg_is(TOKENS L"OpenTV Licia 410\\Attributes", L"Gender",
+                  L"Female"),
+           "  Licia is female");
+        /* The eleventh of each language is OpenTV's own.  They were all
+         * registered as female until this looked. */
+        ok(reg_is(TOKENS L"OpenTV Federico 410\\Attributes", L"Gender",
+                  L"Male"),
+           "  and Federico is male");
+        ok(reg_is(TOKENS L"OpenTV Frank 409\\Attributes", L"Gender",
+                  L"Male"),
+           "  as Frank is");
 
         /*
          * EVERY OTHER LANGUAGE, resolved from what registration just wrote.
@@ -695,6 +709,9 @@ int main(int argc, char **argv)
                   "  and the voice behind that token speaks" },
                 { L"809", L"Good morning.",
                   "British English is registered under its own LCID",
+                  "  and the voice behind that token speaks" },
+                { L"410", L"Buongiorno a tutti.",
+                  "Italian is registered under its own LCID",
                   "  and the voice behind that token speaks" },
             };
             size_t li;

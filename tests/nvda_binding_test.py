@@ -309,6 +309,14 @@ def binding_tests(_opentv):
 			print("     got: %s" % ", ".join(got_es))
 		check([t[2] for t in table if t[1] == "es"] == list(range(len(got_es))),
 		      "Spanish counts from zero as well")
+	if "it" in codes:
+		want_it = ["Piero", "Sergio", "Giorgio", "Mauro", "Massimo",
+		           "Armando", "Enzo", "Franco", "Grazia", "Licia", "Federico"]
+		got_it = [t[3] for t in table if t[1] == "it"]
+		check(got_it == want_it, "the Italian voices are all there, with Federico last")
+		if got_it != want_it:
+			print("     got: %s" % ", ".join(got_it))
+		check(_opentv.languageName("it") == "Italian", "and Italian says it is Italian")
 
 	# --- a plain utterance ---
 	_opentv.speak("Hello world.")
@@ -537,8 +545,7 @@ def driver_tests(_opentv, commands):
 					"setting %r round-trips through its property" % sid)
 
 	# --- voice ids carry their language -----------------------------------
-	# TruVoice shipped five languages and only English is decompiled, but the
-	# ids are prefixed now so that adding one later does not renumber anyone's
+	# The ids are prefixed so that adding a language does not renumber anyone's
 	# saved voice, and so NVDA can pick a voice by language.
 	voices = synth.availableVoices
 	codes = [_opentv.language(k) for k in range(_opentv.languageCount())]
@@ -553,6 +560,11 @@ def driver_tests(_opentv, commands):
 			"and so does a voice of the second language")
 		check(voices["es:0"].language == "es",
 			"which is tagged for automatic language switching")
+	if "it" in codes:
+		check(voices["it:10"].displayName == "Federico (Italian)",
+			"and Federico is listed under his own language")
+		check(voices["it:0"].language == "it",
+			"and the Italian voices are tagged Italian")
 
 	# A setting saved before the prefix existed is a bare index and means
 	# English; migrating it keeps people on the voice they chose.

@@ -75,7 +75,7 @@ typedef int (TVTTS_CALL *tvtts_callback)(const tvtts_event *ev, void *user);
 
 /* rate is 11025 (the engine's native rate) or 8000.  NULL on failure. */
 TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create(uint32_t sample_rate);
-/* The same, in a given language: "en", "es".  tvtts_create is this with the
+/* The same, in a given language: "en", "es", "en-GB", "it".  tvtts_create is this with the
  * first language the library carries, which is English. */
 TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create_lang(uint32_t sample_rate,
                                                     const char *lang);
@@ -361,18 +361,19 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
 /*
  * TVTTS_EXT_RATE: rate above the table actually speeds up.
  *
- * Both engines turn words per minute into a table row with (wpm - 46) >> 3 and
- * then read off the end of the table above it, which is nonsense in each but
+ * Every engine turns words per minute into a table row with (wpm - 46) >> 3 and
+ * then reads off the end of the table above it, which is nonsense in each but
  * differently shaped nonsense.  English gets slower in steps that stop meaning
  * anything; the Spanish engine feeds three tables of different lengths -- 26,
  * 24 and 16 rows -- so at 254 wpm it comes out longer than at 253, and by 300
- * it says a whole sentence in a tenth of a second.
+ * it says a whole sentence in a tenth of a second.  Italian reads a pattern of
+ * bits as a percentage and comes to all but a standstill.
  *
  * With the flag on, each table is held inside its own length and durations are
  * scaled down past the last row instead, to 40% by 400 wpm.  Every row the
- * table really has is untouched, so English is unchanged to 253 wpm and Spanish
- * to 237 -- the latter is lower only because its phoneme table is two rows
- * shorter.
+ * table really has is untouched, so English and Italian are unchanged to 253
+ * wpm and Spanish to 237 -- the latter is lower only because its phoneme table
+ * is two rows shorter.
  */
 #define TVTTS_EXT_RATE  0x1u
 
@@ -403,7 +404,9 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  * the same engine uses, and the byte the pitch is stored in has always had the
  * room: it holds half the pitch, so 500 is what fits and 200 never needed the
  * limit.  Nothing here is invented -- it is the 1997 engine's own number.  It
- * does nothing to English, which already clamps there.
+ * does nothing to English, which already clamps there.  Italian clamps its
+ * nodes there too but the line its contour falls along at 400, and with the
+ * flag on that is 500 as well.
  */
 #define TVTTS_EXT_PITCH 0x4u
 
@@ -424,15 +427,16 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  * The reference is one number for every voice, because neither engine's contour
  * depends on which voice is speaking, so at a given pitch they all stay equally
  * inflected.  At 85 itself nothing changes at all.  It does nothing to English,
- * which never had the problem.
+ * which never had the problem, or to Italian, whose contour is in semitones.
  */
 #define TVTTS_EXT_CONTOUR 0x8u
 
 /*
- * TVTTS_EXT_FLOOR lets the Spanish engine reach the bottom of its range.
+ * TVTTS_EXT_FLOOR lets the 1995 engines, Spanish and Italian, reach the bottom
+ * of their range.
  *
- * That engine treats a pitch track under 60 as an error and substitutes 65 --
- * a low C, 65.41 Hz, which is audibly where its bottom stops.  The 1997 English
+ * They treat a pitch track under 60 as an error and substitute 65 --
+ * a low C, 65.41 Hz, which is audibly where their bottom stops.  The 1997 English
  * engine has no such check, and nothing needs it: Stage 2 has already clamped
  * the track to 50, which is the floor English works down to and a period the
  * same arithmetic handles there.
@@ -522,7 +526,7 @@ TVTTS_API int TVTTS_CALL tvtts_get_rate(const tvtts_synth *s);
 TVTTS_API int TVTTS_CALL tvtts_get_pitch(const tvtts_synth *s);
 
 /* The voices, in the order the engine indexes them.  With more than one
- * language in the library they run on: English 0..9, then the next language's,
+ * language in the library they run on: English first, then the next language's,
  * and tvtts_voice_language says which language a voice belongs to. */
 TVTTS_API int TVTTS_CALL tvtts_voice_count(void);
 TVTTS_API const char *TVTTS_CALL tvtts_voice_name(int voice);
@@ -535,7 +539,7 @@ TVTTS_API const char *TVTTS_CALL tvtts_voice_name(int voice);
  * the 1997 English one, so each is its own decompilation with its own object
  * layout.  What they share is this interface.
  *
- * A language is named by its two-letter code -- "en", "es" -- and the voices
+ * A language is named by its code -- "en", "es", "en-GB", "it" -- and the voices
  * are numbered across all of them, so a caller that only wants a list of
  * voices can ignore languages entirely and ask tvtts_voice_language which one
  * each voice speaks.
@@ -552,7 +556,8 @@ TVTTS_API const char *TVTTS_CALL tvtts_language(int index);
  * A language's name for a person to read: "American English".  Takes the code,
  * so it composes with tvtts_voice_language, and returns NULL for a code the
  * library does not carry.  The names come from what each DLL says it is -- its
- * version resource gives a LANGID, 0x0409 for CGRM_EN and 0x040a for CGRM_ES --
+ * version resource gives a LANGID, 0x0409 for CGRM_EN, 0x040a for CGRM_ES and
+ * 0x0410 for CGRM_IT --
  * rather than from anybody's idea of what the voices sound like.
  */
 TVTTS_API const char *TVTTS_CALL tvtts_language_name(const char *code);
