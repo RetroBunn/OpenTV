@@ -168,6 +168,8 @@ def main():
     ap.add_argument("dst_work")
     ap.add_argument("--names")
     ap.add_argument("--out")
+    ap.add_argument("--pins", help="a file of settled pairs, '<src> <dst>' or "
+                                   "'<src> -' for a function with no partner")
     ap.add_argument("--min", type=float, default=0.5,
                     help="lowest similarity that still counts as a DIFF pair")
     args = ap.parse_args()
@@ -208,8 +210,10 @@ def main():
                 None, S[a].t2, D[b].t2, autojunk=False).ratio()
         return rcache[(a, b)]
 
+    nopair = set()        # source functions settled as having no partner
+
     def add(a, b):
-        if a in pair or b in back:
+        if a in pair or b in back or a in nopair:
             return False
         pair[a] = b
         back[b] = a
@@ -227,6 +231,28 @@ def main():
         for h, es in sh.items():
             if len(es) == 1 and len(dh.get(h, ())) == 1:
                 add(es[0], dh[h][0])
+
+    # 1b. pins: pairs someone has read and settled, which no measure of
+    #     likeness may overrule.  A pin displaces whatever either function was
+    #     paired with, and a pin with no partner says there is none.
+    pinned = set()
+    if args.pins:
+        for line in open(args.pins, encoding="utf-8"):
+            p = line.split("#")[0].split()
+            if not p:
+                continue
+            a = int(p[0], 16)
+            b = None if p[1] in ("-", "none") else int(p[1], 16)
+            if a in pair:
+                del back[pair.pop(a)]
+            if b is not None and b in back:
+                del pair[back.pop(b)]
+            if b is not None:
+                pair[a] = b
+                back[b] = a
+            pinned.add(a)
+        # a function pinned to nothing must not be picked up again below
+        nopair.update(a for a in pinned if a not in pair)
 
     # 2. grow: a matched pair's calls out are made in step, so their targets pair
     #    off too.  Votes, because one wrong seed must not poison the map.
@@ -413,7 +439,8 @@ def main():
             for a, b, lv, r in rows:
                 # sure: the same code, or reached by a call or an address that
                 # two identical functions use in step.  Otherwise a likeness.
-                how = "-" if b is None else "sure" if lv != "DIFF" or fsure[a] else "likely"
+                how = "-" if b is None else \
+                    "sure" if lv != "DIFF" or fsure[a] or a in pinned else "likely"
                 fp.write("%08x %s %-6s %.2f %5d %-6s %s\n" % (
                     a, "%08x" % b if b else "--------", lv, r, S[a].size, how,
                     names.get(a, "")))

@@ -1,0 +1,9 @@
+# Pairs of functions, Spanish address then Italian, that have been read and
+# settled.  tools/xport.py takes these as given (--pins) and measures the rest.
+# A pair belongs here when likeness got it wrong or could not find it, and the
+# reason is said beside it.
+
+# The same 48 bytes in both.  Likeness had given the Italian function to
+# Spanish's Ramp_Fill, which is a different routine with five arguments.
+10017d90 100113e0   # Track_Fill
+10012ed0 -          # Ramp_Fill: nothing in Italian is known to be it

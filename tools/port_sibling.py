@@ -495,7 +495,10 @@ def main():
                 if hn.endswith(".h"):
                     here |= set(IDENT.findall(
                         open(os.path.join(args.dst, hn), encoding="utf-8").read()))
-            extra = [p for p in src_ps if p["start"] in wanted and p["name"] not in here]
+            # a name made from an address is carried across with the address,
+            # so it is the carried name that has to be looked for
+            extra = [p for p in src_ps if p["start"] in wanted and
+                     ADDR.sub(carry, p["name"]) not in here]
             if extra:
                 lead = "".join(convert(text[p["start"]:p["end"]], lambda n, h: False)[0]
                                for p in extra).strip("\n")

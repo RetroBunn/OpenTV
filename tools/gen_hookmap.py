@@ -102,9 +102,19 @@ def main():
         for i, (addr, sym, b) in enumerate(hooks):
             fp.write('    {0x%08x, hk_%d, "%s"},\n' % (addr, i, b))
         fp.write("    {0, 0, 0}\n};\n")
+        # A stdcall name carries its argument bytes after an '@', and the
+        # linker will not take an '@' in a --defsym.  The assembler will, so
+        # such a name is given its address here instead, as an absolute
+        # symbol; a call to it resolves exactly as one bound by --defsym does.
+        decorated = [(sym, addr) for sym, addr in defsyms if "@" in sym]
+        if decorated:
+            fp.write("\n")
+        for sym, addr in decorated:
+            fp.write('__asm__(".globl %s\\n.set %s, 0x%08x");\n' % (sym, sym, addr))
     with open(out_defsyms, "w", newline="\n") as fp:
         for sym, addr in defsyms:
-            fp.write("--defsym=%s=0x%08x\n" % (sym, addr))
+            if "@" not in sym:
+                fp.write("--defsym=%s=0x%08x\n" % (sym, addr))
     print("hooks: %d decompiled functions; %d references bound to the DLL" %
           (len(hooks), len(defsyms)))
 
