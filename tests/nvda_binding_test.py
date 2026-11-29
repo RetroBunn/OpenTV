@@ -317,6 +317,14 @@ def binding_tests(_opentv):
 		if got_it != want_it:
 			print("     got: %s" % ", ".join(got_it))
 		check(_opentv.languageName("it") == "Italian", "and Italian says it is Italian")
+	if "de" in codes:
+		want_de = ["Dieter", "Horst", "Willi", "Helmut", "Klaus",
+		           "Opa", "Heinz", "Fritz", "Petra", "Marga", "Frank"]
+		got_de = [t[3] for t in table if t[1] == "de"]
+		check(got_de == want_de, "the German voices are all there, with Frank last")
+		if got_de != want_de:
+			print("     got: %s" % ", ".join(got_de))
+		check(_opentv.languageName("de") == "German", "and German says it is German")
 
 	# --- a plain utterance ---
 	_opentv.speak("Hello world.")
@@ -565,6 +573,13 @@ def driver_tests(_opentv, commands):
 			"and Federico is listed under his own language")
 		check(voices["it:0"].language == "it",
 			"and the Italian voices are tagged Italian")
+	if "de" in codes:
+		check(voices["de:10"].displayName == "Frank (German)",
+			"the German Frank says which Frank he is")
+		check(voices["en:10"].displayName != voices["de:10"].displayName,
+			"and so does the English one")
+		check(voices["de:0"].language == "de",
+			"and the German voices are tagged German")
 
 	# A setting saved before the prefix existed is a bare index and means
 	# English; migrating it keeps people on the voice they chose.

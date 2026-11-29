@@ -225,6 +225,7 @@ static const WCHAR *voice_langid(int voice)
         { "es",    L"40a" },            /* es-ES */
         { "en-GB", L"809" },            /* British English; 0x809 is its LCID */
         { "it",    L"410" },            /* it-IT */
+        { "de",    L"407" },            /* de-DE */
     };
     const char *lang = tvtts_voice_language(voice);
     size_t i;

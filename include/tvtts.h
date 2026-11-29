@@ -75,8 +75,8 @@ typedef int (TVTTS_CALL *tvtts_callback)(const tvtts_event *ev, void *user);
 
 /* rate is 11025 (the engine's native rate) or 8000.  NULL on failure. */
 TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create(uint32_t sample_rate);
-/* The same, in a given language: "en", "es", "en-GB", "it".  tvtts_create is this with the
- * first language the library carries, which is English. */
+/* The same, in a given language: "en", "es", "en-GB", "it", "de".
+ * tvtts_create is this with the first language the library carries, which is English. */
 TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create_lang(uint32_t sample_rate,
                                                     const char *lang);
 
@@ -367,12 +367,12 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  * anything; the Spanish engine feeds three tables of different lengths -- 26,
  * 24 and 16 rows -- so at 254 wpm it comes out longer than at 253, and by 300
  * it says a whole sentence in a tenth of a second.  Italian reads a pattern of
- * bits as a percentage and comes to all but a standstill.
+ * bits as a percentage and comes to all but a standstill, and so does German.
  *
  * With the flag on, each table is held inside its own length and durations are
  * scaled down past the last row instead, to 40% by 400 wpm.  Every row the
- * table really has is untouched, so English and Italian are unchanged to 253
- * wpm and Spanish to 237 -- the latter is lower only because its phoneme table
+ * table really has is untouched, so English, Italian and German are unchanged to
+ * 253 wpm and Spanish to 237 -- the latter is lower only because its phoneme table
  * is two rows shorter.
  */
 #define TVTTS_EXT_RATE  0x1u
@@ -406,14 +406,15 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  * limit.  Nothing here is invented -- it is the 1997 engine's own number.  It
  * does nothing to English, which already clamps there.  Italian clamps its
  * nodes there too but the line its contour falls along at 400, and with the
- * flag on that is 500 as well.
+ * flag on that is 500 as well; and German has that same ceiling of 400.
  */
 #define TVTTS_EXT_PITCH 0x4u
 
 /*
- * TVTTS_EXT_CONTOUR keeps the Spanish engine's intonation as the pitch moves.
+ * TVTTS_EXT_CONTOUR keeps the Spanish and German engines' intonation as the
+ * pitch moves.
  *
- * That engine builds its pitch contour by adding fixed numbers of hertz to the
+ * Those engines build their pitch contour by adding fixed numbers of hertz to the
  * base pitch, so the excursion is an interval only at the pitch the voice was
  * tuned at.  Raise the pitch and the same few hertz shrink to nothing: at 400
  * the contour spans 2.7 semitones where at 160 it spanned 5.8, and the voice
@@ -421,8 +422,8 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  * its excursion as a fraction of the pitch instead, so its intonation holds
  * wherever the voice is put.
  *
- * With this on, the excursion the Spanish engine works out is scaled by the
- * pitch against a fixed reference of 85 -- the pitch at which that engine's
+ * With this on, the excursion the engine works out is scaled by the pitch
+ * against a fixed reference of 85 -- the pitch at which Spanish's
  * contour and the 1997 engine's already agree, measured rather than chosen.
  * The reference is one number for every voice, because neither engine's contour
  * depends on which voice is speaking, so at a given pitch they all stay equally
@@ -432,8 +433,8 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
 #define TVTTS_EXT_CONTOUR 0x8u
 
 /*
- * TVTTS_EXT_FLOOR lets the 1995 engines, Spanish and Italian, reach the bottom
- * of their range.
+ * TVTTS_EXT_FLOOR lets the 1995 engines, Spanish, Italian and German, reach the
+ * bottom of their range.
  *
  * They treat a pitch track under 60 as an error and substitute 65 --
  * a low C, 65.41 Hz, which is audibly where their bottom stops.  The 1997 English
@@ -482,7 +483,19 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  * back as it was.
  */
 
-#define TVTTS_EXT_ALL   0x5fu
+/*
+ * TVTTS_EXT_VOICE lets the German engine's last voice, Marga, be chosen.
+ *
+ * Marga is in CGRM_DE.DLL whole -- name, pitch, speed and tract -- and an escape
+ * in the text, ESC[9V, reaches the voice.  But the list of modes the DLL shows
+ * SAPI stops at nine, and the engine's own call for choosing a voice ignores the
+ * tenth, so no SAPI 4 program could ever select it.  With the flag on it can be
+ * chosen like any other.  It does nothing to the other languages, all of which
+ * offer their ten.
+ */
+#define TVTTS_EXT_VOICE 0x100u
+
+#define TVTTS_EXT_ALL   0x15fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.
@@ -539,7 +552,7 @@ TVTTS_API const char *TVTTS_CALL tvtts_voice_name(int voice);
  * the 1997 English one, so each is its own decompilation with its own object
  * layout.  What they share is this interface.
  *
- * A language is named by its code -- "en", "es", "en-GB", "it" -- and the voices
+ * A language is named by its code -- "en", "es", "en-GB", "it", "de" -- and the voices
  * are numbered across all of them, so a caller that only wants a list of
  * voices can ignore languages entirely and ask tvtts_voice_language which one
  * each voice speaks.
@@ -556,8 +569,8 @@ TVTTS_API const char *TVTTS_CALL tvtts_language(int index);
  * A language's name for a person to read: "American English".  Takes the code,
  * so it composes with tvtts_voice_language, and returns NULL for a code the
  * library does not carry.  The names come from what each DLL says it is -- its
- * version resource gives a LANGID, 0x0409 for CGRM_EN, 0x040a for CGRM_ES and
- * 0x0410 for CGRM_IT --
+ * version resource gives a LANGID, 0x0409 for CGRM_EN, 0x040a for CGRM_ES,
+ * 0x0410 for CGRM_IT and 0x0407 for CGRM_DE --
  * rather than from anybody's idea of what the voices sound like.
  */
 TVTTS_API const char *TVTTS_CALL tvtts_language_name(const char *code);

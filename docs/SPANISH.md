@@ -2478,8 +2478,8 @@ DLLs directly:
 | CGRM_IT | `0x1000f2f4` |
 | CGRM_EN | none |
 
-So French, German and Italian will want the same flag when they are decompiled,
-and it is one more thing the 1995 generation shares.
+So the other three want the same flag -- Italian and German have it now, and
+French will -- and it is one more thing the 1995 generation shares.
 
 ### The rate runs off the end of three tables at once
 

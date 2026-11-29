@@ -724,12 +724,13 @@ each of the three added fields had to be put.
 
 He is called Francisco rather than Frank so that he is a Spanish name among
 Spanish names.  `Franco`, the obvious form, is taken -- it is what the Italian
-DLL calls its Alex.
+DLL calls its Alex.  Federico is the Italian one, and in German he is Frank
+again, which is a German name already.
 
 ## The other language DLLs
 
-American English, Castilian Spanish and Italian are decompiled; French and
-German are not, yet.  All five share the *voice* layout, and
+American English, Castilian Spanish, Italian and German are decompiled; French
+is not, yet.  All five share the *voice* layout, and
 `tools/voicedump.py` reads them all, but English is not the same engine as the
 other four, and that is worth knowing before assuming a language can be added
 by swapping data.
@@ -791,6 +792,13 @@ which has eight, Madeleine and Jacqueline.
 | Italian | Piero | 10 | English, 3 rows changed |
 | Spanish | Pedro | 10 | byte-identical to Italian |
 | French | Didier | 8 | independently tuned |
+
+**German has a voice nobody was offered.**  All ten are in `CGRM_DE.DLL`, but
+the function that makes the list of modes SAPI is shown goes round the names by
+the remainder after division by nine, where Italian and Spanish have ten, so the
+last one, Marga, is never put on it, and no SAPI 4 program could choose her.
+`ESC[9V` in the text reaches her.  OpenTV offers her with the rest, under
+`TVTTS_EXT_VOICE`; see [GERMAN.md](GERMAN.md#what-the-dll-is).
 
 The degree of sharing is worth knowing before drawing conclusions from
 any one of them.  German, Italian and Spanish differ from the English

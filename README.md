@@ -116,6 +116,7 @@ names:
 | American | Peter | Sidney | Eager Eddie | Deep Douglas | Biff |
 | Spanish | Pedro | Jorge | Ricardo | Paco | Luis |
 | Italian | Piero | Sergio | Giorgio | Mauro | Massimo |
+| German | Dieter | Horst | Willi | Helmut | Klaus |
 | British | Nigel | Clive | Eager Edwin | Deep Duncan | Rupert |
 
 | | 5 | 6 | 7 | 8 | 9 |
@@ -123,6 +124,7 @@ names:
 | American | Grandpa Amos | Melvin | Alex | Wanda | Julia |
 | Spanish | Ezequiel | Rogelio | Carlos | Josefa | Isabel |
 | Italian | Armando | Enzo | Franco | Grazia | Licia |
+| German | Opa | Heinz | Fritz | Petra | Marga |
 | British | Gramps Amos | Malcolm | Alistair | Fiona | Imogen |
 
 A voice is not a recording or a model. It is fifteen integers that bend the
@@ -134,8 +136,8 @@ Which means a voice can be *written*, and the engine carries the voice in four
 bits, so sixteen fit per language where ten are defined. One of OpenTV's own sits
 above them in each language: **Frank**, a deep male voice ported from MindMaker's
 TextAssist build of this engine; **Francisco**, who is Frank speaking Spanish;
-**Federico**, who is Frank speaking Italian; and **Bernard**, who is Frank in
-General British. Each is a description of how
+**Federico**, who is Frank speaking Italian; **Bernard**, who is Frank in
+General British; and **Frank** again in German, whose name is German already. Each is a description of how
 it differs from one of Centigram's, so no table from the original binaries is
 copied into source, and each is inert below voice ten -- which is why the corpus
 is unaffected by any of them.
@@ -215,14 +217,14 @@ underneath is right while callers get the better behaviour by default.
 
 ## What is next
 
-**Spanish and Italian are in, and British English beside them.**  One library
-carries three engines and four languages, the add-on offers forty-four voices,
-and each is listed with the language it speaks -- "Peter (American English)",
-"Pedro (Castilian Spanish)", "Nigel (British English)", "Piero (Italian)" -- and
-tagged so NVDA's automatic language switching can pick it.  Voices are numbered across the
+**Spanish, Italian and German are in, and British English beside them.**  One
+library carries four engines and five languages, the add-on offers fifty-five
+voices, and each is listed with the language it speaks -- "Peter (American
+English)", "Pedro (Castilian Spanish)", "Nigel (British English)", "Piero
+(Italian)", "Dieter (German)" -- and tagged so NVDA's automatic language switching can pick it.  Voices are numbered across the
 languages, so setting one from another language switches the engine;
 `tvtts_set_language` is there for callers that would rather ask directly.  The
-standalone build is byte-identical to the originals across all three corpora at
+standalone build is byte-identical to the originals across all four corpora at
 32 and 64 bits.
 
 **British English is not a third engine.**  It is the American one with stage
@@ -258,8 +260,16 @@ are Italian's own.  Three in a hundred of those made-up inputs crash the
 original, and none of them this.  [docs/ITALIAN.md](docs/ITALIAN.md) is the
 record.
 
+**And the German engine.**  277 functions, 90,045 bytes, byte-exact over 236
+configurations and over made-up inputs by the thousand.  One byte in eleven of it
+is Italian's as it stands.  The rest is German's own: the word list, the
+dictionaries of prefixes, suffixes and endings a compound is taken apart with,
+the spelling rules, the stress, the durations, the intonation and the numbers.
+Its tenth voice, Marga, is in the original and was never offered to anyone; here
+it can be chosen.  [docs/GERMAN.md](docs/GERMAN.md) is the record.
+
 The SAPI 5 interface is done, at both word widths: `sapi5/` is a COM server
-presenting all forty-four voices to any SAPI application, with an NSIS installer
+presenting all fifty-five voices to any SAPI application, with an NSIS installer
 beside it.  What a SAPI 5 voice has to implement was taken from Microsoft's
 published porting guide and from its own `sapiddk.h`, and
 `tools/check_sapi_ddk.py` checks the few declarations that had to be restated
@@ -268,8 +278,8 @@ by hand against that header rather than asking to be trusted.
 
 One thing remains.
 
-1. **French and German.**  The last two of the 1995 engines, with the tools
-   Italian needed.
+1. **French.**  The last of the 1995 engines, with the tools Italian and German
+   needed.
 
 ## Japanese, shelved
 
@@ -302,6 +312,7 @@ outside `build/` this time.
 | [docs/VOICES.md](docs/VOICES.md) | voices, the 22 parameter tracks, phoneme input |
 | [docs/SPANISH.md](docs/SPANISH.md) | the second engine, and how far it has got |
 | [docs/ITALIAN.md](docs/ITALIAN.md) | the third: what carried over from Spanish, what did not, and where the original falls over |
+| [docs/GERMAN.md](docs/GERMAN.md) | the fourth: how it takes a compound apart, what it does by accident, and where the original falls over |
 | [docs/SAPI5.md](docs/SAPI5.md) | the SAPI 5 voices, and the two traps that cost time |
 | [docs/SPEAKWIN.md](docs/SPEAKWIN.md) | the speak window, and how it stays accessible |
 | [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |

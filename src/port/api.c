@@ -26,10 +26,11 @@
 /*
  * What each language calls itself, for a person to read.  The variety comes from
  * the LANGID in each DLL's own version resource -- 0x0409 is English (United
- * States), 0x040a is Spanish (Spain) and 0x0410 is Italian (Italy) -- and not
- * from a guess about the voices; Centigram's own strings say only "English
- * TruVoice" and "Spanish TruVoice", which does not distinguish a variety.
- * Italian is called Italian because there is no other one to tell it from.
+ * States), 0x040a is Spanish (Spain), 0x0410 is Italian (Italy) and 0x0407 is
+ * German (Germany) -- and not from a guess about the voices; Centigram's own
+ * strings say only "English TruVoice" and "Spanish TruVoice", which does not
+ * distinguish a variety.  Italian and German are called that and no more,
+ * because there is no other one here to tell either from.
  */
 #define EN_LANG                                                               \
     { "en", "American English", en_create, en_destroy,                    \
@@ -55,6 +56,14 @@
       it_voice_count, it_voice_name, it_voice_rate, it_voice_pitch,           \
       it_speak_bytes, it_set_extensions }
 
+#define DE_LANG                                                               \
+    { "de", "German", de_create, de_destroy,                             \
+      de_set_voice, de_set_rate, de_set_pitch, de_set_volume,                 \
+      de_get_voice, de_get_rate, de_get_pitch,                                \
+      de_get_rate_hz, de_set_rate_hz, de_set_compat, de_set_textin_mode,      \
+      de_voice_count, de_voice_name, de_voice_rate, de_voice_pitch,           \
+      de_speak_bytes, de_set_extensions }
+
 /*
  * General British.  Not a front end of its own: the American one, with stage
  * 3 aiming at Cruttenden's GB vowel targets instead of Centigram's American
@@ -74,9 +83,12 @@
  * the same reason.  Measured, because this numbering has caught us out before
  * -- tvtts_set_voice(s, 0) on a British synth quietly hands back Peter and
  * switches the language to suit -- and because the figures written here
- * before were simply wrong: of 44 voices, en is 0..10 (Peter..Frank), es
- * 11..21 (Pedro..Francisco), en-GB 22..32 (Nigel..Bernard) and it 33..43
- * (Piero..Federico).
+ * before were simply wrong: of 55 voices, en is 0..10 (Peter..Frank), es
+ * 11..21 (Pedro..Francisco), en-GB 22..32 (Nigel..Bernard), it 33..43
+ * (Piero..Federico) and de 44..54 (Dieter..Frank).
+ *
+ * Names are unique within a language and not between them: there is a Frank in
+ * English and a Frank in German, who are the same voice.
  *
  * The one renumbering so far: Japanese sat between Spanish and British until
  * it was shelved, and British moved down ten when it went.  No saved choice
@@ -88,9 +100,8 @@ static const tvtts_lang g_langs[] = {
     EN_LANG,
 /*
  * A program that wants only the American engine can leave the others out of
- * its build -- -DTVTTS_NO_ES, -DTVTTS_NO_ENGB, -DTVTTS_NO_IT -- and then has
- * neither the Spanish nor the Italian engine to compile, nor their data to lay
- * out.  English cannot be left
+ * its build -- -DTVTTS_NO_ES, -DTVTTS_NO_ENGB, -DTVTTS_NO_IT, -DTVTTS_NO_DE --
+ * and then has none of those engines to compile, nor their data to lay out.  English cannot be left
  * out: it is first, every other language is numbered after it, and the
  * phoneme and frame entry points are its own.  Leaving Spanish out moves
  * British down to follow English directly, so the numbers above are this
@@ -104,6 +115,9 @@ static const tvtts_lang g_langs[] = {
 #endif
 #ifndef TVTTS_NO_IT
     IT_LANG,
+#endif
+#ifndef TVTTS_NO_DE
+    DE_LANG,
 #endif
 };
 

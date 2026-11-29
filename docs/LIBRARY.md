@@ -375,11 +375,12 @@ but both DLLs ship the same ten-voice table, in which Carlos is 203 and Josefa
 pins to it and they speak in a monotone.  The flag moves that one constant to
 the value the other generation of the same engine uses.  Below the old ceiling
 nothing changes at all.  Italian already clamps a node to the same 500, but the
-line its contour falls along to 400, and the flag moves that one up with it.
+line its contour falls along to 400, and the flag moves that one up with it;
+and German is as Italian.
 
 ### TVTTS_EXT_CONTOUR
 
-Spanish only.  The 1995 engine builds its contour by adding fixed numbers of
+Spanish and German.  Those engines build their contour by adding fixed numbers of
 hertz to the base pitch, so the excursion is an interval only at the pitch the
 voice was tuned at; raise the pitch and the voice goes flat while keeping its
 speed and timbre.  The 1997 engine takes its excursion as a fraction of the
@@ -397,16 +398,22 @@ same limit English runs into.  See docs/SPANISH.md for the measurements.
 
 ### TVTTS_EXT_FLOOR
 
-Spanish and Italian.  The 1995 engine calls a pitch track under 60 an error
-and substitutes 65 -- a low C at 65.41 Hz, and audibly where the bottom of the
+Spanish, Italian and German.  The 1995 engine calls a pitch track under 60 an
+error and substitutes 65 -- a low C at 65.41 Hz, and audibly where the bottom of the
 range stops.  The 1997 engine has no such check, and nothing needs it: Stage 2
 has already clamped the track to 50, which is the floor English works down to.
 
 It matters most for whichever voice sits lowest.  Jorge and Sidney both have a
 pitch of 50, and without this only Sidney can get there.  Above the
-substitution the flag changes nothing at all.  The same code is in the German
-and French DLLs and not in the English one, so those two will want it too.  See
-docs/SPANISH.md.
+substitution the flag changes nothing at all.  The same code is in the French
+DLL and not in the English one, so that will want it too.  See docs/SPANISH.md.
+
+### TVTTS_EXT_VOICE
+
+German only.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in
+it, but is left out of the list SAPI is shown, and `Engine_SetVoice` ignores the
+number.  Only `ESC[9V` in the text reaches the voice.  The flag lets it be chosen;
+without it, choosing Marga changes nothing but the pitch.  See docs/GERMAN.md.
 
 ### TVTTS_EXT_CLARITY
 

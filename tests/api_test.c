@@ -634,7 +634,7 @@ static void test_custom_voices(void)
         const char *nm = tvtts_voice_name(i);
         if (nm == NULL)
             continue;
-        if (strcmp(nm, "Frank") == 0)
+        if (strcmp(nm, "Frank") == 0 && kit < 0)        /* German has one too */
             kit = i;
         else if (strcmp(nm, "Peter") == 0)
             peter = i;
@@ -972,6 +972,245 @@ static void test_it_extensions(void)
             sink_free(&a);
         }
         check(ok, "Italian: what the original falls over on is spoken");
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/* ---- German -------------------------------------------------------------- */
+
+static int de_voice(const char *name)
+{
+    int i;
+
+    for (i = 0; i < tvtts_voice_count(); i++)
+        if (strcmp(tvtts_voice_language(i), "de") == 0 &&
+            (name == NULL || strcmp(tvtts_voice_name(i), name) == 0))
+            return i;
+    return -1;
+}
+
+/*
+ * Frank, who has the same name here as in English; and Marga, which the DLL
+ * has and does not offer.
+ */
+static void test_de_voices(void)
+{
+    static const char *const TXT = "Guten Tag, ich spreche Deutsch.";
+    int frank = de_voice("Frank"), dieter = de_voice("Dieter");
+    int marga = de_voice("Marga"), english = -1, i;
+
+    if (dieter < 0)
+        return;                         /* no German in this build */
+    for (i = 0; i < tvtts_voice_count() && english < 0; i++)
+        if (strcmp(tvtts_voice_name(i), "Frank") == 0)
+            english = i;
+    check(frank >= 0 && marga >= 0, "Frank and Marga are German voices");
+    if (frank < 0 || marga < 0)
+        return;
+    check(english >= 0 && english < frank &&
+          strcmp(tvtts_voice_language(english), "en") == 0,
+          "and the English Frank is another voice, and first");
+    check(tvtts_voice_pitch(frank) == 72 &&
+          tvtts_voice_pitch(frank) == tvtts_voice_pitch(english),
+          "his pitch is Frank's 72, not Dieter's");
+    check(tvtts_voice_rate(frank) == tvtts_voice_rate(dieter),
+          "and what the definition leaves out is Dieter's");
+    {
+        sink f = {0}, d_same = {0}, d_own = {0};
+
+        say_at("de", frank, tvtts_voice_pitch(frank), TVTTS_EXT_ALL, TXT, &f);
+        say_at("de", dieter, 72, TVTTS_EXT_ALL, TXT, &d_same);
+        say_at("de", dieter, tvtts_voice_pitch(dieter), TVTTS_EXT_ALL, TXT,
+               &d_own);
+        check(f.n > 4000, "Frank speaks German");
+        check(!same(&f, &d_own), "and does not sound like Dieter");
+        check(!same(&f, &d_same),
+              "nor like Dieter moved to the same pitch -- the tract differs too");
+        /* His lengths are Dieter's: were the tables stage 2 keeps by voice read
+         * past their ten entries, they would not be. */
+        check(f.n == d_same.n, "and he takes exactly as long over it as Dieter");
+        sink_free(&f);
+        sink_free(&d_same);
+        sink_free(&d_own);
+    }
+    {
+        static const char *const SUNG =
+            "Mein lieber Mann, wir waren im warmen Sommer am Meer.";
+        sink f = {0}, d = {0};
+        int ef, ed;
+
+        say_at("de", frank, 130, TVTTS_EXT_ALL, SUNG, &f);
+        say_at("de", dieter, 130, TVTTS_EXT_ALL, SUNG, &d);
+        ef = yin_excursion(&f);
+        ed = yin_excursion(&d);
+        printf("    [inton, contour in parts per thousand of period: Frank "
+               "%d, Dieter %d, both at pitch 130]\n", ef, ed);
+        check(ef > 0 && ed > 0, "both voices have a contour at pitch 130");
+        check(ef * 10 < ed * 9,
+              "Frank's contour reaches less far than Dieter's, as IntonLevel asks");
+        sink_free(&f);
+        sink_free(&d);
+    }
+    {
+        sink off = {0}, on = {0}, d = {0};
+        int at = tvtts_voice_pitch(marga);
+
+        say_at("de", marga, at, TVTTS_EXT_ALL & ~TVTTS_EXT_VOICE, TXT, &off);
+        say_at("de", marga, at, TVTTS_EXT_ALL, TXT, &on);
+        say_at("de", dieter, at, TVTTS_EXT_ALL, TXT, &d);
+        check(same(&off, &d),
+              "without TVTTS_EXT_VOICE choosing Marga only moves the pitch");
+        check(!same(&on, &d), "and with it the voice is Marga");
+        sink_free(&off);
+        sink_free(&on);
+        sink_free(&d);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
+ * TVTTS_EXT_RATE, PITCH, CONTOUR and FLOOR on the German engine, and the things
+ * the original cannot be made to say.
+ */
+static void test_de_extensions(void)
+{
+    static const char *const TXT =
+        "Eins zwei drei vier f\xfcnf sechs sieben acht neun zehn.";
+    static const char *const LOW =
+        "Mein lieber Mann, wir waren im warmen Sommer am Meer.";
+    const unsigned NOR = TVTTS_EXT_ALL & ~TVTTS_EXT_RATE;
+    int i, dieter = de_voice(NULL), low = -1, lowest = 1000;
+
+    if (dieter < 0)
+        return;
+    for (i = 0; i < tvtts_voice_count(); i++)
+        if (strcmp(tvtts_voice_language(i), "de") == 0 &&
+            tvtts_voice_pitch(i) < lowest) {
+            lowest = tvtts_voice_pitch(i);
+            low = i;
+        }
+
+    {
+        static const int SAME[] = { 46, 100, 150, 200, 237, 253 };
+        int all_same = 1;
+
+        for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
+            sink a = {0}, b = {0};
+            say_rate("de", dieter, SAME[i], NOR, TXT, &a);
+            say_rate("de", dieter, SAME[i], TVTTS_EXT_ALL, TXT, &b);
+            if (!same(&a, &b))
+                all_same = 0;
+            sink_free(&a);
+            sink_free(&b);
+        }
+        check(all_same, "German: up to 253 wpm the rate extension changes nothing");
+    }
+    {
+        static const int STEP[] = { 253, 270, 300, 340, 370, 400 };
+        unsigned last = 0;
+        int shorter = 1;
+
+        printf("    [German rate, samples:");
+        for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
+            sink a = {0};
+            say_rate("de", dieter, STEP[i], TVTTS_EXT_ALL, TXT, &a);
+            printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
+                   i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
+            if (a.n == 0 || (i > 0 && a.n >= last))
+                shorter = 0;
+            last = (unsigned)a.n;
+            sink_free(&a);
+        }
+        check(shorter, "German: past it each step up in rate is shorter");
+    }
+    {
+        sink off = {0}, on = {0};
+        int p_off, p_on;
+
+        printf("    [German: the lowest voice is %s, at %d]\n",
+               tvtts_voice_name(low), lowest);
+        say_at("de", low, 50, TVTTS_EXT_ALL & ~TVTTS_EXT_FLOOR, LOW, &off);
+        say_at("de", low, 50, TVTTS_EXT_ALL, LOW, &on);
+        p_off = lowest_period(&off, 50);
+        p_on = lowest_period(&on, 50);
+        printf("    [German floor, longest period in samples: off %d, on %d]\n",
+               p_off, p_on);
+        check(p_on > p_off, "German: with the floor lifted the voice reaches lower");
+        sink_free(&off);
+        sink_free(&on);
+    }
+    {
+        sink a = {0}, b = {0}, c = {0}, d = {0};
+        const unsigned NOC = TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR;
+
+        say_at("de", dieter, 420, NOC & ~TVTTS_EXT_PITCH, LOW, &a);
+        say_at("de", dieter, 480, NOC & ~TVTTS_EXT_PITCH, LOW, &b);
+        say_at("de", dieter, 420, NOC, LOW, &c);
+        say_at("de", dieter, 480, NOC, LOW, &d);
+        printf("    [German ceiling, median Hz at pitch 420 and 480: off %d %d, "
+               "on %d %d]\n", median_hz(&a), median_hz(&b), median_hz(&c),
+               median_hz(&d));
+        check(!same(&c, &a), "German: above 400 the pitch extension is heard");
+        check(median_hz(&d) > median_hz(&b) + 20,
+              "German: and with it the voice goes higher");
+        sink_free(&a);
+        sink_free(&b);
+        sink_free(&c);
+        sink_free(&d);
+    }
+    {
+        sink off160 = {0}, off300 = {0}, on160 = {0}, on300 = {0};
+        sink r1 = {0}, r2 = {0};
+        const unsigned NOC = TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR;
+        int a, b, c, d;
+
+        say_at("de", dieter, 85, NOC, LOW, &r1);
+        say_at("de", dieter, 85, TVTTS_EXT_ALL, LOW, &r2);
+        check(same(&r1, &r2), "German: at 85 the contour extension changes nothing");
+        say_at("de", dieter, 160, NOC, LOW, &off160);
+        say_at("de", dieter, 300, NOC, LOW, &off300);
+        say_at("de", dieter, 160, TVTTS_EXT_ALL, LOW, &on160);
+        say_at("de", dieter, 300, TVTTS_EXT_ALL, LOW, &on300);
+        a = excursion(&off160, 160);
+        b = excursion(&off300, 300);
+        c = excursion(&on160, 160);
+        d = excursion(&on300, 300);
+        printf("    [German contour, parts per thousand of period: "
+               "off %d->%d, on %d->%d, pitch 160->300]\n", a, b, c, d);
+        check(b * 4 < a * 3,
+              "German: without it the contour collapses as the pitch rises");
+        check(d > b * 2, "German: with it the contour at 300 reaches twice as far");
+        sink_free(&off160);
+        sink_free(&off300);
+        sink_free(&on160);
+        sink_free(&on300);
+        sink_free(&r1);
+        sink_free(&r2);
+    }
+    {
+        /* Each of these is an access violation in CGRM_DE.DLL. */
+        static const char *const BAD[] = {
+            "B22leoneilendslenvorerstOgn\xe4" "cstenelnspromitlselnverspricht "
+            "shedskus ampagnemn\xfcsShedltun1m:erefseleGtr\xf6stet(#...gelfl\xf6n"
+            "thihubentsringtskio hasxil",
+            "urehtzwe\xe4khedsugHustr18isdireesda\xdf" "00165326ikkonstllationeten"
+            "58144erlinersloakreditvukfodhetc\xfc lerkonstittionel\xfc\xdf" "cen",
+            "Fr1602241278nagerspeatakinresorszuletzteonomGrapb\xdf" "erhean LDDV"
+            "(ectji\xdfxecto ebruar",
+        };
+        int ok = 1;
+
+        for (i = 0; i < (int)(sizeof BAD / sizeof BAD[0]); i++) {
+            sink a = {0};
+            tvtts_synth *t = tvtts_create_lang(11025, "de");
+
+            tvtts_speak_bytes(t, BAD[i], (uint32_t)strlen(BAD[i]), on_event, &a);
+            tvtts_destroy(t);
+            if (a.n < 2000)
+                ok = 0;
+            sink_free(&a);
+        }
+        check(ok, "German: what the original falls over on is spoken");
     }
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
@@ -1417,12 +1656,14 @@ static void test_voices(void)
 
         if (nm == NULL || nm[0] == 0)
             named = 0;
+        /* within a language: there is a Frank in English and one in German */
         for (j = 0; j < i; j++)
-            if (nm && tvtts_voice_name(j) && !strcmp(nm, tvtts_voice_name(j)))
+            if (nm && tvtts_voice_name(j) && !strcmp(nm, tvtts_voice_name(j)) &&
+                !strcmp(tvtts_voice_language(i), tvtts_voice_language(j)))
                 distinct = 0;
     }
     check(named, "every voice has a name");
-    check(distinct, "the names are distinct");
+    check(distinct, "the names are distinct within each language");
     {
         /* The order the engine registers them in, which is not the order the
          * strings sit in memory.  Peter and Grandpa Amos land in the same
@@ -1463,8 +1704,8 @@ static void test_voices(void)
             check(ok, "and so are the Spanish ones");
         }
         {
-            /* Italian's, which come last of all: a new language goes on the
-             * end so that nobody's voice number moves. */
+            /* A new language goes on the end so that nobody's voice number
+             * moves: Italian after British, and German after Italian. */
             static const char *const want_it[11] = {
                 "Piero", "Sergio", "Giorgio", "Mauro", "Massimo", "Armando",
                 "Enzo", "Franco", "Grazia", "Licia", "Federico"
@@ -1475,7 +1716,7 @@ static void test_voices(void)
                 if (strcmp(tvtts_voice_language(i), "it") == 0)
                     it_base = i;
             if (it_base >= 0) {
-                check(it_base + 11 == n, "the Italian voices come last");
+                check(it_base == 33, "the Italian voices are where they were");
                 ok = 1;
                 for (i = 0; i < 11; i++)
                     if (tvtts_voice_name(it_base + i) == NULL ||
@@ -1484,6 +1725,28 @@ static void test_voices(void)
                 check(ok, "and in their engine's order, with Federico after");
                 check(tvtts_voice_rate(it_base + 5) == 120,
                       "Armando is the one who takes his time");
+            }
+        }
+        {
+            static const char *const want_de[11] = {
+                "Dieter", "Horst", "Willi", "Helmut", "Klaus", "Opa",
+                "Heinz", "Fritz", "Petra", "Marga", "Frank"
+            };
+            int de_base = -1;
+
+            for (i = 0; i < n && de_base < 0; i++)
+                if (strcmp(tvtts_voice_language(i), "de") == 0)
+                    de_base = i;
+            if (de_base >= 0) {
+                check(de_base + 11 == n, "the German voices come last");
+                ok = 1;
+                for (i = 0; i < 11; i++)
+                    if (tvtts_voice_name(de_base + i) == NULL ||
+                        strcmp(tvtts_voice_name(de_base + i), want_de[i]) != 0)
+                        ok = 0;
+                check(ok, "and in their engine's order, with Frank after");
+                check(tvtts_voice_rate(de_base + 5) == 120,
+                      "Opa is the one who takes his time");
             }
         }
     }
@@ -2529,6 +2792,8 @@ int main(void)
     test_es_custom_voices();
     test_it_custom_voices();
     test_it_extensions();
+    test_de_voices();
+    test_de_extensions();
     test_camel_case();
     test_pitch_after_escape();
     test_lexicon();
