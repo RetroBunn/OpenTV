@@ -83,7 +83,7 @@ The engine is **linked into the server statically** rather than loaded from
 `tvtts.dll` beside it.  A COM server is loaded by full path and its own
 directory is not searched for dependents, so a `tvsapi.dll` that needed
 `tvtts.dll` next to it would load in some hosts and not others.  Each DLL is
-about 3 MB, nearly all of it the two engines' data.
+about 7 MB, nearly all of it the five engines and their data.
 
 ## Rate, pitch and volume
 

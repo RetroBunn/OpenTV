@@ -48,46 +48,52 @@ ShowUnInstDetails show
 ; not at all -- which reports success and leaves half the voices missing.
 ;
 ; The same body serves registering and unregistering, and the installer and the
-; uninstaller; only the /u and NSIS's required "un." prefix differ.
+; uninstaller; only the /u and NSIS's required "un." prefix differ.  $0 and $1 come
+; back as what regsvr32 said of the 64-bit voices and of the 32-bit ones, where
+; anything but 0 is a failure.
 
 !macro RegFunc NAME PREFIX FLAG
 Function ${PREFIX}${NAME}
+  StrCpy $0 0
+  StrCpy $1 0
   ${If} ${RunningX64}
     ${DisableX64FSRedirection}
-    ExecWait '"$SYSDIR\regsvr32.exe" /s ${FLAG}"$INSTDIR\tvsapi64.dll"'
+    ExecWait '"$SYSDIR\regsvr32.exe" /s ${FLAG}"$INSTDIR\tvsapi64.dll"' $0
     ${EnableX64FSRedirection}
-    ExecWait '"$WINDIR\SysWOW64\regsvr32.exe" /s ${FLAG}"$INSTDIR\tvsapi.dll"'
+    ExecWait '"$WINDIR\SysWOW64\regsvr32.exe" /s ${FLAG}"$INSTDIR\tvsapi.dll"' $1
   ${Else}
-    ExecWait '"$SYSDIR\regsvr32.exe" /s ${FLAG}"$INSTDIR\tvsapi.dll"'
+    ExecWait '"$SYSDIR\regsvr32.exe" /s ${FLAG}"$INSTDIR\tvsapi.dll"' $1
   ${EndIf}
 FunctionEnd
 !macroend
 
 !insertmacro RegFunc RegisterBoth   ""    ""
-!insertmacro RegFunc UnregisterBoth ""    "/u "
 !insertmacro RegFunc UnregisterBoth "un." "/u "
 
 Section "OpenTV SAPI 5 voices" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
 
-  ; Installing over a registered copy: take the old registrations out first, so
-  ; nothing is left pointing at a DLL that is about to be replaced.  Harmless
-  ; when there is nothing there to unregister.
-  IfFileExists "$INSTDIR\tvsapi64.dll" 0 +2
-    Call UnregisterBoth
-
+  ; Installing over a registered copy needs nothing taken out first: a DLL that
+  ; registers clears every token naming this server before it writes its own, so
+  ; there is never a time with no voices in which something could go wrong.
+  ;
   ; A SAPI application that is still speaking holds the DLL open and the file
   ; cannot be replaced while it does.  Say so plainly rather than registering a
-  ; new token against an old binary.
+  ; new token against an old binary.  One of the two may have been replaced by
+  ; then, so each is registered again as it now is.
   ClearErrors
   SetOverwrite try
   File "/oname=tvsapi64.dll" "..\build\bin\tvsapi64.dll"
   File "/oname=tvsapi.dll"   "..\build\bin\tvsapi.dll"
-  IfErrors 0 +4
+  ${If} ${Errors}
     DetailPrint "Could not replace the voice files."
-    MessageBox MB_OK|MB_ICONSTOP "A program is using the OpenTV voices.$\n$\nClose anything that speaks -- a screen reader, a book reader, the Speech control panel -- and run this installer again.  Nothing has been changed."
+    ${If} ${FileExists} "$INSTDIR\tvsapi.dll"
+      Call RegisterBoth
+    ${EndIf}
+    MessageBox MB_OK|MB_ICONSTOP "A program is using the OpenTV voices.$\n$\nClose anything that speaks -- a screen reader, a book reader, the Speech control panel -- and run this installer again.  Until then the voices that were there go on working." /SD IDOK
     Abort
+  ${EndIf}
 
   SetOverwrite on
   ; Versions that spoke Japanese installed its 26 MB dictionary here.  Nothing
@@ -97,16 +103,25 @@ Section "OpenTV SAPI 5 voices" SecMain
   File "/oname=NOTICE.txt"  "..\NOTICE"
 
   Call RegisterBoth
+  DetailPrint "regsvr32: 64-bit voices $0, 32-bit voices $1"
 
   WriteRegStr HKLM "${REGKEY}" "DisplayName"     "${PRODUCT}"
   WriteRegStr HKLM "${REGKEY}" "DisplayVersion"  "${VERSION}"
   WriteRegStr HKLM "${REGKEY}" "Publisher"       "${PUBLISHER}"
   WriteRegStr HKLM "${REGKEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKLM "${REGKEY}" "UninstallString" "$INSTDIR\uninstall.exe"
+  WriteRegStr HKLM "${REGKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegDWORD HKLM "${REGKEY}" "NoModify" 1
   WriteRegDWORD HKLM "${REGKEY}" "NoRepair" 1
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
+
+  ; regsvr32 is run silently, so nobody else is going to say so.
+  ${If} $0 <> 0
+    MessageBox MB_OK|MB_ICONEXCLAMATION "The 64-bit voices could not be registered (regsvr32 said $0), so 64-bit programs will not list them." /SD IDOK
+  ${EndIf}
+  ${If} $1 <> 0
+    MessageBox MB_OK|MB_ICONEXCLAMATION "The 32-bit voices could not be registered (regsvr32 said $1), so 32-bit programs will not list them." /SD IDOK
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"
