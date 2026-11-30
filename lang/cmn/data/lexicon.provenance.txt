@@ -1,0 +1,27 @@
+Compiled by tools/gen_cmn_dict.py.
+
+This file, lexicon.bin, is adapted from CC-CEDICT, published by MDBG,
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict, of 2026-11-30T03:03:10Z, and like it is licensed under
+the Creative Commons Attribution-ShareAlike 4.0 International License,
+https://creativecommons.org/licenses/by-sa/4.0/.  What was changed: the definitions are left
+out, one reading is kept of a word, readings are numbers, and it is put together with what
+is below.  CEDICT is copyright (C) 1997, 1998 Paul Andrew Denisowski.
+
+Also in it:
+  Unihan, (C) 2026 Unicode, Inc.: readings of single characters and simplified forms.
+      https://www.unicode.org/terms_of_use.html
+  jieba, (C) 2013 Sun Junyi, MIT: how often words occur.
+  g2pM, Kakao Brain, Apache 2.0: counts over its labelled sentences, for the commonest
+      reading of a character and of a word that have more than one.
+
+characters   26728
+traditional  2801
+words        112426, of which 14188 have readings other than their characters'
+bytes        880020
+
+sha256 of the inputs:
+  cedict.txt              606fe9afe9d066a15b4d19e9f469d75d3be78ff45c87245f6ea21457d27f61d8
+  Unihan_Readings.txt     9d39995b5de714e8ce93716ed5d15eaa0792d68e407cdf8a0add2893b8f4150b
+  jieba.txt               7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8
+  alone.txt               6c88cfaf3d08b3c98ecefee09a5ce2be73e3ed452834bdf40436e3fcf3037e23
+  words.txt               e560a32acaa91315c29f2802be8f591e9e30d5f098e05f2d7f4538a5a9850803

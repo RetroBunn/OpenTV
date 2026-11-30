@@ -56,6 +56,10 @@ def main():
         os.makedirs(to)
         shutil.copy2(os.path.join(OUT, name), os.path.join(to, "tvtts.dll"))
 
+    # Whose work is in the libraries, and the licences that ask to be with it.
+    for name in ("LICENSE", "NOTICE"):
+        shutil.copy2(os.path.join(ROOT, name), os.path.join(stage, name + ".txt"))
+
     path = os.path.join(OUT, "opentv-%s.nvda-addon" % version)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for dirpath, _, files in os.walk(stage):

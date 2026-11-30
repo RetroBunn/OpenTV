@@ -1982,24 +1982,24 @@ static void test_voices(void)
             /* The order SAPI 4 lists Centigram's languages in, and what is not
              * Centigram's after them. */
             static const char *const want[] = {
-                "en", "de", "fr", "es", "it", "en-GB"
+                "en", "de", "fr", "es", "it", "en-GB", "zh"
             };
             int k = 0, l;
 
             for (l = 0; l < tvtts_language_count(); l++) {
-                while (k < 6 && strcmp(want[k], tvtts_language(l)) != 0)
+                while (k < 7 && strcmp(want[k], tvtts_language(l)) != 0)
                     k++;
-                if (k++ >= 6)
+                if (k++ >= 7)
                     break;
             }
             check(l == tvtts_language_count(),
-                  "the languages are in SAPI 4's order, with British last");
-            if (l == 6) {
+                  "the languages are in SAPI 4's order, with OpenTV's own last");
+            if (l == 7) {
                 ok = 1;
                 for (i = 0; i < n; i++)
                     if (strcmp(tvtts_voice_language(i), want[i / 11]) != 0)
                         ok = 0;
-                check(ok && n == 66, "and the voices are, eleven to each");
+                check(ok && n == 77, "and the voices are, eleven to each");
             }
             ok = 1;
         }

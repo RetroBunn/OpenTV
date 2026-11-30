@@ -75,7 +75,7 @@ typedef int (TVTTS_CALL *tvtts_callback)(const tvtts_event *ev, void *user);
 
 /* rate is 11025 (the engine's native rate) or 8000.  NULL on failure. */
 TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create(uint32_t sample_rate);
-/* The same, in a given language: "en", "de", "fr", "es", "it", "en-GB".
+/* The same, in a given language: "en", "de", "fr", "es", "it", "en-GB", "zh".
  * tvtts_create is this with the first language the library carries, which is English. */
 TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create_lang(uint32_t sample_rate,
                                                     const char *lang);
@@ -585,7 +585,7 @@ TVTTS_API const char *TVTTS_CALL tvtts_voice_name(int voice);
  * the 1997 English one, so each is its own decompilation with its own object
  * layout.  What they share is this interface.
  *
- * A language is named by its code -- "en", "de", "fr", "es", "it", "en-GB" -- and
+ * A language is named by its code -- "en", "de", "fr", "es", "it", "en-GB", "zh" -- and
  * the voices are numbered across all of them, so a caller that only wants a list
  * of voices can ignore languages entirely and ask tvtts_voice_language which one
  * each voice speaks.

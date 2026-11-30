@@ -90,6 +90,7 @@ LOCALES = {
 	"es": "es_MX",
 	"it": "it_IT",
 	"en-GB": "en_GB",
+	"zh": "zh_CN",
 }
 
 

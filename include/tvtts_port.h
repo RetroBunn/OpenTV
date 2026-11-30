@@ -78,7 +78,14 @@ typedef struct {
      * synth was never independent of another here.  Each language takes the
      * whole mask and picks out what means anything to it. */
     void        (*set_extensions)(uint32_t mask);
+
+    /* How speak_bytes wants its text: 0 for cp1252, which is what the decompiled
+     * engines read, and 1 for UTF-8, which a language of another script has to. */
+    int         utf8_text;
 } tvtts_lang;
+
+/* Whether this synth's language reads UTF-8; src/port/api.c has the synth's structure. */
+int tv_lang_utf8(const tvtts_synth *s);
 
 /* English, src/port/tvtts.c. */
 void       *en_create(uint32_t sample_rate);
@@ -130,6 +137,32 @@ int         en_text_to_phonemes(void *s, const char *text,
  */
 int         en_speak_frames(void *s, const uint8_t *frames, uint32_t n_frames,
                             tvtts_callback cb, void *user);
+
+/*
+ * The same at the synth's rate, for a language that makes frames: as much shorter or
+ * longer than a hundredth of a second as the rate is faster or slower than 150 words a
+ * minute (TVTTS_EXT_FINE; without it a frame is what it is).  The clock says how many
+ * samples each is to have, from the first of the lead.  And what the volume comes to in
+ * decibels, which frames are said without.
+ */
+#define TVTTS_FRAME_STATE 4
+int         en_speak_frames_rate(void *s, const uint8_t *frames, const uint16_t *periods,
+                                 uint32_t n_frames, tvtts_callback cb, void *user);
+void        en_frame_clock_start(const void *s, int32_t *state);
+int32_t     en_frame_clock(const void *s, int32_t *state);
+int         en_volume_atten(const void *s);
+uint32_t    en_get_volume(const void *s);
+
+/* English's frames for a string of phonemes, behind tvtts_phonemes_to_frames. */
+int         en_phonemes_to_frames(void *s, const char *phonemes,
+                                  tvtts_frame_callback cb, void *user);
+
+/*
+ * Mandarin, lang/cmn/port/tvtts_cmn.c: an English synth with another way of speaking.
+ */
+int         zh_speak_bytes(void *s, const void *text, uint32_t len,
+                           tvtts_callback cb, void *user);
+const char *zh_voice_name(int voice);
 
 /* Spanish, lang/spa/port/tvtts_es.c. */
 void       *es_create(uint32_t sample_rate);

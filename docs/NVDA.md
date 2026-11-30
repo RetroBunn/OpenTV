@@ -135,7 +135,7 @@ were rows that differed, which was well under half of its hundred and one places
 
 **Voices** are keyed `<language>:<index>` -- `en:0` is Peter, `en:8` Wanda
 -- and each `VoiceInfo` carries its language, as NVDA writes one: `en_US`, `de_DE`,
-`fr_FR`, `es_MX`, `it_IT` and `en_GB`.  That is how NVDA knows which is the voice's own,
+`fr_FR`, `es_MX`, `it_IT`, `en_GB` and `zh_CN`.  That is how NVDA knows which is the voice's own,
 and which others can be spoken.  The prefix is there so that adding a language does not
 renumber anybody's saved voice.
 
@@ -265,13 +265,13 @@ setters, and that a language is spoken by the voice it should be.
 It runs under a Python of either width and loads the library for it, so both are worth
 running, and given a package it tests what is in that instead:
 
-    py -V:3.14    tests/nvda_binding_test.py build/bin/opentv-1.0.nvda-addon
-    py -V:3.14-32 tests/nvda_binding_test.py build/bin/opentv-1.0.nvda-addon
+    py -V:3.14    tests/nvda_binding_test.py build/bin/opentv-1.1.nvda-addon
+    py -V:3.14-32 tests/nvda_binding_test.py build/bin/opentv-1.1.nvda-addon
 
 `tests/nvda_source_test.py` does as much on NVDA's own modules, given its source: the
 driver on the real `SynthDriver`, and what NVDA makes of a sequence before it hands it
 over, with the languages filled in.
 
-    python tests/nvda_source_test.py build/bin/opentv-1.0.nvda-addon nvda-release-2025.1
+    python tests/nvda_source_test.py build/bin/opentv-1.1.nvda-addon nvda-release-2025.1
 
 What neither covers is real audio output.  That wants NVDA.

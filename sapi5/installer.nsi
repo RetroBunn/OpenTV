@@ -21,7 +21,7 @@
 
 !define PRODUCT    "OpenTV"
 !define PUBLISHER  "OpenTV"
-!define VERSION    "1.0"
+!define VERSION    "1.1"
 !define REGKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenTV"
 
 Name "${PRODUCT} (SAPI 5 voices)"

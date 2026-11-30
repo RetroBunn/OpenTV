@@ -96,6 +96,12 @@ dkms.conf
 !/lang/eng/research/sources.md
 !/lang/eng/research/gimson8.md
 !/lang/eng/research/gb_vowels.md
+
+# And for Mandarin, again before the first paper arrives.  Only our own notes in here
+# are tracked.
+/lang/cmn/research/*
+!/lang/cmn/research/open_questions.md
+!/lang/cmn/research/sources.md
 /work/
 # Build output only, all of it.  Nothing that is source belongs under here:
 # twice something was, and git either never saw it or deleted it.

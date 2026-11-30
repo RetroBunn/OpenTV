@@ -16,7 +16,7 @@ driver has to hold those back, which is what the last section checks.
 The NVDA modules both halves import are stubbed with the smallest thing that
 behaves like the real one.
 
-Usage: python tests/nvda_binding_test.py [build/bin/opentv-1.0.nvda-addon]
+Usage: python tests/nvda_binding_test.py [build/bin/opentv-1.1.nvda-addon]
 
 It is worth running with a Python of each width, since the driver has a library for
 each.  Without an argument it is the sources here and the libraries in build/bin;
@@ -301,9 +301,9 @@ def binding_tests(_opentv):
 
 	# Every language says what it is called, and every voice which it speaks.
 	codes = [_opentv.language(k) for k in range(nlang)]
-	order = ["en", "de", "fr", "es", "it", "en-GB"]
+	order = ["en", "de", "fr", "es", "it", "en-GB", "zh"]
 	check(codes == [c for c in order if c in codes],
-		"the languages are in SAPI 4's order, with British last")
+		"the languages are in SAPI 4's order, with OpenTV's own last")
 	check(all(_opentv.languageName(c) for c in codes),
 	      "every language has a name a person can read")
 	check(_opentv.languageName("en") == "American English",
@@ -592,7 +592,7 @@ def driver_tests(_opentv, commands):
 	want = ["%s:%d" % (t[1], t[2]) for t in _opentv.voices()]
 	check(list(voices) == want, "voices are keyed language:index")
 	locales = {"en": "en_US", "de": "de_DE", "fr": "fr_FR", "es": "es_MX",
-		"it": "it_IT", "en-GB": "en_GB"}
+		"it": "it_IT", "en-GB": "en_GB", "zh": "zh_CN"}
 	check(all(v.language == locales[k.partition(":")[0]] for k, v in voices.items()),
 		"and each carries its language, as NVDA writes one")
 	check(voices["en:8"].displayName == "Wanda (American English)",

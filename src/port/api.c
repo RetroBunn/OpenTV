@@ -88,11 +88,24 @@
       en_voice_count, engb_voice_name, en_voice_rate, en_voice_pitch,   \
       en_rate_time, en_speak_bytes, en_set_extensions }
 
+/*
+ * Mandarin.  OpenTV's own, over the English engine's synthesiser, and an English synth
+ * in everything but what it does with text.  See lang/cmn/port/tvtts_cmn.c.
+ */
+#define ZH_LANG                                                               \
+    { "zh", "Mandarin Chinese", en_create, en_destroy,                      \
+      en_set_voice, en_set_rate, en_set_pitch, en_set_volume,         \
+      en_get_voice, en_get_rate, en_get_pitch,                          \
+      en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
+      en_set_textin_mode,                                                   \
+      en_voice_count, zh_voice_name, en_voice_rate, en_voice_pitch,     \
+      en_rate_time, zh_speak_bytes, en_set_extensions, 1 }
+
 /* In voice order, which is the order SAPI 4 lists Centigram's own in -- American
  * English, German, French, Spanish, Italian -- and then what is not Centigram's.  Of
- * 66 voices, en is 0..10 (Peter..Frank), de 11..21 (Dieter..Frank), fr 22..32
+ * 77 voices, en is 0..10 (Peter..Frank), de 11..21 (Dieter..Frank), fr 22..32
  * (Didier..Fabrice), es 33..43 (Pedro..Francisco), it 44..54 (Piero..Federico) and
- * en-GB 55..65 (Nigel..Bernard).  Note that tvtts_set_voice(s, 0) on a synth of
+ * en-GB 55..65 (Nigel..Bernard), and zh 66..76 (Wei..Hao).  Note that tvtts_set_voice(s, 0) on a synth of
  * another language hands back Peter and switches the language to suit.
  *
  * Names are unique within a language and not between them: there is a Frank in
@@ -129,6 +142,9 @@ static const tvtts_lang g_langs[] = {
 #endif
 #ifndef TVTTS_NO_ENGB
     ENGB_LANG,
+#endif
+#ifndef TVTTS_NO_ZH
+    ZH_LANG,
 #endif
 };
 
@@ -549,6 +565,11 @@ int TVTTS_CALL tvtts_set_sample_rate(tvtts_synth *s, int which)
 
 /* ---- synthesis ----------------------------------------------------------- */
 
+int tv_lang_utf8(const tvtts_synth *s)
+{
+    return s != NULL && s->lang->utf8_text;
+}
+
 int TVTTS_CALL tvtts_speak_bytes(tvtts_synth *s, const void *text, uint32_t len,
                                  tvtts_callback cb, void *user)
 {
@@ -610,9 +631,6 @@ int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s, const uint8_t *frames,
         return -1;
     return en_speak_frames_periods(s->impl, frames, periods, n_frames, cb, user);
 }
-
-int en_phonemes_to_frames(void *vs, const char *phonemes,
-                          tvtts_frame_callback cb, void *user);
 
 int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s, const char *phonemes,
                                         tvtts_frame_callback cb, void *user)

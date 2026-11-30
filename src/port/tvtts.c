@@ -1118,9 +1118,38 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
  * English only, as the phoneme entry points are: the Spanish engine is a
  * separate object with its own tracks.
  */
-int en_speak_frames_periods(void *vs, const uint8_t *frames,
-                            const uint16_t *periods, uint32_t n_frames,
-                            tvtts_callback cb, void *user)
+/* The row whose first word a minute is 150, at which a frame is as long as it is. */
+#define FRAME_ROW 13
+
+void en_frame_clock_start(const void *vs, int32_t *st)
+{
+    const struct en_synth *s = (const struct en_synth *)vs;
+
+    memset(st, 0, TV_RATE_STATE * sizeof *st);
+    tv_rate_set(st, FRAME_ROW, tv_rate_floor(s->cfg.speed, tv_ext_rate));
+}
+
+int32_t en_frame_clock(const void *vs, int32_t *st)
+{
+    const struct en_synth *s = (const struct en_synth *)vs;
+
+    if (!tv_ext_fine)
+        return s->eng->o_rate_div100;
+    return tv_rate_samples(&tv_rate_curve, st, FRAME_ROW, s->eng->o_rate_div100);
+}
+
+int en_volume_atten(const void *vs)
+{
+    return (int)Volume_ToAtten((uint32_t)((const struct en_synth *)vs)->cfg.volume);
+}
+
+uint32_t en_get_volume(const void *vs)
+{
+    return (uint32_t)((const struct en_synth *)vs)->cfg.volume;
+}
+
+static int speak_frames(void *vs, const uint8_t *frames, const uint16_t *periods,
+                        uint32_t n_frames, int at_rate, tvtts_callback cb, void *user)
 {
     struct en_synth *s = (struct en_synth *)vs;
     Engine *E;
@@ -1138,6 +1167,10 @@ int en_speak_frames_periods(void *vs, const uint8_t *frames,
     /* a frame the caller gives is a hundredth of a second at any rate; and the rate
      * is put back before anything is next said */
     E->rate_st[TV_RATE_ROW] = 0;
+    if (at_rate) {
+        tv_rate_set(E->rate_st, FRAME_ROW, tv_rate_floor(s->cfg.speed, tv_ext_rate));
+        E->stage_ctx[4].rate_index = FRAME_ROW;
+    }
     E->cur_speed = 0;
     /* and so is the pitch in it the pitch */
     E->stage_ctx[4].pitch = 0;
@@ -1227,6 +1260,19 @@ int en_speak_frames_periods(void *vs, const uint8_t *frames,
     s->periods = NULL;
     s->nperiods = 0;
     return s->aborted;
+}
+
+int en_speak_frames_periods(void *vs, const uint8_t *frames,
+                            const uint16_t *periods, uint32_t n_frames,
+                            tvtts_callback cb, void *user)
+{
+    return speak_frames(vs, frames, periods, n_frames, 0, cb, user);
+}
+
+int en_speak_frames_rate(void *vs, const uint8_t *frames, const uint16_t *periods,
+                         uint32_t n_frames, tvtts_callback cb, void *user)
+{
+    return speak_frames(vs, frames, periods, n_frames, 1, cb, user);
 }
 
 int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
@@ -1378,6 +1424,48 @@ int en_phonemes_to_frames(void *vs, const char *phonemes,
     return r;
 }
 
+/* UTF-16 to UTF-8, for a language that reads its own script. */
+static char *to_utf8_utf16(const uint16_t *w, uint32_t *out_len)
+{
+    uint32_t len = 0, n = 0, i;
+    unsigned char *b;
+
+    while (w[len] != 0)
+        len++;
+    b = (unsigned char *)malloc((size_t)len * 3 + 1);
+    if (b == NULL)
+        return NULL;
+    for (i = 0; i < len; i++) {
+        uint32_t u = w[i];
+
+        if (u >= 0xd800 && u <= 0xdbff && i + 1 < len &&
+            w[i + 1] >= 0xdc00 && w[i + 1] <= 0xdfff) {
+            u = 0x10000u + ((u - 0xd800u) << 10) + (w[i + 1] - 0xdc00u);
+            i++;
+        } else if (u >= 0xd800 && u <= 0xdfff) {
+            u = 0xfffdu;
+        }
+        if (u < 0x80) {
+            b[n++] = (unsigned char)u;
+        } else if (u < 0x800) {
+            b[n++] = (unsigned char)(0xc0 | (u >> 6));
+            b[n++] = (unsigned char)(0x80 | (u & 0x3f));
+        } else if (u < 0x10000) {
+            b[n++] = (unsigned char)(0xe0 | (u >> 12));
+            b[n++] = (unsigned char)(0x80 | ((u >> 6) & 0x3f));
+            b[n++] = (unsigned char)(0x80 | (u & 0x3f));
+        } else {
+            b[n++] = (unsigned char)(0xf0 | (u >> 18));
+            b[n++] = (unsigned char)(0x80 | ((u >> 12) & 0x3f));
+            b[n++] = (unsigned char)(0x80 | ((u >> 6) & 0x3f));
+            b[n++] = (unsigned char)(0x80 | (u & 0x3f));
+        }
+    }
+    b[n] = 0;
+    *out_len = n;
+    return (char *)b;
+}
+
 int TVTTS_CALL tvtts_speak_utf8(tvtts_synth *s, const char *text,
                                 tvtts_callback cb, void *user)
 {
@@ -1387,6 +1475,8 @@ int TVTTS_CALL tvtts_speak_utf8(tvtts_synth *s, const char *text,
 
     if (s == NULL || text == NULL)
         return -1;
+    if (tv_lang_utf8(s))
+        return tvtts_speak_bytes(s, text, (uint32_t)strlen(text), cb, user);
     b = to_cp1252_utf8(text, &len);
     if (b == NULL)
         return -1;
@@ -1404,7 +1494,7 @@ int TVTTS_CALL tvtts_speak_utf16(tvtts_synth *s, const uint16_t *text,
 
     if (s == NULL || text == NULL)
         return -1;
-    b = to_cp1252_utf16(text, &len);
+    b = tv_lang_utf8(s) ? to_utf8_utf16(text, &len) : to_cp1252_utf16(text, &len);
     if (b == NULL)
         return -1;
     r = tvtts_speak_bytes(s, b, len, cb, user);

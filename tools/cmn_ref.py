@@ -1,0 +1,620 @@
+#!/usr/bin/env python3
+"""Mandarin's text analysis, as it ships: the reference lang/cmn/port/cmn_text.c is held to.
+
+Reads lang/cmn/data/lexicon.bin and nothing else.  Text in, a list out: a word is a list of
+syllables as numbers (see gen_cmn_dict.py), and punctuation is a character.
+"""
+import bisect
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cmn_proto as P   # noqa: E402
+
+ROOT = P.ROOT
+BIN = os.path.join(ROOT, 'lang', 'cmn', 'data', 'lexicon.bin')
+INI = ['', 'YU'] + sorted(P.INITIALS)
+FIN = sorted(P.FINALS)
+SUFFIX, NONE = 0xfffe, 0xffff
+UNKNOWN = 223           # the cost of a character alone that nobody has counted
+MAXLEN = 15
+
+
+def code(p):
+    i, f = P.split(p[:-1])
+    return INI.index(i) * 512 + FIN.index(f) * 8 + int(p[-1])
+
+
+def tone(k):
+    return -1 if k >= SUFFIX else k & 7
+
+
+def set_tone(k, t):
+    return k & ~7 | t
+
+
+class Lex:
+    def __init__(self, path=BIN):
+        d = open(path, 'rb').read()
+        assert d[:8] == b'OTVCMN01'
+        nc, nt, ng, nb = struct.unpack_from('<4I', d, 8)
+        at = 24
+        self.chars = {}
+        for i in range(nc):
+            c, k, q = struct.unpack_from('<HHB', d, at + 5 * i)
+            self.chars[c] = (k, q)
+        at += 5 * nc
+        self.t2s = dict(struct.unpack_from('<HH', d, at + 4 * i) for i in range(nt))
+        at += 4 * nt
+        g = [struct.unpack_from('<HI', d, at + 6 * i) for i in range(ng)]
+        at += 6 * ng
+        body = d[at:at + nb]
+        # Every word, by its first character, in the file's order.
+        self.words = {}
+        for (c, o), (_c, e) in zip(g, g[1:]):
+            lst = []
+            while o < e:
+                b, q = body[o], body[o + 1]
+                n = b & 0x7f
+                rest = struct.unpack_from('<%dH' % (n - 1), body, o + 2)
+                o += 2 * n
+                ks = None
+                if b & 0x80:
+                    ks = struct.unpack_from('<%dH' % n, body, o)
+                    o += 2 * n
+                lst.append((n, q, rest, ks))
+            self.words[c] = lst
+
+    def single(self, c):
+        if c >= PUA:
+            return (c - PUA, 0)
+        return self.chars.get(c, (NONE, UNKNOWN))
+
+    def segment(self, s):
+        """The cheapest way to make a run of characters of words.  Of two as cheap, the one
+        whose last word is the longer."""
+        # Syllables said outright are a word.
+        if s and s[0] >= PUA:
+            return [(s, [c - PUA for c in s])]
+        n = len(s)
+        best = [1 << 30] * (n + 1)
+        back = [0] * (n + 1)
+        wrd = [None] * (n + 1)
+        best[0] = 0
+        for i in range(n):
+            q = self.single(s[i])[1]
+            if best[i] + q < best[i + 1]:
+                best[i + 1], back[i + 1], wrd[i + 1] = best[i] + q, i, None
+            for m, q, rest, ks in self.words.get(s[i], ()):
+                if i + m <= n and tuple(s[i + 1:i + m]) == rest:
+                    if best[i] + q < best[i + m]:
+                        best[i + m], back[i + m], wrd[i + m] = best[i] + q, i, (ks,)
+        out = []
+        while n:
+            i = back[n]
+            w = s[i:n]
+            ks = wrd[n][0] if wrd[n] else None
+            out.append((w, list(ks) if ks else [self.single(c)[0] for c in w]))
+            n = i
+        return out[::-1]
+
+
+O = ord
+DIG = [O(c) for c in '零一二三四五六七八九']
+YAO, LIANG = O('幺'), O('两')
+SHI, BAI, QIAN, WAN, YII, DIAN, LING = map(O, '十百千万亿点零')
+
+
+def W(t):
+    return [O(c) for c in t]
+
+
+def digits(ds, yao=False):
+    return [YAO if yao and d == 1 else DIG[d] for d in ds]
+
+
+def number(ds, lead=True):
+    """A whole number, as the characters it is said with.  Two thousand is 两千."""
+    while len(ds) > 1 and ds[0] == 0:
+        ds = ds[1:]
+    if len(ds) > 12:
+        return digits(ds)
+    for cut, unit in ((8, YII), (4, WAN)):
+        if len(ds) > cut:
+            top, rest = ds[:-cut], ds[-cut:]
+            out = ([LIANG] if top == [2] and lead else number(top, lead)) + [unit]
+            if any(rest):
+                out += ([LING] if rest[0] == 0 else []) + number(rest, False)
+            return out
+    out, zero = [], False
+    for i, d in enumerate(ds):
+        k = len(ds) - 1 - i
+        if d == 0:
+            zero = True
+            continue
+        if zero and out:
+            out.append(LING)
+        zero = False
+        if d == 2 and k >= 2 and not out and lead:
+            out.append(LIANG)
+        elif not (d == 1 and k == 1 and len(ds) == 2):
+            out.append(DIG[d])
+        out += [[], [SHI], [BAI], [QIAN]][k]
+    return out or [LING]
+
+
+def is_han(c):
+    return 0x3400 <= c <= 0x9fff or 0xf900 <= c <= 0xfaff or c >= PUA
+
+
+PUA = 0xf0000           # a syllable said outright: this and its number
+
+
+def is_digit(c):
+    return 48 <= c <= 57
+
+
+def is_letter(c):
+    return 65 <= c <= 90 or 97 <= c <= 122 or 0xc0 <= c <= 0x24f
+
+
+# What is not a digit and stands for one, as what would be written in its place.
+SUBST = {0x2212: '-', 0x2013: '-', 0x301c: '~', 0xff5e: '~', 0x3000: ' ', 0x2103: '°C', 0x2109: '°F', 0xbd: '1/2',
+         0xbc: '1/4', 0xbe: '3/4', 0x2153: '1/3', 0x2154: '2/3', 0xffe5: '¥', 0xffe1: '£', 0xa0: ' ', 0x2009: ' ', 0x202f: ' '}
+for _i in range(20):
+    SUBST[0x2460 + _i] = ' %d ' % (_i + 1)
+for _i in range(12):
+    SUBST[0x2160 + _i] = SUBST[0x2170 + _i] = ' %d ' % (_i + 1)
+
+
+def plain(s):
+    """Fullwidth forms as the ASCII they are of, and numbers that are one character."""
+    out = []
+    for c in s:
+        if c in SUBST:
+            out += [O(x) for x in SUBST[c]]
+        elif 0xff01 <= c <= 0xff5d and c != 0xff0c and c != 0xff0e:
+            out.append(c - 0xfee0)
+        else:
+            out.append(c)
+    return out
+
+
+MONEY = {O('$'): W('美元'), O('¥'): W('元'), O('€'): W('欧元'), O('£'): W('英镑')}
+OPS = {O('+'): W('加'), O('*'): W('乘'), O('×'): W('乘'), O('÷'): W('除以'), O('='): W('等于'), O('<'): W('小于'), O('>'): W('大于')}
+UNITS = {'km': '公里', 'm': '米', 'cm': '厘米', 'mm': '毫米', 'kg': '公斤', 'g': '克', 'mg': '毫克', 't': '吨', 'ml': '毫升',
+         'mL': '毫升', 'L': '升', 'h': '小时', 'min': '分钟', 's': '秒', 'ms': '毫秒', 'Hz': '赫兹', 'kHz': '千赫兹',
+         'MHz': '兆赫兹', 'GHz': '吉赫兹', 'W': '瓦', 'kW': '千瓦', 'kWh': '千瓦时', 'V': '伏'}
+UNITS = {tuple(map(O, k)): W(v) for k, v in UNITS.items()}
+MEASURE = set(W('个位只条张本件块元岁天年周次遍倍人名头匹辆台架座间家种样点分秒小米斤公克升度瓶杯碗盒包双对把支枝根朵片份套项段句首封幅组批步万亿千百'))
+NIAN, YUE, RI, SHIF, MIAO, DAO, BI, FU, DI, PM, AM = (W(x) for x in ('年', '月', '日', '分', '秒', '到', '比', '负', '第', '下午', '上午'))
+PERCENT, PERMILLE, OF, CELSIUS, FAHRENHEIT, DEGREE, MINUS = (W(x) for x in ('百分之', '千分之', '分之', '摄氏度', '华氏度', '度', '减'))
+MAXD = 64               # more digits than this are said one by one
+
+
+def get(s, i):
+    return s[i] if 0 <= i < len(s) else 0
+
+
+def span(s, i):
+    """Where the digits that start at i end."""
+    while is_digit(get(s, i)):
+        i += 1
+    return i
+
+
+def ds(s, i, j):
+    return [c - 48 for c in s[i:j] if is_digit(c)]
+
+
+def val(d):
+    v = 0
+    for x in d:
+        v = min(v * 10 + x, 10 ** 8)
+    return v
+
+
+def whole(s, i):
+    """A whole number from i, with commas by the thousand: where it ends, and if it has any."""
+    j = span(s, i)
+    k, many = j, False
+    if 1 <= j - i <= 3:
+        while get(s, k) == 44 and span(s, k + 1) == k + 4:
+            k, many = k + 4, True
+    return (k, True) if many else (j, False)
+
+
+def letters(s, i):
+    while is_letter(get(s, i)):
+        i += 1
+    return i
+
+
+def plain_number(s, i, j, commas):
+    """A whole number by itself: which way it is said."""
+    d = ds(s, i, j)
+    n = len(d)
+    if commas:
+        return number(d)
+    if n == 4 and get(s, j) == NIAN[0]:
+        return digits(d)
+    if n > 1 and d[0] == 0:
+        return digits(d, n >= 3)
+    if (n == 11 and d[0] == 1) or n > 12 or (n >= 7 and any(d[-3:])):
+        return digits(d, n <= 12)
+    if d == [2] and get(s, j) in MEASURE:
+        return [LIANG]
+    return number(d)
+
+
+def at_number(s, i, out):
+    """The number that starts at i, whatever it is of; where it ends."""
+    j = span(s, i)
+    a = ds(s, i, j)
+    c = get(s, j)
+    if len(a) > MAXD:
+        out += digits(a)
+        return j
+
+    # dates
+    if len(a) == 4 and c in (45, 47, 46):
+        k = span(s, j + 1)
+        m = span(s, k + 1)
+        if 1 <= k - j - 1 <= 2 and get(s, k) == c and 1 <= m - k - 1 <= 2 and get(s, m) != c:
+            mo, d = ds(s, j + 1, k), ds(s, k + 1, m)
+            if 1 <= val(mo) <= 12 and 1 <= val(d) <= 31:
+                out += digits(a) + NIAN + number(mo) + YUE + number(d) + RI
+                return m
+    if len(a) <= 2 and c == 47:
+        k = span(s, j + 1)
+        m = span(s, k + 1)
+        if 1 <= k - j - 1 <= 2 and get(s, k) == 47 and m - k - 1 == 4:
+            mo, d, y = a, ds(s, j + 1, k), ds(s, k + 1, m)
+            if val(mo) > 12:
+                mo, d = d, mo
+            if 1 <= val(mo) <= 12 and 1 <= val(d) <= 31:
+                out += digits(y) + NIAN + number(mo) + YUE + number(d) + RI
+                return m
+    # times, and scores
+    if c == 58 and is_digit(get(s, j + 1)):
+        k = span(s, j + 1)
+        b = ds(s, j + 1, k)
+        if len(a) <= 2 and val(a) <= 24 and len(b) == 2 and val(b) < 60:
+            m, sec = k, None
+            if get(s, k) == 58 and span(s, k + 1) == k + 3 and val(ds(s, k + 1, k + 3)) < 60:
+                sec, m = ds(s, k + 1, k + 3), k + 3
+            if get(s, m) != 58:
+                q = m + (get(s, m) == 32)
+                h = get(s, q) | 32
+                if h in (97, 112):
+                    r = q + 1 + (get(s, q + 1) == 46)
+                    if get(s, r) | 32 == 109 and not is_letter(get(s, r + 1)):
+                        out += PM if h == 112 else AM
+                        m = r + 1 + (get(s, r + 1) == 46 and get(s, q + 1) == 46)
+                out += ([LIANG] if val(a) == 2 else number(a)) + [DIAN]
+                if any(b) or sec:
+                    out += ([LING] if b[0] == 0 and any(b) else []) + number(b) + SHIF
+                if sec:
+                    out += ([LING] if sec[0] == 0 and any(sec) else []) + number(sec) + MIAO
+                return m
+        if len(a) <= 3 and len(b) <= 3 and get(s, k) != 58:
+            out += number(a) + BI + number(b)
+            return k
+    # telephones: groups with lines between
+    if c == 45 and is_digit(get(s, j + 1)):
+        k, g = j, 1
+        while get(s, k) == 45 and is_digit(get(s, k + 1)):
+            k, g = span(s, k + 1), g + 1
+        first2 = span(s, j + 1) - j - 1
+        if g >= 3 or (len(a) >= 3 and first2 >= 4 and (a[0] == 0 or len(a) + first2 >= 7) and not (len(a) == 4 and first2 == 4)):
+            out += digits(ds(s, i, k), True)
+            return k
+
+    j, commas = whole(s, i)
+    if len(ds(s, i, j)) > MAXD:
+        e = span(s, i)
+        out += digits(ds(s, i, e))
+        return e
+    k = j
+    fr = []
+    while get(s, k) == 46 and is_digit(get(s, k + 1)):
+        m = span(s, k + 1)
+        fr.append(ds(s, k + 1, m))
+        k = m
+    c = get(s, k)
+    if fr:
+        say = number(ds(s, i, j))
+        for f in fr:
+            say = say + [DIAN] + digits(f)
+    else:
+        say = plain_number(s, i, j, commas)
+    if c == 37 or c == 0x2030:
+        out += (PERCENT if c == 37 else PERMILLE) + (say if fr else number(ds(s, i, j)))
+        return k + 1
+    if c == 47 and not fr and not commas and is_digit(get(s, k + 1)):
+        m = span(s, k + 1)
+        if get(s, m) != 47 and m - k - 1 <= 4 and len(a) <= 4:
+            out += number(ds(s, k + 1, m)) + OF + number(a)
+            return m
+    if c in (45, 126) and is_digit(get(s, k + 1)):
+        e, _c = whole(s, k + 1)
+        x, y = ds(s, i, j), ds(s, k + 1, e)
+        if get(s, e) == 37:
+            say = PERCENT + (say if fr else number(x))
+        elif not fr and len(a) == 4 and len(y) == 4 and e - k - 1 == 4 and get(s, e) == NIAN[0]:
+            say = digits(a)
+        out += say
+        if len(y) <= MAXD and val(x) <= val(y):
+            out += DAO
+            return k + 1
+        return k
+    if c == 0xb0:
+        q = get(s, k + 1)
+        out += say + (CELSIUS if q == 67 else FAHRENHEIT if q == 70 else DEGREE)
+        return k + (2 if q in (67, 70) else 1)
+    q = letters(s, k)
+    if q > k:
+        w = tuple(s[k:q])
+        if not fr and tuple(x | 32 for x in w) in ((115, 116), (110, 100), (114, 100), (116, 104)):
+            out += DI + number(ds(s, i, j))
+            return q
+        if w in UNITS and not is_digit(get(s, q)):
+            out += say + UNITS[w]
+            return q
+    elif c == 32:
+        q = letters(s, k + 1)
+        w = tuple(s[k + 1:q])
+        if len(w) >= 2 and w in UNITS and not is_digit(get(s, q)):
+            out += say + UNITS[w]
+            return q
+    out += say
+    return k
+
+
+def normalise(s):
+    """Numbers as they are said, whatever they are of, and Pinyin that has its tones."""
+    s = plain(s)
+    out, i, n = [], 0, len(s)
+    while i < n:
+        c = s[i]
+        if is_digit(c):
+            i = at_number(s, i, out)
+            continue
+        if c in MONEY and is_digit(get(s, i + 1 + (get(s, i + 1) == 32))):
+            unit = MONEY[c]
+            i = at_number(s, i + 1 + (get(s, i + 1) == 32), out)
+            while get(s, i) in (WAN, YII):
+                out.append(s[i])
+                i += 1
+            out += unit
+            continue
+        # what stands between two numbers, or before one
+        p, q = i - 1, i + 1
+        while get(s, p) == 32:
+            p -= 1
+        while get(s, q) == 32:
+            q += 1
+        before = is_digit(get(s, p)) or get(s, p) in (41, 37)
+        if c in OPS and is_digit(get(s, q)) and (before or (c == 43 and q == i + 1)):
+            out += OPS[c]
+            i += 1
+            continue
+        if c == 45 and is_digit(get(s, q)):
+            if before and p < i - 1 and q > i + 1:
+                out += MINUS
+                i += 1
+                continue
+            if q == i + 1 and not before and not is_letter(get(s, i - 1)) and get(s, i - 1) != 45:
+                out += FU
+                i += 1
+                continue
+        if is_letter(c):
+            j = letters(s, i)
+            k = pinyin(s[i:j])
+            if k:
+                out += [PUA + x for x in k]
+            else:
+                out += s[i:j]
+            i = j
+            continue
+        out.append(c)
+        i += 1
+    return out
+
+
+# ---- Pinyin -------------------------------------------------------------------
+
+MARK = {}
+for _row, _b in (('āáǎà', 'a'), ('ēéěè', 'e'), ('īíǐì', 'i'), ('ōóǒò', 'o'), ('ūúǔù', 'u'), ('ǖǘǚǜ', 'v')):
+    for _t, _c in enumerate(_row, 1):
+        MARK[O(_c)] = (O(_b), _t)
+        MARK[O(_c.upper())] = (O(_b), _t)
+MARK[O('ü')] = MARK[O('Ü')] = (O('v'), 0)
+SYLS = {}
+
+
+def _syllables():
+    """Every way a syllable is written, as its number without a tone."""
+    fin = 'a o e ai ei ao ou an en ang eng ong i ia ie iao iu ian in iang ing iong u ua uo uai ui uan un uang v ve ue'.split()
+    for ini in 'b p m f d t n l g k h j q x zh ch sh r z c s'.split():
+        for f in fin:
+            SYLS[ini + f] = None
+    for w in ('a o e ai ei ao ou an en ang eng er yi ya ye yao you yan yin yang ying yong wu wa wo wai wei wan wen wang '
+              'weng yu yue yuan yun').split():
+        SYLS[w] = None
+    for w in list(SYLS):
+        try:
+            i, f = P.split(w)
+            SYLS[w] = INI.index(i) * 512 + FIN.index(f) * 8
+        except (AssertionError, KeyError):
+            del SYLS[w]
+
+
+_syllables()
+# Only what there is: an initial and a final that do not go together are not a syllable.
+REAL8 = set()
+
+
+def _real():
+    for k, _q in Lex().chars.values():
+        if k < SUFFIX:
+            REAL8.add(k >> 3 << 3)
+    for w in [w for w, k in SYLS.items() if k not in REAL8]:
+        del SYLS[w]
+
+
+_real()
+
+
+def pinyin(w):
+    """A word in Latin letters with tones over them, as syllables; or None."""
+    if not any(c in MARK and MARK[c][1] for c in w):
+        return None
+    ch, tn = [], []
+    for c in w:
+        b, t = MARK.get(c, (c | 32 if 65 <= c <= 90 else c, 0))
+        ch.append(chr(b))
+        tn.append(t)
+    n = len(ch)
+    if n > 48:
+        return None
+    # The longest syllable first, and back if it does not come out.
+    def go(i):
+        if i == n:
+            return []
+        for m in range(min(6, n - i), 0, -1):
+            k = SYLS.get(''.join(ch[i:i + m]))
+            t = [x for x in tn[i:i + m] if x]
+            if k is None or len(t) > 1:
+                continue
+            r = go(i + m)
+            if r is not None:
+                return [k + (t[0] if t else 0)] + r
+        return None
+    return go(0)
+
+
+END = {}
+for _k, _v in {'。．.…': '.', '！!': '!', '？?': '?', '；;': ';', '，,、：:—': ','}.items():
+    for _c in _k:
+        END[O(_c)] = _v
+
+YI, BU = O('一'), O('不')
+DE, LE, ZHANG, DEI, ZHI = O('得'), O('了'), code('zhang3'), code('dei3'), code('zhi1')
+CHANG, ZHIC, WEI = O('长'), O('只'), O('为')
+BEFORE_DEI = set(map(O, '我你他她也都就还可'))
+BEFORE_ZHI = set(map(O, '一二两三四五六七八九十百几这那每'))
+AFTER_ORD = set(map(O, '第十百千万零一二三四五六七八九初'))
+BEFORE_NUM = set(map(O, '十二三四五六七八九零一月号日年点'))
+GE = O('个')
+YI1, BU4 = code('yi1'), code('bu4')
+
+
+def context(w):
+    """A character alone that is read by what is beside it."""
+    for k in range(len(w)):
+        t, p = w[k]
+        if len(t) != 1:
+            continue
+        nxt = w[k + 1][0] if k + 1 < len(w) else []
+        prv = w[k - 1][0] if k else []
+        if t[0] == CHANG and nxt[:1] == [DE]:
+            p[0] = ZHANG
+        elif t[0] == DE and len(prv) == 1 and prv[0] in BEFORE_DEI and nxt:
+            p[0] = DEI
+        elif t[0] == ZHIC and prv and prv[-1] in BEFORE_ZHI:
+            p[0] = ZHI
+        elif t[0] == WEI and nxt in ([O('什'), O('么')], [LE], [O('何')]):
+            p[0] = code('wei4')
+
+
+def sandhi(w):
+    """The tones that change in company: one, not, and a third before a third."""
+    flat = [(i, j) for i in range(len(w)) for j in range(len(w[i][1]))]
+    ch = [w[i][0][j] for i, j in flat]
+    t = [w[i][1][j] for i, j in flat]
+    n = len(t)
+    for k in range(n):
+        nt = tone(t[k + 1]) if k + 1 < n else -1
+        if ch[k] == BU and t[k] == BU4 and nt == 4:
+            t[k] = set_tone(t[k], 2)
+        elif ch[k] == YI and t[k] == YI1 and k + 1 < n:
+            i, j = flat[k]
+            num = (k and ch[k - 1] in AFTER_ORD) or ch[k + 1] in BEFORE_NUM or (len(w[i][0]) > 1 and j == len(w[i][0]) - 1)
+            if not num:
+                if nt == 4 or ch[k + 1] == GE:
+                    t[k] = set_tone(t[k], 2)
+                elif nt in (1, 2, 3):
+                    t[k] = set_tone(t[k], 4)
+    for k in range(n - 1):
+        (a, _i), (b, _j) = flat[k], flat[k + 1]
+        if a != b and tone(t[k]) == 3 and tone(t[k + 1]) == 3 and (len(w[a][1]) == 1 or len(w[b][1]) == 1):
+            t[k] = set_tone(t[k], 2)
+    for k, (i, j) in enumerate(flat):
+        w[i][1][j] = t[k]
+
+
+_lex = None
+
+
+def analyse(text):
+    """A list of words, each a list of syllables, and of punctuation."""
+    global _lex
+    if _lex is None:
+        _lex = Lex()
+    s = [_lex.t2s.get(c, c) for c in normalise([ord(c) for c in text])]
+    out, i, n = [], 0, len(s)
+    while i < n:
+        j = i
+        while j < n and is_han(s[j]) == is_han(s[i]) and (s[j] >= PUA) == (s[i] >= PUA):
+            j += 1
+        if is_han(s[i]):
+            w = [(t, p) for t, p in _lex.segment(s[i:j])]
+            w = [(t, p) for t, p in w if NONE not in p]
+            context(w)
+            sandhi(w)
+            out += [p for _t, p in w]
+        else:
+            out += [END[c] for c in s[i:j] if c in END]
+        i = j
+    return out
+
+
+def spell(k):
+    """A syllable's number as letters, for a person."""
+    if k == SUFFIX:
+        return 'r'
+    return '%s+%s%d' % (INI[k >> 9], FIN[k >> 3 & 63], k & 7)
+
+
+def phrases(items):
+    """What cmn_proto's parse makes, of this instead."""
+    out, words = [], []
+    for x in items:
+        if isinstance(x, str):
+            if words:
+                out.append((words, x))
+            words = []
+            continue
+        word = []
+        for k in x:
+            if k == SUFFIX:
+                if word:
+                    word[-1].er = True
+                elif words:
+                    words[-1][-1].er = True
+                continue
+            word.append(P.Syl(INI[k >> 9], FIN[k >> 3 & 63], k & 7))
+        if word:
+            words.append(word)
+    if words:
+        out.append((words, '.'))
+    return out
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    for x in analyse(' '.join(sys.argv[1:])):
+        print(x if isinstance(x, str) else ' '.join(map(spell, x)), end='  ')
+    print()

@@ -227,6 +227,39 @@ for src in $(find lang/eng/port -name '*.c' | sort); do
 done
 PORT_OBJS="$PORT_OBJS $GB_OBJS"
 
+# --- Mandarin, in the same library --------------------------------------------
+# No engine and no decompilation: lang/cmn/port makes the frames that the 1997
+# synthesiser reads.  Its dictionary is one file, compiled by tools/gen_cmn_dict.py and
+# taken in as it is.
+#
+# -msse2 -mfpmath=sse, which nothing else here needs: the engine is whole numbers
+# throughout, and this is doubles that have to come to the same bytes at both widths.  The
+# 387 keeps more of them than a double has.
+cat > "$GEN/cmn_lexicon.s" <<'ASM'
+    .section .rdata,"dr"
+    .balign 4
+    .globl cmn_lexicon
+    .globl _cmn_lexicon
+cmn_lexicon:
+_cmn_lexicon:
+    .incbin "lang/cmn/data/lexicon.bin"
+ASM
+gcc $CFLAGS -c "$GEN/cmn_lexicon.s" -o "$PORT/obj/cmn_lexicon.o"
+CMN_OBJS="$PORT/obj/cmn_lexicon.o"
+for src in $(find lang/cmn/port -name '*.c' | sort); do
+  obj="$PORT/obj/$(echo "$src" | sed 's|/|_|g; s|\.c$|.o|')"
+  gcc $CFLAGS -msse2 -mfpmath=sse -Isrc -Iinclude -Ilang/cmn/port -I"$GEN" -c "$src" -o "$obj"
+  CMN_OBJS="$CMN_OBJS $obj"
+done
+PORT_OBJS="$PORT_OBJS $CMN_OBJS"
+
+gcc $CFLAGS -msse2 -mfpmath=sse -Ilang/cmn/port -c tests/cmn_check.c -o "$PORT/obj/cmn_check.o"
+RTLIBS="$RT_MIN"
+link "$CHECK/cmn_check32.exe" "$PORT/obj/cmn_check.o"   $(echo "$CMN_OBJS" | tr ' ' '
+' | grep -v 'tvtts_cmn' | tr '
+' ' ')
+RTLIBS="$RT_TOOL"
+
 # --- the Spanish engine, in the same library ----------------------------------
 # One library carries every language, and the two decompilations give the same
 # names to the same jobs -- both engines have an Engine_Feed, and they are
@@ -387,6 +420,22 @@ for src in $(find lang/eng/port -name '*.c' | sort); do
   GB64="$GB64 $obj"
 done
 OBJ64="$OBJ64 $GB64"
+
+# Mandarin at 64 bits, on the same terms.
+gcc -m64 -c "$GEN/cmn_lexicon.s" -o "$P64/obj/cmn_lexicon.o"
+CMN64="$P64/obj/cmn_lexicon.o"
+for src in $(find lang/cmn/port -name '*.c' | sort); do
+  obj="$P64/obj/$(echo "$src" | sed 's|/|_|g; s|\.c$|.o|')"
+  gcc $CF64 -Ilang/cmn/port -c "$src" -o "$obj"
+  CMN64="$CMN64 $obj"
+done
+OBJ64="$OBJ64 $CMN64"
+
+# Its front end alone, for tests/cmn_check.py to hold to the Python.
+gcc $CF64 -Ilang/cmn/port -c tests/cmn_check.c -o "$P64/obj/cmn_check.o"
+gcc -m64 -o "$CHECK/cmn_check.exe" "$P64/obj/cmn_check.o"   $(echo "$CMN64" | tr ' ' '
+' | grep -v 'tvtts_cmn' | tr '
+' ' ') -lm
 
 
 # Spanish, the same way as at 32 bits: every name of its own prefixed, and its

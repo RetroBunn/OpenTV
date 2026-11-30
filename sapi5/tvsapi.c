@@ -229,6 +229,7 @@ static const WCHAR *voice_langid(int voice)
                                          * Latin American */
         { "it",    L"410" },            /* it-IT */
         { "en-GB", L"809" },            /* British English; 0x809 is its LCID */
+        { "zh",    L"804" },            /* zh-CN: Putonghua, as it is spoken there */
     };
     const char *lang = tvtts_voice_language(voice);
     size_t i;

@@ -5,7 +5,7 @@ the audio player.  The synth base class, its settings, the speech commands, the 
 handling, and the part of speech.speak that decides which language things are sent in
 are NVDA's, out of its source.  Automatic language switching is what it is most about.
 
-Usage: python tests/nvda_source_test.py build/bin/opentv-1.0.nvda-addon nvda-release-2025.1
+Usage: python tests/nvda_source_test.py build/bin/opentv-1.1.nvda-addon nvda-release-2025.1
 
 The second is where NVDA's source has been unpacked.
 """
@@ -99,7 +99,7 @@ def check(ok, what):
 
 
 check(synth.language == 'en_US', "NVDA's own idea of the voice's language is %r" % synth.language)
-check(synth.availableLanguages == {'en_US', 'de_DE', 'fr_FR', 'es_MX', 'it_IT', 'en_GB'}, 'and of those there are')
+check(synth.availableLanguages == {'en_US', 'de_DE', 'fr_FR', 'es_MX', 'it_IT', 'en_GB', 'zh_CN'}, 'and of those there are')
 check(all(languageHandler.normalizeLanguage(x) == opentv._normalizeLanguage(x)
           for x in ('en', 'en-gb', 'EN_us', 'de_AT', 'pt-br', 'zh_CN')), 'languages are written as NVDA writes them')
 check(all(languageHandler.getLanguageDescription(x) for x in synth.availableLanguages)
