@@ -24,10 +24,15 @@ can host a 32-bit synthesizer, but only by running `nvda_synthDriverHost.exe` an
 marshalling over RPyC -- which is what `sapi4_32.py` and `sapi5_32.py` do, and what this
 add-on exists to avoid.
 
-Nothing else differs.  Everything the driver uses of NVDA -- the player, the audio
-device setting, the driver settings and the speech commands -- is in 2025.1 as it is in
-2026.1, and 2025.1 is the oldest the manifest allows.  Both libraries want nothing but
-`kernel32` and `msvcrt`.
+Nothing else differs but where NVDA keeps the audio device.  2025.1 moved it from
+`speech` to `audio`, as a device ID rather than a name, so the driver asks `buildVersion`
+which of the two to give the player.  Everything else it uses of NVDA -- the player, the
+driver settings and the speech commands -- is in 2023.1 as it is in 2026.1, and the
+driver's annotations are left unevaluated, so it imports on the Python 3.7 that NVDA ran
+on until 2024.1.  2025.1 is the oldest the manifest allows, but nothing in the driver
+needs it: an older NVDA needs only a lower `minimumNVDAVersion`.  2025.1 is also where
+NVDA's own SAPI 5 driver took up Sonic for its rate boost; this add-on does not use it.
+Both libraries want nothing but `kernel32` and `msvcrt`.
 
 ## How it is put together
 

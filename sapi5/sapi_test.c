@@ -775,6 +775,20 @@ int main(int argc, char **argv)
             }
         }
 
+        /*
+         * The languages the installer was told to install.  Registering again
+         * with a choice takes out the rest, and "en-GB" is not "en".
+         */
+        ok(reg_put(L"SOFTWARE\\OpenTV", L"Languages", L"de en-GB")
+           && SUCCEEDED(reg()),
+           "registering with only German and British English chosen");
+        ok(reg_str(TOKENS L"OpenTV Dieter 407", NULL) != NULL
+           && reg_str(TOKENS L"OpenTV Nigel 809", NULL) != NULL,
+           "  registers their voices");
+        ok(reg_str(TOKENS L"OpenTV Peter 409", NULL) == NULL
+           && reg_str(TOKENS L"OpenTV Josefa 80a", NULL) == NULL,
+           "  and takes out the others', American English's included");
+
         ok(SUCCEEDED(unreg()), "DllUnregisterServer succeeds");
         ok(reg_str(TOKENS L"OpenTV Peter 409", NULL) == NULL,
            "  and takes the tokens out again");

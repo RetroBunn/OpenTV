@@ -14,6 +14,13 @@
 ; the class and one token per voice.  Uninstalling calls DllUnregisterServer,
 ; which takes out every token naming this server -- including one an older
 ; version wrote for a voice this one no longer has.
+;
+; Each language is a section, all checked to begin with, so the components page
+; has a box for each and space unchecks one.  Every language is in both DLLs
+; whichever are chosen: what the sections decide is which tokens are registered.
+; Their codes go in Languages under HKLM\SOFTWARE\OpenTV, in the 64-bit view,
+; where both DLLs read it (chosen_languages in tvsapi.c).  Running the installer
+; again with another choice registers that one instead.
 
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -23,6 +30,10 @@
 !define PUBLISHER  "OpenTV"
 !define VERSION    "1.0"
 !define REGKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenTV"
+!define SETTINGS   "SOFTWARE\OpenTV"
+
+; The codes of the languages checked, each after a space.
+Var Languages
 
 Name "${PRODUCT} (SAPI 5 voices)"
 OutFile "..\build\bin\OpenTV-SAPI5-Setup.exe"
@@ -34,6 +45,11 @@ ShowInstDetails show
 ShowUnInstDetails show
 
 !define MUI_ABORTWARNING
+!define MUI_COMPONENTSPAGE_NODESC
+!define MUI_COMPONENTSPAGE_TEXT_TOP "Choose the languages whose voices to install.  Space checks or unchecks the one selected."
+!define MUI_COMPONENTSPAGE_TEXT_COMPLIST "Languages:"
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE LanguagesLeave
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -70,8 +86,7 @@ FunctionEnd
 !insertmacro RegFunc RegisterBoth   ""    ""
 !insertmacro RegFunc UnregisterBoth "un." "/u "
 
-Section "OpenTV SAPI 5 voices" SecMain
-  SectionIn RO
+Section "-OpenTV SAPI 5 voices" SecMain
   SetOutPath "$INSTDIR"
 
   ; Installing over a registered copy needs nothing taken out first: a DLL that
@@ -81,7 +96,8 @@ Section "OpenTV SAPI 5 voices" SecMain
   ; A SAPI application that is still speaking holds the DLL open and the file
   ; cannot be replaced while it does.  Say so plainly rather than registering a
   ; new token against an old binary.  One of the two may have been replaced by
-  ; then, so each is registered again as it now is.
+  ; then, so each is registered again as it now is, in the languages chosen
+  ; last time.
   ClearErrors
   SetOverwrite try
   File "/oname=tvsapi64.dll" "..\build\bin\tvsapi64.dll"
@@ -102,9 +118,6 @@ Section "OpenTV SAPI 5 voices" SecMain
   File "/oname=LICENSE.txt" "..\LICENSE"
   File "/oname=NOTICE.txt"  "..\NOTICE"
 
-  Call RegisterBoth
-  DetailPrint "regsvr32: 64-bit voices $0, 32-bit voices $1"
-
   WriteRegStr HKLM "${REGKEY}" "DisplayName"     "${PRODUCT}"
   WriteRegStr HKLM "${REGKEY}" "DisplayVersion"  "${VERSION}"
   WriteRegStr HKLM "${REGKEY}" "Publisher"       "${PUBLISHER}"
@@ -114,6 +127,44 @@ Section "OpenTV SAPI 5 voices" SecMain
   WriteRegDWORD HKLM "${REGKEY}" "NoRepair" 1
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
+SectionEnd
+
+; In the library's order.  A section runs only if it is checked.
+Section "American English" SecEn
+  StrCpy $Languages "$Languages en"
+SectionEnd
+
+Section "German" SecDe
+  StrCpy $Languages "$Languages de"
+SectionEnd
+
+Section "French" SecFr
+  StrCpy $Languages "$Languages fr"
+SectionEnd
+
+Section "Latin American Spanish" SecEs
+  StrCpy $Languages "$Languages es"
+SectionEnd
+
+Section "Italian" SecIt
+  StrCpy $Languages "$Languages it"
+SectionEnd
+
+Section "British English" SecEnGB
+  StrCpy $Languages "$Languages en-GB"
+SectionEnd
+
+Section "-Register"
+  StrCpy $Languages $Languages "" 1    ; the space before the first
+  ${If} ${RunningX64}
+    SetRegView 64
+  ${EndIf}
+  WriteRegStr HKLM "${SETTINGS}" "Languages" $Languages
+  SetRegView default
+  DetailPrint "Languages: $Languages"
+
+  Call RegisterBoth
+  DetailPrint "regsvr32: 64-bit voices $0, 32-bit voices $1"
 
   ; regsvr32 is run silently, so nobody else is going to say so.
   ${If} $0 <> 0
@@ -123,6 +174,19 @@ Section "OpenTV SAPI 5 voices" SecMain
     MessageBox MB_OK|MB_ICONEXCLAMATION "The 32-bit voices could not be registered (regsvr32 said $1), so 32-bit programs will not list them." /SD IDOK
   ${EndIf}
 SectionEnd
+
+; With nothing checked there would be no voices, so the page is not left.
+Function LanguagesLeave
+  ${IfNot} ${SectionIsSelected} ${SecEn}
+  ${AndIfNot} ${SectionIsSelected} ${SecDe}
+  ${AndIfNot} ${SectionIsSelected} ${SecFr}
+  ${AndIfNot} ${SectionIsSelected} ${SecEs}
+  ${AndIfNot} ${SectionIsSelected} ${SecIt}
+  ${AndIfNot} ${SectionIsSelected} ${SecEnGB}
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Choose at least one language."
+    Abort
+  ${EndIf}
+FunctionEnd
 
 Section "Uninstall"
   Call un.UnregisterBoth
@@ -137,4 +201,9 @@ Section "Uninstall"
   RMDir "$INSTDIR"
 
   DeleteRegKey HKLM "${REGKEY}"
+  ${If} ${RunningX64}
+    SetRegView 64
+  ${EndIf}
+  DeleteRegKey HKLM "${SETTINGS}"
+  SetRegView default
 SectionEnd

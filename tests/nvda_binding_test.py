@@ -100,12 +100,18 @@ def install_stubs():
 	logHandler.log = _Log()
 	sys.modules["logHandler"] = logHandler
 
+	# The output device is in audio from 2025.1 and in speech before it, so each
+	# has its own here to tell which one the player was given.
 	config = types.ModuleType("config")
 	config.conf = {
 		"audio": {"outputDevice": "default"},
-		"speech": {"autoLanguageSwitching": True},
+		"speech": {"autoLanguageSwitching": True, "outputDevice": "Speakers"},
 	}
 	sys.modules["config"] = config
+
+	buildVersion = types.ModuleType("buildVersion")
+	buildVersion.version_year, buildVersion.version_major = 2025, 1
+	sys.modules["buildVersion"] = buildVersion
 
 
 # ---- the NVDA modules the driver imports -----------------------------------
@@ -286,6 +292,8 @@ def binding_tests(_opentv):
 	check(player.kw.get("samplesPerSec") == 11025, "player opened at 11025 Hz")
 	check(player.kw.get("channels") == 1 and player.kw.get("bitsPerSample") == 16,
 	      "player opened as 16-bit mono")
+	check(player.kw.get("outputDevice") == "default",
+	      "and on the device NVDA 2025.1 keeps in audio")
 
 	nlang = _opentv.languageCount()
 	check(_opentv.voiceCount() >= 10 * nlang,
@@ -427,10 +435,16 @@ def binding_tests(_opentv):
 		and _opentv.sampleRateHz(2) == 0, "two output rates")
 	check(_opentv.getSampleRate() == 1, "11 kHz is the default")
 	before = len(player.data)
+	# Reopened as an NVDA older than 2025.1 would, whose device is in speech.
+	buildVersion = sys.modules["buildVersion"]
+	buildVersion.version_year, buildVersion.version_major = 2024, 4
 	check(_opentv.setSampleRate(0), "switching to 8 kHz is accepted")
+	buildVersion.version_year, buildVersion.version_major = 2025, 1
 	check(_opentv.getSampleRate() == 0, "and takes effect")
 	check(_opentv.player.kw.get("samplesPerSec") == 8000,
 		"the player is reopened at the new rate")
+	check(_opentv.player.kw.get("outputDevice") == "Speakers",
+		"and on the device an NVDA before 2025.1 keeps in speech")
 	_opentv.speak("Hello world.")
 	_opentv.bgQueue.join()
 	check(len(_opentv.player.data) > 0, "and it still speaks")

@@ -31,6 +31,9 @@ in ratios rather than in steps, which is what spreads the ten out evenly
 instead of bunching the six male voices into the bottom quarter.
 """
 
+# NVDA ran on Python 3.7 until 2024.1, which cannot evaluate "int | None".
+from __future__ import annotations
+
 import math
 
 from collections import OrderedDict

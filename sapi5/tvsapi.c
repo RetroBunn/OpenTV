@@ -937,6 +937,59 @@ static void token_key(WCHAR *key, int cap, int voice)
     wide_cat(key, cap, voice_langid(voice));
 }
 
+/*
+ * The languages to register, as the installer was told them: codes separated by
+ * spaces, "en de en-GB", in Languages under this key.  Both widths read it from
+ * the 64-bit view, so the two servers register the same languages from the one
+ * value.  With no value every language is registered, as a bare regsvr32 does.
+ */
+#define TV_SETTINGS_KEY  L"SOFTWARE\\OpenTV"
+#define TV_LANGUAGES     L"Languages"
+
+/* Reads the list into `list` and answers 1, or 0 if there is none. */
+static int chosen_languages(WCHAR *list, DWORD cap)
+{
+    WCHAR key[192];
+    HKEY h;
+    DWORD size = (cap - 1) * sizeof(WCHAR), type = 0;
+    LONG rc;
+
+    reg_prefix(key, 192);
+    wide_cat(key, 192, TV_SETTINGS_KEY);
+    if (RegOpenKeyExW(reg_hive(), key, 0, KEY_READ | KEY_WOW64_64KEY, &h)
+        != ERROR_SUCCESS)
+        return 0;
+    rc = RegQueryValueExW(h, TV_LANGUAGES, NULL, &type, (BYTE *)list, &size);
+    RegCloseKey(h);
+    if (rc != ERROR_SUCCESS || type != REG_SZ)
+        return 0;
+    list[size / sizeof(WCHAR)] = 0;
+    return 1;
+}
+
+/*
+ * Whether a language's code is in that list.  MATCHED WHOLE, for the reason
+ * voice_langid is: "en" must not take British English in with it.
+ */
+static int language_listed(const WCHAR *list, const char *code)
+{
+    while (*list) {
+        const char *c = code;
+
+        while (*list == L' ')
+            list++;
+        while (*c != '\0' && (WCHAR)(unsigned char)*c == *list) {
+            c++;
+            list++;
+        }
+        if (*c == '\0' && (*list == L' ' || *list == L'\0'))
+            return 1;
+        while (*list && *list != L' ')
+            list++;
+    }
+    return 0;
+}
+
 /* ASCII case folding is all a CLSID string needs. */
 static int wide_ieq(const WCHAR *a, const WCHAR *b)
 {
@@ -1085,19 +1138,24 @@ static HRESULT register_class(void)
 
 static HRESULT register_tokens(void)
 {
-    WCHAR clsid[64];
+    WCHAR clsid[64], chosen[256];
     int count = tvtts_voice_count(), i;
+    int some = chosen_languages(chosen, 256);
 
     if (!StringFromGUID2(&CLSID_OpenTVEngine, clsid, 64))
         return SELFREG_E_CLASS;
 
     /* Registering over an older registration replaces it, tokens for voices
-     * this build no longer has included. */
+     * this build no longer has included -- and for languages no longer
+     * chosen, so running the installer again can take one out. */
     remove_our_tokens();
     for (i = 0; i < count; i++) {
         WCHAR key[256], label[192], name[64], lang[96], num[16];
         HKEY h, attrs;
+        const char *code = tvtts_voice_language(i);
 
+        if (some && code && !language_listed(chosen, code))
+            continue;
         wide_of(tvtts_voice_name(i), name, 64);
         wide_of(tvtts_language_name(tvtts_voice_language(i)), lang, 96);
         wide_num(num, i);

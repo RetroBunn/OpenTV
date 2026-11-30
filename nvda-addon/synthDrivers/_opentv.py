@@ -12,6 +12,9 @@ calls ``speak`` on, hence the queue and thread here, which follow the shape of
 NVDA's own eSpeak driver.
 """
 
+# NVDA ran on Python 3.7 until 2024.1, which cannot evaluate "int | None".
+from __future__ import annotations
+
 import os
 import queue
 import threading
@@ -84,6 +87,20 @@ _lastPiece = True
 
 def _dllPath() -> str:
 	return os.path.join(os.path.dirname(__file__), ARCH_FOLDER, "tvtts.dll")
+
+
+def _outputDevice() -> str:
+	"""The audio device NVDA is set to speak through.
+
+	2025.1 moved the setting from speech to audio, and keeps a device ID in it
+	rather than a name.  Each version's player takes what that version keeps.
+	"""
+	import buildVersion
+	import config
+
+	if (buildVersion.version_year, buildVersion.version_major) >= (2025, 1):
+		return config.conf["audio"]["outputDevice"]
+	return config.conf["speech"]["outputDevice"]
 
 
 def _flush(onDone=None):
@@ -300,13 +317,12 @@ def setSampleRate(which: int) -> bool:
 		log.error('TruVoice: could not change sample rate to %r' % (which,))
 		return False
 	hz = sampleRateHz(which)
-	import config
 	old = player
 	player = nvwave.WavePlayer(
 		channels=1,
 		samplesPerSec=hz,
 		bitsPerSample=16,
-		outputDevice=config.conf['audio']['outputDevice'],
+		outputDevice=_outputDevice(),
 	)
 	try:
 		old.close()
@@ -443,7 +459,6 @@ def initialize(indexCallback):
 	an utterance.  It runs on the audio player's thread, not NVDA's main one.
 	"""
 	global dll, player, bgThread, bgQueue, synth, onIndexReached
-	import config
 
 	dll = CDLL(_dllPath())
 	_bind(dll)
@@ -454,7 +469,7 @@ def initialize(indexCallback):
 		channels=1,
 		samplesPerSec=SAMPLE_RATE,
 		bitsPerSample=16,
-		outputDevice=config.conf["audio"]["outputDevice"],
+		outputDevice=_outputDevice(),
 	)
 	onIndexReached = indexCallback
 	bgQueue = queue.Queue()
