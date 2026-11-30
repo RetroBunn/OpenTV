@@ -182,3 +182,9 @@ ES_V_SCALAR(es_v_p20,        p20,        g_1004c808,         uint8_t)
 ES_V_SCALAR(es_v_p21,        p21,        g_1004c818,         uint8_t)
 ES_V_SCALAR(es_v_c7c0,       c7c0,       g_1004c7c0,         int32_t)
 ES_V_SCALAR(es_v_voice_c,    voice_c,    g_voice_c,          int32_t)
+
+/* The row to speak at, of the rate's (src/tv_rate.h). */
+int32_t es_v_rate_row(int32_t v, int32_t row, int32_t wpm)
+{
+    return tv_rate_spoken(row, wpm, es_v_rate_index(v), es_v_speed(v));
+}

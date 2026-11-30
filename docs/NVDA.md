@@ -156,10 +156,9 @@ Changing rate rebuilds the filters and reopens the audio player, so anything
 speaking is stopped first.  A rate saved while OpenTV also offered 16 kHz is
 ignored, and the default kept.
 
-Above about 310 wpm the driver also gets OpenTV's bandwidth widening, which
-keeps fast speech from slurring; it is on by default and described in
-docs/LIBRARY.md.  Nothing at or below the original's 253 wpm ceiling is
-affected by it.
+Faster than its own rate a voice is spoken as it is at its own, in less time, which keeps
+fast speech from slurring and its intonation in shape; docs/LIBRARY.md has the
+measurements.  At 50% and below nothing is affected by it.
 
 **Commands**: `IndexCommand`, `BreakCommand`, `PitchCommand` and
 `RateCommand`.  All of them go inline into the text as engine escapes,

@@ -371,9 +371,7 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * exactly, which is what the test corpus runs so that its byte-for-byte
  * comparison keeps proving the decompilation correct.
  *
- * Process-wide rather than per-synth, like tvtts_add_lexicon: the engine's
- * own Stage 2 keeps its working state in globals, so one synth was never
- * independent of another here.
+ * Process-wide rather than per-synth, like tvtts_add_lexicon.
  */
 /*
  * TVTTS_EXT_RATE: rate above the table actually speeds up.
@@ -396,15 +394,13 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 #define TVTTS_EXT_RATE  0x1u
 
 /*
- * TVTTS_EXT_CLARITY widens the formant bandwidths as the rate climbs, which
- * is what keeps fast speech from slurring: a narrow resonator rings for
- * longer than a shortened phoneme lasts, so its energy smears into the next
- * one.  A wider bandwidth settles sooner and each phoneme keeps its own
- * identity.
+ * TVTTS_EXT_CLARITY keeps fast speech from slurring.  With TVTTS_EXT_FINE the formants
+ * change with every frame once a frame is made shorter than three quarters of its
+ * length, where in the original they change only when a period of the voice begins,
+ * and in a low voice that skips most of them.  Without it, and in English only, it
+ * widens the formants' bandwidths and narrows the pitch as the rate climbs past 253.
  *
- * It does nothing at or below 253 wpm, so the voices are unchanged
- * everywhere the original could reach; it only shapes the range OpenTV
- * added.  The approach and its constants come from Tamas Geczy's
+ * It does nothing at or below a voice's own rate.  Both are after Tamas Geczy's
  * TGSpeechBox (MIT) -- see NOTICE.
  */
 #define TVTTS_EXT_CLARITY 0x2u
@@ -520,11 +516,14 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * Without it a rate is one of 45 rows, eight words a minute apart: many are no
  * faster than the one before, and some up to a quarter faster.  With it the length of a
  * frame, which is a hundredth of a second in the original, is what is in between.
- * The pitch and the formants are not touched by that.  A row's first word a minute
- * is as it was, bit for bit, to 246 (237 in Spanish), and so is every voice's own
- * rate.  Above that the speed climbs evenly to 5.6 times that of 150 at
- * TVTTS_RATE_MAX_FINE, and below 46 it falls, by half at TVTTS_RATE_MIN_FINE.  It
- * needs TVTTS_EXT_RATE to be on as well.
+ * The pitch and the formants are not touched by that.
+ *
+ * Up to a voice's own rate a row's first word a minute is as it was, bit for bit, and
+ * so is the voice's own rate.  Faster than that it is spoken as at its own, every sound
+ * and pause and pitch of it, in less time, and not as the rows have it, which drop and
+ * run together sounds and lose the shape of a sentence.  The speed climbs to 5.6 times
+ * that of 150 at TVTTS_RATE_MAX_FINE, and below 46 it falls, by half at
+ * TVTTS_RATE_MIN_FINE.  It needs TVTTS_EXT_RATE to be on as well.
  */
 #define TVTTS_EXT_FINE  0x200u
 

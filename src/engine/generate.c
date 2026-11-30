@@ -194,6 +194,28 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
     d90 = t26;
     d38 = t1a;
 
+    /*
+     * OpenTV: the formants change where a period of the voice begins, and a low voice
+     * has one every hundredth of a second, which is to say every frame.  When a frame
+     * is made a third of that (tv_rate.h) two of three would never be heard, and they
+     * are what a consonant is.  So then they change with the frame.
+     */
+    if (tv_ext_clarity && tv_ext_fine &&
+        tv_rate_now(&tv_rate_curve, self->rate_st,
+                    self->stage_ctx[4].rate_index) < TV_RATE_SHORT) {
+        self->o_2092[0] = a[12];
+        self->o_2092[1] = a[13];
+        self->o_2092[2] = b[4];
+        self->o_2092[3] = a[8];
+        self->o_2092[4] = a[9];
+        self->o_2092[5] = a[25];
+        self->o_2092[6] = a[6];
+        self->o_2092[7] = a[7];
+        self->o_2092[8] = a[23];
+        self->o_2092[9] = b[0];
+        self->o_20a8 = a[27];
+    }
+
     do {
         /* ---- pitch period bookkeeping ------------------------------- */
         dx = n_left;

@@ -2200,14 +2200,13 @@ static void test_fine_rate(void)
 {
     static const struct {
         const char *lang, *text;
-        int rows;                       /* how many the tables have */
     } L[] = {
-        { "en", "The old man walked down to the river and looked at the boats.", 26 },
-        { "de", "Der alte Mann ging hinunter zum Fluss und sah sich die Boote an.", 26 },
-        { "fr", "Le vieil homme est descendu vers le fleuve pour voir les bateaux.", 26 },
-        { "es", "El viejo bajo hasta el rio para mirar los barcos de la orilla.", 24 },
-        { "it", "Il vecchio scese fino al fiume per guardare le barche sulla riva.", 26 },
-        { "en-GB", "The old man walked down to the river and looked at the boats.", 26 },
+        { "en", "The old man walked down to the river and looked at the boats." },
+        { "de", "Der alte Mann ging hinunter zum Fluss und sah sich die Boote an." },
+        { "fr", "Le vieil homme est descendu vers le fleuve pour voir les bateaux." },
+        { "es", "El viejo bajo hasta el rio para mirar los barcos de la orilla." },
+        { "it", "Il vecchio scese fino al fiume per guardare le barche sulla riva." },
+        { "en-GB", "The old man walked down to the river and looked at the boats." },
     };
     const unsigned OLD = TVTTS_EXT_ALL & ~TVTTS_EXT_FINE;
     int l, i, r;
@@ -2230,9 +2229,10 @@ static void test_fine_rate(void)
             continue;
         own = tvtts_voice_rate(voice);
 
-        /* a row's first word a minute, and a voice's own, are as they were; from
-         * row 9, because below it the extra pauses go by a pattern that counts on */
-        for (r = 9; r < L[l].rows; r++) {
+        /* a row's first word a minute, and a voice's own, are as they were up to
+         * there; from row 9, because below it the extra pauses go by a pattern that
+         * counts on */
+        for (r = 9; 46 + 8 * r <= own; r++) {
             sink a = {0}, b = {0};
             int w = 46 + 8 * r + (r == 9 ? 2 : 0);
 
@@ -2247,7 +2247,7 @@ static void test_fine_rate(void)
             sink_free(&a);
             sink_free(&b);
         }
-        sprintf(what, "%s: the rows are still the original's", L[l].lang);
+        sprintf(what, "%s: the rows to its own are still the original's", L[l].lang);
         check(ok, what);
         ok = slow >= 0;
         for (i = voice; ok && i <= slow; i += slow - voice) {
@@ -2262,6 +2262,46 @@ static void test_fine_rate(void)
         }
         sprintf(what, "%s: and so is every voice at its own rate", L[l].lang);
         check(ok, what);
+
+        /*
+         * Faster than that it is the same thing said, in less time, and not the rows,
+         * which leave things out: so every part of it keeps its share.  Between two
+         * marks is a phrase and the pause after it, and the pauses are what the rows
+         * lose first.
+         */
+        {
+            char text[300];
+            int f, parts[3][3];
+
+            sprintf(text, "\x1b[1i%s \x1b[2i%s \x1b[3i", L[l].text, L[l].text);
+            ok = 1;
+            for (f = 0; f < 3; f++) {
+                static const int SPEED[] = { 1000, 2500, 4500 };
+                sink a = {0};
+                tvtts_synth *t = tvtts_create_lang(11025, L[l].lang);
+
+                tvtts_set_voice(t, voice);
+                tvtts_set_rate(t, tvtts_rate_of_speed(voice, SPEED[f]));
+                tvtts_speak_bytes(t, text, (uint32_t)strlen(text), on_event, &a);
+                tvtts_destroy(t);
+                if (a.marks != 3 || a.n == 0) {
+                    ok = 0;
+                } else {
+                    parts[f][0] = (int)(a.mark_pos[1] * 1000.0 / a.n);
+                    parts[f][1] = (int)((a.mark_pos[2] - a.mark_pos[1]) * 1000.0 / a.n);
+                    if (f > 0 && (abs(parts[f][0] - parts[0][0]) > 30 ||
+                                  abs(parts[f][1] - parts[0][1]) > 30)) {
+                        printf("     %s at %d: %d %d of a thousand, and %d %d\n",
+                               L[l].lang, SPEED[f], parts[f][0], parts[f][1],
+                               parts[0][0], parts[0][1]);
+                        ok = 0;
+                    }
+                }
+                sink_free(&a);
+            }
+            sprintf(what, "%s: and faster it keeps its timing", L[l].lang);
+            check(ok, what);
+        }
 
         /* faster by about as much every time, with no flat and no jump */
         ok = 1;

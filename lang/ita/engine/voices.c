@@ -188,3 +188,9 @@ IT_V_SCALAR(it_v_voice_c,    voice_c,    g_voice_c,          int32_t)
 IT_V_SCALAR(it_v_len_a,      len_a,      g_len_voice_a,      int32_t)
 IT_V_SCALAR(it_v_len_b,      len_b,      g_len_voice_b,      int32_t)
 IT_V_SCALAR(it_v_len_c,      len_c,      g_len_voice_c,      int32_t)
+
+/* The row to speak at, of the rate's (src/tv_rate.h). */
+int32_t it_v_rate_row(int32_t v, int32_t row, int32_t wpm)
+{
+    return tv_rate_spoken(row, wpm, it_v_rate_index(v), it_v_speed(v));
+}

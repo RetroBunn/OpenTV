@@ -12,25 +12,35 @@
  * that much faster, with the pitch and the formants, which are in samples and in
  * hertz, left where they were.  So here is how long a frame should be.
  *
- * Each row's first word a minute is the original's, bit for bit, and so is every
- * voice's own rate, which is not always the first of its row; those are the anchors.
- * Between two, the time taken goes evenly from the one's to the other's.  Past the
- * last the speed climbs by as much for each word a minute, up to 5.6 times that of
- * 150 at 600, and below the first the time goes up, to twice as long at 10.
+ * Up to a voice's own rate each row's first word a minute is the original's, bit for
+ * bit, and so is the voice's own rate; those are the anchors, and between two the
+ * time taken goes evenly from the one's to the other's.  Below the first the time
+ * goes up, to twice as long at 10.
+ *
+ * Faster than its own rate a voice is spoken at its own row, and all of the rest is
+ * the length of a frame.  The rows up there are not only shorter: the engines leave
+ * out pauses, from row 19, and drop and run together sounds from 9 and from 13, and
+ * every length comes down to its least, so that nothing is longer than anything else.
+ * That is what slurs, and what takes the shape out of a sentence.  As it is the
+ * sentence is the one that was said at the voice's own rate, sound for sound and pitch
+ * for pitch, in less time.  TGSpeechBox does the same, by Tamas Geczy, who calls it
+ * the speed split; see NOTICE.  How long a rate takes is as the rows had it, and past
+ * the last the speed climbs by as much for each word a minute, up to 5.6 times that
+ * of 150 at 600.
  */
 #ifndef TV_RATE_H
 #define TV_RATE_H
 
 #include <stdint.h>
 
-#define TV_RATE_LAST      44            /* the last row anything is cut at */
+#define TV_RATE_LAST      44            /* the last row there is without TVTTS_EXT_FINE */
 #define TV_RATE_TABLE     25            /* the last row of the engines' tables */
 #define TV_RATE_BASE      46            /* where row 0 starts */
 #define TV_RATE_LOWEST    10            /* twice as long as row 0 */
 #define TV_RATE_HIGHEST   600
 #define TV_RATE_TOP       1786          /* the time taken there: 10000 / 5.6 */
 #define TV_RATE_ONE       4096          /* a frame as long as the original's */
-#define TV_RATE_LEAST     60            /* what the cut lengths come down to, in 100 */
+#define TV_RATE_SHORT     3072          /* and one short enough to slur in */
 
 /* An escape's node has the row and, in a byte, how far past the row's first word a
  * minute the rate is, which below row 0 is less than nought; and nought is for none. */
@@ -40,7 +50,7 @@
 typedef struct TvRateCurve {
     /* How long a row takes to say something, in ten-thousandths of what row 13
      * does; measured over half a dozen sentences with every frame of full length. */
-    uint16_t dur[TV_RATE_LAST + 1];
+    uint16_t dur[TV_RATE_TABLE + 1];
     uint8_t  shift14;                   /* 160 wpm is a voice's own, and is row 14 */
 } TvRateCurve;
 
@@ -63,6 +73,13 @@ static __inline int32_t tv_rate_row(int32_t wpm)
     int32_t row = wpm < TV_RATE_BASE ? 0 : (wpm - TV_RATE_BASE) >> 3;
 
     return row > TV_RATE_LAST ? TV_RATE_LAST : row;
+}
+
+/* The row to speak at, of a rate's own and its voice's: see above. */
+static __inline int32_t tv_rate_spoken(int32_t row, int32_t wpm, int32_t own_row,
+                                       int32_t own_wpm)
+{
+    return wpm > own_wpm ? own_row : row;
 }
 
 /* The rate at which a row is the original's. */
@@ -104,11 +121,11 @@ static __inline int32_t tv_rate_frame(const TvRateCurve *c, int32_t row, int32_t
 {
     int32_t q;
 
-    if (wpm == tv_rate_anchor(c, row) && row <= TV_RATE_TABLE)
+    if (wpm == tv_rate_anchor(c, row))
         return TV_RATE_ONE;
     q = tv_rate_time(c, wpm) * TV_RATE_ONE / c->dur[row];
-    if (q < TV_RATE_ONE / 5)
-        q = TV_RATE_ONE / 5;
+    if (q < TV_RATE_ONE / 8)
+        q = TV_RATE_ONE / 8;
     return q > TV_RATE_ONE * 3 ? TV_RATE_ONE * 3 : q;
 }
 
@@ -121,7 +138,7 @@ static __inline void tv_rate_set(int32_t *st, int32_t row, int32_t wpm)
 /* How much of a frame the rate makes of one: the state's, if it is of this row. */
 static __inline int32_t tv_rate_now(const TvRateCurve *c, const int32_t *st, int32_t row)
 {
-    if (st[TV_RATE_ROW] != row + 1 || row < 0 || row > TV_RATE_LAST)
+    if (st[TV_RATE_ROW] != row + 1 || row < 0 || row > TV_RATE_TABLE)
         return TV_RATE_ONE;
     return tv_rate_frame(c, row, st[TV_RATE_WPM]);
 }
@@ -136,19 +153,6 @@ static __inline int16_t tv_rate_samples(const TvRateCurve *c, int32_t *st, int32
     st[TV_RATE_ACC] = acc & (TV_RATE_ONE - 1);
     st[TV_RATE_DRIFT] += n - full;
     return (int16_t)n;
-}
-
-/* A length past the table, with `rows` in it: cut evenly to `least` in a hundred at
- * the last row, to the nearest frame, and no shorter than two. */
-static __inline int32_t tv_rate_cut(int32_t row, int32_t rows, int32_t least, int32_t v)
-{
-    if (row < rows)
-        return v;
-    if (row > TV_RATE_LAST)
-        row = TV_RATE_LAST;
-    v = (v * (100 - (row - (rows - 1)) * (100 - least) / (TV_RATE_LAST - (rows - 1)))
-         + 50) / 100;
-    return v < 2 ? 2 : v;
 }
 
 #endif

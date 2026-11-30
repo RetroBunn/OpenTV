@@ -102,9 +102,7 @@ const TvRateCurve tv_rate_curve = {
     {
         16814, 16814, 16814, 16814, 15237, 14924, 14358, 13315, 12757,
         12123, 11276, 10610,  9960, 10000,  8929,  8122,  7889,  7215,
-         7047,  5622,  5417,  5297,  5229,  5181,  5181,  5181,  5181,
-         5181,  5181,  5181,  5181,  4952,  4904,  4904,  4482,  4482,
-         4221,  4221,  4221,  4129,  4129,  4129,  3993,  3993,  3993
+         7047,  5622,  5417,  5297,  5229,  5181,  5181,  5181
     },
     0
 };
@@ -125,14 +123,18 @@ void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
         else if (idx > TV_RATE_ROW_MAX)
             idx = TV_RATE_ROW_MAX;
     }
-    if (tv_ext_fine) {
-        idx = tv_rate_row(wpm);
-        tv_rate_set(self->rate_st, idx, wpm);
-    }
     self->speed_wpm = wpm;
     self->rate_index = idx;
     for (i = 0; i < 5; i++)
         self->stage_ctx[i].rate_index = idx;
+    if (tv_ext_fine) {
+        idx = tv_rate_row(wpm);
+        self->rate_index = tv_v_rate_row(self->voice, idx, wpm);
+        for (i = 0; i < 5; i++)
+            self->stage_ctx[i].rate_index =
+                tv_v_rate_row(self->stage_ctx[i].voice, idx, wpm);
+        tv_rate_set(self->rate_st, self->stage_ctx[4].rate_index, wpm);
+    }
 }
 
 /* SAPI volume (0..0xffff linear) to attenuation in dB, at most 15; below
@@ -168,6 +170,9 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)
         self->stage_ctx[i].voice = (int32_t)voice;
+    /* OpenTV: the row a rate is spoken at is the voice's */
+    if (tv_ext_fine && self->rate_st[TV_RATE_ROW] != 0)
+        Engine_SetSpeed(self, self->speed_wpm);
 }
 
 /* Clear the rings and the input-side state. */

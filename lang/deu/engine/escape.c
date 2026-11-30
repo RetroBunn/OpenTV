@@ -326,7 +326,7 @@ void TV_THISCALL Preformat_Run(Engine *self)
                 p0 = g_rate_class_max[self->rate_class];
                 nargs = 1;
             }
-            self->rate_index = p0;
+            self->rate_index = de_v_rate_row(self->voice, p0, self->speed_wpm);
             break;
         }
         if (c == 'r') {
@@ -368,6 +368,8 @@ void TV_THISCALL Preformat_Run(Engine *self)
         self->mode_I = 0;
         self->mode_P = 1;
         self->rate_index = 13;
+        if (tv_de_ext_fine)
+            self->rate_st[TV_RATE_ROW] = 0;
         self->speed_wpm = 150;
         self->pitch = 85;
         self->volume_atten = 0;

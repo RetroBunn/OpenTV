@@ -96,6 +96,9 @@ static int32_t reson(int32_t x, int32_t a, int32_t b, int32_t c,
     return SAT(y);
 }
 
+/* TVTTS_EXT_CLARITY, what there is of it here: see Synth_Generate. */
+int tv_it_ext_clarity = 0;
+
 /* How many samples the next frame has: a hundredth of a second, or what the rate
  * makes of it.  Stage 4 keeps step with the synthesiser, so its rate is the one. */
 static int16_t frame_samples(Engine *self)
@@ -121,6 +124,24 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
      * epilogue writes it out and this reads it back. */
     int16_t noise = (int16_t)self->o_2088;
     int16_t last_t = 0;   /* o_208e gets the last sample's shaped pulse */
+
+    /* OpenTV: in a frame made short for speed the formants change with it and not
+     * where a period of the voice begins; src/engine/generate.c says why. */
+    if (tv_it_ext_clarity && tv_it_ext_fine &&
+        tv_rate_now(&tv_it_rate_curve, self->rate_st,
+                    self->stage_ctx[4].rate_index) < TV_RATE_SHORT) {
+        self->o_2092[0] = coef[14];
+        self->o_2092[1] = (int16_t)NEG16(coef[15]);
+        self->o_2092[2] = coef[36];
+        self->o_2092[3] = coef[10];
+        self->o_2092[4] = (int16_t)NEG16(coef[11]);
+        self->o_2092[5] = coef[27];
+        self->o_2092[6] = coef[8];
+        self->o_2092[7] = (int16_t)NEG16(coef[9]);
+        self->o_2092[8] = coef[25];
+        self->o_2092[9] = coef[32];
+        self->o_20a8 = coef[29];
+    }
 
     do {
         int32_t exc, acc, t, w, ser = 0;

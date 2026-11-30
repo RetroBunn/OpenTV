@@ -48,8 +48,6 @@ static int32_t rate_scale(int32_t i, int32_t v)
 
     if (!tv_de_ext_rate || i < DE_RATE_ROWS)
         return v;
-    if (tv_de_ext_fine)
-        return tv_rate_cut(i, DE_RATE_ROWS, TV_RATE_LEAST, v);
     if (i > DE_RATE_ROW_MAX)
         i = DE_RATE_ROW_MAX;
     pct = 100 - (i - (DE_RATE_ROWS - 1)) * 60 /

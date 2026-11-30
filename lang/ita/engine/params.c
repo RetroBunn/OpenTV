@@ -93,9 +93,7 @@ const TvRateCurve tv_it_rate_curve = {
     {
         22798, 22101, 20368, 19156, 18568, 17241, 16332, 15483, 14387,
         12991, 11814, 11014, 10444, 10000,  9543,  9068,  8406,  8023,
-         7367,  7058,  7067,  6905,  6515,  6420,  6184,  6093,  6093,
-         6093,  5976,  5945,  5746,  5578,  5369,  5305,  5121,  5121,
-         5063,  5063,  4799,  4775,  4603,  4576,  4576,  4481,  4272
+         7367,  7058,  7067,  6905,  6515,  6420,  6184,  6093
     },
     0
 };
@@ -114,14 +112,18 @@ void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
         else if (idx > IT_RATE_ROW_MAX)
             idx = IT_RATE_ROW_MAX;
     }
-    if (tv_it_ext_fine) {
-        idx = tv_rate_row(wpm);
-        tv_rate_set(self->rate_st, idx, wpm);
-    }
     self->speed_wpm = wpm;
     self->rate_index = idx;
     for (i = 0; i < 5; i++)
         self->stage_ctx[i].rate_index = idx;
+    if (tv_it_ext_fine) {
+        idx = tv_rate_row(wpm);
+        self->rate_index = it_v_rate_row(self->voice, idx, wpm);
+        for (i = 0; i < 5; i++)
+            self->stage_ctx[i].rate_index =
+                it_v_rate_row(self->stage_ctx[i].voice, idx, wpm);
+        tv_rate_set(self->rate_st, self->stage_ctx[4].rate_index, wpm);
+    }
 }
 
 /* Below 0x50 the output is muted instead of attenuated, and the attenuation
@@ -155,6 +157,9 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)
         self->stage_ctx[i].voice = (int32_t)voice;
+    /* OpenTV: the row a rate is spoken at is the voice's */
+    if (tv_it_ext_fine && self->rate_st[TV_RATE_ROW] != 0)
+        Engine_SetSpeed(self, self->speed_wpm);
 }
 
 /*

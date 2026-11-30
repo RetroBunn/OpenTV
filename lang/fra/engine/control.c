@@ -240,10 +240,12 @@ uint8_t TV_THISCALL Engine_RunControl(Engine *self)
     case 'r':
     case 'v':
         st->rate_index = arg;
-        /* OpenTV: what of the rate the row does not say */
+        /* OpenTV: what of the rate the row does not say, and the row to speak at */
+        if (tv_fr_ext_fine && b15 != 0)
+            st->rate_index = fr_v_rate_row(st->voice, arg, TV_RATE_WPM_OF(arg, b15));
         if (tv_fr_ext_fine && stage == 4) {
             if (b15 != 0)
-                tv_rate_set(self->rate_st, arg, TV_RATE_WPM_OF(arg, b15));
+                tv_rate_set(self->rate_st, st->rate_index, TV_RATE_WPM_OF(arg, b15));
             else
                 self->rate_st[TV_RATE_ROW] = 0;
         }

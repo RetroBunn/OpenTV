@@ -526,6 +526,7 @@ extern int tv_de_ext_pitch;
 extern int tv_de_ext_floor;
 extern int tv_de_ext_rate;
 extern int tv_de_ext_fine;
+extern int tv_de_ext_clarity;
 extern const TvRateCurve tv_de_rate_curve;
 extern int tv_de_ext_voice;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
@@ -560,6 +561,8 @@ int32_t de_v_aspir(int32_t voice);
  * set to speak at; and what a voice set to `set` makes of a frame's track 17. */
 int32_t de_v_contour(const StageCtx *st);
 int32_t de_v_pitched(int32_t v, int32_t set, int32_t track);
+/* The row a voice speaks a rate at, which without TVTTS_EXT_FINE is the rate's. */
+int32_t de_v_rate_row(int32_t v, int32_t row, int32_t wpm);
 int32_t de_v_pitch(int32_t v);
 int32_t de_v_rate_index(int32_t v);
 int32_t de_v_speed(int32_t v);

@@ -112,6 +112,12 @@ TGSpeechBox is MIT licensed:
     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+A second thing is taken from it, which is how it speaks fast at all: its front end
+is held to a speed that it says well, and the synthesiser goes through
+what comes of that faster for the rest, which its author calls the speed split.
+`src/tv_rate.h` does that with the length of a frame, and the formants there follow
+every frame when frames are short as TGSpeechBox's follow theirs.
+
 No TGSpeechBox code is copied here.  It is a C++ engine with a different
 frame model; what crossed over is the technique and the constants, written
 against TruVoice's own resonator tables.  TGSpeechBox is itself a fork of

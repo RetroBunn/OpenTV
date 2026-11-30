@@ -186,3 +186,9 @@ DE_V_SCALAR(de_v_p19,        p19,        g_10054a20,         uint8_t)
 DE_V_SCALAR(de_v_p20,        p20,        g_10054a30,         uint8_t)
 DE_V_SCALAR(de_v_p21,        p21,        g_10054a40,         uint8_t)
 DE_V_SCALAR(de_v_voice_c,    voice_c,    g_voice_c,          int32_t)
+
+/* The row to speak at, of the rate's (src/tv_rate.h). */
+int32_t de_v_rate_row(int32_t v, int32_t row, int32_t wpm)
+{
+    return tv_rate_spoken(row, wpm, de_v_rate_index(v), de_v_speed(v));
+}

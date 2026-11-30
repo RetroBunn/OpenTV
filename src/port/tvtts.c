@@ -935,6 +935,7 @@ static void begin_utterance(struct en_synth *s)
     s->started = 1;
     s->rebased = 0;
     E->rate_st[TV_RATE_DRIFT] = 0;
+    E->rate_st[TV_RATE_ACC] = 0;
     s->first = E->trk_0c;
 }
 

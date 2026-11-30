@@ -189,6 +189,7 @@ void es_set_extensions(uint32_t mask)
     tv_es_ext_contour = (mask & TVTTS_EXT_CONTOUR) != 0;
     tv_es_ext_floor = (mask & TVTTS_EXT_FLOOR) != 0;
     tv_es_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
+    tv_es_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
     tv_es_ext_fine = tv_es_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
 }
 
@@ -486,6 +487,7 @@ int es_speak_bytes(void *p, const void *text, uint32_t len,
     if (s->started)
         Engine_Reset(E);
     s->started = 1;
+    E->rate_st[TV_RATE_ACC] = 0;
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     E->out_count = 0;

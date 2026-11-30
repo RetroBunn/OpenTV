@@ -103,8 +103,6 @@ static int32_t ln_rate_scale(int32_t i, int32_t v)
 
     if (!tv_it_ext_rate || i < IT_RATE_ROWS)
         return v;
-    if (tv_it_ext_fine)
-        return tv_rate_cut(i, IT_RATE_ROWS, TV_RATE_LEAST, v);
     if (i > IT_RATE_ROW_MAX)
         i = IT_RATE_ROW_MAX;
     pct = 100 - (i - (IT_RATE_ROWS - 1)) * 60 /

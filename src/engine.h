@@ -732,6 +732,8 @@ int32_t tv_v_contour(const StageCtx *st);
 int32_t tv_v_pitched(int32_t v, int32_t set, int32_t track);
 /* What the voiced source is multiplied by. */
 int32_t tv_v_level(int32_t v);
+/* The row a voice speaks a rate at, which without TVTTS_EXT_FINE is the rate's. */
+int32_t tv_v_rate_row(int32_t v, int32_t row, int32_t wpm);
 /* The voice's breathiness as a track-2 floor; 0 for a stock one. */
 int32_t tv_v_aspir(int32_t voice);
 int32_t tv_v_amp(int32_t voice, int32_t v);

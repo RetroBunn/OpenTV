@@ -57,9 +57,7 @@ const TvRateCurve tv_de_rate_curve = {
     {
         23398, 21952, 20502, 18413, 17074, 15575, 14452, 13581, 12527,
         11705, 11001, 10552, 10186, 10000,  9269,  8843,  8562,  7987,
-         7797,  7314,  6804,  6393,  6275,  6008,  5814,  5609,  5609,
-         5609,  5601,  5548,  5403,  5285,  4901,  4893,  4555,  4551,
-         4502,  4501,  4349,  4349,  4231,  4228,  4228,  4170,  3786
+         7797,  7314,  6804,  6393,  6275,  6008,  5814,  5609
     },
     0
 };
@@ -78,14 +76,18 @@ void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
         else if (idx > DE_RATE_ROW_MAX)
             idx = DE_RATE_ROW_MAX;
     }
-    if (tv_de_ext_fine) {
-        idx = tv_rate_row(wpm);
-        tv_rate_set(self->rate_st, idx, wpm);
-    }
     self->speed_wpm = wpm;
     self->rate_index = idx;
     for (i = 0; i < 5; i++)
         self->stage_ctx[i].rate_index = idx;
+    if (tv_de_ext_fine) {
+        idx = tv_rate_row(wpm);
+        self->rate_index = de_v_rate_row(self->voice, idx, wpm);
+        for (i = 0; i < 5; i++)
+            self->stage_ctx[i].rate_index =
+                de_v_rate_row(self->stage_ctx[i].voice, idx, wpm);
+        tv_rate_set(self->rate_st, self->stage_ctx[4].rate_index, wpm);
+    }
 }
 
 /* log10(vol * (1/65535)) * -10.0, truncated, capped at 15.
@@ -162,6 +164,9 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)
         self->stage_ctx[i].voice = (int32_t)voice;
+    /* OpenTV: the row a rate is spoken at is the voice's */
+    if (tv_de_ext_fine && self->rate_st[TV_RATE_ROW] != 0)
+        Engine_SetSpeed(self, self->speed_wpm);
 }
 
 /*

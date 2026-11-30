@@ -2,12 +2,11 @@
 
 Usage: python tools/rate_curve.py [--write] [--check] [--lang de]
 
-TVTTS_EXT_FINE (src/tv_rate.h) needs to know, for each of the 45 rows, how long the
+TVTTS_EXT_FINE (src/tv_rate.h) needs to know, for each of the 26 rows, how long the
 engine takes to say something with every frame a hundredth of a second, against ten
 thousand for row 13, which is 150 words a minute.  This measures it with the library
-that is built, undoing what the table that is in it does to the length of a frame,
-and prints it; --write puts it in the source, and then the library has to be built
-again.  Done twice it comes to the same.
+that is built and that extension off, and prints it; --write puts it in the source,
+and then the library has to be built again.
 
 --check measures instead how fast each rate comes out, against what it is meant to
 be, and what a slider that goes evenly by speed would feel: how many of its hundred
@@ -74,7 +73,8 @@ TEXT = {
            "vecchia stampante."],
 }
 
-ROWS = 45
+ROWS = 26
+EXT_FINE = 0x200
 TOP, HIGHEST, LOWEST, BASE = 1786, 600, 10, 46
 
 
@@ -164,12 +164,6 @@ def time_at(dur, shift, wpm):
     return dur[k] + int((dur[k + 1] - dur[k]) * (wpm - a) / (b - a))
 
 
-def frame_at(dur, shift, row, wpm):
-    if wpm == anchor(shift, row) and row <= 25:
-        return 4096
-    return min(max(time_at(dur, shift, wpm) * 4096 // dur[row], 4096 // 5), 4096 * 3)
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--write", action="store_true")
@@ -180,10 +174,8 @@ def main():
     for lang in [a.lang] if a.lang else SOURCES:
         dur, shift = read_curve(lang)
         if not a.check:
-            got = []
-            for r in range(ROWS):
-                w = anchor(shift, r)
-                got.append(samples(lib, lang, w) * 4096.0 / frame_at(dur, shift, r, w))
+            lib.tvtts_set_extensions(lib.tvtts_get_extensions() & ~EXT_FINE)
+            got = [samples(lib, lang, anchor(shift, r)) for r in range(ROWS)]
             new = [int(round(x * 10000 / got[13])) for x in got]
             print(lang, new)
             if a.write:

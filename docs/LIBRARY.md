@@ -332,9 +332,7 @@ original binary, which has no extensions.  So `tools/difftest.py` passes
 callers get the better behaviour by default.  Improvements are tested
 separately, in `tests/api_test.c`.
 
-The flags are process-wide rather than per-synth, like `tvtts_add_lexicon`:
-the engine's own Stage 2 keeps its working state in globals, so one synth
-was never independent of another here.
+The flags are process-wide rather than per-synth, like `tvtts_add_lexicon`.
 
 ### TVTTS_EXT_RATE
 
@@ -393,15 +391,44 @@ go by that much faster and leaves the pitch, which is a period in samples, and t
 formants, which are coefficients, where they were.  So the rows stay, and what is
 between them is the length of a frame (`src/tv_rate.h`):
 
-  * a row's first word a minute is the original's, bit for bit, to 246 (237 in
-    Spanish), and so is each voice's own rate, which is not always the first of its
-    row -- 120 and 160 are in the middle of theirs;
+  * up to a voice's own rate a row's first word a minute is the original's, bit for bit,
+    and so is the voice's own, which is not always the first of its row -- 120 and 160
+    are in the middle of theirs;
   * between two of those the time taken goes evenly from the one's to the other's;
-  * past the last the speed climbs by as much for each word a minute, to 5.6 times
-    that of 150 at 600.  Lengths are cut as before, but to 60 in a hundred and not
-    40, and to the nearest frame; the length of a frame is the rest of it.  So there
-    is more of each sound left at the same speed than there was;
-  * below 46 the time goes up, to twice as long at 10.
+  * below 46 the time goes up, to twice as long at 10;
+  * and faster than a voice's own rate it is spoken at its own row, and the length of a
+    frame does all of the rest, to 5.6 times the speed of 150 at 600.
+
+**Why not the rows, faster than that?**  They are not only shorter.  English leaves out
+pauses from row 19, drops a /t/ or a /d/ between consonants from row 14 and more of them
+from 19, drops /h/, and brings every length down to its least, so that no sound is
+longer than another.  The other four have thresholds of
+their own, at rows 9 and 19 and thereabouts.  That was how a 1990s engine went
+faster, and it is what slurs; and past the last row, where lengths were cut to two or
+three frames, what was left of the timing and the pitch came in lumps.  TGSpeechBox
+found the same thing and has the answer, which its author calls the speed split: its
+front end never goes past a speed it says well, and the synthesiser plays through what
+that gives faster.
+
+Measured, with forty sentences for a speech recogniser, slowed back down after being
+spoken fast so that what it hears is what is left and not how quick it is:
+
+| Peter, words wrong | 1x | 1.5x | 2x | 2.5x | 3x |
+|---|---|---|---|---|---|
+| before | 33% | 52% | 69% | 73% | 86% |
+| now | 33% | 37% | 48% | 59% | 68% |
+
+Each of the rows was tried as the one to stop at, and the voice's own was the best of
+them by a long way.  It comes to what a time compressor makes of speech at its own rate,
+and lengthening what moves at the cost of what stands still did not do any better.
+
+And the shape of the sentence, against the same one at its own rate, stretched to fit:
+
+| | 2x before | 2x now | 3x before | 3x now |
+|---|---|---|---|---|
+| pitch, correlation | 0.67 | 0.98 | 0.62 | 0.91 |
+| pitch, how far off | 1.3 semitones | 0.3 | 1.4 | 0.5 |
+| loudness, correlation | 0.37 | 0.81 | 0.30 | 0.62 |
 
 Each engine has a table of how long it takes at each row, which
 `tools/rate_curve.py` measures, and the library comes out within a thousandth of what
@@ -428,6 +455,19 @@ and each step the same ratio.
 
 (A few steps at the slow end are the same rate, where one word a minute is more than
 a step.)  It needs `TVTTS_EXT_RATE` on as well.
+
+### TVTTS_EXT_CLARITY
+
+The formants of the cascade change where a period of the voice begins, in the original,
+and that is about once a frame: a hundredth of a second, at a pitch of 100.  Make a frame
+a third as long and two in three of them never reach a low voice at all, and those are
+what a consonant is made of.  So when a frame is shorter than three quarters of its length
+the formants change with the frame.  Over five voices it is worth two or three words in a
+hundred at 2.5x and 3x, most of it in the lowest.
+
+Widening the bandwidths, which is what this did before, made no difference on top of
+that and is not done.  It is still what happens, in English, past 253 without
+`TVTTS_EXT_FINE`.
 
 ### TVTTS_EXT_PITCH
 

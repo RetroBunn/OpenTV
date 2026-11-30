@@ -211,14 +211,14 @@ underneath is right while callers get the better behaviour by default.
   word a minute from 10 to 600 is a speed of its own, by varying how long a
   frame is, which leaves the pitch and the formants alone; and NVDA's rate
   slider goes from a third of a voice's own speed to five times it in even
-  steps. Every row's first word a minute, and every voice's own rate, is
-  still bit-for-bit the original.
+  steps. Every row up to a voice's own rate, and that rate, is still bit-for-bit
+  the original. Faster than that OpenTV does not use the original's rows, which
+  drop sounds and pauses and flatten the timing until it slurs: it says the sentence
+  as it would at the voice's own rate, and plays it through faster.
 
-* **`TVTTS_EXT_CLARITY`** — widens the formant bandwidths as the rate
-  climbs, which is what keeps fast speech from slurring: a narrow resonator
-  rings for longer than a shortened phoneme lasts, so its energy smears into
-  the next one. It does nothing at or below 253 wpm, so it only shapes the
-  range `TVTTS_EXT_RATE` added.
+* **`TVTTS_EXT_CLARITY`** — at speed, moves the formants with every frame rather
+  than once for each pulse of the voice, which skipped most of them. It does nothing
+  at a voice's own rate or below.
 
 * **`TVTTS_EXT_PITCH`** — the Spanish engine clamps every node's pitch to
   50..200 where the English one clamps to 50..500, and both DLLs ship the
