@@ -211,6 +211,11 @@ Node *TV_THISCALL Stage1_Finish(Engine *self)
     StageCtx *st = &self->stage_ctx[1];
     Node *m = self->s1_328, *w = self->s1_334, *n, *nx, *end;
 
+    /* A pause that has been handed on already may have been said and freed, if it
+     * was the last word that skim mode left; the original takes what follows it in
+     * the list of free nodes, and falls over.  What follows it is what is left. */
+    if (NODE_TYPE(m) == NODE_FREE)
+        return st->first;
     if ((m->flags & 7) != 3 || (F80(m->value) & 0x40))
         return Engine_StageNext(self, m);
 
