@@ -1,0 +1,5 @@
+Caractères de contrôle : entre les mots.
+Un DEL ici : et le texte continue.
+Tabulationverticale	et sautde page.
+Un escape seul  sans crochet, et [ sans lettre.
+Fin de l'essai.

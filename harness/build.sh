@@ -171,6 +171,30 @@ if [ -n "$(find lang/deu/engine -name '*.c' 2>/dev/null)" ]; then
   echo "built $CHECK/tvh_hook_de.exe"
 fi
 
+# --- French hook build --------------------------------------------------------
+# And against CGRM_FR.DLL, of the same month as the other three and another
+# line: its tree began as theirs did, but its stage 1 is the 1997 English engine's
+# and its stages 2 and 3 are its own (docs/FRENCH.md).  harness/unit_fr.c is its
+# unit suite.
+if [ -n "$(find lang/fra/engine -name '*.c' 2>/dev/null)" ]; then
+  HOOKFR=$OBJ/hook_fr
+  mkdir -p "$HOOKFR/obj"
+  python tools/gen_struct.py lang/fra/engine/engine.fields "$GEN/fr_engine_struct.h"
+  FR_OBJS=""
+  for src in $(find lang/fra/engine -name '*.c' | sort); do
+    obj="$HOOKFR/obj/$(echo "$src" | sed 's|^lang/fra/engine/||; s|/|_|g; s|\.c$|.o|')"
+    gcc $CFLAGS -DTV_HOOK_BUILD -Ilang/fra/engine -Isrc -I"$GEN" -c "$src" -o "$obj"
+    FR_OBJS="$FR_OBJS $obj"
+  done
+  python tools/gen_hookmap.py lang/fra/engine "$HOOKFR/hooks_gen.c" "$HOOKFR/defsyms.txt" $FR_OBJS
+  gcc $CFLAGS -c "$HOOKFR/hooks_gen.c" -o "$HOOKFR/hooks_gen.o"
+  gcc $CFLAGS -DTV_WITH_HOOKS -c harness/tvh.c -o "$HOOKFR/tvh_hook.o"
+  gcc $CFLAGS -DTV_HOOK_BUILD -Ilang/fra/engine -Isrc -I"$GEN" -c harness/unit_fr.c -o "$HOOKFR/unit_fr.o"
+  link "$CHECK/tvh_hook_fr.exe" @"$HOOKFR/defsyms.txt" "$HOOKFR/tvh_hook.o" "$HOOK/hooks.o" \
+    "$HOOKFR/unit_fr.o" "$HOOKFR/hooks_gen.o" $FR_OBJS
+  echo "built $CHECK/tvh_hook_fr.exe"
+fi
+
 # --- standalone build ---------------------------------------------------------
 # No Centigram binary anywhere in here.  The engine is the C in src/, and the
 # constant tables it reads are committed as lang/enu/data/engine.tvdata -- see
@@ -270,6 +294,27 @@ if [ -n "$(find lang/deu/engine -name '*.c' 2>/dev/null)" ] && [ -f "$DE_DATA" ]
   PORT_OBJS="$PORT_OBJS $DE_LIB_OBJS $DEPORT/obj/tvdata_de.o"
 else
   echo "no German data at $DE_DATA: the library will go without it" >&2
+fi
+
+# --- the French engine, likewise ---------------------------------------------
+FR_DATA=${TV_DLL_FR:-${TV_DATA_FR:-lang/fra/data/engine.tvdata}}
+if [ -n "$(find lang/fra/engine -name '*.c' 2>/dev/null)" ] && [ -f "$FR_DATA" ]; then
+  FRPORT=$OBJ/frport
+  mkdir -p "$FRPORT/obj"
+  python tools/gen_rename.py lang/fra/engine,lang/fra/port fr_ "$GEN/fr_rename.h"
+  FR_LIB_OBJS=""
+  for src in $(find lang/fra/engine lang/fra/port -name '*.c' | sort); do
+    obj="$FRPORT/obj/$(echo "$src" | sed 's|/|_|g; s|\.c$|.o|')"
+    gcc $CFLAGS -Ilang/fra/engine -Isrc -Iinclude -I"$GEN" -include "$GEN/fr_rename.h" \
+      -c "$src" -o "$obj"
+    FR_LIB_OBJS="$FR_LIB_OBJS $obj"
+  done
+  python tools/gen_data.py --prefix fr_ "$FR_DATA" lang/fra/engine,lang/fra/port \
+    "$GEN/tvdata_fr.s" $FR_LIB_OBJS
+  gcc $CFLAGS -c "$GEN/tvdata_fr.s" -o "$FRPORT/obj/tvdata_fr.o"
+  PORT_OBJS="$PORT_OBJS $FR_LIB_OBJS $FRPORT/obj/tvdata_fr.o"
+else
+  echo "no French data at $FR_DATA: the library will go without it" >&2
 fi
 
 RTLIBS="$RT_MIN"
@@ -386,6 +431,20 @@ if [ -n "$(find lang/deu/engine -name '*.c' 2>/dev/null)" ] && [ -f "$DE_DATA" ]
     "$GEN/tvdata64_de.s" $DE64
   gcc -m64 -c "$GEN/tvdata64_de.s" -o "$P64/obj/tvdata_de.o"
   OBJ64="$OBJ64 $DE64 $P64/obj/tvdata_de.o"
+fi
+
+# ...and French.
+if [ -n "$(find lang/fra/engine -name '*.c' 2>/dev/null)" ] && [ -f "$FR_DATA" ]; then
+  FR64=""
+  for src in $(find lang/fra/engine lang/fra/port -name '*.c' | sort); do
+    obj="$P64/obj/$(echo "$src" | sed 's|/|_|g; s|\.c$|.o|')"
+    gcc $CF64 -Ilang/fra/engine -include "$GEN/fr_rename.h" -c "$src" -o "$obj"
+    FR64="$FR64 $obj"
+  done
+  python tools/gen_data.py --prefix fr_ "$FR_DATA" lang/fra/engine,lang/fra/port \
+    "$GEN/tvdata64_fr.s" $FR64
+  gcc -m64 -c "$GEN/tvdata64_fr.s" -o "$P64/obj/tvdata_fr.o"
+  OBJ64="$OBJ64 $FR64 $P64/obj/tvdata_fr.o"
 fi
 
 gcc -m64 -o "$CHECK/tv64.exe" $OBJ64

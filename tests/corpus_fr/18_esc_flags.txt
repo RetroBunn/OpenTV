@@ -1,0 +1,4 @@
+[1;2;3ADrapeaux mis. [2DUn de moins. [3;4;5NAutres drapeaux. [4;16FQuelques-uns effacés.
+Marque un [1i et deux [1;2;3;4i et trois [7i terminé.
+[9;120lParamètre changé. [13l Remis. [21;999l Maximum.
+[2;120;60tTon. [12tFaux.

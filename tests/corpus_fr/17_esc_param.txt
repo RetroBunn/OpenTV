@@ -1,0 +1,4 @@
+Vitesse normale. [220rPlus vite maintenant. [90rEt lentement. [150r
+[140pVoix haute. [30pVoix basse. [p Voix normale.
+[3VVoici Jérôme. [7VMaintenant François. [0V Didier de nouveau.
+[8aMoins fort. [16aBien moins fort. [0a Volume normal.

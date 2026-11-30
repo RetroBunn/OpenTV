@@ -1,0 +1,5 @@
+Texte normal avec accents : élève, garçon, où.
+[1IMaintenant en mode index : ami, jardin, par.
+[0IEt normal de nouveau : élève, garçon, où.
+[IDéfaut : é, déjà, beau.
+[2I Hors limites. [1;2I Deux paramètres.

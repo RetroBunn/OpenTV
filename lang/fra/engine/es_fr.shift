@@ -1,0 +1,3 @@
+# Where each field of the Spanish Engine is in the French one (tools/xport.py --shift).
+0x0:0x380:0x1b28   # everything up to the stage 2 scalars
+0x5c0:0x6ddc:0x1c54   # the rest

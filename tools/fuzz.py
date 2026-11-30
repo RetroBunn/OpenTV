@@ -4,7 +4,8 @@ The corpora in tests/ were written by hand, and what a person thinks to write
 leaves whole tables unread.  This makes its inputs instead.  The words come out
 of the engine itself -- Italian's two packed dictionaries and its list of words
 known by their stress, German's packed list of words and its dictionaries of
-prefixes, stems and endings -- so every one of them gets said sooner or later,
+prefixes, stems and endings, French's packed dictionary and its abbreviations --
+so every one of them gets said sooner or later,
 and around them go numbers, dates, times, abbreviations, acronyms, punctuation,
 stray bytes, host escapes and, for some inputs, a mail header in mode 4, words
 given in phonemes, or entries added to the lexicon.  The voice, rate, pitch,
@@ -15,7 +16,7 @@ the language's hook build, which has the C in place of it, and the two have to
 agree to the byte.  An input the original crashes on is counted apart and not
 held against the C.
 
-Usage: python tools/fuzz.py [--lang it|de] [-n COUNT] [--seed S] [-j N]
+Usage: python tools/fuzz.py [--lang it|de|fr] [-n COUNT] [--seed S] [-j N]
                             [--keep DIR] [--hook EXE] [--cover FILE]
 
 --hook build/check/tv64.exe, or tv.exe, puts the library itself to the test.
@@ -49,13 +50,15 @@ def set_lang(lang):
     LANG = lang
     DLL = os.path.join(ROOT, "TruVoice", "CGRM_%s.DLL" % lang.upper())
     BLOCKS = os.path.join(ROOT, "work", "cgrm_" + lang, "blocks.txt")
-    if lang == "de":
+    if lang in ("de", "fr"):
         g = globals()
         for name in ("ABBR", "MONTHS", "CAPS", "SMALL", "PHON", "MAIL", "ODD_TLD",
                      "LETTERS"):
-            g[name] = DE[name]
+            g[name] = g[lang.upper()][name]
         for name in ("number", "dress", "nonsense", "odd_runs"):
-            g[name] = g["de_" + name]
+            g[name] = g[lang + "_" + name]
+        if lang == "fr":
+            g["phonemes"] = fr_phonemes
     return os.path.join(ROOT, "build", "check", "tvh_hook_%s.exe" % lang)
 
 
@@ -329,7 +332,9 @@ def make(seed, words):
         opts += ["-s", str(r.choice([50, 60, 80, 100, 118, 130, 170, 190, 200,
                                      220, 235, 250]))]
     if r.random() < .25:
-        opts += ["-p", str(r.choice([0, 50, 70, 90, 140, 220, 400]))]
+        # (a pitch of nought is divided by in CGRM_FR.DLL)
+        opts += ["-p", str(r.choice([60 if LANG == "fr" else 0, 50, 70, 90, 140,
+                                     220, 400]))]
     if r.random() < .15:
         opts += ["-V", str(r.choice([0, 2000, 10000, 30000, 50000, 65535]))]
     if r.random() < .25:
@@ -355,7 +360,9 @@ def make(seed, words):
         head = r.choice(["Received:", "Return-Path:", "Message-Id:", "Xref:",
                          "From", "X-Nothing:"]) + MAIL[0]
         for h in ("From", "To", "Subject", "Date", "Cc", "Bcc", "X-Mailer"):
-            if r.random() < .6:
+            # (in French it is read as "De", which the original takes for a
+            # numeral, and says what is on its stack after an abbreviation)
+            if r.random() < .6 and not (LANG == "fr" and h == "From"):
                 head += "%s: %s\n" % (h, r.choice(MAIL[1] + [
                     "Thu, 3 Mar 1994 12:34:56 +0100", "3 Mar 94 1:02:03",
                     "19 Dec 1995", "" if h == "X-Mailer" else MAIL[2],
@@ -365,15 +372,24 @@ def make(seed, words):
                          for _ in range(r.randrange(5)))
         text = head + r.choice(["\n", ".\n", ""]) + quoted + text
     elif r.random() < .03:
-        text = (text[:20] + "\x1b[4XReceived: a b\nFrom: %s\n\n" % MAIL[3] +
-                text[20:])
+        # (no From: in French, as above)
+        text = (text[:20] + "\x1b[4XReceived: a b\n%s: %s\n\n" % (
+            "Subject" if LANG == "fr" else "From", MAIL[3]) + text[20:])
     elif r.random() < .1:
         text = phonemes(r) + " " + text
     data = text.encode("cp1252", "replace")
-    if LANG == "de":
+    if LANG == "fr":
+        # letters that are all Roman numerals and not one, or one with an e after
+        # it: CGRM_FR.DLL says whatever is on its stack
+        data = re.sub(rb"(?<![A-Za-z\xc0-\xff])[IVXLCDM]+e?(?![A-Za-z\xc0-\xff])",
+                      fr_roman, data)
+        # phonemes to the end of the text, accented letters and all
+        data = re.sub(rb"\x1b\[1I(?![^\x1b]*\x1b\[0I)", b"\x1b[0I", data)
+    if LANG in ("de", "fr"):
         # TextIn_ReadEscape in CGRM_DE.DLL has room for an escape of nineteen
-        # characters, and the next two go over its return address
-        data = re.sub(rb"(\[[^A-Za-z]{15})(?=[^A-Za-z])", rb"r", data)
+        # characters, and the next two go over its return address; French's is
+        # the same
+        data = re.sub(rb"(\x1b\[[^A-Za-z]{15})(?=[^A-Za-z])", rb"\1r", data)
     return opts, data
 
 
@@ -560,6 +576,240 @@ def de_nonsense(r):
     return s
 
 
+# ---- French ------------------------------------------------------------------
+
+def fr_roman(m):
+    """The same letters, small if the DLL would come to grief over them."""
+    w = m.group(0)
+    body = w[:-1] if w.endswith(b"e") else w
+    if w == body and roman_value(body.decode("ascii")) > 0:
+        return w
+    return w.lower()
+
+
+def roman_value(s):
+    """Roman_Value in lang/fra/engine/number.c."""
+    follow = {"C": "CILVX", "D": "CILVX", "I": "I", "L": "IVX", "M": "CDILMVX",
+              "V": "I", "X": "IVX"}
+    pairs = {"CD": 400, "CM": 900, "IV": 4, "IX": 9, "XC": 90, "XL": 40}
+    one = {"C": 100, "D": 500, "I": 1, "L": 50, "M": 1000, "V": 5, "X": 10}
+    total = i = 0
+    while i < len(s):
+        if s[i:i + 2] in pairs:
+            total += pairs[s[i:i + 2]]
+            i += 2
+            continue
+        if i + 1 < len(s) and s[i + 1] not in follow[s[i]]:
+            return -1
+        total += one[s[i]]
+        i += 1
+    return total
+
+
+def fr_words(img):
+    """The packed dictionary."""
+    acc = {}
+    for i in range(32):
+        acc.setdefault((chr(img.u8(0x1004D2D8 + i)), chr(img.u8(0x1004D2B8 + i))),
+                       chr(0xE0 + i))
+    out = []
+    T = 0x100509F0
+    last = img.u32(T + 4 * 26)
+    for li in range(26):
+        tab, nxt = img.u32(T + 4 * li), img.u32(T + 4 * (li + 1))
+        for n in range(0, 32):
+            if tab + 4 * n + 4 > last or tab + 4 * n >= nxt:
+                break
+            p, stop = img.u32(tab + 4 * n), img.u32(tab + 4 * n + 4)
+            state, k = 1, 0
+            for _ in range(n):
+                state = {1: 2, 2: 0, 0: 1}[state]
+                if state:
+                    k += 1
+            if state == 2:
+                k -= 1
+            while p < stop:
+                m = img.u8(p) & 0x1F
+                key = [img.u8(p + 1 + i) for i in range(k + 2)]
+                key[0] &= 0xFC
+                word = chr(0x41 + li)
+                for i in range(n):
+                    b = i // 3 * 2
+                    if i % 3 == 0:
+                        v = key[b] >> 2 & 0x1F
+                    elif i % 3 == 1:
+                        v = key[b + 1] & 0x1F
+                    else:
+                        v = (key[b + 1] >> 3 & 0x1C) | (key[b + 2] & 3)
+                    word += "'" if v == 0 else chr(0x40 + v) if v < 27 else chr(0x16 + v)
+                out.append(word)
+                st = 1 if n == 0 else state
+                p += (img.u8(0x10053D88 + st * 33 + m) + k) if m else k + 3
+    res = []
+    for w in out:
+        t = ""
+        for c in w:
+            if c in "12345" and t and (t[-1], c) in acc:
+                t = t[:-1] + acc[t[-1], c]
+            else:
+                t += c
+        res.append(t.lower())
+    ends = ("", "s", "e", "es", "x", "ent", "er", "ez", "ons", "ait", "aient", "ment",
+            "ant", "\xe9", "\xe9e", "\xe9s", "\xe8re", "eau", "eaux", "ette", "age",
+            "tion", "ique")
+    r = random.Random(7)
+    return [w for w in res if w] + [
+        r.choice(res) + r.choice(ends) for _ in range(4000)]
+
+
+def fr_abbr(img):
+    """The spellings of the abbreviations."""
+    out = []
+    for i in range(654):
+        w = cstr(img, 0x1005B928 + 0x2C + img.u32(FR_ABBR + 4 * i))
+        if w:
+            out.append(w)
+    return out
+
+
+FR_ABBR = 0x1005AEF0
+FR = {
+    "ABBR": ("m. mm. mme mmes mlle mlles dr. pr. me st. ste etc. p. pp. ex. p.ex. "
+             "c.-\xe0-d. cf. env. t\xe9l. n\xb0 av. bd. bld. pl. r. rte km kg cm mm "
+             "m g l h min sec s. cl dl ml ha km/h m\xb2 m\xb3 f. ff. fr. ct. c. "
+             "janv. f\xe9vr. avr. juil. sept. oct. nov. d\xe9c. lun. mar. mer. jeu. "
+             "ven. sam. dim. av.J.-C. apr.J.-C. J.-C. S.A. S.A.R.L. Cie. vol. fig. "
+             "chap. art. \xe9d. bibl. mgr. s.v.p. r.s.v.p. q.c.m. n.b. p.s. "
+             "$ % & + = # * / @").split(),
+    "MONTHS": ("janvier f\xe9vrier mars avril mai juin juillet ao\xfbt septembre "
+               "octobre novembre d\xe9cembre").split(),
+    "CAPS": ("USA ONU SNCF RATP EDF GDF TGV HLM PTT TVA PME TV PC BNP IBM BMW URSS "
+             "OTAN CEE RER SMIC ANPE CGT UNESCO").split(),
+    "SMALL": ("le la les l un une des du de \xe0 au aux et ou mais donc or ni car que "
+              "qui quoi dont o\xf9 il elle on nous vous ils elles je tu me te se lui "
+              "leur y en ne pas plus ce cet cette ces mon ton son ma ta sa mes tes "
+              "ses notre votre est sont a ont \xe9tait si tr\xe8s bien six dix huit "
+              "neuf cinq sept vingt cent deux trois quatre").split(),
+    "PHON": "@AEIOQUabcdeioquBCDFGJKLMNPRSTVZWYhn~rxw_|",
+    "MAIL": (" <x.y@z.fr>\n", ["Jean Dupont <jean.dupont@societe.fr>", "a.b@c.fr (Luc)"],
+             "rien", "c@d.fr"),
+    "ODD_TLD": [".fr", ".exe", ""],
+    "LETTERS": ("abcdefghijklmnopqrstuvwxyz\xe9\xe8\xe0\xe7", "BDFGHJKNPQRSTWZAEOU",
+                "abcdefghijklmnopqrstuvwxyz\xe9\xe0\xf4"),
+}
+
+
+def fr_phonemes(r):
+    return "\x1b[1I" + "".join(
+        r.choice(PHON) + r.choice(["", "", "", ":", '"', "1", "2", " ", ", "])
+        for _ in range(r.randrange(2, 24))) + "\x1b[0I"
+
+
+def fr_odd_runs(r, k):
+    if k == 0:
+        return "".join(r.choice("bcdfghjklmnpqrstvwxz\xe7")
+                       for _ in range(r.randrange(2, 12)))
+    return "".join(r.choice("aeiouy\xe9\xe8\xea\xe0\xf4\xef")
+                   for _ in range(r.randrange(2, 22)))
+
+
+def fr_number(r):
+    k = r.randrange(18)
+    n = r.choice([r.randrange(10), r.randrange(100), r.randrange(1000),
+                  r.randrange(10 ** 6), r.randrange(10 ** 10)])
+    d, m, y = r.randrange(1, 33), r.randrange(1, 14), r.randrange(1900, 2110)
+    if k == 0:
+        return str(n)
+    if k == 1:
+        return "{:,}".format(n).replace(",", r.choice([".", " ", "\xa0"]))
+    if k == 2:
+        return "%d,%d" % (n, r.randrange(1000))
+    if k == 3:
+        return "%s%d%s%d%s%s" % (r.choice(["", "le ", "du ", "au "]), d,
+                                 r.choice("-/."), m, r.choice("-/."),
+                                 r.choice([str(y), "%02d" % (y % 100), ""]))
+    if k == 4:
+        return "%s%s %s %s" % (r.choice(["", "le ", "du "]),
+                               r.choice([str(d), "1er", "%de" % d]),
+                               r.choice(MONTHS), r.choice([str(y), ""]))
+    if k == 5:
+        return "%d%s%02d%s" % (r.randrange(26), r.choice([":", "h", " h ", "H"]),
+                               r.randrange(62), r.choice(["", " min", ":%02d" %
+                                                          r.randrange(60)]))
+    if k == 6:
+        return "%d/%d" % (r.randrange(1, 12), r.randrange(1, 22))
+    if k == 7:
+        return "%d%s" % (r.randrange(1, 3000),
+                         r.choice(["e", "er", "\xe8me", "nd", "nde", "\xe8re", "es",
+                                   "eme", "re"]))
+    if k == 8:
+        return "%d%s%%" % (n, r.choice(["", " "]))
+    if k == 9:
+        return "%s%d%s" % (r.choice(["", "$", "$ ", "\xa3"]), n,
+                           r.choice([" F", "F", " FF", " Frs", " francs", ""]))
+    if k == 10:
+        return "%d %s" % (n, r.choice(["km", "kg", "cm", "g", "m", "l", "h", "min",
+                                       "sec", "ha", "km/h", "m\xb2", "\xb0", "\xb0C",
+                                       "millions", "MF", "ko", "Mo"]))
+    if k == 11:
+        return "0" * r.randrange(1, 4) + str(n)
+    if k == 12:
+        return "%d-%d-%d" % (r.randrange(100), r.randrange(1000),
+                             r.randrange(10000))
+    if k == 13:
+        return "%d h" % r.randrange(26)
+    if k == 14:
+        return "%05d %s" % (r.randrange(10 ** 5), r.choice(["Paris", "Lyon"]))
+    if k == 15:
+        return " ".join("%02d" % r.randrange(100) for _ in range(r.randrange(2, 6)))
+    if k == 16:
+        return "n\xb0 %d" % n
+    return "(%d) %d" % (r.randrange(100), r.randrange(10 ** 8))
+
+
+def fr_dress(r, w):
+    k = r.randrange(16)
+    if k == 0:
+        return w.upper()
+    if k == 1:
+        return w.capitalize()
+    if k == 2:
+        return w + r.choice(["s", "e", "es", "x", "nt", "ent", "ment", "z", "t"])
+    if k == 3:
+        return r.choice(["d\xe9", "re", "r\xe9", "anti", "contre", "entre", "in", "im",
+                         "co", "con", "mono", "ultra", "a", "h"]) + w
+    if k < 6 and w[0] in "aeiouyh\xe9\xe8\xea\xe0\xe2\xee\xf4\xfb":
+        return r.choice(["l'", "d'", "j'", "n'", "m'", "t'", "s'", "c'", "qu'",
+                         "jusqu'", "lorsqu'", "L'", "D'", "QU'"]) + w
+    if k == 6:
+        return w + r.choice(["-il", "-elle", "-t-il", "-l\xe0", "-ci", "-moi", "-vous",
+                             "-nous", "-le", "-y", "-en", "-ce"])
+    if k == 7:
+        i = r.randrange(len(w))
+        return w[:i] + r.choice("\xe9\xe8\xea\xeb\xe7\xe0\xe2\xee\xef\xf4\xfb\xf9\xfc"
+                                "\xf1\xdf`'1~@-") + w[i:]
+    if k == 8:
+        return w + "-" + r.choice(SMALL)
+    return w
+
+
+def fr_nonsense(r):
+    s = ""
+    for _ in range(r.randrange(1, 5)):
+        s += r.choice(["", "b", "bl", "br", "c", "ch", "cl", "cr", "d", "dr", "f", "fl",
+                       "fr", "g", "gl", "gn", "gr", "gu", "h", "j", "k", "l", "m", "n",
+                       "p", "ph", "pl", "pr", "ps", "qu", "r", "s", "sc", "sp", "st",
+                       "t", "th", "tr", "v", "vr", "w", "x", "y", "z", "\xe7"])
+        s += r.choice(["a", "e", "i", "o", "u", "\xe9", "\xe8", "\xea", "\xe0", "ai",
+                       "ei", "au", "eau", "eu", "oeu", "ou", "oi", "oy", "ui", "ay",
+                       "ey", "an", "en", "in", "on", "un", "ain", "ein", "oin", "ien",
+                       "am", "em", "im", "om", "um", "ail", "eil", "euil", "ouil",
+                       "ille", "\xee", "\xf4", "\xfb", "\xef", "y"])
+        s += r.choice(["", "", "", "n", "r", "l", "s", "m", "t", "x", "d", "nt", "ss",
+                       "ll", "nn", "tt", "rr", "bb", "gne", "que", "ble", "tre"])
+    return s + r.choice(["", "", "e", "es", "ent", "s", "x", "t", "z", "er", "ez"])
+
+
 def library(opts):
     """The same settings for build/check/tv.exe and tv64.exe, which are the
     library: extensions off, its own numbering of the voices, and no DLL.
@@ -620,7 +870,7 @@ def one(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lang", default="it", choices=("it", "de"))
+    ap.add_argument("--lang", default="it", choices=("it", "de", "fr"))
     ap.add_argument("-n", type=int, default=500)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("-j", type=int, default=os.cpu_count() or 4)
@@ -635,6 +885,9 @@ def main():
     img = pe32.Image(DLL)
     if a.lang == "de":
         words = de_words(img)
+    elif a.lang == "fr":
+        words = fr_words(img)
+        ABBR.extend(fr_abbr(img))
     else:
         words = (packed(img, 0x1005B500) + packed(img, 0x100578C0) +
                  stress_words(img))

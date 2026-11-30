@@ -50,10 +50,11 @@ def voice_names(mem, base, relocs, text):
     Eddie, ...  The registration code is the authority, so the order comes
     from the sequence in which it refers to them.
     """
-    pat = rb"([\x20-\x7e]{3,20})\x00{1,4}((?:[\x20-\x7e]\x00){3,20})\x00\x00"
+    pat = (rb"([\x20-\x7e\xc0-\xff]{3,20})\x00{1,4}"
+           rb"((?:[\x20-\x7e\xc0-\xff]\x00){3,20})\x00\x00")
     byaddr = {}
     for m in re.finditer(pat, mem):
-        ansi = m.group(1).decode("latin1")
+        ansi = m.group(1).decode("cp1252")
         wide = m.group(2).decode("utf-16-le")
         if wide and (ansi == wide or ansi.split()[-1] == wide):
             byaddr[m.start() + base] = ansi

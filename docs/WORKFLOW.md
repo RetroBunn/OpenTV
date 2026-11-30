@@ -28,9 +28,9 @@ binaries are not part of this repository; place your own copy in
 | `python tools/xsame.py A.DLL work/a B.DLL work/b work/a_b NAME...` | reads two paired functions through each other: registers, frame slots, constants and where each call goes, and prints only what really differs |
 | `python tools/xsame.py ... --confirm` | reads every differing pair that way and marks in the maps what the clean ones vouch for |
 | `python tools/port_sibling.py work/a_b SRC DST --from es --to it [--add NAME \| --prune \| --rebind]` | starts one sibling engine's tree from another's, then brings single functions across, drops what nothing uses, and binds declarations the maps have become sure of |
-| `python tools/fuzz.py --lang it -n 5000` | Italian, or German with `--lang de`, against its DLL on made-up inputs; `--hook build/check/tv64.exe` tests the library instead |
-| `python tools/reftest.py` | reproduces the recordings of the real Italian and German engines, with and without the decompiled C hooked in |
-| `build/check/tvh_hook_it.exe -H none -U all TruVoice/CGRM_IT.DLL x x` | Italian's unit suite: the original and the C on the same state (`tvh_hook_es.exe` for Spanish's, `tvh_hook_de.exe` for German's) |
+| `python tools/fuzz.py --lang it -n 5000` | Italian, or German or French with `--lang de` or `fr`, against its DLL on made-up inputs; `--hook build/check/tv64.exe` tests the library instead |
+| `python tools/reftest.py` | reproduces the recordings of the real Italian, German and French engines, with and without the decompiled C hooked in |
+| `build/check/tvh_hook_it.exe -H none -U all TruVoice/CGRM_IT.DLL x x` | Italian's unit suite: the original and the C on the same state (`tvh_hook_es.exe` for Spanish's, `tvh_hook_de.exe` and `tvh_hook_fr.exe` for German's and French's) |
 | `python tools/voicedump.py [dll...]` | prints the per-voice parameter tables out of a language DLL (see docs/VOICES.md) |
 | `python tools/voicedump.py --compare A.DLL B.DLL` | prints only what differs between two DLLs' voice blocks |
 | `python tools/check_sapi_ddk.py` | checks `sapi5/sapi_ddk.h` against Microsoft's own `sapiddk.h` |

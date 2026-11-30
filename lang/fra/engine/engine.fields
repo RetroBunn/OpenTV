@@ -1,0 +1,452 @@
+# The layout of the engine object in CGRM_FR.DLL and of what it is made of.  It
+# began as the Spanish one's, by lang/fra/engine/es_fr.shift; a field both have
+# keeps its Spanish name, and one only French has is named by its offset here.
+
+# Engine_Feed.  Field for field the same as English's: text at 0, the length as an
+# int16 at 8, then the three per-line marks.
+struct InputSeg 0x10
+0x00 char     *text
+0x08 int16_t   len
+0x0a uint8_t   caps_only        # no lower-case characters
+0x0b uint8_t   no_words         # nothing alphanumeric
+0x0c uint8_t   flag_c
+end
+
+# One entry of the stage 0 rule interpreter's call stack.  English's, and the
+# 0xa0 bytes between s0_stack and s0_sp divide by it exactly twenty times.
+struct S0Frame 0x8
+0x00 const uint8_t *ip
+0x04 uint8_t   nactions
+0x05 uint8_t   skip
+end
+
+# Identical to the English StageCtx, field for field -- see the note at
+# stage_ctx below for what establishes that.
+struct StageCtx 0x44
+0x00 Node    *first            # start of this stage's window
+0x04 Node    *cur              # nodes before cur are done by this stage
+0x08 Node    *ctl              # next control node to execute
+0x0c Node    *scan
+0x10 Node    *last             # end of this stage's window
+0x14 Node    *d14              # stage 0 walks the window with these two
+0x18 Node    *d18
+0x1c int32_t  p_1c             # <- mode_I
+0x20 int32_t  p_20             # <- mode_P
+0x24 int32_t  rate_index       # (wpm - 46) >> 3
+0x28 int32_t  pitch
+0x2c int32_t  volume_atten
+0x30 int32_t  p_30             # <- rate_class
+0x34 int32_t  p_34             # <- flags_N
+0x38 int32_t  p_38             # <- flags_A
+0x3c uint32_t type_mask        # set per stage, not by the bulk copy
+0x40 int32_t  voice
+end
+
+# The work-list node.  Engine_ResetNodes links 0x26a of them with a stride of
+# 0x1c, and 618 * 0x1c starting at 0x257c ends at 0x6914, exactly where in_ring
+# begins -- so both the size and the pool are pinned.  English uses the same
+# 618 nodes but a wider node (0x20), having added fields in the middle: its
+# b15, value and notify sit at 0x15, 0x16 and 0x1c against 0x10, 0x11 and 0x14
+# here.  The named fields are the ones Engine_InputStage writes.
+struct Node 0x1c
+0x00 Node    *next
+0x04 Node    *prev
+0x08 uint32_t flags            # bits 0-2 type, bits 3-6 per-stage flags
+0x0c uint32_t arg              # control nodes: the command argument
+0x10 uint8_t  b15
+0x11 uint8_t  value            # character, or the command letter
+0x12 uint8_t  n_12             # Stage3_Run compares it against 1 and, when
+                              # it matches, pins s3_1fb8 and trk_490[17] at
+                              # 100.  Nothing in the image writes it.
+0x14 uint32_t notify           # 'i' index marks: the TextData notify context
+end
+
+# The SAPI central object.  Not part of the engine -- the host owns it -- but
+# Engine_RunControl writes half of it, so the offsets matter.  It is English's
+# layout as far as volume and then diverges: ctx is at 0xba8 where English has
+# the format field, and the window handle is at 0xbdc where English has 0xbe0.
+# The size is English's and is not established here; the harness allocates
+# 0x1000 either way.
+struct SapiCentral 0xc10
+0x0064 int32_t  voice
+0x0068 uint8_t  mode_info[0xaf0]  # 2800 bytes copied in per voice by ESC[V
+0x0b60 void    *audio_queue
+0x0b90 int16_t  pitch
+0x0b94 int32_t  speed
+0x0b9c int32_t  volume
+0x0ba8 int32_t  ctx               # ESC[c, the application's context value
+0x0bb0 int32_t  textin_mode       # handed to TextIn_Construct; English passes 0
+0x0bdc void    *hwnd              # PostMessageA target for every notification
+end
+
+# A tokenizer token.  TextIn_InsertAfter allocates 0x3c bytes and then zeroes
+# every field in turn, which lays the whole thing out in one function -- and
+# it comes out as English's Token field for field, the one structure so far
+# that did not move at all between 1995 and 1997.  w34 is the only field
+# initialised to something other than zero.
+struct Token 0x3c
+0x00 Token   *prev
+0x04 Token   *next
+0x08 int16_t  w08
+0x0a int16_t  w0a
+0x0c uint32_t bits[3]          # the 96-bit flag set Bits_Test indexes
+0x18 void    *d18
+0x1c uint32_t d1c
+0x20 char    *text             # freed by TextIn_RemoveToken
+0x24 int16_t  len
+0x28 char    *text2            # replacement text emitted instead of text
+0x2c char    *types            # per-character split marks
+0x30 uint8_t  trail            # the character that ended the token
+0x32 int16_t  w32              # cleared when a token is made
+0x34 int16_t  w34              # set to 1, not 0, when a token is made
+0x36 int16_t  is_number
+0x38 int32_t  num
+end
+
+# The TextIn tokenizer object, allocated by Engine_CreateTextIn.  Its size is
+# the 0xac that function passes to operator new; the three fields named here
+# are the ones Engine_Flush reads and writes across the boundary.  The rest
+# is not worked out yet, and the trailing gap keeps the size honest.
+struct TextIn 0xac
+0x00 Engine  *engine          # Engine_CreateTextIn stores self here
+0x04 int32_t  ti_04            # TextIn_Construct clears it, TextIn_Advance
+                              # takes a different path when it is 1
+0x08 int32_t  input_done      # <- Engine.st_input_empty, every flush
+0x0c int32_t  item_done       # <- Engine.item_done, every flush
+0x10 int32_t  mode             # TextIn_Tokenize compares it against 4
+0x18 Token   *detached        # TextIn_Detach parks the token it has just
+                              # unlinked here and TextIn_Reattach puts it
+                              # back beside another one; one slot, cleared
+                              # on the way out
+0x1c Token    head_node       # the list always starts here, which is why
+                              # InsertAfter and RemoveToken treat a null
+                              # neighbour as a caller error rather than
+                              # updating head the way English does
+0x58 Token   *head            # TextIn_Construct: = &head_node
+0x5c Token   *tail             # TextIn_InsertAfter retargets it
+0x60 Token   *cur              # tokens up to here are expanded
+0x64 int32_t  count            # tokens held; Tokenize stops at 210
+
+# 0x68 onward is the 0x3c this object has and English's does not: the state
+# of the rule interpreter that TextIn_Advance runs.  Rule_Run loads a
+# rule's address into rule_ip and Rule_Eval walks it, reading one int16
+# opcode per step; operands that are bytes sit in the low half of the next
+# int16, which is why every handler advances rule_ip by 2 and reads one byte.
+0x68 int16_t *rule_ip          # the interpreter's instruction pointer
+0x6c int16_t  rule_trail       # Rule_MatchTrail leaves the token's trailing
+                               # character here, sign-extended
+0x6e int16_t  ti_6e            # mode 4: the quotation is open
+
+# The rest of it is mode 4's, from sub_1001dc60: the run of marker characters
+# it is tracking, as a string, and how far it has got with it.
+0x70 int16_t  ti_70            # how many characters the run covers
+0x72 int16_t  ti_72            # how many tokens in a row have carried it
+0x74 char     ti_74[12]        # the run itself; ti_74[0] == 0 is "none yet",
+                               # which is what Construct and Reset write
+0x80 int32_t  errors[10]       # the first ten error codes, in order
+0xa8 int32_t  err_count        # how many have been reported
+end
+
+# How one parameter track is to be drawn for a phoneme; see Tracks_Draw.
+struct Track 0x2c
+0x00 uint8_t  mode             # where it begins and whether it is held
+0x01 uint8_t  shape            # what is blended: 1 what is before it, 2 itself, 3 both
+0x02 uint8_t  fwd              # how long it takes to arrive
+0x03 uint8_t  back             # how far back what is before it is bent to meet it
+0x04 int32_t  frac             # how much of the way between the two they meet, Q15
+0x08 int32_t  from             # what it sets out from
+0x0c int32_t  to               # what is before it is bent to
+0x10 uint8_t  hold             # for this long past where it begins it is as it was
+0x11 uint8_t  early            # how much before its time it begins
+0x14 int32_t  delta            # what is before it is moved by
+0x28 int32_t  f28              # written and never read
+end
+
+struct Engine 0x98e0
+0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
+0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
+0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
+0x1b88 int32_t  speed_wpm        # default 150, floor 50; rate_index is
+                                 # (speed_wpm - 46) >> 3, as in English
+0x1b8c int32_t  pitch            # ESC[..p: 2n for n clamped 25..200,
+                                 # default 42 -> 85.  Identical to English.
+0x1b90 int32_t  volume_atten     # clamped 0..0x10
+0x1b94 int32_t  rate_class       # ESC[..f, clamped 0..9, then clamps
+                                 # rate_index against g_rate_class_max
+0x1b98 int32_t  flags_N          # default 0x1780; -> StageCtx.p_34
+0x1b9c int32_t  flags_A          # default 0x40;   -> StageCtx.p_38
+0x1ba0 int32_t  voice            # clamped 0..9; -> StageCtx.voice
+0x1ba4 uint8_t  cfg_bytes[22]    # ESC[<idx>;<val>l, clamped against
+                                 # g_param_max and defaulted from
+                                 # g_default_params, exactly as English
+0x1bbc InputSeg in_seg[20]
+0x1cfc uint32_t feed_pos         # position within the current TextData item
+0x1d04 int32_t  e_1ae4          # ESC[f stows the rate index here
+0x1d00 int32_t  fmt
+0x1d08 int32_t  in_flags_N       # 0x1780 here, 0x17c0 in English
+0x1d0c int32_t  in_flags_A       # 0x40 here, 0x41 in English
+0x1d10 int32_t  esc_state        # set to 1
+0x1d14 uint8_t  pre_busy
+0x1d15 uint8_t  esc_nparam        # index into esc_param; 16 means past the end
+0x1d16 uint8_t  esc_overflow      # a parameter went over 255
+0x1d18 int32_t  esc_param[16]
+0x1d58 int32_t  mode_I_on        # set when mode_I is 1
+0x1d5c const uint8_t *s0_ip      # -> the rule bytecode
+0x1d60 uint8_t  s0_need_test     # set to 1
+0x1d61 uint8_t  s0_1b3d
+0x1d64 const uint8_t *s0_word_data # replacement text after a matched word
+0x1d6c S0Frame  s0_stack[20]    # 0xa0 bytes, and s0_sp points into it
+0x1e0c S0Frame *s0_sp
+0x1d68 uint8_t  s0_nact           # action bytes still to run
+0x1d69 uint8_t  s0_skip           # bytes to step over once they have
+0x1e10 uint8_t  s0_reg[12]
+0x1e1c Node     s0_pending       # accent or stress carried to the next node;
+                                 # 0x1c bytes, which is one Node
+0x1e38 Node    *s0_pending_ptr
+0x1e3c uint8_t  s0_1c1c
+0x1e4a uint8_t  s1_322
+0x1e4b uint8_t  s1_323
+0x1e60 Node    *s1_338
+0x1e64 Node    *s1_33c
+0x2208 uint8_t  s3_param_raw[22] # seeded from cfg_bytes; ESC[l writes it
+0x221e uint8_t  s3_1fae          # set to 1
+0x2220 int32_t  s3_1fb0
+0x2224 int32_t  s3_1fb4          # set to 1
+0x2228 int32_t  s3_1fb8
+0x222c uint8_t  s3_1fbc
+0x1b28 uint8_t  synth_hold       # ESC[H / ESC[C
+0x1b29 uint8_t  synth_19ad
+0x1b2a uint8_t  synth_19ae
+0x1b2c int16_t  filt_coef[40]
+0x222d uint8_t  s3_1fbd[32]
+0x224d uint8_t  s3_1fdd
+0x2250 int32_t  s3_1fe0          # set to 2; Stage3_Insert adds it to s3_1fe4
+0x2254 int32_t  s3_1fe4          # set to 3
+0x2258 int32_t  s3_1fe8          # set to 4
+0x2266 uint8_t  s3_frame[22]      # one byte per track
+0x227c int32_t  s3_628            # the node's b15 when the table row says
+0x22a4 uint8_t  s3_650            # gates the tracks 9..15 branch in
+0x2284 int32_t  seg_len           # the segment length in samples.
+0x22a8 int32_t  syn_2038
+0x22ac int32_t  syn_203c
+0x22b0 int32_t  syn_2040
+0x22b4 const void *syn_tab[10]
+0x22dc int32_t  e_206c           # set to 85, the default pitch
+0x22e0 int32_t  e_2070
+0x22e4 uint8_t  e_2074
+0x22e5 uint8_t  mute            # set when the host asks for volume < 0x50
+0x22e6 int16_t  o_2076
+0x22e8 int16_t  o_2078           # not reset, exactly as in English
+0x22ea int16_t  o_207a
+0x22ec int16_t  o_207c
+0x22ee int16_t  o_207e
+0x22f0 int16_t  o_2080
+0x22f2 int16_t  o_2082
+0x22f6 int16_t  o_2086
+0x22f8 uint16_t o_2088           # set to 0xaaaa
+0x22fa int16_t  o_208a
+0x22fc int16_t  o_208c
+0x22fe int16_t  o_208e
+0x2300 int16_t  o_rate_div100    # sample_rate / 100
+0x2302 int16_t  o_2092[11]
+0x2318 int16_t  o_20a8
+0x231a int16_t  o_20aa
+0x231c int16_t  o_20ac
+0x231e int16_t  o_20ae[22]
+0x234c int32_t  o_20dc
+0x2350 int32_t  o_20e0
+0x2354 int32_t  o_20e4
+0x2358 uint8_t  preformat        # SAPI "PreFormat" option
+0x2359 uint8_t  item_done        # constructor sets 1; Engine_Flush reads it
+0x235a uint8_t  textin_on        # SAPI "TextIn" option; gates Engine_Flush
+0x235c TextIn  *textin           # Engine_CreateTextIn stores the object here
+0x2360 SapiCentral *sapi         # constructor sets NULL
+0x2364 uint32_t cur_pitch        # constructor: 85
+0x2368 uint32_t cur_speed        # constructor: 150
+0x236c uint32_t cur_volume       # constructor: 0xffff
+0x2370 uint32_t cur_bac          # constructor: 0
+0x2374 uint16_t sample_rate      # constructor: 0x1f40
+0x2376 int16_t  cur_voice        # constructor: 0
+0x2378 uint8_t  st_2110
+0x2379 uint8_t  st_input_empty   # set to 1; Engine_Flush sets it at end of input
+0x237a uint8_t  st_idle          # set to 1; Engine_Flush clears it when it moved
+0x237b uint8_t  st_2113
+0x237c uint8_t  st_2114
+0x237d uint8_t  st_2115
+0x237e uint8_t  st_2116
+0x237f uint8_t  st_2117
+0x2380 int32_t  out_state        # set to 2; Engine_Step: "cmp [esi+0x72c], 2"
+0x2384 uint8_t  skip_text
+0x2385 uint8_t  reset_pending    # Engine_Step calls Engine_Reset when set
+0x2386 uint8_t  stop_mark        # tested first; its value decides the return
+0x2388 int32_t  reset_value      # returned when stop_mark was set
+0x238c uint32_t out_count        # "mov edi,0x2ee0 ... cmp [esi+0x738], edi"
+0x2390 uint8_t *out_buf          # the PCM buffer out_count counts into
+0x2394 uint16_t w_212c
+0x2396 uint16_t w_212e
+0x2398 void    *s2_trace
+0x239c uint32_t item_notify      # zeroed by the constructor, as English's is
+0x23a0 StageCtx *stage           # sub_1000eaf0: "mov ebp,[ebx+0x74c]" and then
+                                 # "cmp edx, 0x7dc" -- stage_ctx[2], which
+                                 # corroborates both the base and the stride
+0x23a4 int32_t  free_nodes       # Engine_Step's thresholds: 0x69, 0x25, 0xf
+0x23a8 StageCtx stage_ctx[5]
+0x24fc Node    *work_tail
+0x2500 Node    *work_head
+0x2504 Node     work_tail_node
+0x2520 Node     work_head_node
+0x253c Node    *free_tail
+0x2540 Node    *free_head
+0x2544 Node     free_tail_node
+0x2560 Node     free_head_node
+0x257c Node     node_pool[618]   # 0x26a nodes, ending exactly at in_ring
+0x6914 uint8_t  in_ring[0x1000]  # raw text from Engine_Feed
+0x7914 int32_t  in_rd
+0x7918 int32_t  in_wr
+0x791c uint8_t  pre_ring[0x100]
+0x7a1c int32_t  pre_rd
+0x7a20 int32_t  pre_wr
+0x7a24 uint8_t  mid_ring[0x1000] # preformat output, read by stage 0
+0x8a24 int32_t  mid_rd
+0x8a28 int32_t  mid_wr
+0x8a2c int32_t  e_9180           # set to -1
+0x1e40 int32_t  s1_318           # words counted, modulo the rate class
+0x1e49 uint8_t  s1_321           # which vowel from the end takes the stress, or 0
+0x1e4c uint8_t  s1_324           # the word's category, for its mark's b15
+0x1e50 Node    *s1_328           # the word being finished: its mark
+0x1e54 Node    *s1_32c           # ... and its last node
+0x1e58 int32_t  s1_330           # the last phoneme passed on
+0x1e5c Node    *s1_334           # the word being read: its mark
+0x1e68 Node    *s1_340           # how far ahead stage 1 has looked
+0x1e6c int32_t  s1_344           # ... and how many nodes that is
+0x1e70 uint8_t  s1_348
+0x0000 uint8_t  synth_busy
+0x0004 int32_t  trk_04
+0x0008 int32_t  trk_08
+0x0014 int32_t  trk_rd[22]       # seeded to 10
+0x00c4 uint8_t  trk_14[32]
+0x00e4 int32_t  trk_34
+0x00e8 int32_t  trk_38
+0x00ec int32_t  t_0ec            # 12
+0x00f0 int32_t  t_0f0            # 20
+0x00f4 int32_t  t_0f4            # 22
+0x00f8 int32_t  t_0f8            # 234
+0x00fc int32_t  t_0fc            # 22
+0x0100 int32_t  t_100            # 10
+0x0104 int32_t  t_104
+0x0108 Track    track[22]
+0x04d0 uint8_t *trk_buf[22]      # -> trk_data[i]
+0x0528 uint8_t  trk_data[22][256]
+0x1eac uint8_t  s2_1d54
+0x1ead uint8_t  s2_1d55
+0x98ca uint8_t  s1_after_vowel   # the last phoneme handed on was a vowel, more or less
+0x98cc uint8_t  s0_regs[16]      # the library's: stage 0's registers
+0x98dc int32_t  s3_blanks        # OpenTV's: pauses put in after a pause that was
+0x1ea0 int32_t  s2_378
+0x1ea4 int32_t  s2_37c
+0x1ea8 int32_t  s2_380            # the control node's arg, with the low byte sign-extended
+0x1eb0 int32_t  d2_1eb0           # steps left before the output is asked about
+0x1eb4 int32_t  d2_1eb4           # the most phonemes a window may have
+0x1ec4 int32_t  d2_1ec4           # what the window ended in; see Stage2_ScanWord
+0x1ec8 uint8_t  d2_1ec8           # commas end a window
+0x1ee4 int32_t  d2_1ee4
+0x1f00 uint8_t  d2_1f00           # the phoneme is one
+0x8a34 int32_t  d2_8a34           # what d2_1ec4 was before the window was walked
+0x8a38 int32_t  d2_8a38           # 1 before the first node, 2 in it, 3 at its last
+0x8a3c uint8_t  d2_8a3c           # the next word begins a run
+0x8a40 int32_t  d2_8a40           # phonemes in the window
+0x8a44 Node    *d2_8a44           # the last thing that was not a phoneme
+0x8a48 int32_t  d2_8a48           # nodes in the window
+0x8a4c int32_t  d2_8a4c           # vowels since d2_8a44
+0x8a50 int32_t  d2_8a50           # phonemes since d2_8a44
+0x8a54 uint8_t  d2_8a54           # the latched node's value
+0x8a58 int32_t  d2_8a58           # its b15, sign-extended
+0x8a5c Node    *d2_8a5c           # the node those two were latched from
+0x8a60 int32_t  d2_8a60           # runs of words between pauses
+0x8a64 Node    *d2_8a64[15]       # ... the first word of each
+0x8aa0 int32_t  d2_8aa0[15]       # ... and how many words it has
+0x8adc uint8_t  d2_8adc           # slow enough for extra pauses
+0x8ae0 uint8_t  d2_ask            # the window ends in a question mark; nothing
+                                  # sets it when an engine is made
+0x8ae1 uint8_t  d2_8ae1
+0x8ae4 Node    *d2_8ae4           # the pause before the word
+0x8ae8 Node    *d2_8ae8
+0x8aec int32_t  d2_syl            # vowels in the word
+0x8af0 int32_t  d2_left           # ... and left in it
+0x8af4 int32_t  d2_8af4           # vowels in the phrase
+0x8af8 int32_t  d2_8af8           # ... and left in it
+0x8afc int32_t  d2_8afc           # vowels in the window
+0x8b00 int32_t  d2_8b00           # ... and after this phrase
+0x8b04 uint8_t  d2_8b04
+0x8b05 uint8_t  d2_8b05           # the word that bears the question has been reached
+0x8b06 uint8_t  d2_8b06           # a short window, spoken slower
+0x8b08 int32_t  d2_8b08           # ... by this many 64ths
+0x8b0c uint8_t  d2_8b0c           # the word ends in a break of its own
+0x8b0d uint8_t  d2_8b0d           # a run of accented words ends here
+0x8b0e uint8_t  d2_acc            # the word is accented
+0x8b0f uint8_t  d2_8b0f           # it is the last accented one
+0x8b10 uint8_t  d2_8b10           # its last vowel has been passed
+0x8b14 int32_t  d2_8b14           # how far the line falls
+0x8b18 int32_t  d2_line           # the line
+0x8b1c int32_t  d2_8b1c           # the pitch of a consonant
+0x8b20 int32_t  d2_8b20           # what the line falls to
+0x8b24 int32_t  d2_8b24           # the pitch of a vowel
+0x8b28 int32_t  d2_8b28
+0x8b2c int32_t  d2_8b2c
+0x8b30 int32_t  d2_8b30
+0x8b34 int32_t  d2_class[128][3]  # for the clusters: which consonant of those
+                                  # that come first, second and third
+0x9228 int32_t  d2_base[0x3f]     # how long each phoneme is, from '@'
+0x9324 uint8_t  d2_cluster[0x540] # which clusters can begin a syllable
+0x9864 uint8_t  d2_p3v            # the values of the three before
+0x9865 uint8_t  d2_p2v
+0x9866 uint8_t  d2_p1v
+0x9867 uint8_t  d2_n1v            # ... and the three after
+0x9868 uint8_t  d2_n2v
+0x9869 uint8_t  d2_n3v
+0x986c Node    *d2_n3
+0x9870 Node    *d2_n2
+0x9874 Node    *d2_n1
+0x9878 Node    *d2_cur
+0x987c Node    *d2_p1
+0x9880 Node    *d2_p2
+0x9884 Node    *d2_p3
+0x9888 uint8_t  d2_9888           # the consonant is one of a cluster
+0x9889 uint8_t  d2_9889           # ... which begins a syllable
+0x988a uint8_t  d2_988a           # it is the first of it
+0x988b uint8_t  d2_988b
+0x988c uint8_t  d2_988c           # it is the first of the word
+0x9890 int32_t  d2_9890           # how many of the cluster are left
+0x9894 int32_t  d2_9894           # ... and how many of the next
+0x9898 int32_t  d2_9898           # how many there are in it
+0x989c int32_t  d2_dur
+0x98a0 int32_t  d2_len
+0x98a4 int32_t  d2_pct            # 64ths of it
+0x98a8 uint8_t  d2_98a8
+0x98a9 uint8_t  d2_val            # d2_cur's value
+0x1f70 uint8_t  s3_state         # how much of what is coming stage 3 has seen; 4 is
+                                  # stopped, and 5 in the middle of a tone
+0x1f74 int32_t  s3_target[22]    # what the phoneme wants of each track
+0x1fcc int32_t  s3_level[22]     # what the one before left each at
+0x2024 int32_t  s3_last[22]      # what the one before wanted
+0x20a0 int32_t  s3_want[3]       # the formants wanted, before being kept apart
+0x20d4 uint8_t  s3_class0        # the kind of phoneme the one before was
+0x20d5 uint8_t  s3_class         # ... and this one; nothing sets it to begin with
+0x2260 int32_t  s3_left          # how much of a tone is left
+0x98aa uint8_t  s3_98aa          # written and never read
+0x98b0 int32_t  s3_nasal_f2      # what a nasal would have the formants beside it be
+0x98b4 int32_t  s3_nasal_f3
+0x98b8 int32_t  s3_nasal_f2_front
+0x98bc int32_t  s3_nasal_f3_front
+0x98c0 int32_t  s3_nasal_f2_r
+0x98c4 int32_t  s3_nasal_frac
+0x1e44 uint32_t s1_rule          # the ending that matched, a tv_ref
+0x1e74 Node    *lts_vowel        # the last vowel the letter rules made
+0x1e78 Node    *lts_back         # how far back the rule being tried reaches
+0x1e7c Node    *lts_cur          # the letter being read
+0x1e80 uint32_t lts_feat_lo      # what is known of where it is
+0x1e84 uint32_t lts_feat_hi
+0x1e8c int32_t  lts_syllables    # consonants since the last vowel, or so
+0x98c8 uint8_t  s1_liaison       # the word lends its last consonant to the next
+0x98c9 uint8_t  s1_elided        # what was taken off its front was an elided word
+end

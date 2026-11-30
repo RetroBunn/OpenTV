@@ -1,0 +1,6 @@
+Deux  espaces  entre  les  mots.
+	Une tabulation au début.
+Des espaces à la fin.   
+
+Une ligne vide au-dessus.
+Fin.

@@ -60,6 +60,7 @@ SUBSETS = {
     "es": ("01_basico", "02_numeros", "03_acentos", "04_punt"),
     "it": ("01_base", "02_numeri", "03_accenti", "04_punt"),
     "de": ("01_grund", "02_zahlen", "03_umlaute", "04_punkt"),
+    "fr": ("01_base", "02_nombres", "03_accents", "04_ponct"),
 }
 
 
@@ -67,7 +68,7 @@ SUBSETS = {
 #: asked whenever possible: OpenTV adds voices of its own (src/engine/voices.c)
 #: and every language listed after the one they join shifts along, so a table
 #: written here goes stale the moment a voice is added.  Kit did exactly that.
-VOICE_BASE_FALLBACK = {"en": 0, "es": 11, "it": 33, "de": 44}
+VOICE_BASE_FALLBACK = {"en": 0, "de": 11, "fr": 22, "es": 33, "it": 44}
 
 
 def voice_base(lang):
@@ -324,7 +325,7 @@ def main():
     ap.add_argument("--port64", action="store_true",
                     help="test build/check/tv64.exe, the 64-bit standalone "
                          "build")
-    ap.add_argument("--lang", default="en", choices=("en", "es", "it", "de"),
+    ap.add_argument("--lang", default="en", choices=("en", "es", "it", "de", "fr"),
                     help="which engine to test.  es uses the Spanish DLL, "
                          "tests/corpus_es and build/check/tvh_hook_es.exe, "
                          "and it the Italian ones the same way; see "

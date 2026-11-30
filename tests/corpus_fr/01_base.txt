@@ -1,0 +1,4 @@
+Bonjour. Je m'appelle Didier et je suis un synthétiseur vocal.
+Voici un essai du programme TruVoice en français.
+Bonjour, madame. Comment allez-vous ?
+Au revoir.

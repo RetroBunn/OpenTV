@@ -1,0 +1,3 @@
+Bonjour. Ceci est un essai du mode quatre de l'analyseur.
+Avec des nombres 123 et 45,67 et des abréviations comme M. et Dr.
+Et des accents : élève, garçon, où.

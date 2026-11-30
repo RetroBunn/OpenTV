@@ -1,0 +1,8 @@
+# Where each field of the German Engine is in the French one (tools/xport.py --shift).
+0x19ac:0x1cf8:0x17c   # everything up to the stage 2 scalars
+0x1f60:0x2148:0x2a8   # the output side, and stage_ctx[0]
+0x2148:0x2190:0x2a4   # stage_ctx[1]
+0x2190:0x21d8:0x2a0   # stage_ctx[2]
+0x21d8:0x2220:0x29c   # stage_ctx[3]
+0x2220:0x2268:0x298   # stage_ctx[4]
+0x2268:0x8800:0x294   # the list, the pool and the rings

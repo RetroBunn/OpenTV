@@ -6,15 +6,14 @@
  * whatever language a synth speaks.  Underneath, each language has its own
  * engine -- its own object layout, its own constant tables, its own
  * decompilation -- and so its own copy of the layer that owns one.  They are
- * not variants: CGRM_EN is the 1997 engine, CGRM_ES, CGRM_IT and CGRM_DE are three of
- * the 1995 ones, and they share no code here.
+ * not variants: CGRM_EN is the 1997 engine, CGRM_ES, CGRM_IT, CGRM_DE and CGRM_FR
+ * are the 1995 ones, and they share no code here.
  *
  * So each language exports the same dozen entry points under its own prefix,
- * `en_`, `es_`, `it_` and `de_`, and api.c holds the public names and picks by
- * language.  A
- * synth is an opaque `void *` across this boundary because the two structures
- * have nothing in common but their purpose; the language that made one is the
- * only thing that may look inside it.
+ * `en_`, `es_`, `it_`, `de_` and `fr_`, and api.c holds the public names and picks
+ * by language.  A synth is an opaque `void *` across this boundary because the
+ * structures have nothing in common but their purpose; the language that made one
+ * is the only thing that may look inside it.
  *
  * Adding a language is adding a file like lang/spa/port/tvtts_es.c, a row in
  * api.c's table, and nothing else.
@@ -36,7 +35,7 @@ size_t tv_camel_split(const char *t, size_t len, char *buf);
 /* One language's engine, as the dispatcher sees it.  Every function takes the
  * synth its own create returned. */
 typedef struct {
-    const char *code;                   /* "en", "es", "it", "de" */
+    const char *code;                   /* "en", "es", "it", "de", "fr" */
     const char *name;                   /* "American English" */
 
     void       *(*create)(uint32_t sample_rate);
@@ -210,6 +209,28 @@ const char *de_voice_name(int voice);
 int         de_voice_rate(int voice);
 int         de_voice_pitch(int voice);
 int         de_speak_bytes(void *s, const void *text, uint32_t len,
+                           tvtts_callback cb, void *user);
+
+/* French, lang/fra/port/tvtts_fr.c. */
+void       *fr_create(uint32_t sample_rate);
+void        fr_destroy(void *s);
+void        fr_set_voice(void *s, int voice);
+void        fr_set_rate(void *s, int wpm);
+void        fr_set_pitch(void *s, int pitch);
+void        fr_set_volume(void *s, uint32_t volume);
+int         fr_get_voice(const void *s);
+int         fr_get_rate(const void *s);
+int         fr_get_pitch(const void *s);
+uint32_t    fr_get_rate_hz(const void *s);
+int         fr_set_rate_hz(void *s, uint32_t hz);
+void        fr_set_compat(void *s, int preformat, int textin, int terminators);
+void        fr_set_textin_mode(void *s, int mode);
+void        fr_set_extensions(uint32_t mask);
+int         fr_voice_count(void);
+const char *fr_voice_name(int voice);
+int         fr_voice_rate(int voice);
+int         fr_voice_pitch(int voice);
+int         fr_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
 
 #endif

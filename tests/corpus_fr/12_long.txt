@@ -1,0 +1,91 @@
+La synthèse vocale est la production artificielle de la voix humaine.
+Un système qui transforme du texte en parole s'appelle un synthétiseur vocal
+et peut être réalisé comme un programme ou comme un appareil à part. Les premiers
+systèmes électroniques sont apparus vers le milieu du siècle dernier et ne
+ressemblaient guère à un être humain, mais on comprenait déjà quelques mots.
+
+Un synthétiseur à formants ne garde aucun enregistrement d'une voix. Il imite au
+contraire le conduit vocal avec une série de filtres résonants et modifie leurs
+fréquences et leurs largeurs de bande au cours du temps. Le résultat ne sonne jamais
+tout à fait comme une personne, mais il est minuscule, il tourne sur n'importe quel
+ordinateur et reste parfaitement compréhensible à de très grandes vitesses,
+et c'est exactement ce dont a besoin celui qui se sert d'un lecteur d'écran.
+
+Le programme reçoit le texte caractère par caractère et le fait passer par plusieurs
+étapes. La première nettoie le texte et décide où finissent les phrases. La
+deuxième change les mots en phonèmes, en cherchant d'abord dans un dictionnaire
+d'exceptions puis en appliquant des règles de lecture. La troisième attribue
+les durées et une courbe d'intonation. La quatrième en tire les paramètres des filtres,
+et la dernière calcule les échantillons un par un.
+
+Chacune de ces étapes travaille sur une liste chaînée de nœuds, et chaque étape
+avance à son propre rythme sur la liste. Quand une étape n'a plus rien à faire,
+elle laisse passer la précédente pour que celle-ci fournisse de nouveaux nœuds. Ainsi
+tout le système se passe de fils d'exécution et d'attentes, dans une seule boucle que
+le programme appelle encore et encore jusqu'à ce qu'il n'y ait plus rien à dire.
+
+Ce texte est long exprès. Le tampon d'entrée contient quatre mille quatre-vingt-seize
+octets, et tant qu'il n'est pas plein, les chemins qui vérifient s'il reste de la
+place ne sont pas essayés. Un recueil qui ne contient que des phrases courtes
+n'atteint jamais cette partie du programme, et un essai qui n'atteint pas un
+programme ne dit rien sur la justesse de ce programme.
+
+C'est pourquoi il vaut la peine de répéter. La synthèse vocale est la production
+artificielle de la voix humaine. Un système qui transforme du texte en parole
+s'appelle un synthétiseur vocal et peut être réalisé comme un programme ou comme
+un appareil à part. Un synthétiseur à formants ne garde aucun enregistrement d'une
+voix : il imite le conduit vocal avec des filtres résonants et modifie leurs
+fréquences et leurs largeurs de bande au cours du temps.
+
+Le programme reçoit le texte caractère par caractère et le fait passer par plusieurs
+étapes, et chacune d'elles travaille sur une liste chaînée de nœuds. Quand une
+étape n'a plus rien à faire, elle laisse passer la précédente. Le tampon d'entrée
+contient quatre mille quatre-vingt-seize octets et celui de la sortie tout autant.
+Avec un texte de cette taille, les deux sont remplis et vidés plusieurs fois, et c'est
+exactement ce que nous voulions vérifier.
+
+La synthèse vocale est la production artificielle de la voix humaine.
+Un système qui transforme du texte en parole s'appelle un synthétiseur vocal
+et peut être réalisé comme un programme ou comme un appareil à part. Les premiers
+systèmes électroniques sont apparus vers le milieu du siècle dernier et ne
+ressemblaient guère à un être humain, mais on comprenait déjà quelques mots.
+
+Un synthétiseur à formants ne garde aucun enregistrement d'une voix. Il imite au
+contraire le conduit vocal avec une série de filtres résonants et modifie leurs
+fréquences et leurs largeurs de bande au cours du temps. Le résultat ne sonne jamais
+tout à fait comme une personne, mais il est minuscule, il tourne sur n'importe quel
+ordinateur et reste parfaitement compréhensible à de très grandes vitesses,
+et c'est exactement ce dont a besoin celui qui se sert d'un lecteur d'écran.
+
+Le programme reçoit le texte caractère par caractère et le fait passer par plusieurs
+étapes. La première nettoie le texte et décide où finissent les phrases. La
+deuxième change les mots en phonèmes, en cherchant d'abord dans un dictionnaire
+d'exceptions puis en appliquant des règles de lecture. La troisième attribue
+les durées et une courbe d'intonation. La quatrième en tire les paramètres des filtres,
+et la dernière calcule les échantillons un par un.
+
+Chacune de ces étapes travaille sur une liste chaînée de nœuds, et chaque étape
+avance à son propre rythme sur la liste. Quand une étape n'a plus rien à faire,
+elle laisse passer la précédente pour que celle-ci fournisse de nouveaux nœuds. Ainsi
+tout le système se passe de fils d'exécution et d'attentes, dans une seule boucle que
+le programme appelle encore et encore jusqu'à ce qu'il n'y ait plus rien à dire.
+
+Ce texte est long exprès. Le tampon d'entrée contient quatre mille quatre-vingt-seize
+octets, et tant qu'il n'est pas plein, les chemins qui vérifient s'il reste de la
+place ne sont pas essayés. Un recueil qui ne contient que des phrases courtes
+n'atteint jamais cette partie du programme, et un essai qui n'atteint pas un
+programme ne dit rien sur la justesse de ce programme.
+
+C'est pourquoi il vaut la peine de répéter. La synthèse vocale est la production
+artificielle de la voix humaine. Un système qui transforme du texte en parole
+s'appelle un synthétiseur vocal et peut être réalisé comme un programme ou comme
+un appareil à part. Un synthétiseur à formants ne garde aucun enregistrement d'une
+voix : il imite le conduit vocal avec des filtres résonants et modifie leurs
+fréquences et leurs largeurs de bande au cours du temps.
+
+Le programme reçoit le texte caractère par caractère et le fait passer par plusieurs
+étapes, et chacune d'elles travaille sur une liste chaînée de nœuds. Quand une
+étape n'a plus rien à faire, elle laisse passer la précédente. Le tampon d'entrée
+contient quatre mille quatre-vingt-seize octets et celui de la sortie tout autant.
+Avec un texte de cette taille, les deux sont remplis et vidés plusieurs fois, et c'est
+exactement ce que nous voulions vérifier.

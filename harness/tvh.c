@@ -8,11 +8,16 @@
  * step function until it reports idle, and collect every PCM buffer it
  * hands to the audio queue.
  *
- * usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls] [-e en|es|it|de]
- *             [-L word=phonemes] <dll> <text|@file> <out.wav>
+ * usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls] [-e en|es|it|de|fr]
+ *             [-L word=phonemes] [-m offset[-end]=byte] <dll> <text|@file> <out.wav>
  *
  * -i queues one TextData item per line instead of one for the whole text,
  * which is what a SAPI caller speaking a multi-line document does.
+ *
+ * -m fills part of the engine object with a byte before it is constructed.  The
+ * object is otherwise all noughts here, where the DLL has it on a thread's stack
+ * and it is whatever was there, and there is a byte or two that nothing sets before
+ * it is read.
  */
 #include <windows.h>
 #include <stdio.h>
@@ -117,6 +122,22 @@ static const tv_abi abi_de = {
     0x20ec, 0x20ee, 0x20f0, 0x20f4,
 };
 
+/* CGRM_FR.DLL, the November 1995 French engine, six days younger than the
+ * German.  Its object is German's with the tracks in front taking 0x17c bytes
+ * more, another 0x12c among the scalars of stages 1 to 3, and Spanish's smaller
+ * stage contexts. */
+static const tv_abi abi_fr = {
+    "fr",
+    0x1000dda0, 0x10008730, 0x10028220, 0x10027e70, 0x10028270, 0x10018c10, 0x10008880,
+    0x10008af0, 0x10008b20, 0x10008b50, 0x10008bd0,
+    0x10058b38, 0x10058b88, 0x1003cc68, 0x10001390, 0,
+    0x2358, 0x2359, 0x235a, 0x2360,
+    0x2364, 0x2368, 0x236c, 0x1d00, 0x2370,
+    0x2374, 0x2376, 0x2379, 0x237a,
+    0x238c, 0x2390,
+    0x2394, 0x2396, 0x2398, 0x239c,
+};
+
 static const tv_abi *A = &abi_en;
 
 /* Pick the engine from a voice name only that engine has.  Both tables are
@@ -125,7 +146,7 @@ static const tv_abi *abi_detect(pe_image *img)
 {
     static const struct { const char *mark; const tv_abi *abi; } known[] = {
         {"Peter", &abi_en}, {"Pedro", &abi_es}, {"Piero", &abi_it},
-        {"Dieter", &abi_de},
+        {"Dieter", &abi_de}, {"Didier", &abi_fr},
     };
     size_t k;
     uint32_t i;
@@ -138,7 +159,7 @@ static const tv_abi *abi_detect(pe_image *img)
     return NULL;
 }
 
-#define ENGINE_SIZE 0x9200
+#define ENGINE_SIZE 0x9a00
 #define SAPI_SIZE   0x1000
 #define OUTBUF_SIZE 0x34bc
 
@@ -252,7 +273,9 @@ int main(int argc, char **argv)
     char *item[256];
     uint32_t itemlen[256];
     int n_items = 0, cur = 0, split = 0;
-    uint32_t textlen, pos = 0, rate;
+    uint32_t mem_at[8], mem_end[8], mem_val[8];
+    int n_mem = 0;
+    uint32_t textlen, pos = 0, rate, host_ctx;
     int pending = 0, fed_all = 0, steps = 0, r;
     bytebuf pcm = {0};
 
@@ -273,6 +296,15 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "-p") && i + 1 < argc) opt_pitch = strtol(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "-s") && i + 1 < argc) opt_speed = strtol(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "-V") && i + 1 < argc) opt_volume = strtoul(argv[++i], NULL, 0);
+        else if (!strcmp(argv[i], "-m") && i + 1 < argc && n_mem < 8) {
+            char *eq;
+
+            mem_at[n_mem] = strtoul(argv[++i], &eq, 0);
+            mem_end[n_mem] = *eq == '-' ? strtoul(eq + 1, &eq, 0)
+                                        : mem_at[n_mem] + 1;
+            mem_val[n_mem] = *eq == '=' ? strtoul(eq + 1, NULL, 0) : 0;
+            n_mem++;
+        }
         else if (!strcmp(argv[i], "-P0")) opt_preformat = 0;
         else if (!strcmp(argv[i], "-T0")) opt_textin = 0;
         else if (!strcmp(argv[i], "-L") && i + 1 < argc && n_lex < 16)
@@ -281,7 +313,7 @@ int main(int argc, char **argv)
     }
     if (argc - i != 3 || voice < 0 || voice > 9) {
         fprintf(stderr, "usage: tvh [-v voice0-9] [-8] [-t] [-i] [-z nuls]"
-                        " [-e en|es|it|de] [-M textin-mode] [-L word=phonemes]"
+                        " [-e en|es|it|de|fr] [-M textin-mode] [-L word=phonemes]"
                         " <dll> <text|@file> <out.wav>\n");
         return 2;
     }
@@ -295,9 +327,10 @@ int main(int argc, char **argv)
         else if (!strcmp(eng, "es")) A = &abi_es;
         else if (!strcmp(eng, "it")) A = &abi_it;
         else if (!strcmp(eng, "de")) A = &abi_de;
+        else if (!strcmp(eng, "fr")) A = &abi_fr;
         else { fprintf(stderr, "unknown engine %s\n", eng); return 2; }
     } else if ((A = abi_detect(&g_img)) == NULL) {
-        fprintf(stderr, "cannot tell which engine %s is; pass -e en|es|it|de\n", dll);
+        fprintf(stderr, "cannot tell which engine %s is; pass -e en|es|it|de|fr\n", dll);
         return 1;
     }
     fprintf(stderr, "mapped at %p, %s engine, calling DllMain\n",
@@ -364,7 +397,11 @@ int main(int argc, char **argv)
     U32(S, 0x64) = (uint32_t)voice;
     rate = phone ? 8000 : 11025;
     U32(S, 0xb58) = rate;
-    U32(S, 0xba8) = 1;
+    /* the application's context value, which ESC[c sets too; where the 1995
+     * engines have it English has the format */
+    host_ctx = A == &abi_en ? 0xbac : 0xba8;
+    if (A == &abi_en)
+        U32(S, 0xba8) = 1;
     U32(S, 0xb9c) = 0xffff;
     U32(S, 0xba0) = 0xffff;
     U16(S, 0xb90) = U16(S, 0xb92) = *(uint16_t *)pe_va(&g_img, A->pitch_table + 4 * voice);
@@ -429,13 +466,19 @@ int main(int argc, char **argv)
 
     /* ---- engine thread prologue (sub_1002e240) ------------------------- */
     E = (uint8_t *)VirtualAlloc(NULL, ENGINE_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    for (i = 0; i < n_mem; i++) {
+        uint32_t at;
+
+        for (at = mem_at[i]; at < mem_end[i] && at < ENGINE_SIZE; at++)
+            U8(E, at) = (uint8_t)mem_val[i];
+    }
     FN(m_v, A->ctor)(E);
     U16(E, A->o_w_212e) = 1;
     U16(E, A->o_w_212c) = 0;
     U16(E, A->o_w_2130) = 1;
     PTR(E, A->o_sapi) = S;
     U16(E, A->o_sample_rate) = (uint16_t)U32(S, 0xb58);
-    if (U32(S, 0xba8) != 0 && U32(S, 0xba8) < 5)
+    if (A == &abi_en && U32(S, 0xba8) != 0 && U32(S, 0xba8) < 5)
         U16(E, A->o_fmt) = (uint16_t)U32(S, 0xba8);
     FN(m_v, A->init)(E);
     U8(E, A->o_preformat) = (uint8_t)U32(S, 0xbd4);
@@ -491,8 +534,8 @@ int main(int argc, char **argv)
             U32(E, A->o_cur_volume) = U32(S, 0xb9c);
             FN(m_vi, A->set_volume)(E, (int)U32(E, A->o_cur_volume));
         }
-        if (U32(E, A->o_cur_bac) != U32(S, 0xbac))
-            U32(E, A->o_cur_bac) = U32(S, 0xbac);
+        if (U32(E, A->o_cur_bac) != U32(S, host_ctx))
+            U32(E, A->o_cur_bac) = U32(S, host_ctx);
         if ((int)S16(E, A->o_cur_voice) != (int)U32(S, 0x64)) {
             U16(E, A->o_cur_voice) = (uint16_t)U32(S, 0x64);
             FN(m_vi, A->set_voice)(E, (int)S16(E, A->o_cur_voice));
