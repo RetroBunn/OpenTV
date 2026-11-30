@@ -76,23 +76,13 @@ static int emit(struct it_synth *s, int32_t type, const int16_t *smp,
 }
 
 /*
- * Where a mark's audio will land.  Stage 3 runs ahead of the synthesiser, so a
- * mark fires before its own samples exist; the earliest of the 22 track write
- * positions is where its frames sit, and a frame is a hundredth of a second of
- * output.  The same reasoning as English's, and the same field.
+ * Where a mark is.  Stage 4 is what reaches it, and stage 4 keeps step with the
+ * synthesiser, so it is at the end of what has been handed over and what is
+ * waiting to be.  (English's stage 3 reaches it, which runs ahead.)
  */
 static uint32_t mark_position(const struct it_synth *s)
 {
-    const Engine *E = s->eng;
-    int32_t lo = E->trk_wr[0];
-    int i;
-
-    for (i = 1; i < 22; i++)
-        if (E->trk_wr[i] < lo)
-            lo = E->trk_wr[i];
-    if (lo < 0)
-        lo = 0;
-    return (uint32_t)lo * (s->rate / 100u);
+    return s->pos + s->eng->out_count / 2;
 }
 
 static void queue_mark(struct it_synth *s, uint32_t mark, uint32_t pos)
@@ -141,11 +131,12 @@ static void emit_audio(struct it_synth *s, const int16_t *smp, uint32_t n)
 }
 
 /*
- * Where a bookmark surfaces.  Stage 3 reaches an index-mark node, builds a
- * three-word record and pushes it at the audio queue; the first word says what
- * it is, 0 a bookmark and 1 a phoneme trace.  English's engine hands the whole
- * SapiCentral to its own version of this and can cast its way back; this one is
- * given only the queue field, so tvtts_create puts the synth there.
+ * Where a bookmark surfaces.  Stage 4 reaches an index-mark node, builds a two-word
+ * record and pushes it at the audio queue: what the item was given to be told by,
+ * and the mark.  (English's has a word in front that says what it is.)  English's
+ * engine hands the whole SapiCentral to its own version of this and can cast its
+ * way back; this one is given only the queue field, so tvtts_create puts the synth
+ * there.
  */
 void TV_THISCALL Queue_Push(void *queue, void *data, int32_t len)
 {
@@ -158,9 +149,9 @@ void TV_THISCALL Queue_Push(void *queue, void *data, int32_t len)
     if (rec == NULL)
         return;
     /* Mark 0 is the engine's own end-of-item marker rather than one of the
-     * caller's, and it also tells the node to stop reporting. */
-    if (rec[0] == 0 && rec[2] != 0)
-        queue_mark(s, rec[2], mark_position(s));
+     * caller's. */
+    if (rec[1] != 0)
+        queue_mark(s, rec[1], mark_position(s));
     tv_free(rec);
 }
 
