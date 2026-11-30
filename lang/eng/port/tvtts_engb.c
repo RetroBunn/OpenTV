@@ -8,11 +8,11 @@
  * vowels, and src/engine/gb.c moves those by re-aiming stage 3's formant
  * targets.
  *
- * So this file is thin on purpose.  Each entry point turns GB on, calls the
- * American one, and puts the flag back -- which keeps the two rows
- * independent even though they share an engine, and keeps the corpus
- * untouched, because with the flag off every accessor in gb.c is the array
- * subscript it replaced.
+ * So this file is thin on purpose.  An engine is made as the American one is and
+ * told that it is British, which keeps the two rows independent though they share
+ * the code, and the corpus untouched, because without that every accessor in gb.c
+ * is the array subscript it replaced.  What is left to say is what the voices are
+ * called.
  *
  * Why an accent is a language row and not a voice: a voice in this engine is
  * fifteen numbers that scale the formants uniformly (docs/VOICES.md), which
@@ -21,108 +21,15 @@
  * -- and no single scale factor does that.  The ten voices are ten tracts
  * and are accent-independent, which is why the same ten speak GB here.
  */
-#include <string.h>
-
 #include "tvtts.h"
 #include "tvtts_port.h"
-#include "engine.h"
-
-/*
- * The American engine with GB aiming.  TV_GB_CALL runs one of its entry
- * points with the flag set, and restores whatever was there before rather
- * than clearing it, so a nested call cannot turn GB off under its caller.
- */
-#define TV_GB_CALL(expr)                                                      \
-    do {                                                                      \
-        int was_ = tv_gb_get();                                               \
-        tv_gb_set(1);                                                         \
-        (expr);                                                               \
-        tv_gb_set(was_);                                                      \
-    } while (0)
-
-#define TV_GB_RET(type, expr)                                                 \
-    do {                                                                      \
-        int was_ = tv_gb_get();                                               \
-        type r_;                                                              \
-        tv_gb_set(1);                                                         \
-        r_ = (expr);                                                          \
-        tv_gb_set(was_);                                                      \
-        return r_;                                                            \
-    } while (0)
 
 void *engb_create(uint32_t sample_rate)
 {
-    TV_GB_RET(void *, en_create(sample_rate));
-}
+    void *s = en_create(sample_rate);
 
-void engb_destroy(void *s)
-{
-    TV_GB_CALL(en_destroy(s));
-}
-
-void engb_set_voice(void *s, int voice)
-{
-    TV_GB_CALL(en_set_voice(s, voice));
-}
-
-void engb_set_rate(void *s, int wpm)
-{
-    TV_GB_CALL(en_set_rate(s, wpm));
-}
-
-void engb_set_pitch(void *s, int pitch)
-{
-    TV_GB_CALL(en_set_pitch(s, pitch));
-}
-
-void engb_set_volume(void *s, uint32_t volume)
-{
-    TV_GB_CALL(en_set_volume(s, volume));
-}
-
-int engb_get_voice(const void *s)
-{
-    return en_get_voice(s);
-}
-
-int engb_get_rate(const void *s)
-{
-    return en_get_rate(s);
-}
-
-int engb_get_pitch(const void *s)
-{
-    return en_get_pitch(s);
-}
-
-uint32_t engb_get_rate_hz(const void *s)
-{
-    return en_get_rate_hz(s);
-}
-
-int engb_set_rate_hz(void *s, uint32_t hz)
-{
-    TV_GB_RET(int, en_set_rate_hz(s, hz));
-}
-
-void engb_set_compat(void *s, int preformat, int textin, int terminators)
-{
-    TV_GB_CALL(en_set_compat(s, preformat, textin, terminators));
-}
-
-void engb_set_textin_mode(void *s, int mode)
-{
-    TV_GB_CALL(en_set_textin_mode(s, mode));
-}
-
-void engb_set_extensions(uint32_t mask)
-{
-    en_set_extensions(mask);
-}
-
-int engb_voice_count(void)
-{
-    return en_voice_count();
+    en_set_british(s, 1);
+    return s;
 }
 
 /*
@@ -162,20 +69,4 @@ const char *engb_voice_name(int voice)
      * has to answer with something unique, so fall back rather than return
      * NULL -- which the API treats as "no such voice". */
     return en_voice_name(voice);
-}
-
-int engb_voice_rate(int voice)
-{
-    return en_voice_rate(voice);
-}
-
-int engb_voice_pitch(int voice)
-{
-    return en_voice_pitch(voice);
-}
-
-int engb_speak_bytes(void *s, const void *text, uint32_t len,
-                     tvtts_callback cb, void *user)
-{
-    TV_GB_RET(int, en_speak_bytes(s, text, len, cb, user));
 }

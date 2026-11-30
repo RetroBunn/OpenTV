@@ -80,13 +80,13 @@
  * ones.  See lang/eng/port/tvtts_engb.c.
  */
 #define ENGB_LANG                                                             \
-    { "en-GB", "British English", engb_create, engb_destroy,                  \
-      engb_set_voice, engb_set_rate, engb_set_pitch, engb_set_volume,         \
-      engb_get_voice, engb_get_rate, engb_get_pitch,                          \
-      engb_get_rate_hz, engb_set_rate_hz, engb_set_compat,                    \
-      engb_set_textin_mode,                                                   \
-      engb_voice_count, engb_voice_name, engb_voice_rate, engb_voice_pitch,   \
-      en_rate_time, engb_speak_bytes, engb_set_extensions }
+    { "en-GB", "British English", engb_create, en_destroy,                  \
+      en_set_voice, en_set_rate, en_set_pitch, en_set_volume,         \
+      en_get_voice, en_get_rate, en_get_pitch,                          \
+      en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
+      en_set_textin_mode,                                                   \
+      en_voice_count, engb_voice_name, en_voice_rate, en_voice_pitch,   \
+      en_rate_time, en_speak_bytes, en_set_extensions }
 
 /* In voice order, which is the order SAPI 4 lists Centigram's own in -- American
  * English, German, French, Spanish, Italian -- and then what is not Centigram's.  Of
@@ -562,23 +562,11 @@ int TVTTS_CALL tvtts_speak_bytes(tvtts_synth *s, const void *text, uint32_t len,
 /*
  * The phoneme and frame entry points read this engine's own alphabet,
  * so they belong to the two rows that ARE this engine: American English and
- * General British.  Returns 0 for anything else, and otherwise says whether
- * stage 3 should be aiming at GB vowels for the call -- which is the only
- * difference between the two.
+ * General British, whose engine knows which of the two it is.
  */
-static int en_row(const tvtts_synth *s, int *gb)
+static int en_row(const tvtts_synth *s)
 {
-    if (s == NULL)
-        return 0;
-    if (s->lang == &g_langs[0]) {
-        *gb = 0;
-        return 1;
-    }
-    if (strcmp(s->lang->code, "en-GB") == 0) {
-        *gb = 1;
-        return 1;
-    }
-    return 0;
+    return s != NULL && (s->lang == &g_langs[0] || strcmp(s->lang->code, "en-GB") == 0);
 }
 
 int en_speak_phonemes(void *vs, const char *phonemes, tvtts_callback cb,
@@ -588,15 +576,9 @@ int en_text_to_phonemes(void *vs, const char *text, char *buf, uint32_t cap);
 int TVTTS_CALL tvtts_speak_phonemes(tvtts_synth *s, const char *phonemes,
                                     tvtts_callback cb, void *user)
 {
-    int gb, was, rc;
-
-    if (!en_row(s, &gb))
+    if (!en_row(s))
         return -1;
-    was = tv_gb_get();
-    tv_gb_set(gb);
-    rc = en_speak_phonemes(s->impl, phonemes, cb, user);
-    tv_gb_set(was);
-    return rc;
+    return en_speak_phonemes(s->impl, phonemes, cb, user);
 }
 
 int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
@@ -606,15 +588,9 @@ int TVTTS_CALL tvtts_speak_frames(tvtts_synth *s, const uint8_t *frames,
                                   uint32_t n_frames,
                                   tvtts_callback cb, void *user)
 {
-    int gb, was, rc;
-
-    if (!en_row(s, &gb))
+    if (!en_row(s))
         return -1;
-    was = tv_gb_get();
-    tv_gb_set(gb);
-    rc = en_speak_frames(s->impl, frames, n_frames, cb, user);
-    tv_gb_set(was);
-    return rc;
+    return en_speak_frames(s->impl, frames, n_frames, cb, user);
 }
 
 int en_speak_frames_periods(void *vs, const uint8_t *frames,
@@ -626,15 +602,9 @@ int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s, const uint8_t *frames,
                                           uint32_t n_frames,
                                           tvtts_callback cb, void *user)
 {
-    int gb, was, rc;
-
-    if (!en_row(s, &gb))
+    if (!en_row(s))
         return -1;
-    was = tv_gb_get();
-    tv_gb_set(gb);
-    rc = en_speak_frames_periods(s->impl, frames, periods, n_frames, cb, user);
-    tv_gb_set(was);
-    return rc;
+    return en_speak_frames_periods(s->impl, frames, periods, n_frames, cb, user);
 }
 
 int en_phonemes_to_frames(void *vs, const char *phonemes,
@@ -643,34 +613,15 @@ int en_phonemes_to_frames(void *vs, const char *phonemes,
 int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s, const char *phonemes,
                                         tvtts_frame_callback cb, void *user)
 {
-    int gb, was, rc;
-
-    if (!en_row(s, &gb))
+    if (!en_row(s))
         return -1;
-    /* British is the American engine with its vowels moved in stage 3, so
-     * its frames are British too: the flag goes round this as it does round
-     * speaking. */
-    was = tv_gb_get();
-    tv_gb_set(gb);
-    rc = en_phonemes_to_frames(s->impl, phonemes, cb, user);
-    tv_gb_set(was);
-    return rc;
+    return en_phonemes_to_frames(s->impl, phonemes, cb, user);
 }
 
 int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s, const char *text,
                                       char *buf, uint32_t cap)
 {
-    int gb, was, rc;
-
-    if (!en_row(s, &gb))
+    if (!en_row(s))
         return -1;
-    /* The flag matters here as well as when speaking: most of GB is a shift
-     * applied below the phoneme string, but the words whose vowel CHOICE
-     * differs -- bath, duty, dog -- are a lexicon consulted during stage 1,
-     * so the analysis itself differs for those.  See src/engine/gb.c. */
-    was = tv_gb_get();
-    tv_gb_set(gb);
-    rc = en_text_to_phonemes(s->impl, text, buf, cap);
-    tv_gb_set(was);
-    return rc;
+    return en_text_to_phonemes(s->impl, text, buf, cap);
 }

@@ -759,7 +759,7 @@ uint8_t TV_THISCALL Stage1_Gather(Engine *self)
      * context-sensitive allophone stage 1 just worked out.  Doing it as a
      * lexicon entry instead replaced the whole word and lost all three.
      */
-    if ((tv_gb_get() || tv_gb_span_trace) && i < 0x62) {
+    if ((TV_GB(self) || tv_gb_span_trace) && i < 0x62) {
         buf[i] = '\0';                  /* was the closing '#' */
         /* Non-rhoticity first, while the vowels are still American and so
          * still say where a historical /r/ was; the swap below would hide
@@ -770,7 +770,7 @@ uint8_t TV_THISCALL Stage1_Gather(Engine *self)
         Stage1_GbDeflap(self, buf + 1);
         if (tv_gb_span_trace)
             Stage1_GbSpan(self, buf + 1);
-        if (tv_gb_get()) {
+        if (TV_GB(self)) {
             Stage1_GbSwap(self, buf + 1);
             /* After the swap, because it repairs what the swap costs. */
             Stage1_GbMark(self, buf + 1);

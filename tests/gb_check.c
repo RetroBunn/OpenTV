@@ -10,12 +10,8 @@
 
 #include "tvtts.h"
 
-void tv_gb_set(int on);
-int tv_gb_get(void);
-
 static unsigned long g_hash;
 static unsigned long g_samples;
-static int g_gb_seen;
 
 static int TVTTS_CALL on_audio(const tvtts_event *ev, void *user)
 {
@@ -24,10 +20,6 @@ static int TVTTS_CALL on_audio(const tvtts_event *ev, void *user)
     (void)user;
     if (ev->type != TVTTS_AUDIO)
         return 0;
-    /* Whether the engine thinks it is speaking GB while it makes samples is
-     * the thing a DLL boundary could hide, so look from inside. */
-    if (tv_gb_get())
-        g_gb_seen = 1;
     for (i = 0; i < ev->count; i++)
         g_hash = g_hash * 1000003u + (unsigned long)(uint16_t)ev->samples[i];
     g_samples += ev->count;
@@ -56,7 +48,7 @@ static int base_voice(const char *lang)
     return 0;
 }
 
-static unsigned long say(const char *lang, const char *text, int *gb_seen)
+static unsigned long say(const char *lang, const char *text)
 {
     tvtts_synth *s = tvtts_create_lang(11025, lang);
 
@@ -66,12 +58,9 @@ static unsigned long say(const char *lang, const char *text, int *gb_seen)
     }
     g_hash = 1469598103u;
     g_samples = 0;
-    g_gb_seen = 0;
     tvtts_set_voice(s, base_voice(lang));
     tvtts_speak_bytes(s, text, (uint32_t)strlen(text), on_audio, NULL);
     tvtts_destroy(s);
-    if (gb_seen)
-        *gb_seen = g_gb_seen;
     return g_hash;
 }
 
@@ -405,30 +394,14 @@ int main(void)
     };
     int i, bad = r_rules() + tap_rules() + set_rules();
 
-    /* Can the callback see the flag at all, and does the engine respond to
-     * it?  Set it by hand around an American render: if THAT changes the
-     * audio, the engine is fine and only the language row is at fault. */
-    {
-        unsigned long plain, forced;
-        int seen = 0;
-
-        plain = say("en", "nurse bird heard", NULL);
-        tv_gb_set(1);
-        forced = say("en", "nurse bird heard", &seen);
-        tv_gb_set(0);
-        printf("flag forced by hand: seen=%d  audio %s\n\n", seen,
-               (plain == forced) ? "UNCHANGED" : "changed");
-    }
-
-    printf("%-28s %-12s %-12s %s\n", "text", "en", "en-GB", "flag seen");
+    printf("%-28s %-12s %s\n", "text", "en", "en-GB");
     for (i = 0; i < (int)(sizeof texts / sizeof texts[0]); i++) {
-        int gb_us = 0, gb_gb = 0;
-        unsigned long a = say("en", texts[i], &gb_us);
-        unsigned long b = say("en-GB", texts[i], &gb_gb);
-        unsigned long c = say("en", texts[i], NULL);
+        unsigned long a = say("en", texts[i]);
+        unsigned long b = say("en-GB", texts[i]);
+        unsigned long c = say("en", texts[i]);
 
-        printf("%-28s %08lx     %08lx     us=%d gb=%d%s%s\n",
-               texts[i], a & 0xffffffffu, b & 0xffffffffu, gb_us, gb_gb,
+        printf("%-28s %08lx     %08lx%s%s\n",
+               texts[i], a & 0xffffffffu, b & 0xffffffffu,
                (a == b) ? "   NO CHANGE" : "",
                (a != c) ? "   AMERICAN DRIFTED" : "");
         if (a == b || a != c)

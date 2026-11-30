@@ -74,7 +74,7 @@ struct S3Param 0x1c
 0x18 int32_t  target           # and where it settles
 end
 
-struct Engine 0x9210
+struct Engine 0x923c
 0x0000 uint8_t  synth_busy
 0x0004 int32_t  trk_04
 0x0008 int32_t  trk_08
@@ -342,6 +342,20 @@ struct Engine 0x9210
 0x917c int32_t  mid_wr
 0x9180 int32_t  e_9180
 0x9200 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
+0x9210 int32_t  gb                # the library's: the vowels are British
+# Stage 2's, which the original has between all its engines (stage2.c).
+0x9214 int32_t  s2g_state
+0x9218 int32_t  s2g_saved
+0x921c Node    *s2g_node
+0x9220 int32_t  s2g_b15
+0x9224 uint32_t s2g_rnd
+0x9228 int32_t  s2g_count
+0x922c Node    *s2g_last
+0x9230 int32_t  s2g_run
+0x9234 int32_t  s2g_total
+0x9238 uint8_t  s2g_value
+0x9239 uint8_t  s2g_voiced
+0x923a uint8_t  s2g_hold
 end
 
 # A token of the TextIn front end (malloc'd, 0x3c bytes).  `bits` is a

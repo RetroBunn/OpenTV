@@ -96,10 +96,41 @@ static int32_t rate_apply(const Engine *self, int32_t i, int32_t v)
 }
 
 
-/* The look-ahead state is shared between engine objects, the way the
- * original has it. */
+/*
+ * What stage 2 keeps from one step to the next.  The original has it in a dozen
+ * globals, between all the engine objects of a process: one of its engines in the
+ * middle of a clause leaves another looking for a node that is not its own.
+ *
+ * OpenTV: so it is the engine's, and two can speak at once.  The hook build shares
+ * the original's, which the functions it has not replaced go on using.
+ */
+#if defined(TV_HOOK_BUILD)
+/* @0x101489c8 */ extern uint32_t g_s2_rnd;
+/* @0x101489cc */ extern int32_t g_s2_count;
+/* @0x101489d0 */ extern uint8_t g_s2_voiced;
+/* @0x101489d4 */ extern Node   *g_s2_last;
+/* @0x101489d8 */ extern uint8_t g_s2_value;
+/* @0x101489dc */ extern int32_t g_s2_run;
 /* @0x101489e0 */ extern int32_t g_s2_state;
+/* @0x101489e4 */ extern uint8_t g_s2_hold;
+/* @0x101489e8 */ extern int32_t g_s2_b15;
 /* @0x101489ec */ extern int32_t g_s2_saved;
+/* @0x101489f0 */ extern Node *g_s2_node;
+/* @0x101489f4 */ extern int32_t g_s2_total;
+#else
+#define g_s2_rnd    (self->s2g_rnd)
+#define g_s2_count  (self->s2g_count)
+#define g_s2_voiced (self->s2g_voiced)
+#define g_s2_last   (self->s2g_last)
+#define g_s2_value  (self->s2g_value)
+#define g_s2_run    (self->s2g_run)
+#define g_s2_state  (self->s2g_state)
+#define g_s2_hold   (self->s2g_hold)
+#define g_s2_b15    (self->s2g_b15)
+#define g_s2_saved  (self->s2g_saved)
+#define g_s2_node   (self->s2g_node)
+#define g_s2_total  (self->s2g_total)
+#endif
 
 /* @0x100c8aa0 with the signed index the original uses; see stage0.c */
 uint8_t Phone_Attr(int32_t idx);
@@ -614,9 +645,6 @@ void TV_THISCALL Stage2_Split(Engine *self, int32_t slot0, int32_t value,
 }
 
 /* The node whose duration is being settled, and the values carried with it. */
-/* @0x101489f0 */ extern Node *g_s2_node;
-/* @0x101489e8 */ extern int32_t g_s2_b15;
-/* @0x101489d8 */ extern uint8_t g_s2_value;
 
 /* The previous real phoneme, skipping the markers and the silences. */
 /* @0x1002b4e0 */
@@ -1496,7 +1524,6 @@ int32_t TV_THISCALL Stage2_DurTable(Engine *self, int32_t c0, int32_t a1,
 /* @0x100f83a0 */ extern const uint32_t g_s0_flag_lo[16];
 
 /* A counter the breath-noise rule uses to spread its insertions out. */
-/* @0x101489c8 */ extern uint32_t g_s2_rnd;
 /* Which of the 16 counter values allow a breath at each rate. */
 /* @0x100ee700 */ extern const uint32_t g_breath_mask[];
 
@@ -1686,12 +1713,6 @@ next:
 /* The scan counters the stage entry keeps between steps.  g_s2_run counts the
  * voiced phonemes since the last break, g_s2_total the ones since the step
  * started, and g_s2_count every node the scan has touched. */
-/* @0x101489cc */ extern int32_t g_s2_count;
-/* @0x101489d0 */ extern uint8_t g_s2_voiced;
-/* @0x101489d4 */ extern Node   *g_s2_last;
-/* @0x101489dc */ extern int32_t g_s2_run;
-/* @0x101489e4 */ extern uint8_t g_s2_hold;
-/* @0x101489f4 */ extern int32_t g_s2_total;
 
 /* Appends one byte to the COM-allocated list the phoneme trace goes to.  The
  * engine only builds that list when w_212c is set, which the harness never

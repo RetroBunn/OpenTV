@@ -878,7 +878,7 @@ void TV_THISCALL Stage3_Phone(Engine *self)
     for (i = 0; i < 22; i++)
         Stage3_Write(self, i);
 
-    if (tv_gb_get()) {
+    if (TV_GB(self)) {
         int32_t gcls = (int32_t)(int8_t)
             TV_REF(uint8_t, g_phone_class)[px3(st->ctl->value)];
 

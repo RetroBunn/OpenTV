@@ -646,6 +646,15 @@ void *en_create(uint32_t sample_rate)
     return s;
 }
 
+/* General British, which is this engine with its vowels moved (src/engine/gb.c). */
+void en_set_british(void *vs, int on)
+{
+    struct en_synth *s = (struct en_synth *)vs;
+
+    if (s != NULL)
+        s->eng->gb = on ? 1 : 0;
+}
+
 void en_destroy(void *vs)
 {
     struct en_synth *s = (struct en_synth *)vs;

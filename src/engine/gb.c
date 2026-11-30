@@ -95,13 +95,6 @@ typedef struct {
 #define TV_GB_LEX ((int)(sizeof g_gb_lex / sizeof g_gb_lex[0]))
 
 /*
- * Whether the engine is speaking GB at the moment.  Process-wide, like the
- * extension mask and the user lexicon, and set by the language layer around a
- * call; a tvtts_synth is documented as not thread safe.
- */
-static int g_gb_on;
-
-/*
  * Diagnostic: which frames a vowel wrote, and which vowel.
  *
  * NULL in the shipped library, never called, and the only cost is one test
@@ -114,38 +107,18 @@ static int g_gb_on;
  */
 void (*tv_gb_frame_trace)(int32_t from, int32_t to, char sym);
 
-void tv_gb_set(int on)
-{
-    g_gb_on = (on != 0);
-}
-
-int tv_gb_get(void)
-{
-    return g_gb_on;
-}
-
 /*
  * class -> row, or NULL for every class GB leaves alone: the consonants, the
  * stops and the silences, which are two thirds of the table.
  */
 static const tv_gb_vowel *gb_row(int cls)
 {
-    static signed char idx[64];
-    static int built;
+    int i;
 
-    if (!built) {
-        int i;
-
-        for (i = 0; i < 64; i++)
-            idx[i] = -1;
-        for (i = 0; i < TV_GB_VOWELS; i++)
-            if (g_gb_vowel[i].cls < 64)
-                idx[g_gb_vowel[i].cls] = (signed char)i;
-        built = 1;
-    }
-    if ((unsigned)cls >= 64 || idx[cls] < 0)
-        return NULL;
-    return &g_gb_vowel[idx[cls]];
+    for (i = 0; i < TV_GB_VOWELS; i++)
+        if (g_gb_vowel[i].cls == cls)
+            return &g_gb_vowel[i];
+    return NULL;
 }
 
 /*
@@ -294,8 +267,6 @@ void tv_gb_track_shift(uint8_t *f1, uint8_t *f2, uint8_t *f3,
     const tv_gb_vowel *r;
     int32_t a1, b1, a2, b2, a3, b3, n;
 
-    if (!g_gb_on)
-        return;
     r = gb_row(cls);
     if (r == NULL)
         return;
@@ -508,7 +479,7 @@ const TvGbSub *tv_gb_sub(const char *word)
 {
     int lo = 0, hi = TV_GB_LEX - 1;
 
-    if (!g_gb_on || word == NULL || word[0] == 0)
+    if (word == NULL || word[0] == 0)
         return NULL;
     while (lo <= hi) {
         int mid = lo + ((hi - lo) >> 1);

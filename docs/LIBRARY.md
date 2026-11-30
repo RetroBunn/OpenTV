@@ -272,7 +272,9 @@ has both the ordering and what a voice actually is.
 ## Rules
 
 * A `tvtts_synth` is **not thread safe**.  Give each thread its own; they
-  share nothing.
+  share nothing, and `tests/thread_test.py` has every voice speak from eight threads
+  at once to see that they do not.  The 1997 engine did share, a dozen of stage 2's
+  variables between all the engines of a process, and they are each engine's here.
 * `tvtts_add_lexicon` is **process-global** -- the engine's user lexicon is
   one static table -- and is not thread safe against anything.  Add entries
   before you start speaking.

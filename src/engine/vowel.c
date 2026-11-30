@@ -42,12 +42,12 @@ static uint8_t attr_lo(uint8_t c) { return Phone_Attr((int8_t)c); }
  * `gb_spans.exe -v`.  The walk is bounded because it is reading past the end
  * of the span on purpose.
  */
-static int gb_vowel_after(Node *n)
+static int gb_vowel_after(Engine *self, Node *n)
 {
     Node *p;
     int32_t guard = 0;
 
-    if (!tv_gb_get() || n == NULL)
+    if (!TV_GB(self) || n == NULL)
         return 0;
     for (p = n->next; p != NULL && ++guard < 8; p = p->next) {
         if (!(attr_lo(p->value) & 0x80))
@@ -60,7 +60,7 @@ static int gb_vowel_after(Node *n)
 static int gb_keep_r(Engine *self, Node *r)
 {
     (void)self;
-    return r != NULL && r->value == 'R' && gb_vowel_after(r);
+    return r != NULL && r->value == 'R' && gb_vowel_after(self, r);
 }
 
 static uint8_t attr_hi(uint8_t c)
@@ -255,7 +255,7 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
              * dark l standing in front of a vowel.  Leaving the node as `L`
              * is the clear one.
              */
-            if (gb_vowel_after(n))
+            if (gb_vowel_after(self, n))
                 goto post;
             n->value = 'j';
             goto post;
@@ -482,7 +482,7 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
                  * nasal: *ridden* keeps its [d].  The glottal above stays,
                  * because GB glottals there too and §7.10.3 lists losing
                  * the syllabic consonant as a trend to leave alone. */
-                if (!tv_gb_get()) {
+                if (!TV_GB(self)) {
                     n->value = 't';
                     n->b18 = c;
                     goto post;
@@ -512,7 +512,7 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
                  * this rule: it is `Li1Tl` with a real [t] since the tap
                  * work, so nothing here needs to exclude it.
                  */
-                if (!glot && tv_gb_get() && (Phone_Attr(ch_next) & 8) &&
+                if (!glot && TV_GB(self) && (Phone_Attr(ch_next) & 8) &&
                     (attr_lo((uint8_t)ch_nextv) & 0x81) == 0x80 &&
                     ch_nextv != 'H')
                     glot = 1;
@@ -542,7 +542,7 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
              * rules rather than being sent to the shared clean-up as a tap
              * that happens to look like a stop.
              */
-            if (!tv_gb_get() &&
+            if (!TV_GB(self) &&
                 (Phone_Attr(ch_prev | 0x100) & 2) && prv_saved != NULL &&
                 prv_saved->prev != NULL && prv_saved->prev->value != 't' &&
                 ((attr_x(d) & 2) || d == 'l') &&
@@ -577,7 +577,7 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
                     /* The tap across a word boundary -- *not a*, *get up*,
                      * *what if*.  GB keeps the [t], and the engine already
                      * has a path for keeping it. */
-                    if (tv_gb_get())
+                    if (TV_GB(self))
                         goto keep_t;
                     n->value = 't';
 keep_t:
@@ -590,7 +590,7 @@ keep_t:
 
         /* ...and the /d/ half of it: American taps *ladder* into a homophone
          * of *latter*, and General British keeps the two apart. */
-        if (!tv_gb_get() && c == 'D' && !(v40 & 8) &&
+        if (!TV_GB(self) && c == 'D' && !(v40 & 8) &&
             (Phone_Attr(ch_prevv | 0x100) & 2) &&
             (Phone_Attr(ch_nextv | 0x100) & 2) &&
             !(nxt_saved->flags & 0x20u)) {
@@ -604,7 +604,7 @@ keep_t:
 
 t_after_u:
     /* ...and the tap in *to* after a vowel: *go to a*.  GB keeps the [t]. */
-    if (!tv_gb_get() &&
+    if (!TV_GB(self) &&
         c == 'T' && ch_next == 'u' && (ch_prev == '&' || ch_prev == '%') &&
         self->s1_word_start->b15 == 0xa &&
         (Phone_Attr(ch_prevv | 0x100) & 2)) {
@@ -869,7 +869,7 @@ no_pause:
             n->value = '3';
         } else if (c == 'E') {
             n->value = '4';
-        } else if (!tv_gb_get() && c == 'I' && ch_next2 != '|' &&
+        } else if (!TV_GB(self) && c == 'I' && ch_next2 != '|' &&
                    ch_next2 != '@' && ch_next2 != 'O' &&
                    !(ch_next2 == '[' &&
                      (nxt2->next->value == '|' || nxt2->next->value == '@' ||
@@ -905,7 +905,7 @@ no_pause:
              * *hour ago* keep, those being spelt with the schwa already.
              * Put one back when a vowel follows.
              */
-            if (gb_vowel_after(nxt_saved))
+            if (gb_vowel_after(self, nxt_saved))
                 Engine_NodeAlloc(self, nxt_saved, 1, 3, 'R');
         }
 
@@ -934,7 +934,7 @@ no_pause:
 r_done:
     /* ...and the other way into `5`: the dictionary already holds *fire* as
      * `FI3`, and this merges the pair.  General British keeps them apart. */
-    if (!tv_gb_get() && n->value == '3' && n->prev->value == 'I' &&
+    if (!TV_GB(self) && n->value == '3' && n->prev->value == 'I' &&
         (n->prev->flags & 0x20u)) {
         d = n->next->value;
         if (d != '|' && d != '@' && d != 'O' &&
@@ -1055,7 +1055,7 @@ post:
      * *quarrel*, *moral*, *coral* and *laurel* are /-@r@l/ and not /-rl/.
      * That trigger stays live for GB.
      */
-    if (n->value == 'l' && (!tv_gb_get() || n->prev->value == 'R')) {
+    if (n->value == 'l' && (!TV_GB(self) || n->prev->value == 'R')) {
         d = n->prev->value;
         if (d == 'T' ||
             d == 'F' || d == 'K' || d == 'R' || d == 'S' ||
@@ -1068,7 +1068,7 @@ post:
         }
     }
 
-    if (n->value == 'l' && !tv_gb_get()) {
+    if (n->value == 'l' && !TV_GB(self)) {
         d = n->prev->value;
         if (d == 'G' || (d == 'D' && n->prev->prev->value == 'N') ||
             d == 'P' || d == 'Z' || d == 'B') {
@@ -1089,7 +1089,7 @@ post:
      */
     if (n->value == 'j' && n->prev->value == '@' &&
         (n->prev->prev->value == 't' ||
-         (tv_gb_get() && n->prev->prev->value == 'T')) &&
+         (TV_GB(self) && n->prev->prev->value == 'T')) &&
         (ch_next == '.' || ch_next == '&' || ch_next == '%' ||
          ch_next == ' ' || ch_next == ',' || ch_next == '?')) {
         n->value = 'l';

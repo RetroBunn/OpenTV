@@ -628,11 +628,8 @@ uint8_t TV_THISCALL Engine_MidPut(Engine *self, uint8_t c);
  * the original exactly, and that is what the hook build and the corpus run,
  * so the byte-exact comparison keeps proving the decompilation is right.
  *
- * This is a global rather than per-synth state because the engine's own
- * Stage 2 already keeps its working state in globals (g_s2_count and the
- * rest are the original's), so a synth was never independent of another one
- * in this respect.  The library documents it the way it documents the user
- * lexicon: process-wide.
+ * They are global, and not a synth's, as the user lexicon is, and the library
+ * documents them so.
  */
 
 /* The rate table the original shipped has 26 rows, 46..253 wpm in eights.
@@ -743,10 +740,14 @@ int32_t tv_v_amp(int32_t voice, int32_t v);
  * General British (src/engine/gb.c).  Stage 3 applies the shift once per
  * phoneme, after its rules have run and before the targets reach the tracks.
  * A no-op for consonants, and for everything when GB is off, so the corpus is
- * unaffected.  tv_gb_set is called by the language layer.
+ * unaffected.  Whether it is on is the engine's: lang/eng/port/tvtts_engb.c sets it
+ * when it makes one, and the original's object has no room for it.
  */
-void tv_gb_set(int on);
-int tv_gb_get(void);
+#if defined(TV_HOOK_BUILD)
+#define TV_GB(self) 0
+#else
+#define TV_GB(self) ((self)->gb)
+#endif
 void tv_gb_track_shift(uint8_t *f1, uint8_t *f2, uint8_t *f3,
                        int32_t from, int32_t to, int cls);
 /* A phoneme run General British spells differently; src/engine/gb.c. */
