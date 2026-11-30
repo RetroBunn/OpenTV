@@ -40,15 +40,10 @@ int tv_de_ext_contour = 0;
 
 #define TV_CONTOUR_REF 85
 
-static int32_t contour_scale(int32_t v, int32_t pitch, int32_t voice)
+static int32_t contour_scale(int32_t v, int32_t pitch)
 {
-    int32_t pct;
-
     if (tv_de_ext_contour && pitch > 0 && pitch != TV_CONTOUR_REF)
         v = pitch + (v - pitch) * pitch / TV_CONTOUR_REF;
-    pct = de_v_inton(voice);
-    if (pct != 100 && pitch > 0)
-        v = pitch + (v - pitch) * pct / 100;
     return v;
 }
 
@@ -73,7 +68,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         self->d2_1d68++;
         if (self->d2_1d3c == 0)
             self->d2_1d3c = 1;
-        v = st->pitch + (-(self->d2_1d68 * 30)) / self->d2_1d3c + 0x1e;
+        v = de_v_contour(st) + (-(self->d2_1d68 * 30)) / self->d2_1d3c + 0x1e;
     }
 
     /* the beginning of a phrase: what is it going to end in? */
@@ -197,7 +192,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
             if (cnt <= 0) {
                 self->d2_8928 = 0;
             } else {
-                int32_t whole = climb ? self->d2_891c : v - st->pitch + 0x14;
+                int32_t whole = climb ? self->d2_891c : v - de_v_contour(st) + 0x14;
 
                 self->d2_8928 = (int32_t)((uint32_t)whole << 8) /
                                 g_fall[cnt < 10 ? cnt : 9];
@@ -221,7 +216,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
 
             self->d2_8918++;
             v = ((fall_step(i <= 9 ? i : 9) * self->d2_8928) >> 8) +
-                st->pitch - 0x14;
+                de_v_contour(st) - 0x14;
         } else if ((f & PF_SAID) && (f & PF_CLIMBED) &&
                    (n->flags & 0x18u) != 0x18u) {
             v += 0xf / (self->d2_8924 != 0 ? self->d2_8924 : 1);
@@ -256,12 +251,12 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         }
     }
 
-    if (st->pitch == 0) {
+    if (de_v_contour(st) == 0) {
         v = 0;
     } else {
         int32_t top = tv_de_ext_pitch ? 0x1f4 : 0x190;
 
-        v = contour_scale(v, st->pitch, st->voice);
+        v = contour_scale(v, de_v_contour(st));
         if (v > top)
             v = top;
         else if (v < 0x32)
@@ -273,6 +268,6 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         return;
     }
     if (self->cur_bac == 2)
-        v = st->pitch;
+        v = de_v_contour(st);
     n->b15 = (uint8_t)(v >> 1);
 }

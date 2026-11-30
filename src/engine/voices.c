@@ -31,134 +31,70 @@
 /* @0x100b5378 */ extern const uint32_t g_voice_rate_index[];
 /* @0x100b53a0 */ extern const uint32_t g_voice_speed[];
 /* @0x100b53c8 */ extern const int32_t  g_voice_f4[];
+/* @0x100b5418 */ extern const int32_t  g_tab_5418[];
 /* @0x100b53f0 */ extern const int32_t  g_voice_f4max[];
 /* @0x100b5440 */ extern const int32_t  g_voice_pitch_scale[];
 
 /*
- * Frank, a deep male voice, from the MindMaker TextAssist build of TruVoice.
+ * Frank, a deep male voice, from MindMaker's TextAssist, put on this engine.
  *
- * That product put the Centigram engine under a voice layer of its own and
- * shipped eight voices as text files of Klatt-style parameters rather than as
- * a retuned voice block -- its Syn.dll carries Centigram's synthesis tables
- * byte for byte and its Clapi.dll Centigram's voice table, so the voices are
- * built above the engine and not inside it.  Frank.tav is twenty-three
- * parameters, and against Bill -- that product's name for Peter, voice 0 --
- * eleven differ:
+ * TextAssist is a Centigram engine for its front end, which is this one's, and for its
+ * sound a synthesiser of MindMaker's own: it takes the frames of voice 0, at that
+ * voice's own pitch, and changes them to suit a voice, which is a text file of two
+ * dozen parameters.  So what is here is Frank.tav in the terms this engine has for a
+ * voice, against Bill.tav, which is Peter's; docs/VOICES.md has what each one does
+ * there, how it was found, and how near this comes.
  *
- *     F0Def       100       ->  72          the base pitch, in hertz
- *     HeadSize    1.0       ->  1.1         the length of the vocal tract
- *     IntonLevel  1.0       ->  0.7         how far the contour moves
- *     SingF0Rate  1.0       ->  0.508666   |
- *     FricRate    0.508666  ->  0.7         |
- *     Breath      0.0       ->  0.1         |  shaping in that product's own
- *     Rich        0.5       ->  0.65        |  synthesiser, with nowhere to go
- *     LBoostFreq  50        ->  100         |  here: two shelf filters, a
- *     LBoostGain  1.0       ->  9.791484    |  source richness, a noise rate
- *     HBoostFreq  2750      ->  3506        |
- *     HBoostGain  1.0       ->  9.248628   |
+ *     F0Def       100 ->  72     `pitch`, and it is in hertz
+ *     IntonLevel  1.0 ->  0.7    `inton`: the contour is Peter's, at his pitch, and
+ *                                moved, tv_v_contour and tv_v_pitched below
+ *     HeadSize    1.0 ->  1.1    a longer tract: every formant and its bandwidth over
+ *                                1.1, which is -9 in the seven columns
+ *     Rich        0.5 ->  0.65   the glottal pulse, with a shape of Frank's own,
+ *     Wave        ->  225 points Wave: here tracks 18 and 19, the kind of pulse and
+ *                                how much of the period it is
+ *     LBoost, HBoost             a shelf at 100 Hz and one at 3506: here the tilt of
+ *                                the output, and two bandwidths
+ *     Breath      0.0 ->  0.1    nothing: see below
+ *     FricRate, Larynx, Smooth   nothing to do
  *
- * The first three are the ones this engine has somewhere to put.  A *longer*
- * tract puts every formant down by the reciprocal of its length, and 1/1.1 is
- * 0.9091, so the seven percentage columns go to -9.  The bandwidths go with
- * them, keeping each resonator's Q where Centigram put it.
+ * The first three are what they are.  The sources and the tilt were chosen by
+ * measurement, as what brings the spectrum, frame by frame, nearest to TextAssist's
+ * over some sentences, and then tried on others.
  *
- * Note that this engine's own `breath` is not that `Breath`: it is a one-tap
- * tilt on the previous output sample (generate.c), not aspiration mixed into
- * the source, so the 0.1 has no conversion into it.
+ * Breath is how much of the voice is noise, and a tenth of it is little.  This engine
+ * can hold its aspiration up under the voice (`aspir`), but from where it begins to be
+ * heard it is already too much, and every bit of it took him further away.
  *
- * Frank.tav also carries what Bill.tav does not: a 225-point `Wave` array, a
- * glottal pulse shape of its own, which four of that product's eight voices
- * have.  This engine has one global pulse table, `g_synth_pulse`, so there is
- * nowhere to put a per-voice shape without first making it per-voice -- and
- * that array is data out of that product rather than a description of it, so
- * it is not reproduced here.  See docs/VOICES.md.
- *
- * `Larynx` is 0.0 for Bill and Frank alike, so what reads as creak in that
- * product comes from the pulse shape and those two shelf boosts, not from a
- * setting.  The jitter and shimmer below are therefore this project's choice
- * and not a port.  The reason for making one: **Peter is the only one of
- * Centigram's ten with both switched off**, so any voice based on him is
- * unnaturally steady, and these take Frank no further than Grandpa Amos, which
- * is as far as Centigram itself went.
- *
- * Frank was chosen over the other seven for a measured reason.  This engine
- * tears at 8 and 11 kHz when a voice's formants are raised far -- see
- * docs/VOICES.md, which has the diagnosis as far as it got -- and how badly
- * follows the boost exactly: Johnny at +47 per cent tore 3811 times at 11 kHz
- * in four seconds, Timmy at +30 tore 1528, Rita and Wendy at +23 about 280,
- * and Frank at **-9 tears not at all**, at either rate.  He is the
- * one of the eight that asks the filter bank for less than Peter does rather
- * than more.
- *
- * A port of a description, not of samples, and whether it sounds like the
- * TextAssist Frank is a question for the ear.
+ * What cannot be had is his bass: the shelf is 20 dB at 100 Hz, where his pitch is,
+ * and nothing in this engine reaches under the first formant.
  */
-/*
- * TextAssist's Voice Editor has six sliders on its General tab, and its help
- * screen names them, which is what pins these down:
- *
- *     Volume 100  Head size 100  Frication rate 50
- *     Richness 50  Breathiness 0  Creakiness 0        <- Bill, voice 0
- *
- * against Bill.tav's Volume 1.0, HeadSize 1.0, FricRate 0.508666, Rich 0.5,
- * Breath 0.0 and Larynx 0.0.  So `Breath` is **Breathiness** and `Larynx` is
- * **Creakiness**, and Frank reads Breathiness 10, Creakiness 0.
- *
- * Both have a home here already, in the adjustment columns:
- *
- *     adj[12]  added to track 2, the aspiration amplitude -- breathiness
- *     adj[10]  jitter, perturbs the pitch period        *     adj[11]  shimmer, perturbs the source amplitude   |  creakiness
- *
- * Creakiness is therefore **0** for Frank, and for all eight of that product's
- * voices: `Larynx` is 0.0 in every one of the eight .tav files.  Jitter and
- * shimmer stay at Peter's zero here for that reason, though the columns are
- * left named below because a voice of one's own may well want them.
- *
- * Breathiness is 0.1 of that product's scale, and adj[12] turns out to be the
- * wrong home for it.  That column is an *offset* on track 2, and track 2 runs
- * through a curve that is flat zero below index 14, so on a vowel -- whose
- * track 2 is 0 -- adding ten still asks for silence.  Centigram's own ten use
- * adj[12] at 0 to 15 (Peter and Melvin 0, Grandpa Amos 6, Alex 12, Sidney and
- * Wanda 15), which lifts the sounds that are aspirated already and leaves the
- * vowels alone.  That is a different parameter from the one the slider means.
- *
- * So breathiness here is `aspir`, a floor rather than an offset, held for as
- * long as the voice sounds: 76 of track 2's own units, which measured takes
- * the share of energy above 2 kHz from 0.0027 to 0.0048, where 84 would make
- * it 0.0129 and 88 clips.  Frank asks for 10 of 100 where Wendy asks 50, so he
- * belongs at the gentle end of that.
- */
-#define FRANK_JITTER  0                 /* Creakiness 0 */
-#define FRANK_SHIMMER 0                 /* Creakiness 0 */
-#define FRANK_ASPIR   76                /* Breathiness 10 */
-#define FRANK_BREATH  TV_V_INHERIT      /* the output tilt, a different thing */
-
 static const TvVoiceDef g_extra_voices[] = {
     {
         "Frank", 0,
         /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
         {    -9,  -9,  -9,  -9,  -9,  -9,  -9,
-             TV_V_INHERIT,          /*  7  F1 resonator table offset */
-             TV_V_INHERIT,          /*  8  frequency ceiling */
-             TV_V_INHERIT,          /*  9  nasal resonator offset */
-             FRANK_JITTER,          /* 10  jitter depth */
-             FRANK_SHIMMER,         /* 11  shimmer depth */
+             500,                   /*  7  fourth formant's bandwidth */
+             TV_V_INHERIT,          /*  8  fifth formant, or where it stops */
+             350,                   /*  9  and its bandwidth */
+             TV_V_INHERIT,          /* 10  jitter depth */
+             TV_V_INHERIT,          /* 11  shimmer depth */
              TV_V_INHERIT,          /* 12  added to track 2 */
-             TV_V_INHERIT,          /* 13  track 18 */
-             TV_V_INHERIT },        /* 14  track 19 */
+             13,                    /* 13  track 18: the kind of pulse */
+             6 },                   /* 14  track 19: how long it is open */
         72,                                     /* pitch: F0Def */
         TV_V_INHERIT,                           /* speed */
         TV_V_INHERIT,                           /* rate_index */
-        FRANK_BREATH,                           /* breath */
+        -40,                                    /* breath: the output's tilt */
         TV_V_INHERIT,                           /* nasal_rate */
         TV_V_INHERIT,                           /* f4 */
         TV_V_INHERIT,                           /* f4max */
         TV_V_INHERIT,                           /* pitch_scale */
         TV_V_INHERIT, TV_V_INHERIT,             /* p18, p19 */
         TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
-        100,                                    /* gain: nothing to hold back */
-        70,                                     /* inton: IntonLevel 0.7 */
-        FRANK_ASPIR                             /* aspir: Breathiness 10 */
+        TV_V_INHERIT,                           /* gain */
+        70,                                     /* inton: IntonLevel */
+        TV_V_INHERIT                            /* aspir */
     }
 };
 
@@ -221,13 +157,42 @@ int32_t tv_v_aspir(int32_t voice)
     return (d == NULL || d->aspir == TV_V_INHERIT) ? 0 : d->aspir;
 }
 
-/* How far this voice's contour moves, as a percentage.  A stock voice is 100
- * and the engine multiplies by nothing. */
-int32_t tv_v_inton(int32_t voice)
+/* The pitch the contour is built on. */
+int32_t tv_v_contour(const StageCtx *st)
 {
-    const TvVoiceDef *d = def_of(voice);
+    const TvVoiceDef *d = def_of(st->voice);
 
-    return (d == NULL || d->inton == TV_V_INHERIT) ? 100 : d->inton;
+    if (d == NULL || d->inton == TV_V_INHERIT || st->pitch == 0)
+        return st->pitch;
+    return (int32_t)g_voice_pitch[d->base];
+}
+
+/* And where a pitch in it comes to be, in the track's two hertz, between the limits
+ * stage 2 holds every voice to; which are TextAssist's, too.  Set to
+ * 0 is for a track that is not a contour but the pitch itself.  What TextAssist has
+ * for a hundred hertz is what voice 0 says when set to 85 and its contour is level. */
+int32_t tv_v_pitched(int32_t v, int32_t set, int32_t track)
+{
+    const TvVoiceDef *d = def_of(v);
+    int32_t of, hz;
+
+    if (d == NULL || d->inton == TV_V_INHERIT || track == 0 || set <= 0)
+        return track;
+    of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
+    hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
+    if (hz > 0x1f4)
+        hz = 0x1f4;
+    else if (hz < 0x32)
+        hz = 0x32;
+    return (hz + 1) >> 1;
+}
+
+/* What the voiced source is multiplied by. */
+int32_t tv_v_level(int32_t v)
+{
+    const TvVoiceDef *d = def_of(v);
+
+    return g_tab_5418[d != NULL ? d->base : v];
 }
 
 /* One scalar table each, so a read site stays as readable as the subscript

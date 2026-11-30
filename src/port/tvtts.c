@@ -331,6 +331,10 @@ static void tap_frame(Engine *E)
         return;
     for (i = 0; i < 22; i++)
         ev->tracks[i] = E->trk_buf[i][E->trk_04 & 0xff];
+    /* the pitch it will be spoken at, which a voice of OpenTV's own makes of the one
+     * it is given */
+    ev->tracks[17] = (uint8_t)tv_v_pitched(ev->tracks[21] >> 4, E->stage_ctx[4].pitch,
+                                           ev->tracks[17]);
 }
 
 static void tap_phone(Engine *E, uint32_t sym, uint32_t flags)
@@ -1125,6 +1129,9 @@ int en_speak_frames_periods(void *vs, const uint8_t *frames,
      * is put back before anything is next said */
     E->rate_st[TV_RATE_ROW] = 0;
     E->cur_speed = 0;
+    /* and so is the pitch in it the pitch */
+    E->stage_ctx[4].pitch = 0;
+    E->cur_pitch = 0;
     E->out_count = 0;
     s->cb = cb;
     s->user = user;

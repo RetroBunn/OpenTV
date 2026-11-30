@@ -324,40 +324,70 @@ of Centigram's, which is also how the voices it is ported from were described.
 
 ### Frank, and why it is Frank
 
-The first, and a deep male voice: from MindMaker's TextAssist build of this
-engine, where the Centigram engine sits under a voice layer of MindMaker's own
-and each voice ships as a plain-text file of Klatt-style parameters.
-`Frank.tav` is twenty-three of them, and against Bill -- that product's name for
-voice 0, which is Peter -- **eleven** differ:
+The first, and a deep male voice: from MindMaker's TextAssist, which put a voice layer
+of its own over this engine and shipped each voice as a plain-text file of Klatt-style
+parameters.  `Frank.tav` is twenty-three of them, and a pulse, and against Bill --
+that product's name for voice 0, which is Peter -- **eleven** of the twenty-three
+differ:
 
-| | Bill | Frank | carried over? |
+| | Bill | Frank | here |
 | --- | --- | --- | --- |
-| `F0Def` | 100 | **72** | yes, as the voice's pitch |
-| `HeadSize` | 1.0 | **1.1** | yes, as -9 on the formant columns |
-| `IntonLevel` | 1.0 | **0.7** | yes, as the voice's intonation depth |
-| `SingF0Rate` | 1.0 | 0.508666 | no |
-| `FricRate` | 0.508666 | 0.7 | no |
-| `Breath` | 0.0 | 0.1 | no -- not the same parameter, see below |
-| `Rich` | 0.5 | 0.65 | no |
-| `LBoostFreq` | 50 | 100 | no |
-| `LBoostGain` | 1.0 | 9.791484 | no |
-| `HBoostFreq` | 2750 | 3506 | no |
-| `HBoostGain` | 1.0 | 9.248628 | no |
+| `F0Def` | 100 | **72** | the voice's pitch, in hertz |
+| `IntonLevel` | 1.0 | **0.7** | `inton`; see **IntonLevel** below |
+| `HeadSize` | 1.0 | **1.1** | -9 on the formant and bandwidth columns |
+| `Rich` | 0.5 | 0.65 | tracks 18 and 19, the glottal pulse |
+| `LBoostFreq`, `LBoostGain` | 50, 1.0 | 100, 9.79 | the output tilt, as far as it goes |
+| `HBoostFreq`, `HBoostGain` | 2750, 1.0 | 3506, 9.25 | two bandwidths, likewise |
+| `Breath` | 0.0 | 0.1 | nothing |
+| `FricRate` | 0.508666 | 0.7 | nothing |
+| `SingF0Rate` | 1.0 | 0.508666 | nothing: it is for singing |
 
-The last four are two shelf filters, and they are not small: a 9.8x boost at
-100 Hz and a 9.2x boost at 3506 Hz.  Lows and highs lifted that far together is
-much of what makes the TextAssist Frank sound like himself, and this engine has
-no output equaliser to put them in.
+**TextAssist does not speak through Centigram's synthesiser.**  Its eight voices are
+MindMaker's, spoken by a synthesiser of MindMaker's, and what it has of Centigram's is
+the front end.  That was found by running its parts, unregistered, from a small host,
+and it is what each of these settings can now be measured against:
 
-A *longer* tract puts every formant down by the reciprocal of its length, and
-1/1.1 is 0.9091, so the seven percentage columns go to -9.  The bandwidths go
-with them.  Everything else is Peter's.
+* each hundredth of a second the engine has forty coefficients ready for its filters,
+  for voice 0 at voice 0's own pitch, and TextAssist takes those;
+* turns them back into frequencies, bandwidths and amplitudes;
+* changes them to suit the voice (`TTSVoice.dll`): formants and bandwidths over
+  `HeadSize`, the pitch moved, `Breath` of the voicing handed to the noise, and the
+  fifth formant put at 2500 Hz and 2048 wide whatever it was;
+* and speaks them in floating point (`TTSKlatt.dll`), with a pulse out of the voice's
+  file or Klatt's own, and the two shelves after it.
 
-`IntonLevel` was the third, and it was added because of what Frank sounded like
-once the first two were in: right in the throat, and reading as flatly as Peter
-does.  It is the parameter that separates an animated reader from a level one
-at the same pitch, and this engine turns out to have had somewhere to put it
-all along -- see **IntonLevel** below.
+So a .tav file is not a description of a voice in this engine's terms, and Frank here
+is a translation.  Three of the settings translate exactly.  A *longer* tract puts every
+formant down by the reciprocal of its length, 1/1.1 is 0.9091, and the bandwidths go
+with them: -9 in all seven columns.  `F0Def` and `IntonLevel` are the pitch, and come to
+within two hertz of TextAssist's in every frame.  Both were wrong before this: 72 was
+taken for a pitch in this engine's units, where Peter's 85 is what TextAssist calls 100,
+and Frank spoke 14 Hz too high.
+
+The rest is the source and the shelves, and those are chosen by measurement: the
+spectrum of every frame against TextAssist's for the same frames, in 28 mel bands, over
+six sentences, and then over two that had no part in the choosing.
+
+| | six sentences | two others |
+| --- | --- | --- |
+| as Frank was: -9, Peter's pulse, aspiration at 76 | 6.45 dB | 6.11 dB |
+| without the aspiration | 4.92 | 4.78 |
+| track 18 at 13 and 19 at 6 | 4.62 | 4.39 |
+| and the output tilted by -40 | 4.37 | 4.20 |
+| and the fourth and fifth formants' bandwidths 500 and 350 | **4.33** | **4.17** |
+
+Left to itself the search puts the first formant down by a fifth, which is a way of
+making up for the bass and is not where his vowels are, so the formants were held.  The
+other columns made no difference worth having.
+
+What is left is mostly bass.  A shelf of 20 dB at 100 Hz lifts the first harmonics of a
+voice at 72, and nothing in this engine reaches under the first formant, so he is 11 dB
+short at 116 Hz and 6 at 176.  Above that he is within 2 dB up to 2.5 kHz, with 7 too
+many around 3.
+
+One more thing was wrong.  The English engine multiplies the source by a number for the
+voice, `g_tab_5418[voice]`, and Frank's was read from past the end of the ten: 32766,
+where Peter's is 17368.  He was 5.5 dB too loud, and gets Peter's now.
 
 **He was chosen by measurement, not by ear.**  This engine tears at 8 and
 11 kHz when a voice's formants are raised far, and how badly follows the boost
@@ -392,13 +422,10 @@ Creakiness 0, against `Bill.tav`'s `Volume` 1.0, `HeadSize` 1.0, `FricRate`
 | --- | --- | --- | --- |
 | Volume | `Volume` | 100 | the utterance volume |
 | Head size | `HeadSize` | **110** | `adjust[0..6]`, the formant percentages |
-| Frication rate | `FricRate` | 70 | nowhere yet |
-| Richness | `Rich` | 65 | nowhere exactly; see the tilt below |
-| **Breathiness** | `Breath` | **10** | `aspir`, new -- see below |
+| Frication rate | `FricRate` | 70 | nowhere |
+| Richness | `Rich` | 65 | `adjust[13]` and `[14]`, with the pulse |
+| Breathiness | `Breath` | 10 | nowhere that suits; see below |
 | **Creakiness** | `Larynx` | **0** | `adj[10]` and `adj[11]` |
-
-Two of those are worth their own note, because the engine turns out to have had
-somewhere to put both all along and Frank was inheriting a zero in each.
 
 ### Creakiness: jitter and shimmer, which Frank does not want
 
@@ -464,14 +491,20 @@ The units are track 2's own, so the useful range is narrow and high:
 | 0 | 0 | 0.00271 | 24872 | 0 |
 | 68 | 365 | 0.00306 | 25480 | 0 |
 | 72 | 579 | 0.00357 | 25768 | 0 |
-| **76 -- Frank** | **919** | **0.00478** | 26408 | 0 |
+| 76 | 919 | 0.00478 | 26408 | 0 |
 | 80 | 1456 | 0.00751 | 27080 | 0 |
 | 84 | 2308 | 0.01287 | 28616 | 0 |
 | 88 | 3659 | 0.02105 | 32767 | 3 |
 
 Nothing is audible below about 68 and 88 clips, so a voice wanting more than
-about 84 should come down on `gain` to pay for it.  Frank asks for 10 of 100
-where Wendy asks 50, which puts him at the gentle end: 76.
+about 84 should come down on `gain` to pay for it.
+
+Frank asks for 10 of 100 where Wendy asks 50, and was put at the gentle end, 76.  That
+was by ear and against nothing.  Against TextAssist's own Frank it is the worst thing
+about him: put back at 76 it takes him from 4.33 dB away to 6.06, at 64 to 4.48, and by
+56 it is too quiet to matter.  A tenth of the voicing handed to the noise is a *tenth*, going up
+and down with the voice, and a floor is not.  So he has none, and `aspir` is for a
+voice of one's own that wants it.
 
 ### The one thing that is not carried: the glottal wave
 
@@ -490,9 +523,11 @@ of MindMaker's product rather than a description of it**, which is the line this
 project has drawn everywhere else -- see NOTICE.  It is therefore not
 reproduced, and a pulse shape remains something a voice here cannot change.
 
-That is the honest limit of the port.  A glottal pulse shape is a large part of
-what makes a voice's quality recognisable, and jitter, shimmer and the tilt
-below approach it from the outside rather than reproducing it.
+TextAssist stretches it over the part of the period that `Rich` says the glottis is
+open and reads it at the pitch.  Here what can be had is the nearest of this engine's
+own pulses: tracks 18 and 19 say which of them and how much of the period it takes.
+Centigram's ten have 1 to 17 for the one and 8 to 15 for the other, Peter 17 and 8;
+Frank has 13 and 6.
 
 ### The tilt that is called breath
 
@@ -505,8 +540,9 @@ document previously described it wrongly as scaling a noise source.  What
 A one-tap filter on the output, so it is a spectral tilt and nothing to do with
 aspiration.  Negative darkens, positive brightens; the ten span -85 to +26 and
 Peter is 0.  `Frank.tav`'s `Breath` of 0.1 is aspiration mixed into the source
-in a different synthesiser, so there is no conversion between the two and Frank
-leaves the tilt at Peter's 0.
+in a different synthesiser, so there is no conversion between the two.  The tilt
+is what there is of TextAssist's shelves here, and Frank's is -40.  The 1995
+engines have the column and nothing that reads it.
 
 ### What a short vocal tract costs
 
@@ -582,24 +618,16 @@ none is offered now that the engine has its original two rates.  The next thing
 to find is what feeds `si` so hard at those rates, since that is the one term
 the source gain does not reach.
 
-### What MindMaker changed, which is nothing
-
-The obvious suspicion was that TextAssist sounded better because it had a
-better synthesiser.  It does not have a different one at all.
+### What MindMaker changed, which is the synthesiser
 
 Its `Syn.dll` carries **Centigram's synthesis tables byte for byte** -- tables 5,
 6, 7 and 8 at both rates, the pulse table, and table 9, all found by content
 rather than by address.  `Clapi.dll` beside it carries Centigram's ten-voice
-adjustment table, equally unchanged.  The two DLLs together are the TruVoice
-engine split in half: the linguistic front end in one, the synthesiser in the
-other.
-
-So the eight voices are not a different synthesiser's voices.  They are the
-same resonators driven by MindMaker's own layer, which turns twenty-three
-Klatt-style parameters into this engine's parameter tracks.  Whatever keeps a
-voice at 308 Hz with a two-thirds vocal tract from tearing is in *that*
-conversion, not in the filter bank, and a mapping that works must therefore
-exist inside this engine too.  Ours is not it yet.
+adjustment table, equally unchanged.  This document took that to mean that the eight
+voices came out of Centigram's filters.  They do not: the filters are there, and what
+is spoken has only their coefficients in it, as **Frank, and why it is Frank** has
+above.  MindMaker's own synthesiser is in floating point, which has no sixteenth bit
+for a short tract to leave by, and that is all there is to how it can speak as Johnny.
 
 The measurement that says where ours goes wrong is this one.  At a source gain
 of 1 per cent, with Johnny at 8 kHz:
@@ -651,33 +679,27 @@ yet -- Frank asks the bank for less than Peter does -- so it sits at 100.
 ### IntonLevel
 
 How far a voice's contour moves, as a percentage, and the second field OpenTV
-adds to a voice definition.  A stock voice is 100 and the engine multiplies by
-nothing, so this costs the corpus nothing.
+adds to a voice definition.  A stock voice leaves it to be inherited and nothing is
+done, so this costs the corpus nothing.
 
-It needed no new mechanism, because the engine already had one.  `stage2.c`
-narrows the contour for fast speech -- `rate_pitch_pct` -- and does it in a way
-worth copying: it scales the excursion and then **gives half of what it took
-off back as a lift**, so the voice narrows around where it was instead of
-sagging by half the difference.  `IntonLevel` multiplies into that same
-expression, so the two narrowings compose and the lift covers both at once.
-The accent step is intonation too, so it is scaled with the rest.
+TextAssist has the engine speak as voice 0 at voice 0's pitch, and what it makes of each
+pitch that comes out is
 
-Measured out of the audio rather than read back from the field, on
-"Is that really what you meant?  No, it was not.  I said something else
-entirely." -- the 10th to 90th percentile of F0, by YIN:
+    F0 = F0Def * (1 + IntonLevel * (pitch / 100 - 1))        from 50 to 500 Hz
 
-| Frank at | median F0 | range |
-| --- | --- | --- |
-| 100 | 89.0 Hz | 8.15 semitones |
-| **70** (`Frank.tav`) | 86.8 Hz | **6.09 semitones** |
-| 55 | 85.9 Hz | 5.03 semitones |
-| *Peter, for comparison* | 102.7 Hz | 8.15 semitones |
+which takes in all the engine does to a pitch, the fixed numbers of hertz as well:
+the glide from 100 a phrase begins on, the 155 a question goes up to, the 55 that come
+off the end.  So it is done here in the same two halves.  `tv_v_contour` gives stage 2
+Peter's pitch to build on, and `tv_v_pitched` does the sum where `Synth_Frame` reads
+track 17, with the pitch the voice is set to for `F0Def`.  The limits are TextAssist's
+and also this engine's own, so Frank is held to what every voice is.  It stays on the
+track's grid of two hertz, and `tvtts_phonemes_to_frames` hands over what comes of it,
+so a frame of Frank's says its pitch as a frame of anybody's does.
 
-Two things to read off it.  At 100 Frank's range is Peter's to the hundredth of
-a semitone, which is the field being genuinely inert at its default.  And the
-median falls only 3.1 Hz across a 45 per cent narrowing, which is the lift
-doing its job -- without it the voice would drop by half the excursion it lost
-and the parameter would read as "quieter *and* lower".
+`api_test` checks every frame of a sentence against the sum, at five pitches.  Before
+this `IntonLevel` narrowed the contour about its middle, as `rate_pitch_pct` does for
+fast speech, which is the same idea about the wrong point and left all of the fixed
+numbers at their full size.
 
 `api_test` checks it through the audio, and needed a better instrument to do
 it.  The autocorrelation tracker the contour and rate checks use is sound for
@@ -704,18 +726,22 @@ parts per thousand where Pedro reads 1296, and the engine moves him *less* far
 than Pedro; a deep, breathy voice is where YIN is least sure, and a deep,
 breathy voice is exactly what this file now has to measure.
 
-With the window, Frank and Peter come out at 352 and 545 parts per thousand
-above monotone, a ratio of 0.65.  The window moves those two by under four per
+With the window, Frank and Peter come out at 362 and 545 parts per thousand
+above monotone, a ratio of 0.66.  The window moves those two by under four per
 cent, which is the other half of the check: it takes the outliers off without
 taking anything else with them.
 
 ### Francisco: the same voice, in the other engine
 
 `Francisco` is Frank's definition on the 1995 Spanish engine, over Pedro rather
-than Peter, and the first voice of OpenTV's own there.  Everything above carries
-over unchanged -- the same adjustment row, the same `F0Def` of 72, the same
-`aspir`, `gain` and `IntonLevel` -- because the two generations take the same
-fifteen-wide row and the same pitch units.
+than Peter, and the first voice of OpenTV's own there.  The two generations take the
+same fifteen-wide row and the same pitch units, so the formants, the pitch and its rule
+carry over unchanged, and so does the pulse; the tilt and the two bandwidths have
+nothing to read them.  There is no TextAssist in Spanish to measure against, but its
+synthesiser does not know one language's coefficients from another's, and given this
+engine's frames of Pedro it makes a Francisco to compare with: over four sentences to
+each of the 1995 languages, the old definition was 6.39 dB away from that and this one
+is 4.39.
 
 The mechanism is mirrored, not shared: `lang/spa/engine/voices.c` beside this file, because
 the 1995 engine keeps its per-voice data in differently named tables.

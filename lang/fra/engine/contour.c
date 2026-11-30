@@ -29,15 +29,10 @@ int tv_fr_ext_contour = 0;
 
 #define TV_CONTOUR_REF 85
 
-static int32_t contour_scale(int32_t v, int32_t pitch, int32_t voice)
+static int32_t contour_scale(int32_t v, int32_t pitch)
 {
-    int32_t pct;
-
     if (tv_fr_ext_contour && pitch > 0 && pitch != TV_CONTOUR_REF)
         v = pitch + (v - pitch) * pitch / TV_CONTOUR_REF;
-    pct = fr_v_inton(voice);
-    if (pct != 100 && pitch > 0)
-        v = pitch + (v - pitch) * pct / 100;
     return v;
 }
 
@@ -58,7 +53,7 @@ void TV_THISCALL Stage2_BeginLine(Engine *self, uint8_t ask)
     n = Stage2_PhraseVowels(self, self->stage_ctx[2].ctl);
     self->d2_8af8 = n;
     self->d2_8af4 = n;
-    p = self->stage_ctx[2].pitch;
+    p = fr_v_contour(&self->stage_ctx[2]);
     self->d2_8b20 = p;
     self->d2_8b14 = p != 0 ? p * 36 / p : 0;
     self->d2_8b2c = p != 0 ? p * 8 / p : 0;
@@ -93,12 +88,12 @@ void TV_THISCALL Stage2_Space(Engine *self)
         d -= 0xff;
         n = Engine_NodeAlloc(self, c, 0, 4, ' ');
         n->arg = 0xff;
-        n->b15 = pause_pitch(self->stage_ctx[2].pitch, 129);
+        n->b15 = pause_pitch(fr_v_contour(&self->stage_ctx[2]), 129);
     }
     if (d >= 0xff)
         d = 0xff;
     c->arg = (uint32_t)d;
-    c->b15 = pause_pitch(self->stage_ctx[2].pitch, 129);
+    c->b15 = pause_pitch(fr_v_contour(&self->stage_ctx[2]), 129);
 }
 
 /* The pitch of a consonant that is not going up to an accent. */
@@ -140,7 +135,7 @@ static int32_t voiced(Engine *self, int32_t less, int32_t by)
 static int32_t vowel(Engine *self)
 {
     int32_t n = self->d2_8af8, c = self->d2_left;
-    int32_t pitch = self->stage_ctx[2].pitch;
+    int32_t pitch = fr_v_contour(&self->stage_ctx[2]);
     int32_t base;
 
     /* the original divides by a count that can be nought */
@@ -218,7 +213,7 @@ void TV_THISCALL Stage2_Pitch(Engine *self)
     if (self->cur_bac == 1) {
         v = 0;
     } else if (self->cur_bac == 2) {
-        v = st->pitch;
+        v = fr_v_contour(st);
     } else {
         switch (self->d2_val) {
         case '@': case 'A': case 'E': case 'I': case 'O': case 'Q': case 'U':
@@ -246,7 +241,7 @@ void TV_THISCALL Stage2_Pitch(Engine *self)
             }
             break;
         }
-        v = contour_scale(v, st->pitch, st->voice);
+        v = contour_scale(v, fr_v_contour(st));
     }
     if (v > top)
         v = top;
@@ -267,7 +262,7 @@ extern const uint32_t g_pause_pct[46];
 void TV_THISCALL Stage2_Pause(Engine *self)
 {
     StageCtx *st = &self->stage_ctx[2];
-    int32_t pitch = st->pitch, d;
+    int32_t pitch = fr_v_contour(st), d;
     uint8_t v;
     int spoke = 0, full = 0;
     uint32_t k;

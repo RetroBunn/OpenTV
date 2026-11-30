@@ -114,7 +114,8 @@ void TV_THISCALL Prosody_Build(Engine *self)
         par[i] = self->trk_buf[i][self->trk_04 & 0xff];
 
     row = (par[21] & 0xf0) >> 4;
-    par[17] *= 2;
+    /* OpenTV: where a voice of our own puts its pitch */
+    par[17] = fr_v_pitched(row, self->stage_ctx[4].pitch, par[17]) * 2;
     adj = fr_v_adjust(row);
     par[9] += adj[0] * par[9] / 100;
     par[13] += adj[1] * par[13] / 100;

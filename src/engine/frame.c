@@ -20,7 +20,6 @@
 /* @0x100b5848 */ extern const int32_t g_tab_5848[];
 /* @0x100b5a78 */ extern const int32_t g_tab_5a78[];
 /* @0x100b5af8 */ extern const int32_t g_tab_5af8[];
-/* @0x100b5418 */ extern const int32_t g_tab_5418[];
 /* @0x10123a48 */ extern const int32_t g_tab_123a48[];
 /* @0x101239bc */ extern const int32_t g_tab_1239bc[];
 /* @0x10123b70 */ extern const int32_t g_tab_123b70[];
@@ -219,6 +218,8 @@ void TV_THISCALL Synth_Frame(Engine *self)
 
     /* ---- per-voice adjustments -------------------------------------- */
     t1c = (p[21] & 0xf0) >> 4;
+    /* OpenTV: where a voice of our own puts its pitch */
+    p[17] = tv_v_pitched(t1c, self->stage_ctx[4].pitch, p[17]);
     adj = tv_v_adjust(t1c);
     p[9] += (adj[0] * p[9]) / 100;
     p[13] += (adj[1] * p[13]) / 100;
@@ -462,7 +463,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
         self->filt_coef[36] = (int16_t)((int16_t)c36 << 4);
     }
 
-    self->filt_coef[17] = (int16_t)g_tab_5418[t1c];
+    self->filt_coef[17] = (int16_t)tv_v_level(t1c);
     lo = Synth_MulShr12(self->syn_2038,
                         SYN(8, ((((p[16] & 0xfe) << 2) + 0xc0) & ~6) >> 1), &t14);
     self->filt_coef[32] = (int16_t)lo;

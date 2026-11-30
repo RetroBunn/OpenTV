@@ -35,35 +35,30 @@ extern const int32_t g_voice_c[];
 /*
  * Francisco: Frank's voice, speaking Spanish.
  *
- * Frank is the deep male voice of MindMaker's TextAssist, built above the
- * English engine -- see src/engine/voices.c and docs/VOICES.md for where his
- * numbers come from and how each was measured.  The two engines take the same
- * fifteen-wide adjustment row and the same pitch units, so the definition
- * carries over unchanged; Pedro stands in for Peter as the voice it is based
- * on, being this engine's first and its plainest male.
+ * Frank is a deep male voice of MindMaker's TextAssist, which spoke English; see
+ * src/engine/voices.c and docs/VOICES.md for what he is there and how he was put on
+ * the English engine.  This one takes the same fifteen columns, and Pedro, its voice
+ * 0, is the one he is based on, as there on Peter.  It has no tilt to its output
+ * (there is no o_20e8), so the pulse does all of what can be done.
  *
  * He is called Francisco rather than Frank so that he is a Spanish name among
  * Spanish names, and so that he does not collide with Franco, which is what the
  * Italian engine calls its Alex.
  */
-#define FRANCISCO_JITTER  0             /* Creakiness 0, as Frank.tav has it */
-#define FRANCISCO_SHIMMER 0
-#define FRANCISCO_ASPIR   76            /* Breathiness 10 of 100 */
-
 static const EsVoiceDef g_extra_voices[] = {
     {
         "Francisco", 0,                 /* based on Pedro */
         /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
         {    -9,  -9,  -9,  -9,  -9,  -9,  -9,
-             ES_V_INHERIT,          /*  7  F1 resonator table offset */
-             ES_V_INHERIT,          /*  8  frequency ceiling */
-             ES_V_INHERIT,          /*  9  nasal resonator offset */
-             FRANCISCO_JITTER,      /* 10  jitter depth */
-             FRANCISCO_SHIMMER,     /* 11  shimmer depth */
+             ES_V_INHERIT,          /*  7  fourth formant's bandwidth */
+             ES_V_INHERIT,          /*  8  not read here */
+             ES_V_INHERIT,          /*  9  nor this */
+             ES_V_INHERIT,          /* 10  jitter depth */
+             ES_V_INHERIT,          /* 11  shimmer depth */
              ES_V_INHERIT,          /* 12  added to track 2 */
-             ES_V_INHERIT,          /* 13  track 18 */
-             ES_V_INHERIT },        /* 14  track 19 */
-        72,                             /* pitch, against Pedro's 85 */
+             13,                    /* 13  track 18: the kind of pulse */
+             6 },                   /* 14  track 19: how long it is open */
+        72,                             /* pitch, in hertz */
         ES_V_INHERIT,                   /* speed */
         ES_V_INHERIT,                   /* rate_index */
         ES_V_INHERIT,                   /* c8a0 */
@@ -71,9 +66,9 @@ static const EsVoiceDef g_extra_voices[] = {
         ES_V_INHERIT, ES_V_INHERIT,     /* p20, p21 */
         ES_V_INHERIT,                   /* c7c0 */
         ES_V_INHERIT,                   /* voice_c */
-        100,                            /* gain */
+        ES_V_INHERIT,                   /* gain */
         70,                             /* inton */
-        FRANCISCO_ASPIR                 /* aspir */
+        ES_V_INHERIT                    /* aspir */
     }
 };
 
@@ -136,13 +131,34 @@ int32_t es_v_aspir(int32_t voice)
     return (d == NULL || d->aspir == ES_V_INHERIT) ? 0 : d->aspir;
 }
 
-/* How far this voice's contour moves, as a percentage.  A stock voice is 100
- * and the engine multiplies by nothing. */
-int32_t es_v_inton(int32_t voice)
+/* The pitch the contour is built on. */
+int32_t es_v_contour(const StageCtx *st)
 {
-    const EsVoiceDef *d = def_of(voice);
+    const EsVoiceDef *d = def_of(st->voice);
 
-    return (d == NULL || d->inton == ES_V_INHERIT) ? 100 : d->inton;
+    if (d == NULL || d->inton == ES_V_INHERIT || st->pitch == 0)
+        return st->pitch;
+    return (int32_t)g_voice_pitch[d->base];
+}
+
+/* And where a pitch in it comes to be, in the track's two hertz, between the limits
+ * the 1997 engine's stage 2 holds every voice to; which are TextAssist's, too.  Set to
+ * 0 is for a track that is not a contour but the pitch itself.  What TextAssist has
+ * for a hundred hertz is what voice 0 says when set to 85 and its contour is level. */
+int32_t es_v_pitched(int32_t v, int32_t set, int32_t track)
+{
+    const EsVoiceDef *d = def_of(v);
+    int32_t of, hz;
+
+    if (d == NULL || d->inton == ES_V_INHERIT || track == 0 || set <= 0)
+        return track;
+    of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
+    hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
+    if (hz > 0x1f4)
+        hz = 0x1f4;
+    else if (hz < 0x32)
+        hz = 0x32;
+    return (hz + 1) >> 1;
 }
 
 /* One scalar table each, so a read site stays as readable as the subscript it

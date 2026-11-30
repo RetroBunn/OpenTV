@@ -620,10 +620,9 @@ static void say_at(const char *lang, int voice, int pitch, unsigned ext,
 /*
  * Voices this project defines itself, past the ten in the DLL.
  *
- * Frank is the first: a deep male voice from MindMaker's TextAssist build,
- * which is Peter at 72 Hz with a vocal tract a tenth longer.  See
- * src/engine/voices.c for where those two numbers come from and NOTICE for
- * what was and was not taken from that product.
+ * Frank is the first: a deep male voice from MindMaker's TextAssist, put on this
+ * engine from what that product's file for him says.  See src/engine/voices.c for
+ * what each of it became and NOTICE for what was and was not taken.
  */
 static void test_custom_voices(void)
 {
@@ -1702,7 +1701,7 @@ static void test_contour(void)
      * it, every voice changes, so none is being quietly left alone.
      */
     {
-        int same_at_ref = 1, changed_away = 1, tested = 0, n_es = 0;
+        int same_at_ref = 1, changed_away = 1, own_same = 1, tested = 0, n_es = 0;
 
         /* However many Spanish voices there are -- the DLL's ten and any of
          * OpenTV's own -- the loop below has to cover all of them, so the count
@@ -1723,7 +1722,10 @@ static void test_contour(void)
 
             say_at(es, i, 300, TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR, TXT, &c);
             say_at(es, i, 300, TVTTS_EXT_ALL, TXT, &d);
-            if (same(&c, &d))
+            /* but OpenTV's own, whose contour is a ratio of its pitch either way */
+            if (strcmp(tvtts_voice_name(i), "Francisco") == 0)
+                own_same = same(&c, &d);
+            else if (same(&c, &d))
                 changed_away = 0;
 
             tested++;
@@ -1737,7 +1739,8 @@ static void test_contour(void)
         check(same_at_ref,
               "at the reference pitch every voice is byte-identical either way");
         check(changed_away,
-              "away from it every voice is affected, none left behind");
+              "away from it every one of the DLL's is affected, none left behind");
+        check(own_same, "and Francisco is not, who needs no help");
     }
 
     /*
@@ -2978,6 +2981,57 @@ static int round_trip(int voice, const char *phonemes, uint32_t *n_frames)
     return ok;
 }
 
+/* Everything track 17 says of a phoneme string, in a voice set to a pitch. */
+static void pitch_frames(int voice, int pitch, const char *phonemes, frames *f)
+{
+    tvtts_synth *s = tvtts_create(11025);
+
+    memset(f, 0, sizeof *f);
+    tvtts_set_voice(s, voice);
+    tvtts_set_pitch(s, pitch);
+    tvtts_phonemes_to_frames(s, phonemes, on_frame, f);
+    tvtts_destroy(s);
+}
+
+/*
+ * Frank's pitch, which is TextAssist's rule: Peter's contour at Peter's own pitch, a
+ * hundred hertz of which is Frank's 72 and the rest of it 0.7 as far from there; and
+ * held, like every voice's, between 50 and 500.
+ */
+static void test_frank_pitch(const char *phonemes)
+{
+    static const int SET[] = { 50, 72, 100, 200, 500 };
+    frames p, f;
+    int i, wrong = 0, out = 0, moved = 0;
+    uint32_t k;
+
+    pitch_frames(0, 85, phonemes, &p);
+    for (i = 0; i < (int)(sizeof SET / sizeof SET[0]); i++) {
+        pitch_frames(10, SET[i], phonemes, &f);
+        if (f.n != p.n || f.n == 0)
+            wrong++;
+        for (k = 0; k < f.n && k < p.n; k++) {
+            int fe = 2 * p.tracks[k * TVTTS_FRAME_TRACKS + 17];
+            int is = 2 * f.tracks[k * TVTTS_FRAME_TRACKS + 17];
+            int want = SET[i] * (300 + 7 * fe) / 1000;
+
+            if (fe == 0)
+                continue;
+            want = want < 50 ? 50 : want > 500 ? 500 : want;
+            if (is < want - 2 || is > want + 2)
+                wrong++;
+            if (is < 50 || is > 500)
+                out++;
+            if (is != fe)
+                moved++;
+        }
+        frames_free(&f);
+    }
+    frames_free(&p);
+    check(wrong == 0 && moved > 100, "Frank's pitch is Peter's contour by TextAssist's rule");
+    check(out == 0, "and held between the 50 and 500 of every voice");
+}
+
 static void test_frames_out(void)
 {
     tvtts_synth *s = tvtts_create(11025);
@@ -3016,6 +3070,7 @@ static void test_frames_out(void)
     check(round_trip(0, buf, NULL), "and a sentence with its pauses");
     check(round_trip(5, buf, NULL), "in a voice with jitter of its own");
     check(round_trip(10, buf, NULL), "and in Frank, a voice of OpenTV's");
+    test_frank_pitch(buf);
 
     /* Past twenty seconds Tracks_Op takes 0x800 off every position; the
      * numbering has to carry on through it. */

@@ -138,24 +138,10 @@ int tv_es_ext_contour = 0;
  * 1997 engine's proportional ones; see the note above for the measurement. */
 #define TV_CONTOUR_REF 85
 
-static int32_t es_contour_scale(int32_t v, int32_t pitch, int32_t voice)
+static int32_t es_contour_scale(int32_t v, int32_t pitch)
 {
-    int32_t pct;
-
     if (tv_es_ext_contour && pitch > 0 && pitch != TV_CONTOUR_REF)
         v = pitch + (v - pitch) * pitch / TV_CONTOUR_REF;
-
-    /*
-     * OpenTV: and how much of its contour this voice asks for.  IntonLevel is a
-     * percentage of the *excursion*, so it scales the distance from the pitch
-     * and leaves the pitch itself alone -- which is why this needs none of the
-     * half-a-difference lift the English engine's does: there the narrowing is
-     * about a different reference and moves the centre, here it cannot.  A stock
-     * voice asks for 100 and nothing happens.
-     */
-    pct = es_v_inton(voice);
-    if (pct != 100 && pitch > 0)
-        v = pitch + (v - pitch) * pct / 100;
     return v;
 }
 
@@ -764,7 +750,8 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         return;
 
     c = self->s2_3e1;
-    v = self->s2_87e4 + st->pitch;
+    pitch = es_v_contour(st);           /* OpenTV: st->pitch, for a stock voice */
+    v = self->s2_87e4 + pitch;
     if (g_10058618[s2_cls80(c)] & 1) {
         self->s2_87c8 = 0xa;
         self->s2_8800 = 0;
@@ -802,7 +789,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
 
             if (n != NULL && n->value != ' ' &&
                 ((self->s2_37c & 4) || !(self->s2_37c & 2)) &&
-                !(st->p_34 & 0x800) && st->pitch != 0) {
+                !(st->p_34 & 0x800) && pitch != 0) {
                 uint8_t step = (uint8_t)(self->s2_87c8 >> 1);
 
                 if (self->s2_8800 > 1)
@@ -841,8 +828,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         }
     }
 
-    pitch = st->pitch;
-    v = es_contour_scale(v, pitch, st->voice);
+    v = es_contour_scale(v, pitch);
     if (pitch == 0)
         v = 0;
     else if (v > es_pitch_max())

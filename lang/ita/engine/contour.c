@@ -26,31 +26,6 @@ extern const int32_t g_semi_den[14];
 
 int tv_it_ext_pitch = 0;
 
-/*
- * OpenTV: how much of its contour a voice asks for, as a percentage of the
- * distance from the pitch, going on to a node and coming back off one.  A
- * stock voice asks for all of it and nothing happens.
- */
-static int32_t ct_narrow(Engine *self, int32_t v)
-{
-    int32_t pct = it_v_inton(self->stage_ctx[2].voice);
-    int32_t pitch = self->stage_ctx[2].pitch;
-
-    if (pct != 100 && pitch > 0 && v > 0)
-        v = pitch + (v - pitch) * pct / 100;
-    return v;
-}
-
-static int32_t ct_widen(Engine *self, int32_t v)
-{
-    int32_t pct = it_v_inton(self->stage_ctx[2].voice);
-    int32_t pitch = self->stage_ctx[2].pitch;
-
-    if (pct != 100 && pct > 0 && pitch > 0 && v > 0)
-        v = pitch + (v - pitch) * 100 / pct;
-    return v;
-}
-
 static int32_t ct_cls0(uint8_t v)
 {
     return (int32_t)(int16_t)(int8_t)v;
@@ -114,7 +89,7 @@ int32_t TV_THISCALL Stage2_BasePitch(Engine *self)
     if (self->s2_88e4[i] == 0)
         self->s2_88e4[i] = 10;
     v = self->s2_8894[i] - self->s2_8944 / self->s2_88e4[i];
-    v = Pitch_Transpose(self->stage_ctx[2].pitch, v);
+    v = Pitch_Transpose(it_v_contour(&self->stage_ctx[2]), v);
     if (v < 0x32)
         v = 0x32;
     {
@@ -557,8 +532,8 @@ void TV_THISCALL Stage2_Contour(Engine *self)
             p = ct_before(self, n);
             if (p != NULL) {
                 self->s2_888c = Pitch_Transpose(
-                    ct_widen(self, (int32_t)p->b15 * 2), -0x46);
-                p->b15 = (uint8_t)(ct_narrow(self, self->s2_888c) >> 1);
+                    (int32_t)p->b15 * 2, -0x46);
+                p->b15 = (uint8_t)(self->s2_888c >> 1);
                 ct_jump(self, 0x3c);
                 self->s2_8950 = 0x14;
             }
@@ -582,8 +557,8 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         p = ct_before(self, n);
         if (p != NULL) {
             self->s2_888c = Pitch_Transpose(
-                ct_widen(self, (int32_t)p->b15 * 2), self->s2_8940 + 0x14);
-            p->b15 = (uint8_t)(ct_narrow(self, self->s2_888c) >> 1);
+                (int32_t)p->b15 * 2, self->s2_8940 + 0x14);
+            p->b15 = (uint8_t)(self->s2_888c >> 1);
             ct_from_base(self, -0x1e);
         } else {
             ct_from_base(self, self->s2_8940 + 0x14);
@@ -604,7 +579,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         break;
     }
 
-    if (st->pitch == 0)
+    if (it_v_contour(st) == 0)
         self->s2_888c = 0;
     else if (self->s2_888c > 0x1f4)
         self->s2_888c = 0x1f4;
@@ -614,6 +589,6 @@ void TV_THISCALL Stage2_Contour(Engine *self)
     if (self->cur_bac == 1)
         self->s2_888c = 0;
     else if (self->cur_bac == 2)
-        self->s2_888c = st->pitch;
-    n->b15 = (uint8_t)(ct_narrow(self, self->s2_888c) >> 1);
+        self->s2_888c = it_v_contour(st);
+    n->b15 = (uint8_t)(self->s2_888c >> 1);
 }

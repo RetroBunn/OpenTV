@@ -41,42 +41,37 @@ extern const int32_t g_voice_c[10];
 /*
  * Frank, speaking French, under the name of Fabrice.
  *
- * Frank is the deep male voice of MindMaker's TextAssist, built above the
- * English engine -- see src/engine/voices.c and docs/VOICES.md for where his
- * numbers come from and how each was measured.  Every engine takes the same
- * fifteen-wide adjustment row and the same pitch units, so the definition
- * carries over unchanged; Didier stands in for Peter as the voice it is based
- * on, being this engine's first and its plainest male.
+ * Frank is a deep male voice of MindMaker's TextAssist, which spoke English; see
+ * src/engine/voices.c and docs/VOICES.md for what he is there and how he was put on
+ * the English engine.  This one takes the same fifteen columns, and Didier, its voice
+ * 0, is the one he is based on, as there on Peter.  It has no tilt to its output
+ * (there is no o_20e8), so the pulse does all of what can be done.
  *
  * Francois, the French for Francis and the nearest thing to Frank, is one of
  * the DLL's own.
  */
-#define FRANK_JITTER  0              /* Creakiness 0, as Frank.tav has it */
-#define FRANK_SHIMMER 0
-#define FRANK_ASPIR   76             /* Breathiness 10 of 100 */
-
 static const FrVoiceDef g_extra_voices[] = {
     {
         "Fabrice", 0,                   /* based on Didier */
         /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
         {    -9,  -9,  -9,  -9,  -9,  -9,  -9,
-             FR_V_INHERIT,          /*  7  F1 resonator table offset */
-             FR_V_INHERIT,          /*  8  frequency ceiling */
-             FR_V_INHERIT,          /*  9  nasal resonator offset */
-             FRANK_JITTER,       /* 10  jitter depth */
-             FRANK_SHIMMER,      /* 11  shimmer depth */
+             FR_V_INHERIT,          /*  7  fourth formant's bandwidth */
+             FR_V_INHERIT,          /*  8  not read here */
+             FR_V_INHERIT,          /*  9  nor this */
+             FR_V_INHERIT,          /* 10  jitter depth */
+             FR_V_INHERIT,          /* 11  shimmer depth */
              FR_V_INHERIT,          /* 12  added to track 2 */
-             FR_V_INHERIT,          /* 13  track 18 */
-             FR_V_INHERIT },        /* 14  track 19 */
-        72,                             /* pitch, against Didier's 75 */
+             13,                    /* 13  track 18: the kind of pulse */
+             6 },                   /* 14  track 19: how long it is open */
+        72,                             /* pitch, in hertz */
         FR_V_INHERIT,                   /* speed */
         FR_V_INHERIT,                   /* rate_index */
         FR_V_INHERIT, FR_V_INHERIT,     /* p18, p19 */
         FR_V_INHERIT, FR_V_INHERIT,     /* p20, p21 */
         FR_V_INHERIT,                   /* voice_c */
-        100,                            /* gain */
+        FR_V_INHERIT,                   /* gain */
         70,                             /* inton */
-        FRANK_ASPIR                  /* aspir */
+        FR_V_INHERIT                    /* aspir */
     }
 };
 
@@ -138,13 +133,34 @@ int32_t fr_v_aspir(int32_t voice)
     return (d == NULL || d->aspir == FR_V_INHERIT) ? 0 : d->aspir;
 }
 
-/* How far this voice's contour moves, as a percentage.  A stock voice is 100
- * and the engine multiplies by nothing. */
-int32_t fr_v_inton(int32_t voice)
+/* The pitch the contour is built on. */
+int32_t fr_v_contour(const StageCtx *st)
 {
-    const FrVoiceDef *d = def_of(voice);
+    const FrVoiceDef *d = def_of(st->voice);
 
-    return (d == NULL || d->inton == FR_V_INHERIT) ? 100 : d->inton;
+    if (d == NULL || d->inton == FR_V_INHERIT || st->pitch == 0)
+        return st->pitch;
+    return (int32_t)g_voice_pitch[d->base];
+}
+
+/* And where a pitch in it comes to be, in the track's two hertz, between the limits
+ * the 1997 engine's stage 2 holds every voice to; which are TextAssist's, too.  Set to
+ * 0 is for a track that is not a contour but the pitch itself.  What TextAssist has
+ * for a hundred hertz is what voice 0 says when set to 85 and its contour is level. */
+int32_t fr_v_pitched(int32_t v, int32_t set, int32_t track)
+{
+    const FrVoiceDef *d = def_of(v);
+    int32_t of, hz;
+
+    if (d == NULL || d->inton == FR_V_INHERIT || track == 0 || set <= 0)
+        return track;
+    of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
+    hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
+    if (hz > 0x1f4)
+        hz = 0x1f4;
+    else if (hz < 0x32)
+        hz = 0x32;
+    return (hz + 1) >> 1;
 }
 
 /* One scalar table each, so a read site stays as readable as the subscript it

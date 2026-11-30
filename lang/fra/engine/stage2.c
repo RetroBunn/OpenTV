@@ -710,7 +710,7 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
         }
         Stage2_Releases(self);
         self->d2_98a8 = 0;
-        p = self->stage_ctx[2].pitch;
+        p = fr_v_contour(&self->stage_ctx[2]);
         if (self->d2_acc != 0) {
             self->d2_98a8 = 1;
             if (self->d2_8b0f != 0)

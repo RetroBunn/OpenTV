@@ -139,8 +139,8 @@ and `tools/voicedump.py` prints them out of your own binaries.
 
 Which means a voice can be *written*, and the engine carries the voice in four
 bits, so sixteen fit per language where ten are defined. One of OpenTV's own sits
-above them in each language: **Frank**, a deep male voice ported from MindMaker's
-TextAssist build of this engine; **Frank** again in German, whose name is German
+above them in each language: **Frank**, a deep male voice put on this engine from
+MindMaker's TextAssist; **Frank** again in German, whose name is German
 already; **Fabrice**, who is Frank speaking French; **Francisco**, who is Frank
 speaking Spanish; **Federico**, who is Frank speaking Italian; and **Bernard**, who
 is Frank in General British. Each is a description of how

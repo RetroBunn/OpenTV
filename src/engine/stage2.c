@@ -1961,6 +1961,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
     int32_t follow = 0;         /* the phoneme that opens the next word */
     int32_t contour, pos, total, a, b;
     int32_t pitch, v, step, span, quarter, lift;
+    int32_t base = tv_v_contour(st);    /* OpenTV: st->pitch, for a stock voice */
     int16_t ch, c2;
     uint8_t attr, c;
 
@@ -1991,7 +1992,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         goto store;
     }
     if (self->cur_bac == 2) {
-        pitch = st->pitch;
+        pitch = base;
         goto store;
     }
     if (self->s2_1d94 != 0) {
@@ -2005,24 +2006,19 @@ void TV_THISCALL Stage2_Contour(Engine *self)
     }
 
     pos = self->s2_1d8c;
-    v = Synth_MulQ15(st->pitch / 3, tv_v_pitch_scale(st->voice));
+    v = Synth_MulQ15(base / 3, tv_v_pitch_scale(st->voice));
     /* Narrowing the range has to keep the voice where it was.  The contour
      * runs from st->pitch + v down towards st->pitch, so a smaller v on its
      * own drops the whole thing by half the difference; giving that half
      * back as a lift keeps the centre and takes only the excursion. */
     lift = 0;
     {
-        /* Two narrowings, and they compose: the rate one above and the
-         * voice's own IntonLevel.  Half of whatever is taken off comes back
-         * as a lift, so the voice stays where it was. */
         int32_t pct = rate_pitch_pct(st->rate_index);
-        int32_t vpct = tv_v_inton(st->voice);
 
-        if (pct != 100 || vpct != 100) {
+        if (pct != 100) {
             int32_t full = v;
 
             v = v * pct / 100;
-            v = v * vpct / 100;
             lift = (full - v) / 2;
         }
     }
@@ -2032,7 +2028,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
     if (self->s2_1d60 == 0)
         self->s2_1d60 = 1;
     total = self->s2_1d60;
-    pitch = st->pitch + v + lift;
+    pitch = base + v + lift;
 
     switch (contour) {
     case 0:
@@ -2105,8 +2101,6 @@ void TV_THISCALL Stage2_Contour(Engine *self)
     /* The accent step, a quarter of the voice's range, trimmed by how much
      * of the phrase is left. */
     span = Synth_MulQ15(pitch, tv_v_pitch_scale(st->voice)) >> 2;
-    /* the accent step is intonation too, so IntonLevel takes it with the rest */
-    span = span * tv_v_inton(st->voice) / 100;
     quarter = span >> 2;
     step = span - quarter;
     if (self->s2_1d9b == 0) {
@@ -2225,7 +2219,7 @@ void TV_THISCALL Stage2_Contour(Engine *self)
             break;
         case 4:
         case 5:
-            pitch = st->pitch * 2 - (st->pitch >> 3);
+            pitch = base * 2 - (base >> 3);
             break;
         default:
             break;

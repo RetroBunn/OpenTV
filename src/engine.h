@@ -680,17 +680,15 @@ typedef struct {
      */
     int32_t     gain;
     /*
-     * OpenTV's own: how far this voice's contour moves, as a percentage.  100
-     * leaves the engine exactly as it was.
+     * OpenTV's own: how far this voice's contour moves, as a percentage, which is
+     * TextAssist's IntonLevel; and then `pitch` is its F0Def, in hertz.
      *
-     * TextAssist calls it IntonLevel and gives every voice one -- Frank 0.7,
-     * Rita 0.55, Johnny 0.63, the rest 1.0 -- and it is the parameter that
-     * separates a flat reader from an animated one at the same pitch.  The
-     * engine already narrows its range this way for fast speech
-     * (rate_pitch_pct), lift and all, so this composes with that rather than
-     * fighting it: both factors multiply the excursion and half of what is
-     * taken off comes back as a lift, which keeps the voice where it was
-     * instead of dropping it by half the difference.
+     * TextAssist has the engine make its contour for voice 0 at that voice's own
+     * pitch, and moves what comes out: a hundred hertz of it to F0Def, and the rest
+     * by this much of its distance from there.  tv_v_contour and tv_v_pitched do
+     * that, the one where stage 2 starts from and the other where a frame's pitch
+     * is read.  Left to be inherited, the contour is built on the voice's pitch as a
+     * stock voice's is.
      */
     int32_t     inton;
     /*
@@ -731,8 +729,12 @@ int32_t tv_v_p19(int32_t v);
 int32_t tv_v_p20(int32_t v);
 int32_t tv_v_p21(int32_t v);
 int32_t tv_v_gain(int32_t voice, int32_t v);
-/* The voice's intonation depth, as a percentage; 100 for a stock one. */
-int32_t tv_v_inton(int32_t voice);
+/* The pitch stage 2 builds a contour on, which for a stock voice is the one it is set
+ * to speak at; and what a voice set to `set` makes of a frame's track 17. */
+int32_t tv_v_contour(const StageCtx *st);
+int32_t tv_v_pitched(int32_t v, int32_t set, int32_t track);
+/* What the voiced source is multiplied by. */
+int32_t tv_v_level(int32_t v);
 /* The voice's breathiness as a track-2 floor; 0 for a stock one. */
 int32_t tv_v_aspir(int32_t voice);
 int32_t tv_v_amp(int32_t voice, int32_t v);

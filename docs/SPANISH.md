@@ -2553,22 +2553,23 @@ What carried over without a change, and what had to be built:
 | adjustment row | -9% on F1-F4 and B1-B3 | the same |
 | `F0Def` | 72 | 72 |
 | Creakiness | jitter 0, shimmer 0 | the same |
-| Breathiness | `aspir` 76 | the same, floored in `lang/spa/engine/prosody.c` |
-| `IntonLevel` | 70 | 70, applied in `es_contour_scale` |
-| `gain` | 100 | 100 |
+| the pulse | track 18 at 13, 19 at 6 | the same |
+| `IntonLevel` | 70 | 70, by the same rule |
+| the output's tilt | -40 | there is none |
+| F4 and F5 bandwidths | 500 and 350 | Pedro's |
 
 The three fields OpenTV adds to a voice definition each needed a site in this
 engine, and each is inert for a stock voice, so none of them costs the corpus
-anything:
+anything.  Francisco has only the last of them now:
 
 - **`aspir`** is a floor under the aspiration level, after `par[2] += adj[12]`
   in `lang/spa/engine/prosody.c`.  A stock voice's is 0 and the line does nothing.
 - **`gain`** scales the source level at `es_v_gain(self->voice, g_par0_a[par[2]])`,
   and is a multiply by 100/100 for a stock voice.
-- **`IntonLevel`** multiplies into `es_contour_scale`, which already narrowed the
-  contour for fast speech, so the two narrowings compose and that function's
-  existing half-the-difference lift covers both.  It took a `voice` parameter to
-  get there; a stock voice is 100 and the expression is skipped outright.
+- **`IntonLevel`** is TextAssist's rule for a pitch, which VOICES.md has:
+  `Stage2_Contour` builds on Pedro's pitch (`es_v_contour`) and `Prosody_Build` moves
+  what comes of it (`es_v_pitched`).  The contour is then a ratio of the pitch with
+  TVTTS_EXT_CONTOUR or without it.
 
 `Engine_SetVoice`'s bound moves out the same way, from a literal 10 to
 `ES_STOCK_VOICES + es_extra_voice_count`.  That bound is the one that bites
@@ -2585,19 +2586,8 @@ and Ricardo.  `Franco` was the obvious Spanish form and is taken: it is what the
 Italian DLL calls its Alex.  So `Francisco`, which is Spanish, is unmistakably
 the same voice, and collides with nothing.
 
-Measured against Pedro, on "Hola, me llamo Francisco.":
-
-| | Francisco | Pedro |
-| --- | --- | --- |
-| median F0 | 97.6 Hz | 129.7 Hz |
-| energy above 2 kHz | 0.1002 | 0.0549 |
-| contour, 10th to 90th percentile of period | 125 ppt | 296 ppt |
-
-The first row is `F0Def`, the second is the breathiness, and the third is
-`IntonLevel`: 0.42 where the field asks for 0.70, because that measurement
-includes jitter and tracker noise which do not scale with it.  What matters is
-that the ratio sits on the same side as Frank's against Peter, 0.65, so the field
-reaches the contour in both engines.
+With both set to 72, his contour reaches 220 parts per thousand above monotone where
+Pedro's reaches 296.
 
 ## What is next
 

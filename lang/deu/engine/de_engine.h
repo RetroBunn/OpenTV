@@ -546,7 +546,8 @@ typedef struct {
     int32_t     p18, p19, p20, p21;
     int32_t     voice_c;
     int32_t     gain;           /* OpenTV's own: source level, per cent */
-    int32_t     inton;          /* OpenTV's own: contour depth, per cent */
+    int32_t     inton;          /* OpenTV's own: contour depth, per cent; and
+                                 * then `pitch` is in hertz (src/engine.h) */
     int32_t     aspir;          /* OpenTV's own: breathiness floor */
 } DeVoiceDef;
 
@@ -555,7 +556,10 @@ const char *de_extra_voice_name(int32_t v);
 const int32_t *de_v_adjust(int32_t v);
 int32_t de_v_gain(int32_t voice, int32_t v);
 int32_t de_v_aspir(int32_t voice);
-int32_t de_v_inton(int32_t voice);
+/* The pitch stage 2 builds a contour on, which for a stock voice is the one it is
+ * set to speak at; and what a voice set to `set` makes of a frame's track 17. */
+int32_t de_v_contour(const StageCtx *st);
+int32_t de_v_pitched(int32_t v, int32_t set, int32_t track);
 int32_t de_v_pitch(int32_t v);
 int32_t de_v_rate_index(int32_t v);
 int32_t de_v_speed(int32_t v);
