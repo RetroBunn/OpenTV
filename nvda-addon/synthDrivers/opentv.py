@@ -55,14 +55,16 @@ from synthDriverHandler import (
 
 from . import _opentv
 
-#: Words per minute at 0% and 100%.  The engine's own rate table has 26
-#: rows, 46..253 wpm picked by (wpm - 46) // 8, and above them it read
-#: off the end -- a sentence at 254 came out ten times longer than at
-#: 253.  OpenTV adds rows past that which shorten durations instead, so
-#: 254..400 now genuinely speeds up, to about three and a half times the
-#: speed of 150 wpm.  Everything at 253 and below is bit-for-bit the
-#: 1997 engine, so the voices still sound the way people know them.
-MIN_WPM, MAX_WPM = 46, 400
+#: How fast speech is at 0% and at 100%, against the voice's own speed, which
+#: is 50%.  In between each step is the same ratio, about 2% below the middle
+#: and 3% above it, so all but a few of them differ and none is a jump.
+#:
+#: It is not words a minute that are spread over the slider.  The engines take
+#: them in rows of eight, unevenly and each in its own way: French was the same
+#: from 254 to 278 and Spanish hardly moved from 198 to 222, and one row could
+#: be up to a quarter faster than the next.  The library now has a speed for
+#: every word a minute, and says which one comes to a speed that is asked for.
+MIN_SPEED, MAX_SPEED = 1.0 / 3.0, 5.0
 #: The engine's full pitch range, in the units its voice table uses.
 #: Stage 2 clamps every node and stores the value halved in a byte, so 500 is
 #: exactly what can be represented -- the largest pitch whose half still fits.
@@ -78,12 +80,11 @@ MIN_WPM, MAX_WPM = 46, 400
 MIN_PITCH, MAX_PITCH = 50, 500
 
 
-def _fromPercent(percent: int, low: int, high: int, default: int) -> int:
-	"""Map 0-100 onto low..high with 50 landing on `default`."""
+def _speedFromPercent(percent: int) -> int:
+	"""Slider position to a speed in thousandths of the voice's own, by ratio."""
 	percent = max(0, min(100, percent))
-	if percent < 50:
-		return int(round(low + (default - low) * (percent / 50.0)))
-	return int(round(default + (high - default) * ((percent - 50) / 50.0)))
+	end = MIN_SPEED if percent < 50 else MAX_SPEED
+	return int(round(1000 * end ** (abs(percent - 50) / 50.0)))
 
 
 def _pitchFromPercent(percent: int) -> int:
@@ -194,7 +195,7 @@ class SynthDriver(SynthDriver):
 				), None))
 			elif isinstance(item, RateCommand):
 				held.append((_opentv.rateSequence(
-					int(round(self._engineRate * item.multiplier)),
+					self._rateOf(self._rate, item.multiplier),
 				), None))
 			elif isinstance(item, CharacterModeCommand):
 				# Nothing to do: a letter on its own already says its name.
@@ -309,9 +310,13 @@ class SynthDriver(SynthDriver):
 		self._pitch = _pitchToPercent(self._enginePitch)
 		_opentv.setPitch(self._enginePitch)
 
-	def _voiceRate(self) -> int:
-		"""The current voice's own words per minute, which 50% maps to."""
-		return _opentv.voiceRate(self._voiceIndex(self._voice))
+	def _rateOf(self, percent: int, multiplier: float = 1.0) -> int:
+		"""Words a minute for a slider position, which is a speed and so is even,
+		and not the same in two languages; or for some multiple of it."""
+		return _opentv.rateOfSpeed(
+			self._voiceIndex(self._voice),
+			int(round(_speedFromPercent(percent) * multiplier)),
+		)
 
 	# ---- rate, pitch, volume ---------------------------------------------
 
@@ -320,8 +325,7 @@ class SynthDriver(SynthDriver):
 
 	def _set_rate(self, percent: int):
 		self._rate = max(0, min(100, percent))
-		wpm = self._voiceRate()
-		self._engineRate = _fromPercent(self._rate, MIN_WPM, MAX_WPM, wpm)
+		self._engineRate = self._rateOf(self._rate)
 		_opentv.setRate(self._engineRate)
 
 	def _get_pitch(self) -> int:

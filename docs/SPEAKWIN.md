@@ -120,9 +120,8 @@ voice, which is the feedback that suits a speech program.
 
 ## What the sliders reach
 
-Rate runs from 46 to 400 words per minute and pitch from 50 to 500 Hz, which
-are the ranges `tvtts.h` documents. Above 253 wpm the rate extension is what
-is speaking: the original engine's table stops there, and OpenTV shortens
-durations beyond it instead. Volume is a percentage of the engine's
+Rate runs from 10 to 600 words per minute and pitch from 50 to 500 Hz, which
+are the ranges `tvtts.h` documents. The original has 26 rates, from 46 to 253
+in steps of eight; OpenTV has the rest of them. Volume is a percentage of the engine's
 0..0xffff, and below about 0.1% the engine mutes rather than fading, which
 is the original's behaviour.

@@ -82,6 +82,24 @@ void TV_THISCALL Engine_SetPitch(Engine *self, int32_t pitch)
         self->stage_ctx[i].pitch = pitch;
 }
 
+/*
+ * OpenTV: TVTTS_EXT_FINE (src/tv_rate.h), and how long this engine takes at each
+ * row: what its tables have, and past them what the cut lengths come to.
+ * tools/rate_curve.py measures them.
+ */
+int tv_it_ext_fine = 0;
+
+const TvRateCurve tv_it_rate_curve = {
+    {
+        22798, 22101, 20368, 19156, 18568, 17241, 16332, 15483, 14387,
+        12991, 11814, 11014, 10444, 10000,  9543,  9068,  8406,  8023,
+         7367,  7058,  7067,  6905,  6515,  6420,  6184,  6093,  6093,
+         6093,  5976,  5945,  5746,  5578,  5369,  5305,  5121,  5121,
+         5063,  5063,  4799,  4775,  4603,  4576,  4576,  4481,  4272
+    },
+    0
+};
+
 /* @0x10008990 */
 void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
 {
@@ -95,6 +113,10 @@ void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
             idx = 0;
         else if (idx > IT_RATE_ROW_MAX)
             idx = IT_RATE_ROW_MAX;
+    }
+    if (tv_it_ext_fine) {
+        idx = tv_rate_row(wpm);
+        tv_rate_set(self->rate_st, idx, wpm);
     }
     self->speed_wpm = wpm;
     self->rate_index = idx;

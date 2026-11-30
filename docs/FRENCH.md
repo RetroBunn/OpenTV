@@ -182,6 +182,7 @@ again.
 | an accented letter or an X at the end of a word of phonemes | walks off the list | left out |
 | a number or a `#` as a phoneme | indexes past a table, into stored addresses | the table's first row |
 | a long number, or the words of one over a fraction or a decimal | the words overrun a buffer and the return address | bigger buffers |
+| skim mode, `ESC[6f`, that drops a word, and an escape after the last pause | takes the next word from the list of free ones, and falls over | goes on from what is left |
 | an escape sequence of twenty characters or more | the twentieth lands on the return address | a bigger buffer |
 
 ## The harness
@@ -221,7 +222,8 @@ voices are the first that are not ASCII, and `tvtts_voice_name` answers in UTF-8
 François would have been the name, and is one of the DLL's own.
 
 Of OpenTV's extensions, the rate one uses the last of the twenty-six rows there are and
-then shortens what comes of it, least lengths and all, down to two frames; the pitch one
+then shortens what comes of it, least lengths and all, down to two frames, and the fine
+one has what is in between (docs/LIBRARY.md); the pitch one
 lifts the ceiling from 240 to 500; and the contour and floor ones are Spanish's.  Each is
 off in the comparisons above.
 

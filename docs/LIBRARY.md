@@ -372,6 +372,61 @@ it always was -- verified against `CGRM_EN.DLL` itself, not just against the
 classic build.  The voices still sound the way people know them; only the
 range that used to be broken behaves differently.
 
+### TVTTS_EXT_FINE
+
+Every word a minute is a rate of its own, and there are more of them: 10 to 600.
+
+With `TVTTS_EXT_RATE` alone a rate is one of 45 rows, eight words a minute apart, in
+every language.  How much faster a row is than the last depends on the language and
+on the row.  French was the same from 254 to 278, Spanish hardly moved from 198 to
+222, English was all but the same from 254 to 318, and between 253 and 254 English,
+German and French went up by a quarter and Italian by a sixth.  A length there is two
+or three frames, and cutting it by a few in a hundred does nothing at all until it
+takes a whole one off everything at once.
+Of the hundred and one places NVDA's slider has, 34 to 50 were different speeds.
+
+A frame is a hundredth of a second because `o_rate_div100` says so, and one line in
+each engine's `Synth_Generate` reads it.  Asking for fewer samples makes everything
+go by that much faster and leaves the pitch, which is a period in samples, and the
+formants, which are coefficients, where they were.  So the rows stay, and what is
+between them is the length of a frame (`src/tv_rate.h`):
+
+  * a row's first word a minute is the original's, bit for bit, to 246 (237 in
+    Spanish), and so is each voice's own rate, which is not always the first of its
+    row -- 120 and 160 are in the middle of theirs;
+  * between two of those the time taken goes evenly from the one's to the other's;
+  * past the last the speed climbs by as much for each word a minute, to 5.6 times
+    that of 150 at 600.  Lengths are cut as before, but to 60 in a hundred and not
+    40, and to the nearest frame; the length of a frame is the rest of it.  So there
+    is more of each sound left at the same speed than there was;
+  * below 46 the time goes up, to twice as long at 10.
+
+Each engine has a table of how long it takes at each row, which
+`tools/rate_curve.py` measures, and the library comes out within a thousandth of what
+the table says at every rate in every language.
+
+`ESC[<n>r` takes all of it.  In the original a number over 255 in an escape loses the
+whole escape, and one up to that is held to 253; so a `RateCommand` from NVDA did
+nothing to a voice already above it.
+
+**A slider should move in speed and not in words a minute.**  They are each engine's
+own idea of them and not an even scale in any.  `tvtts_rate_of_speed(voice, 1500)` is
+the rate at which a voice is one and a half times as fast as at its own, and
+`tvtts_speed_of_rate` is the other way about.  The NVDA driver and the SAPI voices
+use them: a third of the voice's own speed at one end and five times it at the other,
+and each step the same ratio.
+
+| NVDA, 0% to 100% | before | now |
+|---|---|---|
+| English | 0.58x to 3.3x, 34 speeds, steps to 27% | 0.33x to 5x, 100 speeds, steps to 5.5% |
+| German | 0.41x to 3.5x, 38, to 26% | 0.33x to 5x, 100, to 3.9% |
+| French | 0.55x to 3.3x, 36, to 25% | 0.33x to 5x, 98, to 4.5% |
+| Spanish | 0.26x to 3.5x, 41, to 18% | 0.33x to 5x, 101, to 4.2% |
+| Italian | 0.46x to 3.3x, about 45, to 17% | 0.34x to 5x, 100, to 4.1% |
+
+(A few steps at the slow end are the same rate, where one word a minute is more than
+a step.)  It needs `TVTTS_EXT_RATE` on as well.
+
 ### TVTTS_EXT_PITCH
 
 Spanish and French, and a little of Italian and German.  Stage 2 clamps every contour node before

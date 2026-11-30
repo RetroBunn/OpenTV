@@ -72,6 +72,8 @@ static int32_t es_rate_scale(int32_t i, int32_t v)
 
     if (!tv_es_ext_rate || i < ES_RATE_PHONE_ROWS)
         return v;
+    if (tv_es_ext_fine)
+        return tv_rate_cut(i, ES_RATE_PHONE_ROWS, TV_RATE_LEAST, v);
     if (i > ES_RATE_ROW_MAX)
         i = ES_RATE_ROW_MAX;
     pct = 100 - (i - (ES_RATE_PHONE_ROWS - 1)) * 60 /

@@ -96,6 +96,16 @@ static int32_t reson(int32_t x, int32_t a, int32_t b, int32_t c,
     return SAT(y);
 }
 
+/* How many samples the next frame has: a hundredth of a second, or what the rate
+ * makes of it.  Stage 4 keeps step with the synthesiser, so its rate is the one. */
+static int16_t frame_samples(Engine *self)
+{
+    if (!tv_it_ext_fine)
+        return self->o_rate_div100;
+    return tv_rate_samples(&tv_it_rate_curve, self->rate_st,
+                           self->stage_ctx[4].rate_index, self->o_rate_div100);
+}
+
 /* @0x10009c00 */
 void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef)
 {
@@ -106,7 +116,7 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
     int16_t scaled1 = (int16_t)(((int32_t)coef[1] * 20861) >> 15);
     int16_t c30 = coef[30], c31 = coef[31];
     int16_t c34 = coef[34], c35 = coef[35];
-    int16_t n_left = self->o_rate_div100;
+    int16_t n_left = frame_samples(self);
     /* The noise generator's state lives in o_2088 between calls: the
      * epilogue writes it out and this reads it back. */
     int16_t noise = (int16_t)self->o_2088;

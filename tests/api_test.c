@@ -902,7 +902,7 @@ static void test_it_extensions(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate("it", piero, SAME[i], NOR, TXT, &a);
-            say_rate("it", piero, SAME[i], TVTTS_EXT_ALL, TXT, &b);
+            say_rate("it", piero, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -918,7 +918,7 @@ static void test_it_extensions(void)
         printf("    [Italian rate, samples:");
         for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
             sink a = {0};
-            say_rate("it", piero, STEP[i], TVTTS_EXT_ALL, TXT, &a);
+            say_rate("it", piero, STEP[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &a);
             printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
                    i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
             if (a.n == 0 || (i > 0 && a.n >= last))
@@ -1097,7 +1097,7 @@ static void test_de_extensions(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate("de", dieter, SAME[i], NOR, TXT, &a);
-            say_rate("de", dieter, SAME[i], TVTTS_EXT_ALL, TXT, &b);
+            say_rate("de", dieter, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -1113,7 +1113,7 @@ static void test_de_extensions(void)
         printf("    [German rate, samples:");
         for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
             sink a = {0};
-            say_rate("de", dieter, STEP[i], TVTTS_EXT_ALL, TXT, &a);
+            say_rate("de", dieter, STEP[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &a);
             printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
                    i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
             if (a.n == 0 || (i > 0 && a.n >= last))
@@ -1360,7 +1360,7 @@ static void test_fr_extensions(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate("fr", didier, SAME[i], NOR, TXT, &a);
-            say_rate("fr", didier, SAME[i], TVTTS_EXT_ALL, TXT, &b);
+            say_rate("fr", didier, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -1376,7 +1376,7 @@ static void test_fr_extensions(void)
         printf("    [French rate, samples:");
         for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
             sink a = {0};
-            say_rate("fr", didier, STEP[i], TVTTS_EXT_ALL, TXT, &a);
+            say_rate("fr", didier, STEP[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &a);
             printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
                    i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
             if (a.n == 0 || (i > 0 && a.n >= last))
@@ -1459,6 +1459,7 @@ static void test_fr_extensions(void)
             "Bonjour. (\x1b[.t Comment allez-vous ?",
             "Bonjour. \x1b[1IbaXba\xe9.\x1b[0I Comment allez-vous ?",
             "Bonjour. \x1b[1I 2,\x1b[0I Comment allez-vous ?",
+            "Bonjour. Comment allez-vous ? \x1b[6fLe. \x1b[r",
         };
         int ok = 1;
 
@@ -1544,7 +1545,7 @@ static void test_es_rate(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate(es, pedro, SAME[i], NOR, TXT, &a);
-            say_rate(es, pedro, SAME[i], TVTTS_EXT_ALL, TXT, &b);
+            say_rate(es, pedro, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -2189,6 +2190,225 @@ static void test_phonemes(void)
     sink_free(&spoken); sink_free(&viaphon);
 }
 
+/*
+ * TVTTS_EXT_FINE: every word a minute a rate of its own, in every language.
+ */
+static void test_fine_rate(void)
+{
+    static const struct {
+        const char *lang, *text;
+        int rows;                       /* how many the tables have */
+    } L[] = {
+        { "en", "The old man walked down to the river and looked at the boats.", 26 },
+        { "de", "Der alte Mann ging hinunter zum Fluss und sah sich die Boote an.", 26 },
+        { "fr", "Le vieil homme est descendu vers le fleuve pour voir les bateaux.", 26 },
+        { "es", "El viejo bajo hasta el rio para mirar los barcos de la orilla.", 24 },
+        { "it", "Il vecchio scese fino al fiume per guardare le barche sulla riva.", 26 },
+        { "en-GB", "The old man walked down to the river and looked at the boats.", 26 },
+    };
+    const unsigned OLD = TVTTS_EXT_ALL & ~TVTTS_EXT_FINE;
+    int l, i, r;
+
+    check((tvtts_get_extensions() & TVTTS_EXT_FINE) != 0,
+          "the fine rate is on by default");
+    for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
+        int voice = -1, slow = -1, ok = 1, own;
+        char what[100];
+        unsigned last = 0;
+
+        for (i = 0; i < tvtts_voice_count(); i++)
+            if (strcmp(tvtts_voice_language(i), L[l].lang) == 0) {
+                if (voice < 0)
+                    voice = i;
+                if (tvtts_voice_rate(i) != tvtts_voice_rate(voice))
+                    slow = i;
+            }
+        if (voice < 0)
+            continue;
+        own = tvtts_voice_rate(voice);
+
+        /* a row's first word a minute, and a voice's own, are as they were; from
+         * row 9, because below it the extra pauses go by a pattern that counts on */
+        for (r = 9; r < L[l].rows; r++) {
+            sink a = {0}, b = {0};
+            int w = 46 + 8 * r + (r == 9 ? 2 : 0);
+
+            if (r == 14 && own == 160)
+                w = 160;
+            say_rate(L[l].lang, voice, w, OLD, L[l].text, &a);
+            say_rate(L[l].lang, voice, w, TVTTS_EXT_ALL, L[l].text, &b);
+            if (!same(&a, &b)) {
+                printf("     %s differs at %d\n", L[l].lang, w);
+                ok = 0;
+            }
+            sink_free(&a);
+            sink_free(&b);
+        }
+        sprintf(what, "%s: the rows are still the original's", L[l].lang);
+        check(ok, what);
+        ok = slow >= 0;
+        for (i = voice; ok && i <= slow; i += slow - voice) {
+            sink a = {0}, b = {0};
+
+            say_rate(L[l].lang, i, tvtts_voice_rate(i), OLD, L[l].text, &a);
+            say_rate(L[l].lang, i, tvtts_voice_rate(i), TVTTS_EXT_ALL, L[l].text, &b);
+            if (!same(&a, &b))
+                ok = 0;
+            sink_free(&a);
+            sink_free(&b);
+        }
+        sprintf(what, "%s: and so is every voice at its own rate", L[l].lang);
+        check(ok, what);
+
+        /* faster by about as much every time, with no flat and no jump */
+        ok = 1;
+        for (r = 254; r <= TVTTS_RATE_MAX_FINE; r += 4) {
+            sink a = {0};
+
+            say_rate(L[l].lang, voice, r, TVTTS_EXT_ALL, L[l].text, &a);
+            if (last != 0 && (a.n >= last || a.n < last * 95u / 100u)) {
+                printf("     %s at %d: %u after %u\n", L[l].lang, r, (unsigned)a.n,
+                       last);
+                ok = 0;
+            }
+            last = (unsigned)a.n;
+            sink_free(&a);
+        }
+        sprintf(what, "%s: past 253 every four words a minute are heard", L[l].lang);
+        check(ok, what);
+
+        /* speeds, and what they come out as */
+        ok = tvtts_rate_of_speed(voice, 1000) == own &&
+             tvtts_speed_of_rate(voice, own) == 1000;
+        for (i = 340; i <= 5000; i += 60) {
+            int w = tvtts_rate_of_speed(voice, i), sp = tvtts_speed_of_rate(voice, w);
+
+            if (sp < i - i / 25 || sp > i + i / 25)
+                ok = 0;
+        }
+        sprintf(what, "%s: a speed is given the rate that comes to it", L[l].lang);
+        check(ok, what);
+        {
+            sink a = {0}, b = {0}, c = {0}, d = {0};
+            char esc[300];
+            int fast = tvtts_rate_of_speed(voice, 5000), n;
+
+            say_rate(L[l].lang, voice, own, TVTTS_EXT_ALL, L[l].text, &a);
+            say_rate(L[l].lang, voice, fast, TVTTS_EXT_ALL, L[l].text, &b);
+            say_rate(L[l].lang, voice, tvtts_rate_of_speed(voice, 340), TVTTS_EXT_ALL,
+                     L[l].text, &c);
+            sprintf(what, "%s: a third to five times as fast  [%d..%d wpm, %.2f %.2f]",
+                    L[l].lang, tvtts_rate_of_speed(voice, 340), fast,
+                    (double)a.n / c.n, (double)a.n / b.n);
+            check(b.n * 42 < a.n * 10 && a.n * 22 < c.n * 10, what);
+
+            /* and in an escape, which the original holds to its 26 rows */
+            n = tvtts_rate_sequence(esc, sizeof esc, fast);
+            strcpy(esc + n, L[l].text);
+            say_rate(L[l].lang, voice, own, TVTTS_EXT_ALL, esc, &d);
+            sprintf(what, "%s: an escape has the same range", L[l].lang);
+            check(d.n < b.n + b.n / 4 + 1500 && d.n + 1500 > b.n, what);
+            sink_free(&a);
+            sink_free(&b);
+            sink_free(&c);
+            sink_free(&d);
+        }
+    }
+
+    /* Marks still come where they are, with frames of another length. */
+    for (l = 0; l < 5; l++) {
+        static char text[1200];
+        static const int RATES[] = { 20, 157, 330, 560 };
+        int k;
+
+        for (k = 0; k < 4; k++) {
+            sink a = {0};
+            tvtts_synth *t = tvtts_create_lang(11025, L[l].lang);
+            char what[100];
+            int ok;
+            unsigned step = 0;
+
+            if (t == NULL)
+                break;
+            text[0] = 0;
+            for (i = 1; i <= 6; i++) {
+                char m[16];
+
+                tvtts_mark_sequence(m, sizeof m, (uint32_t)i);
+                strcat(text, m);
+                strcat(text, "Ma na la mo, di na la ma. ");
+            }
+            tvtts_set_rate(t, RATES[k]);
+            tvtts_speak_bytes(t, text, (uint32_t)strlen(text), on_event, &a);
+            tvtts_destroy(t);
+            ok = a.marks == 6 && a.mark_pos[5] < a.n && a.mark_pos[5] > a.n * 7 / 10;
+            for (i = 2; ok && i < 6; i++) {
+                step = a.mark_pos[i] - a.mark_pos[i - 1];
+                if (step < a.n / 9 || step > a.n / 4)
+                    ok = 0;
+            }
+            if (!ok) {
+                sprintf(what, "%s: marks at %d wpm are where they should be",
+                        L[l].lang, RATES[k]);
+                printf("     %d marks of %u:", a.marks, (unsigned)a.n);
+                for (i = 0; i < a.marks && i < 6; i++)
+                    printf(" %u", (unsigned)a.mark_pos[i]);
+                printf("\n");
+                check(0, what);
+            }
+            sink_free(&a);
+        }
+    }
+    check(1, "marks are where they should be from 20 to 560 wpm");
+
+    /* A frame that is given is a hundredth of a second at any rate. */
+    {
+        static uint8_t frames[60 * 22];
+        uint32_t nf = 60;
+        tvtts_synth *t = tvtts_create(11025);
+        sink a = {0}, b = {0}, c = {0}, d = {0};
+
+        tvtts_set_extensions(TVTTS_EXT_ALL);
+        for (i = 0; i < (int)sizeof frames; i++)
+            frames[i] = (uint8_t)(i % 22 == 17 ? 60 : 20);
+        tvtts_speak_frames(t, frames, nf, on_event, &a);
+        tvtts_set_rate(t, 500);
+        tvtts_speak_frames(t, frames, nf, on_event, &b);
+        check(a.n == b.n, "frames take as long at any rate");
+        say(t, "The rate comes back after them.", &c);
+        tvtts_destroy(t);
+        t = tvtts_create(11025);
+        tvtts_set_rate(t, 500);
+        say(t, "The rate comes back after them.", &d);
+        tvtts_destroy(t);
+        check(c.n == d.n, "and the rate is put back after them");
+        sink_free(&a);
+        sink_free(&b);
+        sink_free(&c);
+        sink_free(&d);
+    }
+
+    /* Without the extensions the range is the original's, and a rate below it that
+     * was set while they were on is not handed to an engine that would fall over. */
+    {
+        tvtts_synth *t = tvtts_create(11025);
+        sink a = {0};
+
+        tvtts_set_rate(t, 12);
+        tvtts_set_extensions(0);
+        check(tvtts_rate_of_speed(0, 9000) == TVTTS_RATE_MAX &&
+              tvtts_rate_of_speed(0, 1) == TVTTS_RATE_MIN,
+              "without the extensions a speed is held to the original's range");
+        say(t, "Hello.", &a);
+        check(a.n > 1000, "and a rate below it is not a crash");
+        tvtts_destroy(t);
+        sink_free(&a);
+        tvtts_set_extensions(TVTTS_EXT_ALL);
+    }
+    check(tvtts_rate_of_speed(-1, 1000) == -1 && tvtts_speed_of_rate(9999, 150) == -1,
+          "a voice there is not has no speed");
+}
+
 /* The first OpenTV extension: rate above the original's 26-row table.
  * What matters is that it speeds speech up where the original produced
  * nonsense, and that it changes nothing at or below 253 wpm. */
@@ -2205,7 +2425,7 @@ static void test_rate_extension(void)
 
     /* Below the original's ceiling nothing may change. */
     for (r = 46; r <= 253; r += 23) {
-        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
         s = tvtts_create(11025);
         tvtts_set_rate(s, r);
         say(s, TEXT, &a);
@@ -2226,7 +2446,7 @@ static void test_rate_extension(void)
         printf("     first difference at %d wpm\n", r);
     sink_free(&a); sink_free(&b);
 
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
     s = tvtts_create(11025);
     tvtts_set_rate(s, 253);
     say(s, TEXT, &slow);
@@ -2252,7 +2472,7 @@ static void test_rate_extension(void)
           "the original reads off the table and is slower at 400");
 
     /* Past the last added row it holds rather than running away again. */
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
     s = tvtts_create(11025);
     tvtts_set_rate(s, 5000);
     say(s, TEXT, &a);
@@ -2410,7 +2630,7 @@ static void test_clarity(void)
         tvtts_set_extensions(TVTTS_EXT_RATE);
         s = tvtts_create(11025); tvtts_set_rate(s, r); say(s, TEXT, &off);
         tvtts_destroy(s);
-        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
         s = tvtts_create(11025); tvtts_set_rate(s, r); say(s, TEXT, &on);
         tvtts_destroy(s);
         if (!same(&off, &on))
@@ -2427,7 +2647,7 @@ static void test_clarity(void)
     tvtts_set_extensions(TVTTS_EXT_RATE);
     s = tvtts_create(11025); tvtts_set_rate(s, 400); say(s, TEXT, &off);
     tvtts_destroy(s);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
     s = tvtts_create(11025); tvtts_set_rate(s, 400); say(s, TEXT, &on);
     tvtts_destroy(s);
     check(!same(&off, &on), "and does change the sound at 400 wpm");
@@ -3112,6 +3332,7 @@ int main(void)
     test_edges();
     test_phonemes();
     test_rate_extension();
+    test_fine_rate();
     test_sample_rate();
     test_clarity();
     test_pitch_ceiling();

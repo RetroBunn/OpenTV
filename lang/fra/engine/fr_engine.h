@@ -27,6 +27,7 @@
 /* Stored addresses in the engine's data are four bytes whatever a pointer is
  * on the host, so every table of them is a table of tv_ref.  See src/tv_ref.h. */
 #include "tv_ref.h"
+#include "tv_rate.h"
 
 #include "fr_engine_struct.h" /* generated from lang/fra/engine/engine.fields */
 
@@ -468,6 +469,8 @@ extern int tv_fr_ext_pitch;
 extern int tv_fr_ext_contour;
 extern int tv_fr_ext_floor;
 extern int tv_fr_ext_rate;
+extern int tv_fr_ext_fine;
+extern const TvRateCurve tv_fr_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define FR_RATE_ROW_MAX 44
 

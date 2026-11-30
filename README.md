@@ -38,7 +38,7 @@ That produces three directories.  `build/bin/` is what you would use:
 
 | | |
 |---|---|
-| `tvtts.dll`, `tvtts64.dll` | the flat C library, 41 exports |
+| `tvtts.dll`, `tvtts64.dll` | the flat C library, 43 exports |
 | `libtvtts.a`, `libtvtts64.a` | import libraries, to link against either |
 | `tvsapi.dll`, `tvsapi64.dll` | the SAPI 5 voices, one per word width |
 | `speakwin.exe` | the speak window |
@@ -203,6 +203,15 @@ underneath is right while callers get the better behaviour by default.
   instead, reaching 400 wpm at about 3.4× the speed of 150. Everything at
   253 and below is bit-for-bit the original, so the voices still sound the
   way people know them.
+
+* **`TVTTS_EXT_FINE`** — fine control of the rate, in every language. The
+  engines only ever had rows of it, eight words a minute apart and far from
+  even, so a slider had flat stretches and jumps of up to a quarter. Now every
+  word a minute from 10 to 600 is a speed of its own, by varying how long a
+  frame is, which leaves the pitch and the formants alone; and NVDA's rate
+  slider goes from a third of a voice's own speed to five times it in even
+  steps. Every row's first word a minute, and every voice's own rate, is
+  still bit-for-bit the original.
 
 * **`TVTTS_EXT_CLARITY`** — widens the formant bandwidths as the rate
   climbs, which is what keeps fast speech from slurring: a narrow resonator

@@ -66,6 +66,9 @@ typedef struct {
     const char *(*voice_name)(int voice);
     int         (*voice_rate)(int voice);
     int         (*voice_pitch)(int voice);
+    /* How long the engine takes at a rate, against ten thousand at 150 words a
+     * minute; see src/tv_rate.h. */
+    int32_t     (*rate_time)(int wpm);
 
     int         (*speak_bytes)(void *s, const void *text, uint32_t len,
                                tvtts_callback cb, void *user);
@@ -96,6 +99,7 @@ int         en_voice_count(void);
 const char *en_voice_name(int voice);
 int         en_voice_rate(int voice);
 int         en_voice_pitch(int voice);
+int32_t     en_rate_time(int wpm);
 int         en_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
 
@@ -164,6 +168,7 @@ int         es_voice_count(void);
 const char *es_voice_name(int voice);
 int         es_voice_rate(int voice);
 int         es_voice_pitch(int voice);
+int32_t     es_rate_time(int wpm);
 int         es_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
 
@@ -186,6 +191,7 @@ int         it_voice_count(void);
 const char *it_voice_name(int voice);
 int         it_voice_rate(int voice);
 int         it_voice_pitch(int voice);
+int32_t     it_rate_time(int wpm);
 int         it_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
 
@@ -208,6 +214,7 @@ int         de_voice_count(void);
 const char *de_voice_name(int voice);
 int         de_voice_rate(int voice);
 int         de_voice_pitch(int voice);
+int32_t     de_rate_time(int wpm);
 int         de_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
 
@@ -230,6 +237,7 @@ int         fr_voice_count(void);
 const char *fr_voice_name(int voice);
 int         fr_voice_rate(int voice);
 int         fr_voice_pitch(int voice);
+int32_t     fr_rate_time(int wpm);
 int         fr_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
 

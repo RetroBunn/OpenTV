@@ -30,6 +30,7 @@
 /* Stored addresses in the engine's data are four bytes whatever a pointer is
  * on the host, so every table of them is a table of tv_ref.  See src/tv_ref.h. */
 #include "tv_ref.h"
+#include "tv_rate.h"
 
 #include "de_engine_struct.h" /* generated from lang/deu/engine/engine.fields */
 
@@ -524,6 +525,8 @@ void TV_THISCALL Track_BlendDelta(Engine *self, uint8_t *buf, int32_t mode,
 extern int tv_de_ext_pitch;
 extern int tv_de_ext_floor;
 extern int tv_de_ext_rate;
+extern int tv_de_ext_fine;
+extern const TvRateCurve tv_de_rate_curve;
 extern int tv_de_ext_voice;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define DE_RATE_ROW_MAX 44

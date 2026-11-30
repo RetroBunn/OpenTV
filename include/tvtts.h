@@ -314,8 +314,8 @@ TVTTS_API int TVTTS_CALL tvtts_punctuation_sequence(char *buf, size_t cap, int o
  * Pitch and rate part way through an utterance, for the prosody a caller
  * puts on a capital letter or an emphasised word.  Both take the same units
  * as tvtts_set_pitch and tvtts_set_rate and clamp to what the engine can
- * usefully do: pitch 50..400, rate 46..253 words per minute (see
- * TVTTS_RATE_MIN below for where those two numbers come from).
+ * usefully do: pitch 50..400, rate whatever the extensions that are on allow (see
+ * TVTTS_RATE_MIN below).
  */
 TVTTS_API int TVTTS_CALL tvtts_pitch_sequence(char *buf, size_t cap, int pitch);
 TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
@@ -347,6 +347,23 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  * further.
  */
 #define TVTTS_RATE_MAX_EXT 400
+
+/*
+ * And with TVTTS_EXT_FINE on too, which is also the default, it goes from here to
+ * here, and every word a minute in between is a speed of its own.
+ */
+#define TVTTS_RATE_MIN_FINE 10
+#define TVTTS_RATE_MAX_FINE 600
+
+/*
+ * A rate as a speed, in thousandths of the voice's own, and the other way about.
+ * Words a minute are each engine's own idea of them, and not even of one kind: what
+ * is faster by a tenth in one place is faster by nothing in another.  A slider that
+ * is to move evenly should move in speed.  Both hold to the range the extensions that
+ * are on allow, and answer -1 for a voice there is not.
+ */
+TVTTS_API int TVTTS_CALL tvtts_rate_of_speed(int voice, int permille);
+TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 
 /*
  * OpenTV extensions: behaviour this project adds that the 1997 engine did
@@ -497,7 +514,21 @@ TVTTS_API int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm);
  */
 #define TVTTS_EXT_VOICE 0x100u
 
-#define TVTTS_EXT_ALL   0x15fu
+/*
+ * TVTTS_EXT_FINE makes every word a minute a rate of its own, and the range wider.
+ *
+ * Without it a rate is one of 45 rows, eight words a minute apart: many are no
+ * faster than the one before, and some up to a quarter faster.  With it the length of a
+ * frame, which is a hundredth of a second in the original, is what is in between.
+ * The pitch and the formants are not touched by that.  A row's first word a minute
+ * is as it was, bit for bit, to 246 (237 in Spanish), and so is every voice's own
+ * rate.  Above that the speed climbs evenly to 5.6 times that of 150 at
+ * TVTTS_RATE_MAX_FINE, and below 46 it falls, by half at TVTTS_RATE_MIN_FINE.  It
+ * needs TVTTS_EXT_RATE to be on as well.
+ */
+#define TVTTS_EXT_FINE  0x200u
+
+#define TVTTS_EXT_ALL   0x35fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

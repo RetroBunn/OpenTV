@@ -146,7 +146,7 @@ struct TextIn 0xac
 0xa8 int32_t  err_count        # how many have been reported
 end
 
-struct Engine 0x8a24
+struct Engine 0x8a50
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007730, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -651,4 +651,5 @@ struct Engine 0x8a24
 0x899c uint8_t  s2_899c          # the one ahead
 0x89a4 int32_t  s2_89a4[6]
 0x89d0 uint8_t  s3_89d0          # the first L of two has been built
+0x8a40 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
 end

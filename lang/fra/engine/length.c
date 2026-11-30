@@ -47,6 +47,8 @@ static uint32_t rate_scale(int32_t i, uint32_t frames)
 {
     if (!tv_fr_ext_rate || i < FR_RATE_ROWS)
         return frames;
+    if (tv_fr_ext_fine)
+        return (uint32_t)tv_rate_cut(i, FR_RATE_ROWS, TV_RATE_LEAST, (int32_t)frames);
     if (i > FR_RATE_ROW_MAX)
         i = FR_RATE_ROW_MAX;
     frames = frames * (uint32_t)(100 - (i - (FR_RATE_ROWS - 1)) * 60 /

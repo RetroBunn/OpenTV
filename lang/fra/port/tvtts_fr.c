@@ -23,7 +23,8 @@
 #define ENGINE_ALLOC (sizeof(Engine) > 0x9900 ? sizeof(Engine) : (size_t)0x9900)
 /* What harness/tvh.c gives every engine.  Engine_Step flushes at 0x2ee0 bytes,
  * so this is more than it can ever hold. */
-#define OUTBUF_SIZE  0x34bc
+/* 0x34bc in the original; a frame may be three times as long here (tv_rate.h) */
+#define OUTBUF_SIZE  (0x34bc * 3)
 
 /* Per-voice defaults, and the paired ANSI/UTF-16 names.  Ten voices, all of them
  * offered: Didier, Gustave, Guillaume, Jérôme, Nicolas, Gaston, Henri,
@@ -178,6 +179,7 @@ void fr_set_extensions(uint32_t mask)
     tv_fr_ext_contour = (mask & TVTTS_EXT_CONTOUR) != 0;
     tv_fr_ext_floor = (mask & TVTTS_EXT_FLOOR) != 0;
     tv_fr_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
+    tv_fr_ext_fine = tv_fr_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */
@@ -259,7 +261,7 @@ void fr_set_rate(void *p, int wpm)
     /* Engine_SetSpeed does (wpm - 46) >> 3 unsigned, so below the floor it
      * reads wildly out of the rate table; the original crashes there too. */
     if (s != NULL)
-        s->host.speed = wpm < TVTTS_RATE_MIN ? TVTTS_RATE_MIN : wpm;
+        s->host.speed = tv_rate_floor(wpm, tv_fr_ext_fine);
 }
 
 void fr_set_pitch(void *p, int pitch)
@@ -283,6 +285,11 @@ int fr_get_voice(const void *p)
     const struct fr_synth *s = (const struct fr_synth *)p;
 
     return s != NULL ? s->host.voice : -1;
+}
+
+int32_t fr_rate_time(int wpm)
+{
+    return tv_rate_time(&tv_fr_rate_curve, wpm);
 }
 
 int fr_get_rate(const void *p)
@@ -327,7 +334,8 @@ int fr_set_rate_hz(void *p, uint32_t hz)
     s->eng->cur_pitch = (uint32_t)(uint16_t)s->host.pitch;
     Engine_SetPitch(s->eng, (int32_t)s->eng->cur_pitch);
     s->eng->cur_speed = (uint32_t)s->host.speed;
-    Engine_SetSpeed(s->eng, (int32_t)s->eng->cur_speed);
+    Engine_SetSpeed(s->eng, tv_rate_floor((int32_t)s->eng->cur_speed,
+                                  tv_fr_ext_rate));
     s->eng->cur_volume = (uint32_t)s->host.volume;
     Engine_SetVolume(s->eng, s->eng->cur_volume);
     s->eng->cur_bac = (uint32_t)s->host.ctx;
@@ -603,7 +611,8 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
         }
         if (E->cur_speed != (uint32_t)s->host.speed) {
             E->cur_speed = (uint32_t)s->host.speed;
-            Engine_SetSpeed(E, (int32_t)E->cur_speed);
+            Engine_SetSpeed(E, tv_rate_floor((int32_t)E->cur_speed,
+                                 tv_fr_ext_rate));
         }
         if (E->cur_volume != (uint32_t)s->host.volume) {
             E->cur_volume = (uint32_t)s->host.volume;

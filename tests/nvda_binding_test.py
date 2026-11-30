@@ -398,10 +398,10 @@ def binding_tests(_opentv):
 	check(_opentv.pitchSequence(10) == ESC + "[25p", "a low pitch is clamped")
 	check(_opentv.pitchSequence(9999) == ESC + "[200p", "a high pitch is clamped")
 	check(_opentv.rateSequence(150) == ESC + "[150r", "rate escape")
-	check(_opentv.rateSequence(10) == ESC + "[46r",
-		"a low rate is clamped to the first table row")
-	check(_opentv.rateSequence(9999) == ESC + "[400r",
-		"a high rate is clamped to the last row OpenTV adds")
+	check(_opentv.rateSequence(3) == ESC + "[10r",
+		"a low rate is clamped to the lowest there is")
+	check(_opentv.rateSequence(9999) == ESC + "[600r",
+		"a high rate is clamped to the highest OpenTV adds")
 
 	def audioOf(text, **kw):
 		start = len(player.data)
@@ -601,7 +601,7 @@ def driver_tests(_opentv, commands):
 	# English; migrating it keeps people on the voice they chose.
 	synth.voice = "3"
 	check(synth.voice == "en:3", "a bare saved index migrates to English")
-	check(synth._voiceRate() == _opentv.voiceRate(3),
+	check(synth._rateOf(50) == _opentv.voiceRate(3),
 		"and really selects that voice")
 	synth.voice = "en:5"
 	check(synth.voice == "en:5", "a prefixed id is taken as it is")
@@ -613,7 +613,7 @@ def driver_tests(_opentv, commands):
 		check(synth.voice == "es:2", "a voice of another language selects")
 		check(synth._voiceIndex("es:2") == es_index,
 			"and reaches the library's own index for it")
-		check(synth._voiceRate() == _opentv.voiceRate(es_index),
+		check(synth._rateOf(50) == _opentv.voiceRate(es_index),
 			"so its defaults come from the right engine")
 	synth.voice = "zz:99"
 	check(synth.voice == "en:0", "an unknown voice falls back to the first")
@@ -627,19 +627,29 @@ def driver_tests(_opentv, commands):
 	check(synth.samplerate == "1",
 		"a rate saved as 2, from when there was 16 kHz, leaves 11 kHz in place")
 
-	# The rate slider used to reach 400 wpm, well past the 26th and last row
-	# of the engine's rate table, so its top third made speech slower and
-	# stranger rather than faster.
-	rates = [opentv._fromPercent(pct, opentv.MIN_WPM, opentv.MAX_WPM, 150)
-		for pct in range(101)]
-	check(all(46 <= wpm <= 400 for wpm in rates),
-		"every rate slider position lands inside the rate table")
-	check(rates == sorted(rates) and rates[0] == 46 and rates[-1] == 400,
-		"the slider rises across the whole of that range")
-	# 26 rows are the original's; OpenTV adds rows 26..44 on top, and the
-	# slider should reach every one of them.
-	check(len({(wpm - 46) >> 3 for wpm in rates}) == 45,
-		"and reaches all 45 rows, the original 26 plus the added 19")
+	# The rate slider is even in speed, in every language: a third of the
+	# voice's own at 0%, its own at 50% and five times it at 100%.
+	for lang in codes:
+		first = next(t[0] for t in _opentv.voices() if t[1] == lang)
+		synth.voice = "%s:0" % lang
+		rates = [synth._rateOf(p) for p in range(101)]
+		speeds = [_opentv.dll.tvtts_speed_of_rate(first, w) for w in rates]
+		check(rates[50] == _opentv.voiceRate(first),
+			"%s: the middle of the rate slider is the voice's own rate" % lang)
+		check(abs(speeds[0] - 333) < 12 and abs(speeds[100] - 5000) < 30,
+			"%s: and its ends are a third and five times that" % lang)
+		check(all(b >= a * 0.995 and b < a * 1.07
+				for a, b in zip(speeds, speeds[1:])),
+			"%s: with no step that is slower, and none that is a jump" % lang)
+		check(sum(a == b for a, b in zip(rates, rates[1:])) <= 5,
+			"%s: and all but a few of the steps are different rates" % lang)
+	synth.voice = "en:0"
+	synth.rate = 90
+	check(synth._rateOf(90, 1.0) == synth._engineRate,
+		"a rate command that changes nothing asks for the same rate")
+	check(synth._rateOf(90, 1.1) > synth._engineRate,
+		"and one that speeds up goes above it, even near the top")
+	synth.rate = 50
 
 	# The reported bug: changing voice left the slider reading 50%.
 	driver._voice = "0"

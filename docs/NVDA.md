@@ -54,13 +54,13 @@ voice speaks at its intended speed with the slider centred.  There is
 little to lose by this: nine of the ten default to 150 wpm and only Grandpa
 Amos differs, at 120.
 
-The slider reaches **400 wpm**, which is about three and a half times the
-speed of 150.  The 1997 engine stopped at 253: its rate table has 26 rows
-and above them it read off the end, so 254 wpm came out *ten times longer*
-than 253 rather than faster.  OpenTV adds rows past the original's, which
-shorten durations instead -- see the `TVTTS_EXT_RATE` section of
-docs/LIBRARY.md.  Everything at 253 and below is bit-for-bit the original,
-so the voices still sound the way people know them.
+The slider goes from **a third of that speed to five times it**, and each step is the
+same ratio: about 2% below the middle and 3% above it.  It is speed that is spread
+over it and not words a minute, because those are no even scale, and not the same one
+in two languages: some are no faster than the one before, and some are up to a quarter
+faster.  The library is asked for the rate that comes to a speed
+(`tvtts_rate_of_speed`), and with `TVTTS_EXT_FINE` every word a minute is a rate of
+its own; see docs/LIBRARY.md.  At 50% a voice is bit for bit the original.
 
 **Pitch is absolute.**  One scale for all ten, so picking a voice moves the
 slider to wherever that voice sits.  It is logarithmic -- pitch is heard in
@@ -111,10 +111,9 @@ and never moved when one was changed -- and the travel either side was
 badly lopsided, since Sidney's bottom half covered ten units of pitch while
 his top half covered two hundred.
 
-The rate slider spans 46 to 253 words per minute, which is the whole of
-what the engine has.  Its rate is a 26-row table picked by
-`(wpm - 46) >> 3` (`Engine_SetSpeed`, `src/engine/engine.c:97`), so 46 is
-the first row and 253 the last.  Outside that it does not merely clamp:
+The original's rate is a 26-row table picked by `(wpm - 46) >> 3`
+(`Engine_SetSpeed`), so 46 is the first row and 253 the last.  Outside that it does
+not merely clamp:
 
 * below 46 the subtraction is unsigned and wraps, giving an index of
   about `0x1fffffff` and a wild read.  The original segfaults there and
@@ -124,11 +123,10 @@ the first row and 253 the last.  Outside that it does not merely clamp:
   whatever follows.  The same sentence takes 38,544 bytes at 253 and
   391,864 at 254 -- ten times *longer* for asking it to go faster.
 
-The driver used to map 100% to 400 wpm, so everything above about 70% of
-the slider was in that second case: it made speech slower and stranger
-rather than faster.  46..253 reaches all 26 rows with none repeated more
-than the table's own 8-wpm granularity forces, so the slider is now
-monotonic end to end.
+So the driver has had three scales.  Mapped to 400 wpm the top third of it was in
+that second case.  Held to 253 it reached the 26 rows there are.  And mapped to 400
+again, with `TVTTS_EXT_RATE` to make something of it, it had as many speeds as there
+were rows that differed, which was well under half of its hundred and one places.
 
 **Voices** are keyed `<language>:<index>` -- `en:0` is Peter, `en:8` Wanda
 -- and each `VoiceInfo` carries its language code.  Only American English
@@ -171,7 +169,7 @@ the encoding.  Each escape was measured rather than assumed:
 | `IndexCommand` | `ESC [ n i` | |
 | `BreakCommand` | `ESC [ n s` | n is hundredths of a second biased by 49, so it caps at 2060 ms |
 | `PitchCommand` | `ESC [ n p` | the engine's pitch is exactly 2n, so n is half the value `tvtts_set_pitch` takes |
-| `RateCommand` | `ESC [ n r` | words per minute |
+| `RateCommand` | `ESC [ n r` | words per minute, of the speed it asks for |
 
 `CharacterModeCommand` is accepted and ignored, and is deliberately not in
 `supportedCommands`.  There is nothing for it to do: the engine already

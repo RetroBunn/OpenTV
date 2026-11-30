@@ -37,6 +37,7 @@ void en_set_extensions(uint32_t mask)
 {
     tv_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
+    tv_ext_fine = tv_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
 }
 
 /* The engine object has no allocator of its own -- in the original it lives
@@ -44,7 +45,8 @@ void en_set_extensions(uint32_t mask)
  * original reserved; where pointers are wider than the original's four bytes
  * the struct outgrows that, and the struct wins. */
 #define ENGINE_ALLOC (sizeof(Engine) > 0x9200 ? sizeof(Engine) : (size_t)0x9200)
-#define OUTBUF_SIZE  0x34bc
+/* 0x34bc in the original; a frame may be three times as long here (tv_rate.h) */
+#define OUTBUF_SIZE  (0x34bc * 3)
 
 /* @0x100b5350 */ extern const uint32_t g_voice_pitch[10];
 /* @0x100b53a0 */ extern const uint32_t g_voice_speed[10];
@@ -174,6 +176,18 @@ static uint32_t mark_position(const struct en_synth *s)
     for (i = 1; i < 22; i++)
         if (E->trk_wr[i] < lo)
             lo = E->trk_wr[i];
+    if (tv_ext_fine) {
+        /* what has been voiced came to this many more samples than frames of full
+         * length, and the rest will be as long as frames are now */
+        int32_t full = (int32_t)(s->rate / 100u), left = lo - E->trk_04;
+        int32_t at = (lo + s->rebased) * full + E->rate_st[TV_RATE_DRIFT];
+
+        if (left > 0)
+            at += (left * full *
+                   (tv_rate_now(&tv_rate_curve, E->rate_st,
+                                E->stage_ctx[4].rate_index) - TV_RATE_ONE)) >> 12;
+        return at < 0 ? 0 : (uint32_t)at;
+    }
     lo += s->rebased;
     if (lo < 0)
         lo = 0;
@@ -550,11 +564,18 @@ int TVTTS_CALL tvtts_rate_sequence(char *buf, size_t cap, int wpm)
      * the engine for a rate that is not speech.  The ceiling follows
      * whether the added rate rows are on, since without them anything
      * past 253 is the original's off-the-end reading. */
-    int hi = (tvtts_get_extensions() & TVTTS_EXT_RATE) ? TVTTS_RATE_MAX_EXT
-                                                       : TVTTS_RATE_MAX;
+    uint32_t ext = tvtts_get_extensions();
+    int lo = TVTTS_RATE_MIN, hi = TVTTS_RATE_MAX;
 
-    if (wpm < TVTTS_RATE_MIN)
-        wpm = TVTTS_RATE_MIN;
+    if (ext & TVTTS_EXT_RATE) {
+        hi = TVTTS_RATE_MAX_EXT;
+        if (ext & TVTTS_EXT_FINE) {
+            lo = TVTTS_RATE_MIN_FINE;
+            hi = TVTTS_RATE_MAX_FINE;
+        }
+    }
+    if (wpm < lo)
+        wpm = lo;
     if (wpm > hi)
         wpm = hi;
     return esc_seq(buf, cap, (uint32_t)wpm, 'r');
@@ -658,7 +679,7 @@ void en_set_rate(void *vs, int wpm)
      * off the end of the table, which is nonsense but is the original's
      * nonsense, and the corpus checks it at 260 and 400. */
     if (s != NULL) {
-        s->host.speed = wpm < TVTTS_RATE_MIN ? TVTTS_RATE_MIN : wpm;
+        s->host.speed = tv_rate_floor(wpm, tv_ext_fine);
         s->cfg.speed = s->host.speed;
     }
 }
@@ -688,6 +709,11 @@ int en_get_voice(const void *vs)
     const struct en_synth *s = (const struct en_synth *)vs;
 
     return s != NULL ? s->cfg.voice : -1;
+}
+
+int32_t en_rate_time(int wpm)
+{
+    return tv_rate_time(&tv_rate_curve, wpm);
 }
 
 int en_get_rate(const void *vs)
@@ -747,7 +773,8 @@ int en_set_rate_hz(void *vs, uint32_t hz)
     s->eng->cur_pitch = (uint32_t)(uint16_t)s->host.pitch;
     Engine_SetPitch(s->eng, (int32_t)s->eng->cur_pitch);
     s->eng->cur_speed = (uint32_t)s->host.speed;
-    Engine_SetSpeed(s->eng, (int32_t)s->eng->cur_speed);
+    Engine_SetSpeed(s->eng, tv_rate_floor((int32_t)s->eng->cur_speed,
+                                  tv_ext_rate));
     s->eng->cur_volume = (uint32_t)s->host.volume;
     Engine_SetVolume(s->eng, s->eng->cur_volume);
     s->eng->cur_bac = (uint32_t)s->host.ctx;
@@ -894,6 +921,7 @@ static void begin_utterance(struct en_synth *s)
     }
     s->started = 1;
     s->rebased = 0;
+    E->rate_st[TV_RATE_DRIFT] = 0;
     s->first = E->trk_0c;
 }
 
@@ -914,7 +942,8 @@ static void push_settings(struct en_synth *s)
     }
     if (E->cur_speed != (uint32_t)s->host.speed) {
         E->cur_speed = (uint32_t)s->host.speed;
-        Engine_SetSpeed(E, (int32_t)E->cur_speed);
+        Engine_SetSpeed(E, tv_rate_floor((int32_t)E->cur_speed,
+                                 tv_ext_rate));
     }
     if (E->cur_volume != (uint32_t)s->host.volume) {
         E->cur_volume = (uint32_t)s->host.volume;
@@ -1092,6 +1121,10 @@ int en_speak_frames_periods(void *vs, const uint8_t *frames,
 
     begin_utterance(s);
     push_settings(s);
+    /* a frame the caller gives is a hundredth of a second at any rate; and the rate
+     * is put back before anything is next said */
+    E->rate_st[TV_RATE_ROW] = 0;
+    E->cur_speed = 0;
     E->out_count = 0;
     s->cb = cb;
     s->user = user;

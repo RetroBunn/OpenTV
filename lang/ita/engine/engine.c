@@ -169,6 +169,19 @@ void TV_THISCALL Engine_ResetNodes(Engine *self)
 
 /* One turn of the pipeline.  Returns 2 when PCM is waiting in out_buf, 0
  * when nothing came out, and adds 1 to either when the engine has run dry. */
+/*
+ * How many bytes of audio are enough for one step: 12000, which is so many frames;
+ * and as many of them when the rate makes a frame longer or shorter, or the tracks
+ * would fill and empty otherwise than the original's do.
+ */
+static uint32_t out_limit(const Engine *self)
+{
+    if (!tv_it_ext_fine)
+        return 12000;
+    return 12000u * (uint32_t)tv_rate_now(&tv_it_rate_curve, self->rate_st,
+                                          self->stage_ctx[4].rate_index) / TV_RATE_ONE;
+}
+
 /* @0x100086f0 */
 int32_t TV_THISCALL Engine_Step(Engine *self)
 {
@@ -202,9 +215,9 @@ int32_t TV_THISCALL Engine_Step(Engine *self)
             if (self->trk_34 != 0) {
                 produced = 1;
                 self->out_state = Stage4_Run(self);
-                if (self->out_count > 12000)
+                if (self->out_count > out_limit(self))
                     break;
-            } else if (self->out_count > 12000) {
+            } else if (self->out_count > out_limit(self)) {
                 produced = 1;
                 break;
             }

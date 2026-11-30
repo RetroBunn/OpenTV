@@ -665,7 +665,10 @@ void TV_THISCALL Stage2_Breaks(Engine *self, int32_t unused)
         } else if (t == 0 && c == 'r') {
             rate = (int32_t)(n->arg & 0xff);
             Engine_Trace(self, g_str_speechrate, rate);
-            rate = (rate - 0x2e) >> 3;
+            /* OpenTV: which it is already; the original makes it less than nought
+             * and looks in front of the pattern */
+            if (!tv_it_ext_fine)
+                rate = (rate - 0x2e) >> 3;
         } else if ((c == '%' || c == '&') && t == 3) {
             if (c == '%' && prevc == '&' && rate < 9 &&
                 Engine_StagePrev(self, n)->value != ',') {

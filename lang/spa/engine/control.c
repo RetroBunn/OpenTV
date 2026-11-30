@@ -151,6 +151,8 @@ uint8_t TV_THISCALL Engine_RunControl(Engine *self)
         break;
     case 'V':
         st->voice = arg;
+        if (tv_es_ext_fine && stage == 4)
+            self->rate_st[TV_RATE_ROW] = 0;
         self->stage->pitch = es_v_pitch(self->stage->voice);
         self->stage->rate_index = es_v_rate_index(self->stage->voice);
         if (stage != 3)
@@ -246,12 +248,23 @@ uint8_t TV_THISCALL Engine_RunControl(Engine *self)
     case 'r':
     case 'v':
         st->rate_index = arg;
+        /* OpenTV: what of the rate the row does not say */
+        if (tv_es_ext_fine && stage == 4) {
+            if (b15 != 0)
+                tv_rate_set(self->rate_st, arg, TV_RATE_WPM_OF(arg, b15));
+            else
+                self->rate_st[TV_RATE_ROW] = 0;
+        }
         if (stage != 2)
             break;
         v = arg * 8 + 50;
         self->cur_speed = (uint32_t)v;
         v = (int32_t)(((uint32_t)v / 10) * 10);
         self->cur_speed = (uint32_t)v;
+        if (tv_es_ext_fine && b15 != 0) {
+            v = TV_RATE_WPM_OF(arg, b15);
+            self->cur_speed = (uint32_t)v;
+        }
         if (sapi == NULL)
             break;
         sapi->speed = v;

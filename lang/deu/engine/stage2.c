@@ -579,7 +579,10 @@ void TV_THISCALL Stage2_Breaks(Engine *self, int32_t why)
             uint8_t c = n->value;
 
             if (t == 0 && c == 'r') {
-                rate = ((int32_t)(n->arg & 0xfeu) - 0x2e) >> 3;
+                /* OpenTV: it is a row already; the original makes it less than
+                 * nought */
+                rate = tv_de_ext_fine ? (int32_t)(n->arg & 0xffu)
+                                      : ((int32_t)(n->arg & 0xfeu) - 0x2e) >> 3;
             } else if (t == 0 && c == 'v') {
                 rate = (int32_t)(n->arg & 0xffu);
             } else if ((c == '%' || c == '&') && t == 3) {

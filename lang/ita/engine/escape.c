@@ -126,6 +126,9 @@ void TV_THISCALL Preformat_Run(Engine *self)
     cnt = self->esc_nparam;
     if (cnt != 0 || param[0] != -1)
         cnt++;
+    /* OpenTV: a number over 255 and the whole of it is ignored, and a rate can be */
+    if (tv_it_ext_fine && c == 'r' && cnt == 1 && param[0] > 0 && param[0] < 10000)
+        self->esc_overflow = 0;
     if (self->esc_overflow || cnt > 16)
         c = 0;
     p0 = param[0];
@@ -273,6 +276,21 @@ void TV_THISCALL Preformat_Run(Engine *self)
         break;
     case 'r':
     case 'v':
+        if (c == 'r' && tv_it_ext_fine && cnt <= 1 && p0 > 0) {
+            /* OpenTV: all of the rate, where the original has a row of 26 */
+            p0 = clamp(p0, TV_RATE_LOWEST, TV_RATE_HIGHEST);
+            self->speed_wpm = p0;
+            param[1] = p0 - TV_RATE_BASE + TV_RATE_EXTRA;
+            p0 = tv_rate_row(p0);
+            param[1] -= p0 * 8;
+            nargs = 2;
+            if (self->rate_class != 0 && p0 > g_rate_class_max[self->rate_class]) {
+                p0 = g_rate_class_max[self->rate_class];
+                nargs = 1;
+            }
+            self->rate_index = p0;
+            break;
+        }
         if (c == 'r') {
             if (cnt > 1)
                 break;

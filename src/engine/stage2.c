@@ -90,6 +90,8 @@ static int32_t rate_apply(const Engine *self, int32_t i, int32_t v)
     lo = self->s2_1ddc / 10;
     if (lo > v)
         lo = v;
+    if (tv_ext_fine)
+        return (lo * rate_floor_pct(i) + 50) / 100 + ((v - lo) * pct + 50) / 100;
     return lo * rate_floor_pct(i) / 100 + (v - lo) * pct / 100;
 }
 

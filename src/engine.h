@@ -7,6 +7,7 @@
 
 #include "tv_common.h"
 #include "tv_ref.h"
+#include "tv_rate.h"
 #include "engine_struct.h" /* generated from engine.fields */
 
 #define TV_RING_SIZE 0x1000
@@ -792,6 +793,8 @@ int tv_gb_mark(const char *word);
 
 /* Non-zero enables the rate rows above the original's table. */
 extern int tv_ext_rate;
+extern int tv_ext_fine;
+extern const TvRateCurve tv_rate_curve;
 
 /* Non-zero widens the formant bandwidths at high rates, which is what stops
  * fast speech slurring: a narrow resonator rings for longer than a shortened

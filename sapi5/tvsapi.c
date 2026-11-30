@@ -246,8 +246,8 @@ static const WCHAR *voice_langid(int voice)
  * SAPI gives rate and pitch as -10..+10 around the voice's own default, and
  * volume as 0..100.  The NVDA driver already maps this engine onto a slider
  * (nvda-addon/synthDrivers/opentv.py) and the two should not disagree, so
- * the same two scales are used here: rate is linear to the ends of the
- * engine's range, pitch is logarithmic.
+ * the same two scales are used here, both of them by ratio: speed against the
+ * voice's own, and pitch.
  *
  * Twenty logarithmic steps from 50 to 500 is a ratio of 10^(1/20) each, so
  * each SAPI step multiplies the pitch by about 1.122.  The table is that
@@ -272,14 +272,18 @@ static int map_pitch(int base, long adj)
     return clampi(v, TVTTS_PITCH_MIN, TVTTS_PITCH_MAX);
 }
 
-static int map_rate(int base, long adj)
+/* Rate likewise, as a speed and not as words a minute, which no two of the engines
+ * count alike: a third of the voice's own at -10 and five times it at 10, as the
+ * ends of the NVDA driver's slider are, in thousandths. */
+static const int k_rate_step[21] = {
+     333,  372,  415,  463,  517,  577,  644,
+     719,  803,  896, 1000, 1175, 1380, 1621,
+    1904, 2236, 2627, 3085, 3624, 4257, 5000
+};
+
+static int map_rate(int voice, long adj)
 {
-    int n = clampi((int)adj, -10, 10);
-    if (n == 0)
-        return base;
-    if (n < 0)
-        return base + (base - TVTTS_RATE_MIN) * n / 10;
-    return base + (TVTTS_RATE_MAX_EXT - base) * n / 10;
+    return tvtts_rate_of_speed(voice, k_rate_step[clampi((int)adj, -10, 10) + 10]);
 }
 
 /* ---- the engine object ---------------------------------------------------- */
@@ -293,7 +297,6 @@ struct Engine {
     ISpObjectToken     *token;
     tvtts_synth        *synth;
     int                 voice;        /* index in the library's numbering */
-    int                 base_rate;    /* the voice's own, for SAPI's zero */
     int                 base_pitch;
 };
 
@@ -453,7 +456,7 @@ static void build_utterance(Engine *e, const SPVTEXTFRAG *frags, DWORD flags,
      * same thing emits nothing.  Without this every utterance opened with a
      * pitch escape, which also gave an empty one something to say. */
     int cur_pitch = map_pitch(e->base_pitch, 0);
-    int cur_rate = map_rate(e->base_rate, site_rate);
+    int cur_rate = map_rate(e->voice, site_rate);
     char esc[32];
 
     if (flags & SPF_NLP_SPEAK_PUNC) {
@@ -467,7 +470,7 @@ static void build_utterance(Engine *e, const SPVTEXTFRAG *frags, DWORD flags,
         int pitch, rate;
 
         pitch = map_pitch(e->base_pitch, f->State.PitchAdj.MiddleAdj);
-        rate = map_rate(e->base_rate, f->State.RateAdj + site_rate);
+        rate = map_rate(e->voice, f->State.RateAdj + site_rate);
         if (pitch != cur_pitch) {
             if (tvtts_pitch_sequence(esc, sizeof esc, pitch) > 0)
                 wbuf_add_ascii(out, esc);
@@ -630,7 +633,7 @@ static HRESULT STDMETHODCALLTYPE eng_Speak(
 
     tvtts_set_voice(e->synth, e->voice);
     tvtts_set_volume(e->synth, (uint32_t)(site_volume * 0xffffu / 100u));
-    tvtts_set_rate(e->synth, map_rate(e->base_rate, site_rate));
+    tvtts_set_rate(e->synth, map_rate(e->voice, site_rate));
     tvtts_set_pitch(e->synth, e->base_pitch);
 
     build_utterance(e, frags, flags, site_rate, &text, &sp);
@@ -713,7 +716,6 @@ static HRESULT STDMETHODCALLTYPE tok_SetObjectToken(ISpObjectWithToken *This,
             return E_OUTOFMEMORY;
     }
     e->voice = voice;
-    e->base_rate = tvtts_voice_rate(voice);
     e->base_pitch = tvtts_voice_pitch(voice);
     tvtts_set_voice(e->synth, voice);
 
@@ -801,7 +803,6 @@ static HRESULT STDMETHODCALLTYPE cf_CreateInstance(IClassFactory *This,
     e->engine.lpVtbl = (ISpTTSEngineVtbl *)&g_engine_vtbl;
     e->with_token.lpVtbl = (ISpObjectWithTokenVtbl *)&g_token_vtbl;
     e->refs = 1;
-    e->base_rate = 150;
     e->base_pitch = 100;
     InterlockedIncrement(&g_objects);
 

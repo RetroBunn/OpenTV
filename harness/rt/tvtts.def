@@ -17,6 +17,7 @@ EXPORTS
     tvtts_phonemes_to_frames
     tvtts_pitch_sequence
     tvtts_punctuation_sequence
+    tvtts_rate_of_speed
     tvtts_rate_sequence
     tvtts_sample_rate_hz
     tvtts_set_compat
@@ -34,6 +35,7 @@ EXPORTS
     tvtts_speak_frames_periods
     tvtts_speak_utf16
     tvtts_speak_utf8
+    tvtts_speed_of_rate
     tvtts_text_to_phonemes
     tvtts_voice_count
     tvtts_voice_language

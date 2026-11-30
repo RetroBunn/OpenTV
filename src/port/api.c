@@ -40,7 +40,7 @@
       en_get_voice, en_get_rate, en_get_pitch,                                \
       en_get_rate_hz, en_set_rate_hz, en_set_compat, en_set_textin_mode,      \
       en_voice_count, en_voice_name, en_voice_rate, en_voice_pitch,           \
-      en_speak_bytes, en_set_extensions }
+      en_rate_time, en_speak_bytes, en_set_extensions }
 
 #define DE_LANG                                                               \
     { "de", "German", de_create, de_destroy,                             \
@@ -48,7 +48,7 @@
       de_get_voice, de_get_rate, de_get_pitch,                                \
       de_get_rate_hz, de_set_rate_hz, de_set_compat, de_set_textin_mode,      \
       de_voice_count, de_voice_name, de_voice_rate, de_voice_pitch,           \
-      de_speak_bytes, de_set_extensions }
+      de_rate_time, de_speak_bytes, de_set_extensions }
 
 #define FR_LANG                                                               \
     { "fr", "French", fr_create, fr_destroy,                             \
@@ -56,7 +56,7 @@
       fr_get_voice, fr_get_rate, fr_get_pitch,                                \
       fr_get_rate_hz, fr_set_rate_hz, fr_set_compat, fr_set_textin_mode,      \
       fr_voice_count, fr_voice_name, fr_voice_rate, fr_voice_pitch,           \
-      fr_speak_bytes, fr_set_extensions }
+      fr_rate_time, fr_speak_bytes, fr_set_extensions }
 
 #define ES_LANG                                                               \
     { "es", "Latin American Spanish", es_create, es_destroy,              \
@@ -64,7 +64,7 @@
       es_get_voice, es_get_rate, es_get_pitch,                                \
       es_get_rate_hz, es_set_rate_hz, es_set_compat, es_set_textin_mode,      \
       es_voice_count, es_voice_name, es_voice_rate, es_voice_pitch,           \
-      es_speak_bytes, es_set_extensions }
+      es_rate_time, es_speak_bytes, es_set_extensions }
 
 #define IT_LANG                                                               \
     { "it", "Italian", it_create, it_destroy,                             \
@@ -72,7 +72,7 @@
       it_get_voice, it_get_rate, it_get_pitch,                                \
       it_get_rate_hz, it_set_rate_hz, it_set_compat, it_set_textin_mode,      \
       it_voice_count, it_voice_name, it_voice_rate, it_voice_pitch,           \
-      it_speak_bytes, it_set_extensions }
+      it_rate_time, it_speak_bytes, it_set_extensions }
 
 /*
  * General British.  Not a front end of its own: the American one, with stage
@@ -86,7 +86,7 @@
       engb_get_rate_hz, engb_set_rate_hz, engb_set_compat,                    \
       engb_set_textin_mode,                                                   \
       engb_voice_count, engb_voice_name, engb_voice_rate, engb_voice_pitch,   \
-      engb_speak_bytes, engb_set_extensions }
+      en_rate_time, engb_speak_bytes, engb_set_extensions }
 
 /* In voice order, which is the order SAPI 4 lists Centigram's own in -- American
  * English, German, French, Spanish, Italian -- and then what is not Centigram's.  Of
@@ -268,6 +268,66 @@ int TVTTS_CALL tvtts_voice_rate(int voice)
     const tvtts_lang *l = lang_of_voice(voice, &local);
 
     return l != NULL ? l->voice_rate(local) : -1;
+}
+
+/*
+ * Rates as speeds.  Words a minute are each engine's own idea of them: a third more
+ * of them is anything from a fifth faster to a half, and what is a tenth faster in
+ * one part of the range is nothing in another.  So a host with a slider asks for a
+ * speed, in thousandths of the voice's own, and is told the rate that comes to.
+ */
+static int rate_limit(int high)
+{
+    uint32_t ext = tvtts_get_extensions();
+
+    if (!(ext & TVTTS_EXT_RATE))
+        return high ? TVTTS_RATE_MAX : TVTTS_RATE_MIN;
+    if (!(ext & TVTTS_EXT_FINE))
+        return high ? TVTTS_RATE_MAX_EXT : TVTTS_RATE_MIN;
+    return high ? TVTTS_RATE_MAX_FINE : TVTTS_RATE_MIN_FINE;
+}
+
+int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm)
+{
+    int local;
+    const tvtts_lang *l = lang_of_voice(voice, &local);
+    int own;
+
+    if (l == NULL)
+        return -1;
+    own = l->voice_rate(local);
+    if (wpm < rate_limit(0))
+        wpm = rate_limit(0);
+    if (wpm > rate_limit(1))
+        wpm = rate_limit(1);
+    return (int)(((uint32_t)l->rate_time(own) * 1000u +
+                  (uint32_t)l->rate_time(wpm) / 2u) / (uint32_t)l->rate_time(wpm));
+}
+
+int TVTTS_CALL tvtts_rate_of_speed(int voice, int permille)
+{
+    int local;
+    const tvtts_lang *l = lang_of_voice(voice, &local);
+    int own, lo = rate_limit(0), hi = rate_limit(1), w, best, off = -1;
+
+    if (l == NULL)
+        return -1;
+    own = best = l->voice_rate(local);
+    if (permille < 1)
+        permille = 1;
+    /* its own rate, and not another as fast, if that is what is asked for */
+    if (permille == 1000)
+        return own;
+    for (w = lo; w <= hi; w++) {
+        int s = tvtts_speed_of_rate(voice, w);
+        int d = s > permille ? s - permille : permille - s;
+
+        if (off < 0 || d < off) {
+            off = d;
+            best = w;
+        }
+    }
+    return best;
 }
 
 int TVTTS_CALL tvtts_voice_pitch(int voice)

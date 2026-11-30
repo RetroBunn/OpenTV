@@ -90,16 +90,17 @@ about 3 MB, nearly all of it the two engines' data.
 SAPI gives rate and pitch as -10..+10 around the voice's own default, and
 volume as 0..100.  The NVDA driver already maps this engine onto a slider, and
 the two should not disagree, so `sapi5/tvsapi.c` uses the same two scales:
-rate linear to the ends of the engine's range, pitch logarithmic.
+both by ratio, rate as a speed against the voice's own.
 
 Twenty logarithmic steps from 50 to 500 is a ratio of `10^(1/20)` each, so one
 SAPI step multiplies the pitch by about 1.122.  Josefa, whose own pitch is 208,
 runs 65..500 across the range; Sidney at 50 is already on the floor and runs
 50..158.
 
-Rate reaches `TVTTS_RATE_MAX_EXT`, 400 wpm, at +10 -- which is OpenTV's
-extension, not the original's ceiling of 253.  Everything at 253 and below is
-bit-for-bit the 1997 engine.
+Rate goes from a third of the voice's own speed at -10 to five times it at +10,
+where SAPI itself says three times, so as to be the NVDA slider's.  Which words a
+minute that comes to depends on the language and is the library's to say
+(`tvtts_rate_of_speed`).  At nought a voice is bit for bit the original.
 
 ## What it does and does not do
 

@@ -126,6 +126,16 @@ static int32_t pulse(int32_t phase)
     return v - (int32_t)(int16_t)((g_synth_pulse[d] * frac) >> 15);
 }
 
+/* How many samples the next frame has: a hundredth of a second, or what the rate
+ * makes of it.  Stage 4 keeps step with the synthesiser, so its rate is the one. */
+static int16_t frame_samples(Engine *self)
+{
+    if (!tv_ext_fine)
+        return self->o_rate_div100;
+    return tv_rate_samples(&tv_rate_curve, self->rate_st,
+                           self->stage_ctx[4].rate_index, self->o_rate_div100);
+}
+
 /* @0x10025cb0 */
 void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef)
 {
@@ -173,7 +183,7 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
     t18 = (int16_t)(((dx & 0xff) >= 0xf) ? 0x4000 : 0);
     t16 = g_synth_srcgain[(int32_t)(int16_t)dx];
     t4 = (int16_t)(((int32_t)t4 * 20861) >> 15);
-    n_samp = self->o_rate_div100;
+    n_samp = frame_samples(self);
     dac = t36;
     da8 = t32;
     da0 = t2e;

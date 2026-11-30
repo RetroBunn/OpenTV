@@ -267,6 +267,14 @@ against a binary that has no extensions.
   sentence in a tenth of a second -- and is now held inside them the same way,
   untouched to 237 wpm.  See docs/SPANISH.md.
 
+* **`TVTTS_EXT_FINE`** -- every word a minute a rate of its own, 10 to 600, in all
+  five engines.  Between two rows, and past the last, it is the length of a frame
+  that changes (`src/tv_rate.h`), which is one number read in one place and touches
+  neither the pitch nor the formants.  Each row's first word a minute and each
+  voice's own rate are still the original's bit for bit.  `tools/rate_curve.py`
+  measures the table each engine needs for it and checks what comes out.  See
+  docs/LIBRARY.md.
+
 * **`TVTTS_EXT_CLARITY`** -- formant bandwidths widen as the rate climbs, so
   fast speech does not slur.  It does nothing at or below 253 wpm, which is
   everywhere the original could reach.  See docs/LIBRARY.md.

@@ -407,8 +407,8 @@ static void apply_voice_defaults(int voice)
 {
     g_rate = tvtts_voice_rate(voice);
     g_pitch = tvtts_voice_pitch(voice);
-    if (g_rate < TVTTS_RATE_MIN)
-        g_rate = TVTTS_RATE_MIN;
+    if (g_rate < TVTTS_RATE_MIN_FINE)
+        g_rate = TVTTS_RATE_MIN_FINE;
     if (g_pitch < TVTTS_PITCH_MIN)
         g_pitch = TVTTS_PITCH_MIN;
     sync_sliders();
@@ -508,7 +508,7 @@ static void build_controls(void)
 
     mk(L"STATIC", L"&Rate, words per minute", 0, ID_RATE + 1000);
     h = mk(TRACKBAR_CLASSW, L"", WS_TABSTOP | TBS_HORZ | TBS_AUTOTICKS, ID_RATE);
-    SendMessageW(h, TBM_SETRANGE, FALSE, MAKELPARAM(TVTTS_RATE_MIN, TVTTS_RATE_MAX_EXT));
+    SendMessageW(h, TBM_SETRANGE, FALSE, MAKELPARAM(TVTTS_RATE_MIN_FINE, TVTTS_RATE_MAX_FINE));
     SendMessageW(h, TBM_SETPAGESIZE, 0, 10);
     SendMessageW(h, TBM_SETTICFREQ, 50, 0);
     mk(L"STATIC", L"", 0, ID_RATEVAL);

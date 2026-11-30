@@ -297,6 +297,13 @@ def voiceRate(index: int) -> int:
 	return dll.tvtts_voice_rate(index)
 
 
+def rateOfSpeed(index: int, permille: int) -> int:
+	"""Words a minute at which a voice is this many thousandths as fast as it
+	is of itself.  Words a minute are not an even scale, and not the same one
+	in any two languages; a speed is."""
+	return dll.tvtts_rate_of_speed(index, permille)
+
+
 def voicePitch(index: int) -> int:
 	return dll.tvtts_voice_pitch(index)
 
@@ -377,6 +384,8 @@ def _bind(lib: CDLL):
 	for name in ("tvtts_mark_sequence", "tvtts_break_sequence"):
 		getattr(lib, name).restype = c_int
 		getattr(lib, name).argtypes = [c_char_p, c_uint32, c_uint32]
+	lib.tvtts_rate_of_speed.restype = c_int
+	lib.tvtts_rate_of_speed.argtypes = [c_int, c_int]
 	for name in ("tvtts_punctuation_sequence", "tvtts_pitch_sequence", "tvtts_rate_sequence"):
 		getattr(lib, name).restype = c_int
 		getattr(lib, name).argtypes = [c_char_p, c_uint32, c_int]

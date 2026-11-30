@@ -28,6 +28,7 @@
 /* Stored addresses in the engine's data are four bytes whatever a pointer is
  * on the host, so every table of them is a table of tv_ref.  See src/tv_ref.h. */
 #include "tv_ref.h"
+#include "tv_rate.h"
 
 #include "it_engine_struct.h" /* generated from lang/ita/engine/engine.fields */
 
@@ -680,6 +681,8 @@ void TV_THISCALL Pair_Release(Engine *self);
 extern int tv_it_ext_pitch;
 extern int tv_it_ext_floor;
 extern int tv_it_ext_rate;
+extern int tv_it_ext_fine;
+extern const TvRateCurve tv_it_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define IT_RATE_ROW_MAX 44
 

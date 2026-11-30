@@ -91,6 +91,24 @@ void TV_THISCALL Engine_SetPitch(Engine *self, int32_t pitch)
         self->stage_ctx[i].pitch = pitch;
 }
 
+/*
+ * OpenTV: TVTTS_EXT_FINE (src/tv_rate.h), and how long this engine takes at each
+ * row: what its tables have, and past them what the cut lengths come to.
+ * tools/rate_curve.py measures them.
+ */
+int tv_ext_fine = 0;
+
+const TvRateCurve tv_rate_curve = {
+    {
+        16814, 16814, 16814, 16814, 15237, 14924, 14358, 13315, 12757,
+        12123, 11276, 10610,  9960, 10000,  8929,  8122,  7889,  7215,
+         7047,  5622,  5417,  5297,  5229,  5181,  5181,  5181,  5181,
+         5181,  5181,  5181,  5181,  4952,  4904,  4904,  4482,  4482,
+         4221,  4221,  4221,  4129,  4129,  4129,  3993,  3993,  3993
+    },
+    0
+};
+
 /* @0x1002c840 */
 void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
 {
@@ -106,6 +124,10 @@ void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
             idx = 0;
         else if (idx > TV_RATE_ROW_MAX)
             idx = TV_RATE_ROW_MAX;
+    }
+    if (tv_ext_fine) {
+        idx = tv_rate_row(wpm);
+        tv_rate_set(self->rate_st, idx, wpm);
     }
     self->speed_wpm = wpm;
     self->rate_index = idx;
@@ -179,6 +201,19 @@ void TV_THISCALL Prosody_Reset(Engine *self)
  *
  * Returns 2 when PCM is ready in out_buf, 0 otherwise; when the input is
  * exhausted and everything is idle it returns 1, or 3 if PCM remains. */
+/*
+ * How many bytes of audio are enough for one step: 12000, which is so many frames;
+ * and as many of them when the rate makes a frame longer or shorter, or the tracks
+ * would fill and empty otherwise than the original's do.
+ */
+static uint32_t out_limit(const Engine *self)
+{
+    if (!tv_ext_fine)
+        return 12000;
+    return 12000u * (uint32_t)tv_rate_now(&tv_rate_curve, self->rate_st,
+                                          self->stage_ctx[4].rate_index) / TV_RATE_ONE;
+}
+
 /* @0x1002c5a0 */
 int32_t TV_THISCALL Engine_Step(Engine *self)
 {
@@ -212,9 +247,9 @@ int32_t TV_THISCALL Engine_Step(Engine *self)
             if (self->trk_34 != 0) {
                 produced = 1;
                 self->out_state = Stage4_Run(self);
-                if (self->out_count > 12000)
+                if (self->out_count > out_limit(self))
                     break;
-            } else if (self->out_count > 12000) {
+            } else if (self->out_count > out_limit(self)) {
                 produced = 1;
                 break;
             }

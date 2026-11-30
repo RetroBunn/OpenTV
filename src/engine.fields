@@ -74,7 +74,7 @@ struct S3Param 0x1c
 0x18 int32_t  target           # and where it settles
 end
 
-struct Engine 0x9184
+struct Engine 0x9210
 0x0000 uint8_t  synth_busy
 0x0004 int32_t  trk_04
 0x0008 int32_t  trk_08
@@ -341,6 +341,7 @@ struct Engine 0x9184
 0x9178 int32_t  mid_rd
 0x917c int32_t  mid_wr
 0x9180 int32_t  e_9180
+0x9200 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
 end
 
 # A token of the TextIn front end (malloc'd, 0x3c bytes).  `bits` is a
