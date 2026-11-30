@@ -659,12 +659,12 @@ int main(int argc, char **argv)
         ok(reg_is(TOKENS L"OpenTV Grandpa Amos 409\\Attributes", L"Age",
                   L"Senior"),
            "voice 5 is the elderly one");
-        ok(reg_is(TOKENS L"OpenTV Josefa 40a", NULL,
-                  L"OpenTV Josefa (Castilian Spanish)"),
+        ok(reg_is(TOKENS L"OpenTV Josefa 80a", NULL,
+                  L"OpenTV Josefa (Latin American Spanish)"),
            "Spanish voices are labelled with their own language");
-        ok(reg_is(TOKENS L"OpenTV Josefa 40a\\Attributes", L"Language",
-                  L"40a"),
-           "  and Castilian Spanish is 40a");
+        ok(reg_is(TOKENS L"OpenTV Josefa 80a\\Attributes", L"Language",
+                  L"80a"),
+           "  and Spanish is 80a, whatever its DLL has");
         ok(reg_is(TOKENS L"OpenTV Piero 410", NULL,
                   L"OpenTV Piero (Italian)"),
            "Italian voices likewise");
@@ -730,8 +730,8 @@ int main(int argc, char **argv)
                 const char  *found;
                 const char  *spoke;
             } langs[] = {
-                { L"40a", L"Hola, buenos dias.",
-                  "Castilian Spanish is registered under its own LCID",
+                { L"80a", L"Hola, buenos dias.",
+                  "Spanish is registered under its own LCID",
                   "  and the voice behind that token speaks" },
                 { L"809", L"Good morning.",
                   "British English is registered under its own LCID",

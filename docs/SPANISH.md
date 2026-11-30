@@ -2615,7 +2615,7 @@ written in all.  Rerun the measurement with
 `python tools/covrun.py --lang es --full`.
 
 An NVDA user can hear Spanish now.  The driver lists every voice, each as its
-name and the language it speaks -- "Pedro (Castilian Spanish)" -- because a list
+name and the language it speaks -- "Pedro (Latin American Spanish)" -- because a list
 of names with no language between them says nothing about which is which, and
 two languages could one day share a name.  The list is twenty-two long now --
 eleven in each language, the DLL's ten and one of OpenTV's own.  The id is still
@@ -2634,12 +2634,22 @@ still runs every language at both of the original's rates and checks the
 samples scale with the rate, since the same words take the same time to say.
 
 Which variety each language is comes from the DLLs themselves.  The version
-resource of CGRM_EN gives LANGID 0x0409, English (United States), and CGRM_ES
-gives 0x040a, Spanish (Spain); Centigram's own strings say only "English
-TruVoice" and "Spanish TruVoice", which does not distinguish a variety.  So the
-names are "American English", which the project already used, and "Castilian
-Spanish".  `tvtts_language_name` is where they live, one row per language, so the
-speak window and the add-on cannot disagree.
+resource of CGRM_EN gives LANGID 0x0409, English (United States), and
+Centigram's own strings say only "English TruVoice" and "Spanish TruVoice", which
+does not distinguish a variety.  So the first is "American English", which the
+project already used.
+
+**Spanish is Latin American, whatever its LANGID says.**  CGRM_ES gives 0x040a,
+Spanish (Spain), in its version resource and again in the mode it describes to
+SAPI 4 (0x100082d9), and for a while the language was called "Castilian Spanish"
+here on the strength of that.  It is not what it speaks.  There is no th in it: z,
+and c before e and i, are s, and the original says *casa* and *caza*, *cien* and
+*sien*, *vez* and *ves* byte for byte alike.  Nor is ll told from y, in *halla* and
+*haya*.  And `$5` is *cinco pesos* -- though it knows *pta* and *pts* for pesetas as
+well.  So it is "Latin American Spanish", and SAPI 5 is given 0x080a, Mexico.  (There
+is a LANGID for Latin America as a whole, 0x580a, but older systems do not know it.)
+`tvtts_language_name` is where the names live, one row per
+language, so the speak window and the add-on cannot disagree.
 
 Next, and in this order: a SAPI 5 interface, from published documentation
 rather than from memory; then French, German and Italian, which are the same

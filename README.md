@@ -226,8 +226,8 @@ underneath is right while callers get the better behaviour by default.
 **Every Centigram language is in, and British English beside them.**  One library
 carries five engines and six languages, the add-on offers sixty-six voices, and each
 is listed with the language it speaks -- "Peter (American English)", "Dieter
-(German)", "Didier (French)", "Pedro (Castilian Spanish)", "Piero (Italian)", "Nigel
-(British English)" -- and tagged so NVDA's automatic language switching can pick it.
+(German)", "Didier (French)", "Pedro (Latin American Spanish)", "Piero (Italian)",
+"Nigel (British English)" -- and tagged so NVDA's automatic language switching can pick it.
 Voices are numbered across the languages, so setting one from another language
 switches the engine; `tvtts_set_language` is there for callers that would rather ask
 directly.  The standalone build is byte-identical to the originals across all five

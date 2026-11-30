@@ -573,8 +573,8 @@ TVTTS_API const char *TVTTS_CALL tvtts_language(int index);
  * so it composes with tvtts_voice_language, and returns NULL for a code the
  * library does not carry.  The names come from what each DLL says it is -- its
  * version resource gives a LANGID, 0x0409 for CGRM_EN, 0x040a for CGRM_ES,
- * 0x0410 for CGRM_IT, 0x0407 for CGRM_DE and 0x040c for CGRM_FR --
- * rather than from anybody's idea of what the voices sound like.
+ * 0x0410 for CGRM_IT, 0x0407 for CGRM_DE and 0x040c for CGRM_FR -- except that
+ * CGRM_ES says Spain and speaks "Latin American Spanish", with no th and no ll.
  */
 TVTTS_API const char *TVTTS_CALL tvtts_language_name(const char *code);
 TVTTS_API const char *TVTTS_CALL tvtts_voice_language(int voice);

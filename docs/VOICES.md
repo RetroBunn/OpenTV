@@ -730,8 +730,8 @@ already.
 
 ## The other language DLLs
 
-All five are decompiled: American English, German, French, Castilian Spanish and
-Italian.  All five share the *voice* layout, and `tools/voicedump.py` reads them all,
+All five are decompiled: American English, German, French, Latin American Spanish
+and Italian.  All five share the *voice* layout, and `tools/voicedump.py` reads them all,
 but English is not the same engine as the other four, and French is not quite the same
 as the other three.
 

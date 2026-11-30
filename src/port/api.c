@@ -24,14 +24,15 @@
 #include "tvtts_port.h"
 
 /*
- * What each language calls itself, for a person to read.  The variety comes from
- * the LANGID in each DLL's own version resource -- 0x0409 is English (United
- * States), 0x040a is Spanish (Spain), 0x0410 is Italian (Italy), 0x0407 is German
- * (Germany) and 0x040c is French (France) -- and not from a guess about the
- * voices; Centigram's own strings say only "English TruVoice" and "Spanish
- * TruVoice", which does not distinguish a variety.  Italian, German and French are
- * called that and no more, because there is no other one here to tell any of them
- * from.
+ * What each language calls itself, for a person to read.  Centigram's own strings
+ * say only "English TruVoice" and "Spanish TruVoice", which does not distinguish a
+ * variety.  The LANGID in each DLL's version resource does -- 0x0409 is English
+ * (United States), 0x040a Spanish (Spain), 0x0410 Italian (Italy), 0x0407 German
+ * (Germany) and 0x040c French (France) -- but Spanish's is not what it speaks:
+ * z, and c before e and i, are s, and ll is y, as in Latin America, and it says
+ * casa and caza, and halla and haya, byte for byte alike.  Italian, German and
+ * French are called that and no more, because there is no other one here to tell
+ * any of them from.
  */
 #define EN_LANG                                                               \
     { "en", "American English", en_create, en_destroy,                    \
@@ -58,7 +59,7 @@
       fr_speak_bytes, fr_set_extensions }
 
 #define ES_LANG                                                               \
-    { "es", "Castilian Spanish", es_create, es_destroy,                   \
+    { "es", "Latin American Spanish", es_create, es_destroy,              \
       es_set_voice, es_set_rate, es_set_pitch, es_set_volume,                 \
       es_get_voice, es_get_rate, es_get_pitch,                                \
       es_get_rate_hz, es_set_rate_hz, es_set_compat, es_set_textin_mode,      \

@@ -4,7 +4,7 @@
 SAPI 5 application: book readers, audio games, the Windows Speech control
 panel, screen readers that have no driver of their own.  It is built at both
 word widths and installs sixty-six voices, eleven each in American English, German,
-French, Castilian Spanish, Italian and British English.
+French, Latin American Spanish, Italian and British English.
 
 It sits on top of `include/tvtts.h` and knows nothing about the engines'
 internals, so it gained every language after the first for free.  (French's names
@@ -65,7 +65,7 @@ Each token also carries the attributes SAPI filters on:
 | | |
 |---|---|
 | `Name` | `OpenTV Peter (American English)` |
-| `Language` | `409` or `40a`, the LANGID each original DLL states in its own version resource |
+| `Language` | `409`, `407`, `40c` or `410`, the LANGID each original DLL states in its own version resource; `80a`, Mexico, for Spanish, whose DLL says Spain and speaks Latin American; `809` for British |
 | `Gender` | the last two voices of every language are the female ones |
 | `Age` | `Senior` for voice 5, the elderly one -- Grandpa Amos, Ezequiel |
 | `Vendor` | `OpenTV` |

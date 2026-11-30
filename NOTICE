@@ -17,8 +17,8 @@ duration and amplitude tables, the prosody and duration-by-rate tables, and
 the parameters that define the ten voices. About 760 KB of it, out of
 Centigram's CGRM_EN.DLL.
 
-`lang/spa/data/engine.tvdata` holds the same kinds of tables for the Castilian
-Spanish engine, out of CGRM_ES.DLL: about 152 KB.
+`lang/spa/data/engine.tvdata` holds the same kinds of tables for the Latin
+American Spanish engine, out of CGRM_ES.DLL: about 152 KB.
 
 `lang/ita/data/engine.tvdata` holds the Italian engine's, out of CGRM_IT.DLL,
 with its two dictionaries and its list of stressed words: about 222 KB.

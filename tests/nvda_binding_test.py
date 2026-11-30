@@ -575,7 +575,7 @@ def driver_tests(_opentv, commands):
 	check(voices["en:8"].displayName == "Wanda (American English)",
 		"the name a person reads says which language it speaks")
 	if "es" in codes:
-		check(voices["es:0"].displayName == "Pedro (Castilian Spanish)",
+		check(voices["es:0"].displayName == "Pedro (Latin American Spanish)",
 			"and so does a voice of the second language")
 		check(voices["es:0"].language == "es",
 			"which is tagged for automatic language switching")

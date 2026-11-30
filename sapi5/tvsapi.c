@@ -224,7 +224,9 @@ static const WCHAR *voice_langid(int voice)
         { "en",    L"409" },            /* en-US */
         { "de",    L"407" },            /* de-DE */
         { "fr",    L"40c" },            /* fr-FR */
-        { "es",    L"40a" },            /* es-ES */
+        { "es",    L"80a" },            /* es-MX.  CGRM_ES.DLL tells SAPI 4 that
+                                         * it is 40a, Spain, and what it speaks is
+                                         * Latin American */
         { "it",    L"410" },            /* it-IT */
         { "en-GB", L"809" },            /* British English; 0x809 is its LCID */
     };
