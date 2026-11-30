@@ -1,4 +1,4 @@
-# TruVoice for NVDA: the binding to tvtts.dll.
+# TruVoice for NVDA: the binding to the library.
 # This file is covered by the GNU General Public License, version 2 or later.
 
 """Loads the TruVoice library, runs synthesis on a background thread and
@@ -28,6 +28,7 @@ from ctypes import (
 	c_void_p,
 	c_wchar_p,
 	cast,
+	sizeof,
 	string_at,
 )
 
@@ -38,6 +39,11 @@ from logHandler import log
 #: the "phone optimised" voices of the original were, but 11025 is what a
 #: desktop wants.
 SAMPLE_RATE = 11025
+
+#: NVDA has been a 64-bit process since 2026.1 and was a 32-bit one before that,
+#: and a process can only load a library of its own width.  The package has both,
+#: in folders that TGSpeechBox, by Tamas Geczy, names the same way.
+ARCH_FOLDER = {4: "x86", 8: "x64"}[sizeof(c_void_p)]
 
 TVTTS_AUDIO = 0
 TVTTS_MARK = 1
@@ -72,7 +78,7 @@ _trailingMarks = ()
 
 
 def _dllPath() -> str:
-	return os.path.join(os.path.dirname(__file__), "tvtts.dll")
+	return os.path.join(os.path.dirname(__file__), ARCH_FOLDER, "tvtts.dll")
 
 
 def _flush(onDone=None):

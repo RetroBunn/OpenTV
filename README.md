@@ -92,7 +92,8 @@ python tools/make_addon.py
 ```
 
 Produces `build/bin/opentv-<version>.nvda-addon`. It is a native driver over
-the library — no SAPI anywhere — and needs NVDA 2026.1 or later.
+the library — no SAPI anywhere — with a 64-bit build of it and a 32-bit one inside, so
+it runs in NVDA 2025.1 and later, on either side of NVDA becoming a 64-bit program.
 See [docs/NVDA.md](docs/NVDA.md).
 
 ### As a speak window

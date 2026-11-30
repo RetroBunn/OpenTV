@@ -1,32 +1,37 @@
 # The NVDA add-on
 
-`nvda-addon/` is a native NVDA synthesizer driver over `tvtts.dll`.  No SAPI:
+`nvda-addon/` is a native NVDA synthesizer driver over the library.  No SAPI:
 no COM, no registry entries, and no bridge process.
 
 ```
 python tools/make_addon.py          ->  build/bin/opentv-<version>.nvda-addon
-python tools/make_addon.py --32     ->  the same, for a 32-bit host
 ```
 
-The packaged add-on is four files: `manifest.ini`, the two driver modules,
-and the library, which goes in as `synthDrivers/tvtts.dll` whichever
-bitness it was built from, so the driver never has to know which it got.
-The library is not in the repository -- it is built from your own copy of
-the original -- so the package has to be built rather than downloaded.
+The packaged add-on is five files: `manifest.ini`, the two driver modules, and the
+library twice, `synthDrivers/x64/tvtts.dll` and `synthDrivers/x86/tvtts.dll`, for a
+64-bit process and a 32-bit one.  The libraries are not in the repository, so the package
+has to be built, and `make_addon.py` looks at the header of each to see that it is for
+the processor it should be.
 
-## Why it is 64-bit by default
+## Why there are two libraries in it
 
-NVDA is a 64-bit process (`user_docs/en/changes.md`: "NVDA is now built with
-Python 3.13.12, 64-bit"), so a 64-bit library loads in process.  NVDA can
-host a 32-bit synthesizer, but only by running `nvda_synthDriverHost.exe`
-and marshalling over RPyC -- which is what `sapi4_32.py` and `sapi5_32.py`
-do, and what this add-on exists to avoid.  The 32-bit package is there for
-an older NVDA, or for another screen reader still running as a 32-bit
-process.
+NVDA became a 64-bit process in 2026.1.  Before that it was a 32-bit one, on 64-bit
+Windows too, and 2025.3 is the last that runs on 32-bit Windows or on Windows 8.1.  A
+process can only load a DLL of its own width, so the driver asks how wide it is
+(`sizeof(c_void_p)`) and loads the one that fits, in process in either case, as
+TGSpeechBox does and out of folders of the same names.  NVDA 2026
+can host a 32-bit synthesizer, but only by running `nvda_synthDriverHost.exe` and
+marshalling over RPyC -- which is what `sapi4_32.py` and `sapi5_32.py` do, and what this
+add-on exists to avoid.
+
+Nothing else differs.  Everything the driver uses of NVDA -- the player, the audio
+device setting, the driver settings and the speech commands -- is in 2025.1 as it is in
+2026.1, and 2025.1 is the oldest the manifest allows.  Both libraries want nothing but
+`kernel32` and `msvcrt`.
 
 ## How it is put together
 
-`synthDrivers/_opentv.py` is the binding: ctypes over `tvtts.dll`, a
+`synthDrivers/_opentv.py` is the binding: ctypes over the library, a
 background thread, and NVDA's `nvwave.WavePlayer`.  `synthDrivers/
 opentv.py` is the `SynthDriver` NVDA talks to.  The split follows NVDA's
 own eSpeak driver, which was the model for the threading and for how index
@@ -129,12 +134,9 @@ again, with `TVTTS_EXT_RATE` to make something of it, it had as many speeds as t
 were rows that differed, which was well under half of its hundred and one places.
 
 **Voices** are keyed `<language>:<index>` -- `en:0` is Peter, `en:8` Wanda
--- and each `VoiceInfo` carries its language code.  Only American English
-is decompiled, so today that is `en` throughout, but TruVoice shipped five
-languages and the other four are a different, older engine (see
-docs/VOICES.md).  The prefix is there so that adding one does not renumber
-anybody's saved voice, and so that NVDA can pick a voice by language when
-automatic language switching is on -- which is the whole reason for a
+-- and each `VoiceInfo` carries its language code.  The prefix is there so that adding a
+language does not renumber anybody's saved voice, and so that NVDA can pick a voice by
+language when automatic language switching is on -- which is the whole reason for a
 single flat voice list rather than a language combo beside the voice one.
 
 Versions before the prefix saved a bare index.  A saved value with no colon
@@ -242,7 +244,12 @@ have been.  The checks that matter are that the text never ends with an
 escape, that a held mark is still reported, and that a sequence shaped like
 NVDA's own capital -- raise pitch, letter, close pitch -- leaves the letter
 last and restores through the setters.
-It needs a 64-bit Python, since that is the library it loads.
+It runs under a Python of either width and loads the library for it, so both are worth
+running, and given a package it tests what is in that instead:
+
+    py -V:3.14    tests/nvda_binding_test.py build/bin/opentv-1.0.nvda-addon
+    py -V:3.14-32 tests/nvda_binding_test.py build/bin/opentv-1.0.nvda-addon
+
 
 What it does not cover is `opentv.py` itself, which needs NVDA's speech
 machinery to import, and real audio output.  Those want NVDA.

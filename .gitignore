@@ -75,6 +75,9 @@ dkms.conf
 # copied, and never redistributed from here, so a checkout left on disk stays
 # out.
 /dectalk/
+# TGSpeechBox, read locally to see how its add-on does things.  Its own project, with
+# its own repository.
+/TGSpeechBox/
 # Japanese is shelved (see README), but wherever it was worked on may still
 # hold its Open JTalk checkout and, in lang/jpn/research/, the phonetics papers
 # it was sourced from -- published, copyrighted and not ours to redistribute.

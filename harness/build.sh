@@ -555,23 +555,9 @@ echo "built $OUT/speakwin.exe"
 # here -- but anything already built is rebuilt with everything else, so it can
 # never fall behind the engine.  A new platform target belongs in this block
 # too, on the same terms.
-had64=0
-had32=0
-for a in "$OUT"/*.nvda-addon; do
-  [ -e "$a" ] || continue
-  case "$a" in
-    *-x86.nvda-addon) had32=1 ;;
-    *) had64=1 ;;
-  esac
-done
-if [ "$had64" = 1 ] || [ "$had32" = 1 ]; then
+if ls "$OUT"/*.nvda-addon >/dev/null 2>&1; then
   rm -f "$OUT"/*.nvda-addon
-  if [ "$had64" = 1 ]; then
-    python tools/make_addon.py >/dev/null && echo "repackaged the 64-bit NVDA add-on"
-  fi
-  if [ "$had32" = 1 ]; then
-    python tools/make_addon.py --32 >/dev/null && echo "repackaged the 32-bit NVDA add-on"
-  fi
+  python tools/make_addon.py >/dev/null && echo "repackaged the NVDA add-on"
 fi
 
 # The SAPI 5 installer carries both tvsapi DLLs, and those have the engine

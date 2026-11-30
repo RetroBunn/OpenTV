@@ -16,14 +16,19 @@ driver has to hold those back, which is what the last section checks.
 The NVDA modules both halves import are stubbed with the smallest thing that
 behaves like the real one.
 
-Usage: python tests/nvda_binding_test.py   (needs a 64-bit Python, since the
-packaged library is the 64-bit one)
+Usage: python tests/nvda_binding_test.py [build/bin/opentv-1.0.nvda-addon]
+
+It is worth running with a Python of each width, since the driver has a library for
+each.  Without an argument it is the sources here and the libraries in build/bin;
+with a package it is what is in the package, unpacked.
 """
 
 import os
 import struct
 import sys
+import tempfile
 import types
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "nvda-addon")
@@ -718,14 +723,30 @@ def driver_tests(_opentv, commands):
 
 def main():
 	global failures
-	if struct.calcsize("P") != 8:
-		sys.exit("needs a 64-bit Python: the packaged library is 64-bit")
+	package = sys.argv[1] if len(sys.argv) > 1 else None
+	bits = struct.calcsize("P") * 8
+	print("a %d-bit process, and %s" % (bits, package or "the sources"))
 	install_stubs()
 	commands = install_driver_stubs()
-	sys.path.insert(0, ADDON)
+	addon = ADDON
+	if package:
+		# A DLL cannot be deleted while it is loaded, so the folder is left to
+		# the system's own clearing out.
+		addon = tempfile.mkdtemp("-opentv")
+		with zipfile.ZipFile(package) as z:
+			z.extractall(addon)
+	sys.dont_write_bytecode = True
+	sys.path.insert(0, addon)
 	from synthDrivers import _opentv
-	# Exercise the current build, not a stale DLL left beside the sources.
-	_opentv._dllPath = lambda: os.path.join(ROOT, "build", "bin", "tvtts64.dll")
+	check(os.path.dirname(os.path.dirname(os.path.abspath(_opentv.__file__))) == addon,
+		"the driver is the one asked for")
+	check(_opentv._dllPath() == os.path.join(addon, "synthDrivers",
+			{64: "x64", 32: "x86"}[bits], "tvtts.dll"),
+		"and it wants the library of this width")
+	if not package:
+		# Exercise the current build, not a stale DLL left beside the sources.
+		_opentv._dllPath = lambda: os.path.join(ROOT, "build", "bin",
+			{64: "tvtts64.dll", 32: "tvtts.dll"}[bits])
 
 	check(_opentv.isAvailable(), "the library is where the driver expects it")
 	binding_tests(_opentv)
