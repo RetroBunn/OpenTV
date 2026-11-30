@@ -134,10 +134,30 @@ again, with `TVTTS_EXT_RATE` to make something of it, it had as many speeds as t
 were rows that differed, which was well under half of its hundred and one places.
 
 **Voices** are keyed `<language>:<index>` -- `en:0` is Peter, `en:8` Wanda
--- and each `VoiceInfo` carries its language code.  The prefix is there so that adding a
-language does not renumber anybody's saved voice, and so that NVDA can pick a voice by
-language when automatic language switching is on -- which is the whole reason for a
-single flat voice list rather than a language combo beside the voice one.
+-- and each `VoiceInfo` carries its language, as NVDA writes one: `en_US`, `de_DE`,
+`fr_FR`, `es_MX`, `it_IT` and `en_GB`.  That is how NVDA knows which is the voice's own,
+and which others can be spoken.  The prefix is there so that adding a language does not
+renumber anybody's saved voice.
+
+**Automatic language switching** is the driver's to do.  With the setting on NVDA puts a
+`LangChangeCommand` in front of text, naming its language, and leaves it to the driver;
+tagging the voices is not enough, and was all that this driver did at first.  The voice
+that has been chosen says what is in its own language, and what is in one that nothing
+here speaks; anything else is said by the voice in the same place of that language, which
+is the same speaker, so Sidney is Horst in German and Frank is Frank, Fabrice and
+Federico.  (The two women are not in the same order in German, so of those it is the
+nearer in pitch.)  A region counts if there is a voice for it, `en_GB`, and otherwise the
+language does, `de_AT` and `es_ES`; whether British is a language of its own to somebody
+who has chosen an American voice is NVDA's setting, "automatic dialect switching".  The
+other voice is as far up or down from its own rate and pitch as the chosen one is.
+From 2026.1 NVDA can say when a language is not supported; its own test for that wants
+the same region, so the driver answers it, by the same rule that it speaks by.
+
+A voice of another language is another engine, so it cannot change in the middle of an
+utterance.  The driver makes pieces of one, each with its voice, pitch and rate
+(`_opentv.Piece`), which the background thread speaks one after the other, with one end
+to report and then everything put back.  What is said below of the last word of an
+utterance is so of each piece.
 
 Versions before the prefix saved a bare index.  A saved value with no colon
 is read as English, so an existing `3` still selects Deep Douglas and
@@ -160,8 +180,8 @@ Faster than its own rate a voice is spoken as it is at its own, in less time, wh
 fast speech from slurring and its intonation in shape; docs/LIBRARY.md has the
 measurements.  At 50% and below nothing is affected by it.
 
-**Commands**: `IndexCommand`, `BreakCommand`, `PitchCommand` and
-`RateCommand`.  All of them go inline into the text as engine escapes,
+**Commands**: `IndexCommand`, `BreakCommand`, `PitchCommand`, `RateCommand` and
+`LangChangeCommand`.  All but the last go inline into the text as engine escapes,
 built by the `tvtts_*_sequence` helpers so the driver does not have to know
 the encoding.  Each escape was measured rather than assumed:
 
@@ -236,19 +256,22 @@ stubbed: a player that records what it was fed and runs each `onDone`.  It
 covers the ctypes signatures, the callback ABI, the background thread, the
 order audio and marks arrive in, cancelling and resuming, and the escapes.
 
-It also calls the driver's `speak` directly.  Constructing the class wants
-NVDA's whole settings stack, but `speak` reads only four attributes, so it
-runs against a stand-in -- and `speak` is where both of this add-on's bugs
-have been.  The checks that matter are that the text never ends with an
-escape, that a held mark is still reported, and that a sequence shaped like
-NVDA's own capital -- raise pitch, letter, close pitch -- leaves the letter
-last and restores through the setters.
+It also makes the driver and calls its `speak`, with stubs of the settings it is made
+of.  The checks that matter are that no piece of an utterance ever ends with an escape,
+that a held mark is still reported, that a sequence shaped like NVDA's own capital --
+raise pitch, letter, close pitch -- leaves the letter last and restores through the
+setters, and that a language is spoken by the voice it should be.
+
 It runs under a Python of either width and loads the library for it, so both are worth
 running, and given a package it tests what is in that instead:
 
     py -V:3.14    tests/nvda_binding_test.py build/bin/opentv-1.0.nvda-addon
     py -V:3.14-32 tests/nvda_binding_test.py build/bin/opentv-1.0.nvda-addon
 
+`tests/nvda_source_test.py` does as much on NVDA's own modules, given its source: the
+driver on the real `SynthDriver`, and what NVDA makes of a sequence before it hands it
+over, with the languages filled in.
 
-What it does not cover is `opentv.py` itself, which needs NVDA's speech
-machinery to import, and real audio output.  Those want NVDA.
+    python tests/nvda_source_test.py build/bin/opentv-1.0.nvda-addon nvda-release-2025.1
+
+What neither covers is real audio output.  That wants NVDA.

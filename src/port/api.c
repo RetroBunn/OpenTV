@@ -143,7 +143,7 @@ struct tvtts_synth {
     const tvtts_lang *lang;
     void             *impl;
     /* kept here so a language change can carry them over */
-    uint32_t          rate_hz;
+    uint32_t          rate_hz, volume;
     int               preformat, textin, nuls, compat_set;
     int               textin_mode;
 };
@@ -357,6 +357,7 @@ tvtts_synth *TVTTS_CALL tvtts_create_lang(uint32_t sample_rate, const char *lang
     }
     s->lang = l;
     s->rate_hz = sample_rate;
+    s->volume = 0xffffu;
     s->preformat = 1;
     s->textin = 1;
     s->nuls = 2;
@@ -416,11 +417,12 @@ int TVTTS_CALL tvtts_set_language(tvtts_synth *s, const char *lang)
         l->set_compat(impl, s->preformat, s->textin, s->nuls);
     if (s->textin_mode != 0)
         l->set_textin_mode(impl, s->textin_mode);
-    /* Rate and pitch are the caller's numbers, so they are kept; the engine's
-     * own default for the new voice would be a surprise to a caller that had
-     * set them.  Volume is the engine's default, which is full. */
+    /* Rate, pitch and volume are the caller's numbers, so they are kept; the
+     * engine's own default for the new voice would be a surprise to a caller that
+     * had set them. */
     l->set_rate(impl, rate);
     l->set_pitch(impl, pitch);
+    l->set_volume(impl, s->volume);
     return 0;
 }
 
@@ -460,8 +462,10 @@ void TVTTS_CALL tvtts_set_pitch(tvtts_synth *s, int pitch)
 
 void TVTTS_CALL tvtts_set_volume(tvtts_synth *s, uint32_t volume)
 {
-    if (s != NULL)
+    if (s != NULL) {
+        s->volume = volume;
         s->lang->set_volume(s->impl, volume);
+    }
 }
 
 int TVTTS_CALL tvtts_get_voice(const tvtts_synth *s)

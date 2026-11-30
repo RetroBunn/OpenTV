@@ -32,6 +32,8 @@ from ctypes import (
 	string_at,
 )
 
+from typing import NamedTuple
+
 import nvwave
 from logHandler import log
 
@@ -75,6 +77,9 @@ _pending = b""
 #: Marks the driver could not put in the text, because an escape after the
 #: last word changes how the engine reads it.  Reported at the end instead.
 _trailingMarks = ()
+#: Whether what is being spoken is the last piece of an utterance, after which
+#: there is an end to report.  A change of language makes pieces of one.
+_lastPiece = True
 
 
 def _dllPath() -> str:
@@ -109,10 +114,12 @@ def _callback(evPtr, user):  # noqa: ARG001
 			# player.idle() waits for that last chunk, so the held marks
 			# have been reported by the time the end notification goes.
 			marks = _trailingMarks
-			_flush(onDone=lambda: [onIndexReached(m) for m in marks])
-			player.idle()
-			isSpeaking = False
-			onIndexReached(None)
+			if marks or _lastPiece:
+				_flush(onDone=lambda: [onIndexReached(m) for m in marks])
+			if _lastPiece:
+				player.idle()
+				isSpeaking = False
+				onIndexReached(None)
 		return 0
 	except Exception:
 		log.error("TruVoice callback", exc_info=True)
@@ -143,24 +150,58 @@ def _execWhenDone(func, *args, mustBeAsync=False, **kwargs):
 		func(*args, **kwargs)
 
 
-def _speak(text: str, trailingMarks=(), restore=None):
-	global isSpeaking, _pending, _trailingMarks
+class Piece(NamedTuple):
+	"""Some text in one voice, or in whichever is set."""
+	text: str
+	#: Marks to report once it has been heard.
+	marks: tuple = ()
+	#: (voice, pitch, rate), or None to speak it as things are.
+	settings: tuple | None = None
+
+
+def _setSettings(settings):
+	voice, pitch, rate = settings
+	if voice is not None:
+		# First: a voice of another language is another engine.
+		dll.tvtts_set_voice(synth, voice)
+	dll.tvtts_set_pitch(synth, pitch)
+	dll.tvtts_set_rate(synth, rate)
+
+
+def _speak(pieces, home=None):
+	global isSpeaking, _pending, _trailingMarks, _lastPiece
 	isSpeaking = True
 	_pending = b""
-	_trailingMarks = trailingMarks
-	dll.tvtts_speak_utf16(synth, c_wchar_p(text), _callback, None)
+	for i, piece in enumerate(pieces):
+		# stop() may have come between two of them.
+		if not isSpeaking:
+			break
+		_trailingMarks = piece.marks
+		_lastPiece = i == len(pieces) - 1
+		if piece.settings is not None:
+			_setSettings(piece.settings)
+		dll.tvtts_speak_utf16(synth, c_wchar_p(piece.text), _callback, None)
 	_trailingMarks = ()
+	_lastPiece = True
 	# An inline pitch or rate escape changes the same state the setters
 	# do and stays in effect afterwards, so a capital's raised pitch
-	# would stay raised for good if it were not put back here.
-	if restore is not None:
-		pitch, rate = restore
-		dll.tvtts_set_pitch(synth, pitch)
-		dll.tvtts_set_rate(synth, rate)
+	# would stay raised for good if it were not put back here; and so would
+	# the voice of another language.
+	if home is not None:
+		_setSettings(home)
+
+
+def speakPieces(pieces, home=None):
+	"""Speak some pieces as one utterance, and put the voice, pitch and rate back."""
+	_execWhenDone(_speak, pieces, home, mustBeAsync=True)
 
 
 def speak(text: str, trailingMarks=(), restore=None):
-	_execWhenDone(_speak, text, trailingMarks, restore, mustBeAsync=True)
+	"""Speak some text in the voice that is set, and put the pitch and rate back."""
+	speakPieces(
+		[Piece(text, tuple(trailingMarks))],
+		None if restore is None else (None, *restore),
+	)
 
 
 def stop():

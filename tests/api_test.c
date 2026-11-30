@@ -2874,6 +2874,42 @@ static void test_bare_hold(void)
  * entry point writes the frames where stage 3 would have, so a long move
  * arrives intact and in one continuous signal.
  */
+/*
+ * What a caller has set goes with it into another language: the rate and the pitch,
+ * and the volume, which did not until a quiet voice was loud in another.
+ */
+static void test_settings_across_languages(void)
+{
+    tvtts_synth *s = tvtts_create(11025);
+    sink loud = {0}, quiet = {0}, back = {0}, first = {0};
+    int de = -1, i;
+
+    for (i = 0; i < tvtts_voice_count() && de < 0; i++)
+        if (strcmp(tvtts_voice_language(i), "de") == 0)
+            de = i;
+    if (de < 0) {
+        tvtts_destroy(s);
+        return;
+    }
+    tvtts_set_volume(s, 0x2000);
+    tvtts_set_rate(s, 170);
+    tvtts_set_pitch(s, 120);
+    say(s, "Guten Tag.", &first);
+    tvtts_set_voice(s, de);
+    check(tvtts_get_rate(s) == 170 && tvtts_get_pitch(s) == 120,
+          "the rate and the pitch go with a change of language");
+    say(s, "Guten Tag.", &quiet);
+    tvtts_set_volume(s, 0xffff);
+    say(s, "Guten Tag.", &loud);
+    check(peak(&quiet) > 0 && peak(&quiet) * 2 < peak(&loud), "and so does the volume");
+    tvtts_set_volume(s, 0x2000);
+    tvtts_set_voice(s, 0);
+    say(s, "Guten Tag.", &back);
+    check(same(&first, &back), "there and back again");
+    tvtts_destroy(s);
+    sink_free(&loud); sink_free(&quiet); sink_free(&back); sink_free(&first);
+}
+
 static void test_speak_frames(void)
 {
     enum { N = 60 };
@@ -3424,6 +3460,7 @@ int main(void)
     test_marks_late();
     test_text();
     test_voices();
+    test_settings_across_languages();
     test_edges();
     test_phonemes();
     test_rate_extension();

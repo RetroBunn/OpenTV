@@ -78,6 +78,8 @@ dkms.conf
 # TGSpeechBox, read locally to see how its add-on does things.  Its own project, with
 # its own repository.
 /TGSpeechBox/
+# And NVDA's own source, read to see what it asks of a synthesizer.
+/nvda-release-*/
 # Japanese is shelved (see README), but wherever it was worked on may still
 # hold its Open JTalk checkout and, in lang/jpn/research/, the phonetics papers
 # it was sourced from -- published, copyrighted and not ours to redistribute.

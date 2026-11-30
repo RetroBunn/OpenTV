@@ -2,9 +2,9 @@
 
 Two halves are testable here.  synthDrivers/_opentv.py is the binding: the
 ctypes signatures, the callback ABI, the background thread, and the order
-audio and marks reach the player.  synthDrivers/opentv.py is the driver,
-and while constructing it wants the whole of NVDA's settings stack, its
-speak() only touches four attributes, so it can be called against a stand-in.
+audio and marks reach the player.  synthDrivers/opentv.py is the driver, which is
+made on stand-ins of what it is made of; tests/nvda_source_test.py makes it on the
+real ones.
 
 That matters because speak() is where this add-on's bugs have been.  The
 engine's letter-to-sound rules read the last word of an utterance
@@ -101,7 +101,10 @@ def install_stubs():
 	sys.modules["logHandler"] = logHandler
 
 	config = types.ModuleType("config")
-	config.conf = {"audio": {"outputDevice": "default"}}
+	config.conf = {
+		"audio": {"outputDevice": "default"},
+		"speech": {"autoLanguageSwitching": True},
+	}
 	sys.modules["config"] = config
 
 
@@ -151,10 +154,14 @@ def install_driver_stubs():
 		pass
 
 	class LangChangeCommand(SynthCommand):
+		def __init__(self, lang=None):
+			self.lang = lang
+
+	class PhonemeCommand(SynthCommand):
 		"""One the driver does not support, to check it is merely ignored."""
 
 	for cls in (SynthCommand, IndexCommand, BreakCommand, CharacterModeCommand,
-	            PitchCommand, RateCommand, LangChangeCommand):
+	            PitchCommand, RateCommand, LangChangeCommand, PhonemeCommand):
 		setattr(commands, cls.__name__, cls)
 
 	speechTypes = types.ModuleType("speech.types")
@@ -483,27 +490,36 @@ def driver_tests(_opentv, commands):
 
 	sent = []
 	fired = []
-	real_speak = _opentv.speak
+	real_speak = _opentv.speakPieces
 
-	def fake_speak(text, trailingMarks=(), restore=None):
-		sent.append((text, list(trailingMarks), restore))
+	def fake_speak(pieces, home=None):
+		sent.append((pieces, home))
 
-	_opentv.speak = fake_speak
+	_opentv.speakPieces = fake_speak
 
-	# speak() reads only these four, so the class need not be constructed --
-	# that would want NVDA's whole settings stack.
-	driver = types.SimpleNamespace(
-		_enginePitch=85,
-		_engineRate=150,
-		_escapeText=opentv.SynthDriver._escapeText,
-		_onIndexReached=fired.append,
-	)
+	# The binding is set up already, for the whole of the test.
+	real_init = _opentv.initialize
+	_opentv.initialize = lambda cb: None
+	try:
+		driver = opentv.SynthDriver()
+	finally:
+		_opentv.initialize = real_init
+	driver._onIndexReached = fired.append
 
-	def say(sequence):
+	def sayPieces(sequence):
+		"""What is asked for, in pieces, and what is put back after it."""
 		sent.clear()
 		fired.clear()
-		opentv.SynthDriver.speak(driver, sequence)
+		driver.speak(sequence)
 		return sent[0] if sent else None
+
+	def say(sequence):
+		"""The same of something that is all one piece."""
+		got = sayPieces(sequence)
+		if got is None:
+			return None
+		(piece,), home = got
+		return piece.text, list(piece.marks), home[1:]
 
 	# Pitch is absolute: picking a voice must move the slider to where that
 	# voice sits, rather than leaving it reading 50% for all ten.
@@ -575,31 +591,33 @@ def driver_tests(_opentv, commands):
 	codes = [_opentv.language(k) for k in range(_opentv.languageCount())]
 	want = ["%s:%d" % (t[1], t[2]) for t in _opentv.voices()]
 	check(list(voices) == want, "voices are keyed language:index")
-	check(all(v.language in codes for v in voices.values()),
-		"and each carries its language for automatic switching")
+	locales = {"en": "en_US", "de": "de_DE", "fr": "fr_FR", "es": "es_MX",
+		"it": "it_IT", "en-GB": "en_GB"}
+	check(all(v.language == locales[k.partition(":")[0]] for k, v in voices.items()),
+		"and each carries its language, as NVDA writes one")
 	check(voices["en:8"].displayName == "Wanda (American English)",
 		"the name a person reads says which language it speaks")
 	if "es" in codes:
 		check(voices["es:0"].displayName == "Pedro (Latin American Spanish)",
 			"and so does a voice of the second language")
-		check(voices["es:0"].language == "es",
+		check(voices["es:0"].language == "es_MX",
 			"which is tagged for automatic language switching")
 	if "it" in codes:
 		check(voices["it:10"].displayName == "Federico (Italian)",
 			"and Federico is listed under his own language")
-		check(voices["it:0"].language == "it",
+		check(voices["it:0"].language == "it_IT",
 			"and the Italian voices are tagged Italian")
 	if "de" in codes:
 		check(voices["de:10"].displayName == "Frank (German)",
 			"the German Frank says which Frank he is")
 		check(voices["en:10"].displayName != voices["de:10"].displayName,
 			"and so does the English one")
-		check(voices["de:0"].language == "de",
+		check(voices["de:0"].language == "de_DE",
 			"and the German voices are tagged German")
 	if "fr" in codes:
 		check(voices["fr:3"].displayName == "J\xe9r\xf4me (French)",
 			"a name with accents is read as it is written")
-		check(voices["fr:0"].language == "fr",
+		check(voices["fr:0"].language == "fr_FR",
 			"and the French voices are tagged French")
 
 	# A setting saved before the prefix existed is a bare index and means
@@ -657,7 +675,6 @@ def driver_tests(_opentv, commands):
 	synth.rate = 50
 
 	# The reported bug: changing voice left the slider reading 50%.
-	driver._voice = "0"
 	moved = []
 	for i in (0, 1, 8):
 		pitch = _opentv.voicePitch(i)
@@ -707,8 +724,10 @@ def driver_tests(_opentv, commands):
 	check(text == ESC + "[99s" + "Hi.", "a leading break is kept")
 
 	# An unsupported command is ignored rather than fatal.
-	text, trailing, restore = say([commands.LangChangeCommand(), "Hi."])
+	text, trailing, restore = say([commands.PhonemeCommand(), "Hi."])
 	check(text == "Hi.", "an unsupported command is ignored")
+
+	language_tests(_opentv, commands, driver, sayPieces, fired)
 
 	# Nothing to say, but the notifications are still owed.
 	check(say([commands.IndexCommand(9)]) is None, "an index alone speaks nothing")
@@ -718,7 +737,149 @@ def driver_tests(_opentv, commands):
 	text, trailing, restore = say(["a" + ESC + "[2Nb"])
 	check(ESC not in text, "an escape in the text is neutralised")
 
-	_opentv.speak = real_speak
+	_opentv.speakPieces = real_speak
+
+
+def language_tests(_opentv, commands, driver, sayPieces, fired):
+	"""Automatic language switching: NVDA names a language, and the driver changes
+	voice for it."""
+	import config
+
+	Lang, Index, Pitch = (
+		commands.LangChangeCommand, commands.IndexCommand, commands.PitchCommand)
+	ids = {v: k for k, v in driver._voiceIds.items()}
+
+	def spoken(sequence):
+		pieces, home = sayPieces(sequence)
+		return [(ids[p.settings[0]], p.text) for p in pieces], ids[home[0]]
+
+	check(Lang in driver.supportedCommands, "the driver says it can change language")
+
+	# What NVDA sends of a page in one language with a bit of another in it.
+	got, home = spoken([Lang("en_US"), "Hello.", Lang("de_DE"), "Guten Tag.",
+		Lang("en_US"), "Goodbye."])
+	check(got == [("en:0", "Hello."), ("de:0", "Guten Tag."), ("en:0", "Goodbye.")],
+		"a language is spoken by a voice of it, and back again")
+	check(home == "en:0", "and the voice that was chosen is put back after")
+
+	for lang, vid in (("de", "de:0"), ("de_AT", "de:0"), ("fr_FR", "fr:0"),
+			("fr_CA", "fr:0"), ("es", "es:0"), ("es_ES", "es:0"), ("it_IT", "it:0"),
+			("en_GB", "en-GB:0"), ("en-gb", "en-GB:0"), ("en", "en:0"),
+			("en_AU", "en:0"), ("ja_JP", "en:0"), (None, "en:0")):
+		got, home = spoken([Lang(lang), "x"])
+		check(got == [(vid, "x")] and home == "en:0", "%s is for %s" % (lang, vid))
+
+	# What NVDA asks, since 2026.1, to say that a language is not supported.
+	check(all(driver.languageIsSupported(x) for x in (None, "en", "en_US", "en_AU",
+		"en_GB", "de", "de_DE", "de_AT", "fr_CA", "es_ES", "es_MX", "it_CH")),
+		"a language that will be spoken is supported, wherever it is of")
+	check(not any(driver.languageIsSupported(x) for x in ("ja", "ja_JP", "pt_BR", "ru")),
+		"and one that will not be is not")
+
+	# The same speaker, wherever the voice is from.
+	for vid, lang, want in (("en:1", "de", "de:1"), ("en:10", "de", "de:10"),
+			("en:10", "fr", "fr:10"), ("en:8", "de", "de:9"), ("en:9", "de", "de:8"),
+			("en:8", "es", "es:8"), ("de:9", "en", "en:8"), ("it:5", "fr", "fr:5"),
+			("en-GB:3", "it", "it:3")):
+		driver.voice = vid
+		check(spoken([Lang(lang), "x"])[0] == [(want, "x")],
+			"%s speaks %s as %s" % (vid, lang, want))
+	driver.voice = "en-GB:0"
+	check(spoken([Lang("en_GB"), "x", Lang("en"), "y"])[0] == [("en-GB:0", "xy")],
+		"a British voice is not changed for English that is of nowhere")
+	check(spoken([Lang("en_US"), "x"])[0] == [("en:0", "x")],
+		"but is for American")
+	driver.voice = "en:0"
+
+	# Marks, pauses and pitch over a change.
+	pieces, _home = sayPieces([Index(1), "One ", Index(2), Lang("de"), Index(3), "zwei",
+		Lang("en"), Index(4)])
+	check([(p.text, p.marks) for p in pieces] ==
+		[(ESC + "[1i" + "One ", (2,)), (ESC + "[3i" + "zwei", (4,))],
+		"marks are reported on the side of a change they were on")
+	check(not any(endsWithEscape(p.text) for p in pieces),
+		"and no piece ends in an escape")
+	pieces, _home = sayPieces(["One", commands.BreakCommand(500), Lang("de"), "zwei"])
+	check([p.text for p in pieces] == ["One", ESC + "[99s" + "zwei"],
+		"a pause before a change is made after it")
+	pieces, _home = sayPieces([Lang("de"), Pitch(1.6), "A", Pitch()])
+	check([p.text for p in pieces] == [ESC + "[68p" + "A"],
+		"a capital is raised in the voice it is said in")
+	pieces, _home = sayPieces([Pitch(2), "One", Lang("fr"), "deux"])
+	check([p.text for p in pieces] == [ESC + "[85p" + "One", ESC + "[75p" + "deux"],
+		"a pitch that is still in effect is, of the next voice's own")
+
+	# Where the sliders are, the other voice's are too.
+	driver.rate = 80
+	driver.pitch = 40
+	pieces, home = sayPieces(["One", Lang("fr"), "deux"])
+	(v1, p1, r1), (v2, p2, r2) = (p.settings for p in pieces)
+	check((v1, p1, r1) == home == (v1, driver._enginePitch, driver._engineRate),
+		"the chosen voice is as the sliders have it")
+	check(abs(p2 - p1 * 75.0 / 85.0) <= 1, "the other is as far from its own pitch")
+	a, b = (_opentv.dll.tvtts_speed_of_rate(v, r) for v, r in ((v1, r1), (v2, r2)))
+	check(abs(a - b) < a * 0.03, "and as fast as its own rate is")
+	driver.rate = 50
+	driver.pitch = 23
+
+	# And only when it is wanted: NVDA names the language to report it as well.
+	config.conf["speech"]["autoLanguageSwitching"] = False
+	check(spoken([Lang("de"), "Hallo"])[0] == [("en:0", "Hallo")],
+		"with automatic switching off the voice stays")
+	config.conf["speech"]["autoLanguageSwitching"] = True
+	check(sayPieces([Lang("de"), Index(7)]) is None and fired == [7, None],
+		"a change with nothing said after it is still reported")
+
+
+def piece_tests(_opentv):
+	"""Pieces of one utterance, through the library."""
+	marks, done = [], []
+	_opentv.onIndexReached = lambda i: (done if i is None else marks).append(i)
+	player = _opentv.player
+
+	def audioOf(pieces, home):
+		start = len(player.data)
+		marks.clear()
+		done.clear()
+		_opentv.speakPieces(pieces, home)
+		_opentv.bgQueue.join()
+		return player.data[start:]
+
+	table = {"%s:%d" % (t[1], t[2]): t[0] for t in _opentv.voices()}
+	Piece = _opentv.Piece
+
+	def settings(vid):
+		v = table[vid]
+		return v, _opentv.voicePitch(v), _opentv.voiceRate(v)
+
+	en, de = settings("en:0"), settings("de:0")
+	one = audioOf([Piece("Hello there.", (), en)], en)
+	two = audioOf([Piece("Guten Tag.", (), de)], en)
+	both = audioOf([Piece("Hello there.", (1,), en), Piece("Guten Tag.", (2,), de)], en)
+	check(len(one) > 0 and len(two) > 0 and both == one + two,
+		"two pieces are what each of them is alone")
+	check(marks == [1, 2], "each piece's marks are reported")
+	check(len(done) == 1, "and there is one end to it")
+	check(audioOf([Piece("Hello there.")], None) == one,
+		"the voice, the pitch and the rate are as they were after it")
+
+	# A quiet voice stays quiet in another language.
+	def loudest(data):
+		return max(abs(x) for x in memoryview(data).cast("h"))
+
+	_opentv.setVolume(0x2000)
+	_opentv.bgQueue.join()
+	quiet = audioOf([Piece("Hello there.", (), en), Piece("Guten Tag.", (), de)], en)
+	check(loudest(quiet[len(one):]) * 2 < loudest(two), "and as loud")
+	_opentv.setVolume(0xFFFF)
+	_opentv.bgQueue.join()
+
+	# Stopping between them.
+	_opentv.speakPieces([Piece("One, two, three, four. " * 6, (), en)] * 4, en)
+	_opentv.stop()
+	_opentv.bgQueue.join()
+	check(audioOf([Piece("Hello there.")], None) == one,
+		"stopping part way through leaves the voice as it was")
 
 
 def main():
@@ -752,6 +913,8 @@ def main():
 	binding_tests(_opentv)
 	print()
 	driver_tests(_opentv, commands)
+	print()
+	piece_tests(_opentv)
 
 	_opentv.terminate()
 	check(_opentv.synth is None, "terminate tears the synth down")

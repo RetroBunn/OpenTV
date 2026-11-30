@@ -35,6 +35,7 @@ import math
 
 from collections import OrderedDict
 
+import config
 from autoSettingsUtils.driverSetting import DriverSetting
 from autoSettingsUtils.utils import StringParameterInfo
 from logHandler import log
@@ -42,6 +43,7 @@ from speech.commands import (
 	BreakCommand,
 	CharacterModeCommand,
 	IndexCommand,
+	LangChangeCommand,
 	PitchCommand,
 	RateCommand,
 )
@@ -79,6 +81,23 @@ MIN_SPEED, MAX_SPEED = 1.0 / 3.0, 5.0
 #: French, whose stopped at 240.
 MIN_PITCH, MAX_PITCH = 50, 500
 
+#: What NVDA calls each language the library has, as it writes one: "xx_YY".
+#: Spanish is Latin American, and says it is Mexico's, as the SAPI voices do.
+LOCALES = {
+	"en": "en_US",
+	"de": "de_DE",
+	"fr": "fr_FR",
+	"es": "es_MX",
+	"it": "it_IT",
+	"en-GB": "en_GB",
+}
+
+
+def _normalizeLanguage(lang: str) -> str:
+	"""A language as NVDA writes one, whatever it came as: "en-gb" is "en_GB"."""
+	root, _, region = lang.replace("-", "_").partition("_")
+	return root.lower() + ("_" + region.upper() if region else "")
+
 
 def _speedFromPercent(percent: int) -> int:
 	"""Slider position to a speed in thousandths of the voice's own, by ratio."""
@@ -101,6 +120,14 @@ def _pitchToPercent(pitch: int) -> int:
 	return int(round(100.0 * (math.log(pitch) - lo) / (hi - lo)))
 
 
+class _Multiplied:
+	"""A pitch or a rate to change to, whose escape depends on the voice."""
+
+	def __init__(self, command, multiplier):
+		self.command = command
+		self.multiplier = multiplier
+
+
 class SynthDriver(SynthDriver):
 	name = "opentv"
 	description = "OpenTV"
@@ -120,6 +147,8 @@ class SynthDriver(SynthDriver):
 		# NVDA raises the pitch to mark a capital.
 		PitchCommand,
 		RateCommand,
+		# Automatic language switching: the driver changes voice for it.
+		LangChangeCommand,
 		# CharacterModeCommand is deliberately absent: the engine already
 		# names a letter correctly when the letter is all it is given, and
 		# the flag it would map to is speak-punctuation, not spell mode.
@@ -137,10 +166,13 @@ class SynthDriver(SynthDriver):
 		# Built once: what the library carries does not change under us.
 		self._voiceIds = {}
 		self._voiceOrder = []
+		#: Language code -> the indices of its voices, in its own order.
+		self._languageVoices = {}
 		for index, code, local, _name, _langName in _opentv.voices():
 			vid = "%s:%d" % (code, local)
 			self._voiceIds[vid] = index
 			self._voiceOrder.append(vid)
+			self._languageVoices.setdefault(code, []).append(index)
 		self._voice = self._voiceOrder[0]
 		self._rate = 50
 		self._volume = 100
@@ -172,50 +204,90 @@ class SynthDriver(SynthDriver):
 		that case -- so anything that would follow the last text is held
 		back here.  Marks among it are delivered when the utterance ends
 		and the rest is dropped, having nothing left to apply to.
+
+		A change of language is a change of voice, which the engine cannot
+		make part way through, so there is a piece of the utterance for each.
+		The last text of a piece is the last text of something, too.
 		"""
+		home = self._voiceIndex(self._voice)
+		voice = home
+		pitchMultiplier = rateMultiplier = 1
+		pieces: list[_opentv.Piece] = []
 		parts: list[str] = []
-		#: Escapes seen since the last text, with the mark each carries.
-		held: list[tuple[str, int | None]] = []
+		#: What has come since the last text: a mark, a break, or a pitch or a
+		#: rate to change to, which are escapes once it is known that text follows.
+		held: list[IndexCommand | BreakCommand | PitchCommand | RateCommand] = []
+
+		def finishPiece():
+			if not parts:
+				# Nothing was said, so what is held is the next one's.
+				return
+			marks = tuple(x.index for x in held if isinstance(x, IndexCommand))
+			pieces.append(_opentv.Piece("".join(parts), marks, self._settingsOf(voice)))
+			parts.clear()
+			# A pause goes before what is next, and so does what is still in
+			# effect; speaking a piece puts the pitch and the rate back.
+			held[:] = [x for x in held if isinstance(x, BreakCommand)]
+			if pitchMultiplier != 1:
+				held.append(_Multiplied(PitchCommand, pitchMultiplier))
+			if rateMultiplier != 1:
+				held.append(_Multiplied(RateCommand, rateMultiplier))
+
 		for item in speechSequence:
 			if isinstance(item, str):
 				text = self._escapeText(item)
 				if not text:
 					continue
 				# Text follows, so the held escapes are no longer trailing.
-				parts.extend(escape for escape, _ in held)
+				parts.extend(self._escapeOf(x, voice) for x in held)
 				held.clear()
 				parts.append(text)
-			elif isinstance(item, IndexCommand):
-				held.append((_opentv.markSequence(item.index), item.index))
-			elif isinstance(item, BreakCommand):
-				held.append((_opentv.breakSequence(item.time), None))
+			elif isinstance(item, (IndexCommand, BreakCommand)):
+				held.append(item)
 			elif isinstance(item, PitchCommand):
-				held.append((_opentv.pitchSequence(
-					int(round(self._enginePitch * item.multiplier)),
-				), None))
+				pitchMultiplier = item.multiplier
+				held.append(_Multiplied(PitchCommand, pitchMultiplier))
 			elif isinstance(item, RateCommand):
-				held.append((_opentv.rateSequence(
-					self._rateOf(self._rate, item.multiplier),
-				), None))
+				rateMultiplier = item.multiplier
+				held.append(_Multiplied(RateCommand, rateMultiplier))
+			elif isinstance(item, LangChangeCommand):
+				to = self._voiceForLanguage(item.lang)
+				if to != voice:
+					finishPiece()
+					voice = to
 			elif isinstance(item, CharacterModeCommand):
 				# Nothing to do: a letter on its own already says its name.
 				pass
 			else:
 				log.debugWarning(f"Unsupported speech command: {item}")
-		# Marks that ended up trailing cannot be sent as escapes, so the
-		# library reports them once the audio before them has played.
-		trailing = [index for _, index in held if index is not None]
-		text = "".join(parts)
-		if text:
+		finishPiece()
+		if pieces:
+			# Marks after a change of language that nothing was then said in.
+			left = tuple(x.index for x in held if isinstance(x, IndexCommand))
+			if left:
+				pieces[-1] = pieces[-1]._replace(marks=pieces[-1].marks + left)
 			# An inline pitch or rate escape stays in effect for every later
 			# utterance on this synth, and cannot be closed with a trailing
 			# escape, so the setters put both back once the text is spoken.
-			_opentv.speak(text, trailing, (self._enginePitch, self._engineRate))
+			_opentv.speakPieces(pieces, self._settingsOf(home))
 		else:
 			# Nothing to say, but the caller is still owed the notifications.
-			for index in trailing:
-				self._onIndexReached(index)
+			for x in held:
+				if isinstance(x, IndexCommand):
+					self._onIndexReached(x.index)
 			self._onIndexReached(None)
+
+	def _escapeOf(self, item, voice: int) -> str:
+		"""A held command as the engine's escape for it, in some voice."""
+		if isinstance(item, IndexCommand):
+			return _opentv.markSequence(item.index)
+		if isinstance(item, BreakCommand):
+			return _opentv.breakSequence(item.time)
+		if item.command is PitchCommand:
+			return _opentv.pitchSequence(
+				int(round(self._pitchOf(voice) * item.multiplier)),
+			)
+		return _opentv.rateSequence(self._rateOf(self._rate, item.multiplier, voice))
 
 	@staticmethod
 	def _escapeText(text: str) -> str:
@@ -259,15 +331,17 @@ class SynthDriver(SynthDriver):
 	def _getAvailableVoices(self) -> OrderedDict[str, VoiceInfo]:
 		"""Voices keyed "<language>:<index>", each tagged with its language.
 
-		The tag is what lets NVDA pick a voice by language when automatic
-		language switching is on, and the prefix means a language can be added
-		without renumbering the first one's voices.  The name a person reads
-		carries the language too, because the list runs across all of them.
+		The tag is how NVDA knows which language is the voice's own and which
+		others there are; changing to one of them is _voiceForLanguage.  The prefix
+		means a language can be added without renumbering the first one's voices.
+		The name a person reads carries the language too, because the list runs
+		across all of them.
 		"""
 		voices = OrderedDict()
 		for _index, code, local, name, langName in _opentv.voices():
 			vid = "%s:%d" % (code, local)
-			voices[vid] = VoiceInfo(vid, "%s (%s)" % (name, langName), code)
+			voices[vid] = VoiceInfo(
+				vid, "%s (%s)" % (name, langName), self._locale(code))
 		return voices
 
 	@staticmethod
@@ -290,6 +364,75 @@ class SynthDriver(SynthDriver):
 		"""
 		return self._voiceIds.get(self._voiceId(value), 0)
 
+	# ---- automatic language switching -------------------------------------
+
+	@staticmethod
+	def _locale(code: str) -> str:
+		"""What NVDA calls one of the library's languages."""
+		return LOCALES.get(code) or _normalizeLanguage(code)
+
+	def _voiceForLanguage(self, lang: str | None) -> int:
+		"""The voice to say something in a language with.
+
+		It is the one that has been chosen if it speaks it, or if there is nothing
+		that does; and otherwise the one in the same place among those that do, which
+		is the same speaker: Sidney is Horst in German, Frank is Frank.  A region
+		is found if there is a voice for it, "en_GB" a British one, and otherwise
+		the language is what counts, "de_AT" German and "es_ES" Spanish.
+		"""
+		home = self._voiceIndex(self._voice)
+		own = self._voice.partition(":")[0]
+		# NVDA sends this to name a language too, whether it is to switch or not.
+		if not lang or not config.conf["speech"]["autoLanguageSwitching"]:
+			return home
+		code = self._codeForLanguage(lang)
+		if code is None or code == own:
+			return home
+		return self._sameSpeaker(home, own, code)
+
+	def _codeForLanguage(self, lang: str) -> str | None:
+		"""Which of the library's languages to say one in, if any."""
+		lang = _normalizeLanguage(lang)
+		root = lang.partition("_")[0]
+		# The chosen voice's own first, so that it is kept where it will do.
+		own = self._voice.partition(":")[0]
+		codes = [own] + [c for c in self._languageVoices if c != own]
+		return next((c for c in codes if self._locale(c) == lang), None) or next(
+			(c for c in codes if self._locale(c).partition("_")[0] == root), None)
+
+	def languageIsSupported(self, lang: str | None) -> bool:
+		"""Whether there is a voice for a language.
+
+		NVDA asks since 2026.1, to say so when there is not.  Its own answer wants the
+		same region, and would have "de_AT" unsupported before it is spoken in German.
+		"""
+		return lang is None or self._codeForLanguage(lang) is not None
+
+	def _sameSpeaker(self, voice: int, own: str, code: str) -> int:
+		"""The voice in another language that is the same speaker as this one."""
+		ours, theirs = self._languageVoices[own], self._languageVoices[code]
+		local = min(ours.index(voice), len(theirs) - 1)
+		# The two women are not in the same order everywhere: in German the higher
+		# voice is the second of them.  So it is the nearer in pitch.
+		women = range(8, 10)
+		if local in women and len(theirs) >= women.stop:
+			pitch = _opentv.voicePitch(voice)
+			local = min(women, key=lambda i: abs(_opentv.voicePitch(theirs[i]) - pitch))
+		return theirs[local]
+
+	def _pitchOf(self, voice: int) -> int:
+		"""The pitch for a voice: the slider's for the one that has been chosen, and
+		for another as far from its own as that is."""
+		home = self._voiceIndex(self._voice)
+		if voice == home:
+			return self._enginePitch
+		pitch = _opentv.voicePitch(voice) * self._enginePitch / _opentv.voicePitch(home)
+		return max(MIN_PITCH, min(MAX_PITCH, int(round(pitch))))
+
+	def _settingsOf(self, voice: int) -> tuple[int, int, int]:
+		"""A voice, and the pitch and rate to speak in it at."""
+		return voice, self._pitchOf(voice), self._rateOf(self._rate, voice=voice)
+
 	def _get_voice(self) -> str:
 		return self._voice
 
@@ -310,11 +453,13 @@ class SynthDriver(SynthDriver):
 		self._pitch = _pitchToPercent(self._enginePitch)
 		_opentv.setPitch(self._enginePitch)
 
-	def _rateOf(self, percent: int, multiplier: float = 1.0) -> int:
+	def _rateOf(
+		self, percent: int, multiplier: float = 1.0, voice: int | None = None,
+	) -> int:
 		"""Words a minute for a slider position, which is a speed and so is even,
 		and not the same in two languages; or for some multiple of it."""
 		return _opentv.rateOfSpeed(
-			self._voiceIndex(self._voice),
+			self._voiceIndex(self._voice) if voice is None else voice,
 			int(round(_speedFromPercent(percent) * multiplier)),
 		)
 
