@@ -392,7 +392,7 @@ can be handed any of them, so the C does not, and this is what it does instead:
 
 ## In the library
 
-Italian is the fourth language: code `it`, voices 33 to 43, SAPI LCID 410.
+Italian is code `it`, voices 44 to 54, SAPI LCID 410.
 `lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns
 an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.
 

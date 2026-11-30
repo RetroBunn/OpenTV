@@ -271,22 +271,22 @@ against a binary that has no extensions.
   fast speech does not slur.  It does nothing at or below 253 wpm, which is
   everywhere the original could reach.  See docs/LIBRARY.md.
 
-* **`TVTTS_EXT_PITCH`** -- Spanish only: the 1995 engine clamps a contour node
+* **`TVTTS_EXT_PITCH`** -- chiefly Spanish: the 1995 engine clamps a contour node
   to 0xc8 where the 1997 one clamps to 0x1f4, and two of the ten voices it
-  ships sit above that, so they come out monotone.  See docs/SPANISH.md.
+  ships sit above that, so they come out monotone.  See docs/SPANISH.md.  Italian's
+  and German's contours stop at 400 and French's at 240, and go to 500 with it.
 
-* **`TVTTS_EXT_CONTOUR`** -- Spanish and German: those engines' contour is built from
+* **`TVTTS_EXT_CONTOUR`** -- Spanish, German and French: those engines' contour is built from
   fixed numbers of hertz rather than a fraction of the pitch, so its intonation
   thins out as the pitch is raised.  The flag scales the excursion by the pitch
   against a fixed reference of 85, the pitch at which the 1995 and 1997 contours
   already agree.  One reference for every voice, because neither engine's
   contour depends on the voice.  See docs/SPANISH.md.
 
-* **`TVTTS_EXT_FLOOR`** -- Spanish, Italian and German: the 1995 engine treats a pitch
+* **`TVTTS_EXT_FLOOR`** -- the four 1995 engines: they treat a pitch
   track under 60 as an error and substitutes 65, a low C, so the lowest voice of
   a language cannot reach the pitch it is given.  The 1997 engine has no such
-  check.  The same code is in the French DLL, so that will want it too.  See
-  docs/SPANISH.md.
+  check.  See docs/SPANISH.md.
 
 * **`TVTTS_EXT_VOICE`** -- German only: lets a host choose Marga, the tenth
   voice, which `CGRM_DE.DLL` has and does not offer.  See docs/GERMAN.md.

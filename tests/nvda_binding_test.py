@@ -289,7 +289,9 @@ def binding_tests(_opentv):
 
 	# Every language says what it is called, and every voice which it speaks.
 	codes = [_opentv.language(k) for k in range(nlang)]
-	check(codes[0] == "en", "English comes first")
+	order = ["en", "de", "fr", "es", "it", "en-GB"]
+	check(codes == [c for c in order if c in codes],
+		"the languages are in SAPI 4's order, with British last")
 	check(all(_opentv.languageName(c) for c in codes),
 	      "every language has a name a person can read")
 	check(_opentv.languageName("en") == "American English",
@@ -325,6 +327,15 @@ def binding_tests(_opentv):
 		if got_de != want_de:
 			print("     got: %s" % ", ".join(got_de))
 		check(_opentv.languageName("de") == "German", "and German says it is German")
+	if "fr" in codes:
+		want_fr = ["Didier", "Gustave", "Guillaume", "J\xe9r\xf4me", "Nicolas",
+		           "Gaston", "Henri", "Fran\xe7ois", "Madeleine", "Jacqueline",
+		           "Fabrice"]
+		got_fr = [t[3] for t in table if t[1] == "fr"]
+		check(got_fr == want_fr, "the French voices are all there, with Fabrice last")
+		if got_fr != want_fr:
+			print("     got: %s" % ", ".join(got_fr))
+		check(_opentv.languageName("fr") == "French", "and French says it is French")
 
 	# --- a plain utterance ---
 	_opentv.speak("Hello world.")
@@ -580,6 +591,11 @@ def driver_tests(_opentv, commands):
 			"and so does the English one")
 		check(voices["de:0"].language == "de",
 			"and the German voices are tagged German")
+	if "fr" in codes:
+		check(voices["fr:3"].displayName == "J\xe9r\xf4me (French)",
+			"a name with accents is read as it is written")
+		check(voices["fr:0"].language == "fr",
+			"and the French voices are tagged French")
 
 	# A setting saved before the prefix existed is a bare index and means
 	# English; migrating it keeps people on the voice they chose.

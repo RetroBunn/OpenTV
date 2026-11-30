@@ -290,7 +290,7 @@ def voiceCount() -> int:
 
 def voiceName(index: int) -> str:
 	name = dll.tvtts_voice_name(index)
-	return name.decode("mbcs") if name else str(index)
+	return name.decode("utf-8") if name else str(index)
 
 
 def voiceRate(index: int) -> int:

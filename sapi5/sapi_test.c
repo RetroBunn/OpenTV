@@ -691,6 +691,20 @@ int main(int argc, char **argv)
            reg_is(TOKENS L"OpenTV Frank 409", NULL,
                   L"OpenTV Frank (American English)"),
            "  and the German Frank does not displace the English one");
+        ok(reg_is(TOKENS L"OpenTV Didier 40c", NULL,
+                  L"OpenTV Didier (French)"),
+           "French voices likewise");
+        ok(reg_is(TOKENS L"OpenTV J\x00e9r\x00f4me 40c", NULL,
+                  L"OpenTV J\x00e9r\x00f4me (French)") &&
+           reg_is(TOKENS L"OpenTV Fran\x00e7" L"ois 40c", NULL,
+                  L"OpenTV Fran\x00e7" L"ois (French)"),
+           "  with their accents");
+        ok(reg_is(TOKENS L"OpenTV Jacqueline 40c\\Attributes", L"Gender",
+                  L"Female"),
+           "  Jacqueline is female");
+        ok(reg_is(TOKENS L"OpenTV Fabrice 40c\\Attributes", L"Gender",
+                  L"Male"),
+           "  and Fabrice is male");
 
         /*
          * EVERY OTHER LANGUAGE, resolved from what registration just wrote.
@@ -727,6 +741,9 @@ int main(int argc, char **argv)
                   "  and the voice behind that token speaks" },
                 { L"407", L"Guten Tag zusammen.",
                   "German is registered under its own LCID",
+                  "  and the voice behind that token speaks" },
+                { L"40c", L"Bonjour \x00e0 tous.",
+                  "French is registered under its own LCID",
                   "  and the voice behind that token speaks" },
             };
             size_t li;

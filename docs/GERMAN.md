@@ -208,7 +208,7 @@ always crash on it: it goes on from somewhere else.
 
 ## In the library
 
-German is the fifth language: code `de`, voices 44 to 54, SAPI LCID 407.
+German is code `de`, voices 11 to 21, SAPI LCID 407.
 `lang/deu/data/engine.tvdata` is its data, `lang/deu/port/` the layer that owns
 an engine, and `harness/build.sh` compiles it all with every name prefixed `de_`.
 

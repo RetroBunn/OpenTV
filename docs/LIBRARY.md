@@ -78,6 +78,12 @@ hundredth of a second of output.  Checked against a mark placed before the
 first word of an utterance, the corrected position lands within one frame of
 where speech actually starts.
 
+That is English.  In the 1995 engines -- German, French, Spanish and Italian -- it
+is stage 4 that reaches a mark, and stage 4 keeps step with the synthesizer, so the
+position is where the stream has got to and nothing need be added.  What they queue
+is two words rather than English's three, and until French went in all of them were
+read as three, and their marks were lost.
+
 A mark is then held until the stream reaches it, so when one arrives every
 sample before `sample_pos` has already been handed over and `sample_pos` is
 exactly how much audio you have been given.  That is the whole reason it is
@@ -368,7 +374,7 @@ range that used to be broken behaves differently.
 
 ### TVTTS_EXT_PITCH
 
-Spanish, and a little of Italian.  Stage 2 clamps every contour node before
+Spanish and French, and a little of Italian and German.  Stage 2 clamps every contour node before
 storing it, and the 1995 Spanish engine clamps to 0x32..0xc8 where the 1997 one clamps to 0x32..0x1f4 --
 but both DLLs ship the same ten-voice table, in which Carlos is 203 and Josefa
 208.  Those two sit above their own engine's ceiling, so their whole contour
@@ -376,11 +382,11 @@ pins to it and they speak in a monotone.  The flag moves that one constant to
 the value the other generation of the same engine uses.  Below the old ceiling
 nothing changes at all.  Italian already clamps a node to the same 500, but the
 line its contour falls along to 400, and the flag moves that one up with it;
-and German is as Italian.
+German is as Italian; and French's line stops at 240, and goes to 500 with it.
 
 ### TVTTS_EXT_CONTOUR
 
-Spanish and German.  Those engines build their contour by adding fixed numbers of
+Spanish, German and French.  Those engines build their contour by adding fixed numbers of
 hertz to the base pitch, so the excursion is an interval only at the pitch the
 voice was tuned at; raise the pitch and the voice goes flat while keeping its
 speed and timbre.  The 1997 engine takes its excursion as a fraction of the
@@ -398,15 +404,14 @@ same limit English runs into.  See docs/SPANISH.md for the measurements.
 
 ### TVTTS_EXT_FLOOR
 
-Spanish, Italian and German.  The 1995 engine calls a pitch track under 60 an
+Spanish, Italian, German and French.  The 1995 engine calls a pitch track under 60 an
 error and substitutes 65 -- a low C at 65.41 Hz, and audibly where the bottom of the
 range stops.  The 1997 engine has no such check, and nothing needs it: Stage 2
 has already clamped the track to 50, which is the floor English works down to.
 
 It matters most for whichever voice sits lowest.  Jorge and Sidney both have a
 pitch of 50, and without this only Sidney can get there.  Above the
-substitution the flag changes nothing at all.  The same code is in the French
-DLL and not in the English one, so that will want it too.  See docs/SPANISH.md.
+substitution the flag changes nothing at all.  See docs/SPANISH.md.
 
 ### TVTTS_EXT_VOICE
 

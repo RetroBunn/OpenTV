@@ -724,16 +724,16 @@ each of the three added fields had to be put.
 
 He is called Francisco rather than Frank so that he is a Spanish name among
 Spanish names.  `Franco`, the obvious form, is taken -- it is what the Italian
-DLL calls its Alex.  Federico is the Italian one, and in German he is Frank
-again, which is a German name already.
+DLL calls its Alex.  Federico is the Italian one, in French he is Fabrice -- François
+is one of the DLL's own -- and in German he is Frank again, which is a German name
+already.
 
 ## The other language DLLs
 
-American English, Castilian Spanish, Italian and German are decompiled; French
-is not, yet.  All five share the *voice* layout, and
-`tools/voicedump.py` reads them all, but English is not the same engine as the
-other four, and that is worth knowing before assuming a language can be added
-by swapping data.
+All five are decompiled: American English, German, French, Castilian Spanish and
+Italian.  All five share the *voice* layout, and `tools/voicedump.py` reads them all,
+but English is not the same engine as the other four, and French is not quite the same
+as the other three.
 
 ### English is a different generation
 
@@ -756,7 +756,10 @@ and by module the figure is zero for every stage -- stage 0 through 3,
 `synth.c`, `generate.c`, `engine.c`, `preformat.c` all score 0/n.  The four
 1995 engines, on the other hand, share 40-47% of their code *with each
 other*, which is the same signature as two builds of one source: they are
-one family, compiled separately per language.
+one family, compiled separately per language.  (That counts the runtime and the
+SAPI 4 plumbing.  Of the engine itself French shares the least by far, and has more
+in common with the 1997 one than they do; see
+[FRENCH.md](FRENCH.md#an-older-line).)
 
 ### What is shared is the synthesiser
 
@@ -777,13 +780,12 @@ Adding Spanish therefore means decompiling the 1995 engine, not feeding
 Spanish data to this one.  It is a smaller engine than the English 1997
 build by about two thirds, and the synthesiser understanding carries over,
 but the `Engine` struct layout, every address annotation and the whole
-front end would be new work.  One decompilation would cover all four, since
-they are one family.  Each
-has its own speaker names, and the roles line up by index: 0 is the
+front end would be new work.  (It was thought that one decompilation would cover
+all four, since they are one family.  It took four.)  Each has its own speaker names, and the roles line up by index: 0 is the
 baseline adult male, 5 is the one that is slowed (Grandpa Amos in English,
 "Opa" in German), and the last two are the female voices -- Wanda and
-Julia, Petra and Marga, Josefa and Isabel, Grazia and Licia, and in French,
-which has eight, Madeleine and Jacqueline.
+Julia, Petra and Marga, Madeleine and Jacqueline, Josefa and Isabel, Grazia and
+Licia.
 
 | | voice 0 | voices | adjustment table |
 |---|---|---|---|
@@ -791,7 +793,7 @@ which has eight, Madeleine and Jacqueline.
 | German | Dieter | 10 | English, 3 rows changed |
 | Italian | Piero | 10 | English, 3 rows changed |
 | Spanish | Pedro | 10 | byte-identical to Italian |
-| French | Didier | 8 | independently tuned |
+| French | Didier | 10 | independently tuned |
 
 **German has a voice nobody was offered.**  All ten are in `CGRM_DE.DLL`, but
 the function that makes the list of modes SAPI is shown goes round the names by
@@ -804,10 +806,12 @@ The degree of sharing is worth knowing before drawing conclusions from
 any one of them.  German, Italian and Spanish differ from the English
 adjustment table in exactly three of ten rows (6, 8 and 9); the other
 seven are byte-identical, and Italian and Spanish are identical to each
-other throughout.  French is the only one that was genuinely retuned:
-eight voices, and only two of its eight rows match any English row -- the
-all-zero baseline, and Henri, who is Alex unchanged.  Its speed table also
+other throughout.  French is the only one that was genuinely retuned: only
+two of its ten rows match any English row -- the all-zero baseline, and
+Jérôme, who is Deep Douglas unchanged.  Its speed table also
 differs (160 wpm against 150, and 150 for the elderly voice against 120).
+(It was put down here as having eight voices, because `tools/voicedump.py` took
+a name to be ASCII, and Jérôme's and François's are not.)
 
 ### What the 1995 engine kept, and what it reads
 

@@ -153,8 +153,8 @@ static void wbuf_add_ch(WBuf *b, WCHAR c)
  * holds within its own language, which is the same in all five of the
  * original's DLLs: of its ten voices the last two are the female ones and voice
  * 5 is the elderly one -- Grandpa Amos in English, Opa in German, Ezequiel in
- * Spanish, Armando in Italian.  docs/VOICES.md establishes both.  What comes
- * after the ten is OpenTV's own -- Frank and his namesakes -- and male.
+ * Spanish, Armando in Italian, Gaston in French.  docs/VOICES.md establishes both.
+ * What comes after the ten is OpenTV's own -- Frank and his namesakes -- and male.
  */
 
 static int voice_index_in_language(int voice)
@@ -222,10 +222,11 @@ static const WCHAR *voice_langid(int voice)
         const WCHAR *lcid;
     } map[] = {
         { "en",    L"409" },            /* en-US */
-        { "es",    L"40a" },            /* es-ES */
-        { "en-GB", L"809" },            /* British English; 0x809 is its LCID */
-        { "it",    L"410" },            /* it-IT */
         { "de",    L"407" },            /* de-DE */
+        { "fr",    L"40c" },            /* fr-FR */
+        { "es",    L"40a" },            /* es-ES */
+        { "it",    L"410" },            /* it-IT */
+        { "en-GB", L"809" },            /* British English; 0x809 is its LCID */
     };
     const char *lang = tvtts_voice_language(voice);
     size_t i;
@@ -839,9 +840,14 @@ static void wide_of(const char *s, WCHAR *out, int cap)
     int i = 0;
     if (cap <= 0)
         return;
-    while (s && s[i] && i < cap - 1) {
-        out[i] = (WCHAR)(unsigned char)s[i];
-        i++;
+    /* UTF-8, as far as two bytes a letter: the French voices' accents */
+    while (s && *s && i < cap - 1) {
+        unsigned char c = (unsigned char)*s++;
+
+        if ((c & 0xe0) == 0xc0 && ((unsigned char)*s & 0xc0) == 0x80)
+            out[i++] = (WCHAR)((c & 0x1f) << 6 | ((unsigned char)*s++ & 0x3f));
+        else
+            out[i++] = (WCHAR)c;
     }
     out[i] = 0;
 }

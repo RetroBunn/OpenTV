@@ -114,18 +114,23 @@ names:
 | | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
 | American | Peter | Sidney | Eager Eddie | Deep Douglas | Biff |
+| German | Dieter | Horst | Willi | Helmut | Klaus |
+| French | Didier | Gustave | Guillaume | Jérôme | Nicolas |
 | Spanish | Pedro | Jorge | Ricardo | Paco | Luis |
 | Italian | Piero | Sergio | Giorgio | Mauro | Massimo |
-| German | Dieter | Horst | Willi | Helmut | Klaus |
 | British | Nigel | Clive | Eager Edwin | Deep Duncan | Rupert |
 
 | | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|
 | American | Grandpa Amos | Melvin | Alex | Wanda | Julia |
+| German | Opa | Heinz | Fritz | Petra | Marga |
+| French | Gaston | Henri | François | Madeleine | Jacqueline |
 | Spanish | Ezequiel | Rogelio | Carlos | Josefa | Isabel |
 | Italian | Armando | Enzo | Franco | Grazia | Licia |
-| German | Opa | Heinz | Fritz | Petra | Marga |
 | British | Gramps Amos | Malcolm | Alistair | Fiona | Imogen |
+
+The languages are in the order SAPI 4 lists them, and British English, which is not
+one of Centigram's, is last.
 
 A voice is not a recording or a model. It is fifteen integers that bend the
 synthesiser's 22 parameter tracks on the way past, stored as percentage
@@ -135,9 +140,10 @@ and `tools/voicedump.py` prints them out of your own binaries.
 Which means a voice can be *written*, and the engine carries the voice in four
 bits, so sixteen fit per language where ten are defined. One of OpenTV's own sits
 above them in each language: **Frank**, a deep male voice ported from MindMaker's
-TextAssist build of this engine; **Francisco**, who is Frank speaking Spanish;
-**Federico**, who is Frank speaking Italian; **Bernard**, who is Frank in
-General British; and **Frank** again in German, whose name is German already. Each is a description of how
+TextAssist build of this engine; **Frank** again in German, whose name is German
+already; **Fabrice**, who is Frank speaking French; **Francisco**, who is Frank
+speaking Spanish; **Federico**, who is Frank speaking Italian; and **Bernard**, who
+is Frank in General British. Each is a description of how
 it differs from one of Centigram's, so no table from the original binaries is
 copied into source, and each is inert below voice ten -- which is why the corpus
 is unaffected by any of them.
@@ -217,17 +223,17 @@ underneath is right while callers get the better behaviour by default.
 
 ## What is next
 
-**Spanish, Italian and German are in, and British English beside them.**  One
-library carries four engines and five languages, the add-on offers fifty-five
-voices, and each is listed with the language it speaks -- "Peter (American
-English)", "Pedro (Castilian Spanish)", "Nigel (British English)", "Piero
-(Italian)", "Dieter (German)" -- and tagged so NVDA's automatic language switching can pick it.  Voices are numbered across the
-languages, so setting one from another language switches the engine;
-`tvtts_set_language` is there for callers that would rather ask directly.  The
-standalone build is byte-identical to the originals across all four corpora at
-32 and 64 bits.
+**Every Centigram language is in, and British English beside them.**  One library
+carries five engines and six languages, the add-on offers sixty-six voices, and each
+is listed with the language it speaks -- "Peter (American English)", "Dieter
+(German)", "Didier (French)", "Pedro (Castilian Spanish)", "Piero (Italian)", "Nigel
+(British English)" -- and tagged so NVDA's automatic language switching can pick it.
+Voices are numbered across the languages, so setting one from another language
+switches the engine; `tvtts_set_language` is there for callers that would rather ask
+directly.  The standalone build is byte-identical to the originals across all five
+corpora at 32 and 64 bits.
 
-**British English is not a third engine.**  It is the American one with stage
+**British English is not a sixth engine.**  It is the American one with stage
 3's vowel targets re-aimed at Cruttenden's measured General British values, and
 a short lexicon for the words whose vowel *choice* differs -- *bath*, *dog*,
 *duty* -- swapped in after stage 1, so the stress, the word class and every
@@ -268,26 +274,29 @@ the spelling rules, the stress, the durations, the intonation and the numbers.
 Its tenth voice, Marga, is in the original and was never offered to anyone; here
 it can be chosen.  [docs/GERMAN.md](docs/GERMAN.md) is the record.
 
+**And the French engine.**  292 functions, 103,125 bytes, byte-exact over 236
+configurations and over made-up inputs by the thousand.  More than half of it has
+nothing like it in the other three: its spelling rules are the same machine as the
+1997 English engine's, its sounds are written out as a hundred functions where the
+others have tables, and its ten voices were tuned on their own.
+[docs/FRENCH.md](docs/FRENCH.md) is the record.
+
 The SAPI 5 interface is done, at both word widths: `sapi5/` is a COM server
-presenting all fifty-five voices to any SAPI application, with an NSIS installer
+presenting all sixty-six voices to any SAPI application, with an NSIS installer
 beside it.  What a SAPI 5 voice has to implement was taken from Microsoft's
 published porting guide and from its own `sapiddk.h`, and
 `tools/check_sapi_ddk.py` checks the few declarations that had to be restated
 by hand against that header rather than asking to be trusted.
 [docs/SAPI5.md](docs/SAPI5.md) has the whole of it.
 
-One thing remains.
-
-1. **French.**  The last of the 1995 engines, with the tools Italian and German
-   needed.
-
 ## Japanese, shelved
 
 OpenTV spoke Japanese for a while.  It was a different kind of thing from the
 other languages: there is no Japanese TruVoice to decompile, so its front end
 was built from the phonetics literature and Open JTalk's rule stages, and it
-drove the 1997 synthesiser through `tvtts_speak_frames`.  It is set aside until
-every Centigram language is decompiled, and it is not in this tree.
+drove the 1997 synthesiser through `tvtts_speak_frames`.  It was set aside until
+every Centigram language was decompiled, which they now are, and it is not in this
+tree.
 
 None of it is lost.  `git log -1 -- lang/jpn` names the commit that took it
 out, and reverting that commit puts back everything it touched: the front end
@@ -313,6 +322,7 @@ outside `build/` this time.
 | [docs/SPANISH.md](docs/SPANISH.md) | the second engine, and how far it has got |
 | [docs/ITALIAN.md](docs/ITALIAN.md) | the third: what carried over from Spanish, what did not, and where the original falls over |
 | [docs/GERMAN.md](docs/GERMAN.md) | the fourth: how it takes a compound apart, what it does by accident, and where the original falls over |
+| [docs/FRENCH.md](docs/FRENCH.md) | the fifth: where it comes from, what it does by accident, and where the original falls over |
 | [docs/SAPI5.md](docs/SAPI5.md) | the SAPI 5 voices, and the two traps that cost time |
 | [docs/SPEAKWIN.md](docs/SPEAKWIN.md) | the speak window, and how it stays accessible |
 | [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |
