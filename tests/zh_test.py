@@ -119,6 +119,8 @@ if __name__ == '__main__':
     for x in ('我用Windows很好', '我用NVDA和Windows', '1 of 5', 'Windows 11', '打开Microsoft Word吧'):
         check(longest(say(s, x)[0]) < 100, '%s: the longest silence in it is %d ms' % (x, longest(say(s, x)[0])))
     check(longest(say(s, '我用Windows。你呢？')[0]) > 200, 'and after a stop there is one')
+    for x in ('你好。\nWindows', '他说“你好。”Windows'):
+        check(longest(say(s, x)[0]) >= 200, '%r has a pause in it' % x)
     h, m, e, r = say(s, E + '1i第' + E + '2i12' + E + '3i页' + E + '4i')
     check([x for x, _ in m] == [1, 2, 3, 4] and m[1][1] < m[2][1] < m[3][1], 'marks round a number: %s' % m)
     h, m, e, r = say(s, E + '5iHello, world. ' + E + '6i世界' + E + '7i')

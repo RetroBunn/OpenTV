@@ -342,10 +342,22 @@ static int ends(uint32_t c)
     }
 }
 
+/* What there can be between the end of a sentence and what is next: a space, a line's end, a
+ * quotation's or a parenthesis's. */
+static int closing(uint32_t c)
+{
+    switch (c) {
+    case 0x09: case 0x0a: case 0x0d: case ' ': case '"': case ')': case 0x3000u: case 0x201du:
+    case 0x2019u: case 0xff09u: case 0x300du: case 0x300fu: case 0x300bu: case 0x3011u:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 static size_t spaces(const text *t, size_t i)
 {
-    while (i < t->n && (t->c[i] == ' ' || t->c[i] == '"' || t->c[i] == ')' || t->c[i] == 0x201du || t->c[i] == 0xff09u ||
-                        t->c[i] == 0x300du || t->c[i] == 0x300bu))
+    while (i < t->n && closing(t->c[i]))
         i++;
     return i;
 }
@@ -397,7 +409,7 @@ static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
     cmn_analyse(t->c + a, t->at + a, b - a, &l);
     if (l.oom)
         goto done;
-    while (tail > a && t->c[tail - 1] == ' ')
+    while (tail > a && closing(t->c[tail - 1]))
         tail--;
     if (q->n > 0 && !ends(t->c[head]))
         how |= CMN_JOIN_BEFORE;
