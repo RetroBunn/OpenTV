@@ -421,6 +421,57 @@ def binding_tests(_opentv):
 		_opentv.bgQueue.join()
 		return player.data[start:]
 
+	# --- a long one is heard while the rest of it is made ---
+	# With nothing held back but what a mark has to go on the end of, and every byte and
+	# every mark where the library puts it.
+	import time
+
+	sentence = "The old man walked down to the river, and looked at the boats. "
+	for what, text in (
+		("a long paragraph", sentence * 130),
+		("a line longer than the library's input ring", sentence * 180),
+		("one with marks in it", "".join(_opentv.markSequence(k + 1) + sentence * (k % 7 + 1) for k in range(24))),
+	):
+		mine, at, piece = [], [], [0]
+
+		@_opentv.callbackType
+		def direct(evPtr, user):
+			e = evPtr.contents
+			if e.type == _opentv.TVTTS_AUDIO:
+				mine.append(_opentv.string_at(_opentv.cast(e.samples, _opentv.c_void_p), e.count * 2))
+			elif e.type == _opentv.TVTTS_MARK:
+				at.append((e.mark, e.samplePos * 2))
+			return 0
+
+		_opentv.bgQueue.join()
+		_opentv.dll.tvtts_speak_utf16(_opentv.synth, text, direct, None)
+		del marks[:]
+		fed, heard = [], []
+		start = player.total
+		orig_feed = player.feed
+
+		def spy(data, size=None, onDone=None):
+			fed.append(len(data))
+			done_ = None
+			if onDone:
+				def done_(n=len(marks)):
+					onDone()
+					heard.extend((m, player.total - start) for m in marks[n:])
+			orig_feed(data, size, done_)
+
+		player.feed = spy
+		t = time.perf_counter()
+		got = audioOf(text)
+		t = time.perf_counter() - t
+		player.feed = orig_feed
+		check(got == b"".join(mine), "%s: every byte is the library's" % what)
+		check(len(fed) > 10 and max(fed) < _opentv.HOLD * 2,
+			"and it comes in pieces, the biggest %d bytes" % max(fed))
+		check([m for m, _ in heard if m] == [m for m, _ in at] and
+			all(abs(b - c) < 1 for (_m, b), (_n, c) in zip(heard, at)),
+			"and its %d marks are where the library has them" % len(at))
+		check(t < 10, "and it does not take for ever (%.2f s)" % t)
+
 	# --- output rate ---
 	# The engine has the original's two, each with its own resonator tables.
 	check(_opentv.sampleRateHz(0) == 8000 and _opentv.sampleRateHz(1) == 11025

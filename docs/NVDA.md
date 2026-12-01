@@ -50,6 +50,12 @@ that point.  Getting this right is what makes "say all" track the caret
 instead of running ahead of it; see the `sample_pos` note in
 docs/LIBRARY.md for why the library corrects the position by twelve frames.
 
+It holds two seconds of it at most.  All of it was held once, until the next mark or the
+end, each new piece joined to all there was before it, and a paragraph of a thousand
+characters was not heard for an eighth of a second and one of four thousand for a second
+and a half.  Now what is over two seconds is the player's while the rest is made, all but
+the last of it, which is what a mark goes on the end of.
+
 **Rate, pitch and volume** are the 0-100 percentages NVDA gives every
 driver.  The two sliders do not work the same way, because the two settings
 are not alike across the ten voices.

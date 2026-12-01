@@ -73,7 +73,10 @@ onIndexReached = None
 isSpeaking = False
 #: Audio handed to us but not yet given to the player.  It is held so that a
 #: mark can be attached to the chunk it follows: see _callback.
-_pending = b""
+_pending = bytearray()
+#: And how much of it before the player has it, mark or no mark: two seconds, in
+#: bytes.  What is longer is heard while the rest of it is made.
+HOLD = SAMPLE_RATE * 2 * 2
 #: Marks the driver could not put in the text, because an escape after the
 #: last word changes how the engine reads it.  Reported at the end instead.
 _trailingMarks = ()
@@ -90,8 +93,8 @@ def _flush(onDone=None):
 	"""Give the player everything held so far, and hang onDone off it."""
 	global _pending
 	if _pending:
-		player.feed(_pending, onDone=onDone)
-		_pending = b""
+		data, _pending = bytes(_pending), bytearray()
+		player.feed(data, onDone=onDone)
 	elif onDone:
 		onDone()
 
@@ -104,6 +107,9 @@ def _callback(evPtr, user):  # noqa: ARG001
 			return 1
 		ev = evPtr.contents
 		if ev.type == TVTTS_AUDIO:
+			# Never all of it: a mark that is next has to have some to go on the end of.
+			if len(_pending) >= HOLD:
+				_flush()
 			_pending += string_at(cast(ev.samples, c_void_p), ev.count * 2)
 		elif ev.type == TVTTS_MARK:
 			# Everything before this mark has already been handed over, so
@@ -171,7 +177,7 @@ def _setSettings(settings):
 def _speak(pieces, home=None):
 	global isSpeaking, _pending, _trailingMarks, _lastPiece
 	isSpeaking = True
-	_pending = b""
+	_pending = bytearray()
 	for i, piece in enumerate(pieces):
 		# stop() may have come between two of them.
 		if not isSpeaking:
@@ -217,7 +223,7 @@ def stop():
 			bgQueue.task_done()
 	except queue.Empty:
 		pass
-	_pending = b""
+	_pending = bytearray()
 	player.stop()
 
 
