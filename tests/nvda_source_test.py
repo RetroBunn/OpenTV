@@ -5,7 +5,7 @@ the audio player.  The synth base class, its settings, the speech commands, the 
 handling, and the part of speech.speak that decides which language things are sent in
 are NVDA's, out of its source.  Automatic language switching is what it is most about.
 
-Usage: python tests/nvda_source_test.py build/bin/opentv-1.1.nvda-addon nvda-release-2025.1
+Usage: python tests/nvda_source_test.py build/bin/opentv-<version>.nvda-addon nvda-release-2025.1
 
 The second is where NVDA's source has been unpacked.
 """

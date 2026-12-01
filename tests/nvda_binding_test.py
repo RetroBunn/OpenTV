@@ -16,7 +16,7 @@ driver has to hold those back, which is what the last section checks.
 The NVDA modules both halves import are stubbed with the smallest thing that
 behaves like the real one.
 
-Usage: python tests/nvda_binding_test.py [build/bin/opentv-1.1.nvda-addon]
+Usage: python tests/nvda_binding_test.py [build/bin/opentv-<version>.nvda-addon]
 
 It is worth running with a Python of each width, since the driver has a library for
 each.  Without an argument it is the sources here and the libraries in build/bin;

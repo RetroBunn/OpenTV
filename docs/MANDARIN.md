@@ -4,7 +4,6 @@ OpenTV's own.  An article said that Centigram showed Mandarin among its new tech
 published no research and no samples, and no copy has surfaced, so there is nothing to
 decompile.  What is here is built from the literature, and where that is silent, from
 Centigram's other engines.  The language is Putonghua, the mainland standard.
-It came after release 1.0, which does not have it.
 
 [`lang/cmn/research/sources.md`](../lang/cmn/research/sources.md) says what each number is
 from and the rules that keep the sources from contradicting each other, which is what went

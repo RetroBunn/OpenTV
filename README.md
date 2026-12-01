@@ -233,11 +233,11 @@ underneath is right while callers get the better behaviour by default.
 
 ## What is next
 
-**Every Centigram language is in, and British English and Mandarin beside them.**  One
-library carries five engines and seven languages, the add-on offers seventy-seven voices, and each
+**Every Centigram language is in, and British English beside them.**  One library
+carries five engines and six languages, the add-on offers sixty-six voices, and each
 is listed with the language it speaks -- "Peter (American English)", "Dieter
 (German)", "Didier (French)", "Pedro (Latin American Spanish)", "Piero (Italian)",
-"Nigel (British English)", "Wei (Mandarin Chinese)" -- and tagged so NVDA's automatic language switching can pick it.
+"Nigel (British English)" -- and tagged so NVDA's automatic language switching can pick it.
 Voices are numbered across the languages, so setting one from another language
 switches the engine; `tvtts_set_language` is there for callers that would rather ask
 directly.  The standalone build is byte-identical to the originals across all five
@@ -251,13 +251,6 @@ allophone the American rules work out survive.  It is non-rhotic: /r/ is kept
 before a vowel and nowhere else.  `build/check/gb_check.exe` checks that the
 accent reaches every utterance and leaves American untouched, and
 `lang/eng/research/` holds the sources and what each one settled.
-
-**Mandarin is OpenTV's own**, and is in the source but not in release 1.0.  Centigram is said to have shown one, and nothing of it has
-surfaced.  This one is from the literature, chiefly one thesis that is a whole formant
-synthesiser's rules, over the American engine's synthesiser and with Centigram's own levels
-and bandwidths.  It reads simplified and traditional characters with a dictionary built into
-the library, says English words in the same voice, and is checked byte for byte against the
-Python it was listened to in.  [docs/MANDARIN.md](docs/MANDARIN.md) is the record.
 
 **The Spanish engine is finished.**  Every function the corpus executes is
 decompiled and byte-exact: 196 of 196 functions and 87,277 of 87,277 bytes,
@@ -299,7 +292,7 @@ others have tables, and its ten voices were tuned on their own.
 [docs/FRENCH.md](docs/FRENCH.md) is the record.
 
 The SAPI 5 interface is done, at both word widths: `sapi5/` is a COM server
-presenting all seventy-seven voices to any SAPI application, with an NSIS installer
+presenting all sixty-six voices to any SAPI application, with an NSIS installer
 beside it.  What a SAPI 5 voice has to implement was taken from Microsoft's
 published porting guide and from its own `sapiddk.h`, and
 `tools/check_sapi_ddk.py` checks the few declarations that had to be restated
@@ -340,7 +333,6 @@ outside `build/` this time.
 | [docs/ITALIAN.md](docs/ITALIAN.md) | the third: what carried over from Spanish, what did not, and where the original falls over |
 | [docs/GERMAN.md](docs/GERMAN.md) | the fourth: how it takes a compound apart, what it does by accident, and where the original falls over |
 | [docs/FRENCH.md](docs/FRENCH.md) | the fifth: where it comes from, what it does by accident, and where the original falls over |
-| [docs/MANDARIN.md](docs/MANDARIN.md) | the one that is nobody's engine: where it comes from and how it is checked |
 | [docs/SAPI5.md](docs/SAPI5.md) | the SAPI 5 voices, and the two traps that cost time |
 | [docs/SPEAKWIN.md](docs/SPEAKWIN.md) | the speak window, and how it stays accessible |
 | [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |

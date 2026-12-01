@@ -3,8 +3,8 @@
 `sapi5/` is a COM in-process server that presents the decompiled engines to any
 SAPI 5 application: book readers, audio games, the Windows Speech control
 panel, screen readers that have no driver of their own.  It is built at both
-word widths and installs seventy-seven voices, eleven each in American English, German,
-French, Latin American Spanish, Italian, British English and Mandarin.
+word widths and installs sixty-six voices, eleven each in American English, German,
+French, Latin American Spanish, Italian and British English.
 
 It sits on top of `include/tvtts.h` and knows nothing about the engines'
 internals, so it gained every language after the first for free.  (French's names
@@ -83,7 +83,7 @@ The engine is **linked into the server statically** rather than loaded from
 `tvtts.dll` beside it.  A COM server is loaded by full path and its own
 directory is not searched for dependents, so a `tvsapi.dll` that needed
 `tvtts.dll` next to it would load in some hosts and not others.  Each DLL is
-about 8 MB, nearly all of it the five engines and their data and Mandarin's dictionary.
+about 7 MB, nearly all of it the five engines and their data.
 
 ## Rate, pitch and volume
 
