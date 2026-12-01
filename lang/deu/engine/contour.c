@@ -47,6 +47,20 @@ static int32_t contour_scale(int32_t v, int32_t pitch)
     return v;
 }
 
+/*
+ * OpenTV: TVTTS_EXT_EXCLAIM; see src/tv_exclaim.h.  The stress that this
+ * engine raises for an exclamation it still does.
+ */
+int tv_de_ext_exclaim = 0;
+int tv_de_ext_limit = 0;        /* TVTTS_EXT_LIMIT; see src/tv_limit.h */
+
+#define TV_EX_SPEECH(p)  (Phone_TestMask((Node *)(p), 0x80, 0))
+#define TV_EX_SHOUT(p)   ((p)->value == '!')
+#define TV_EX_STRESS     0x10u
+#define TV_EX_LETTERS    85
+#define TV_EX_AFTER      2
+#include "tv_exclaim.h"
+
 /* A step of the fall.  The original's subscript can go below nought, where its
  * table of speeds stands. */
 static int32_t fall_step(int32_t i)
@@ -257,6 +271,11 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         int32_t top = tv_de_ext_pitch ? 0x1f4 : 0x190;
 
         v = contour_scale(v, de_v_contour(st));
+        if (tv_de_ext_exclaim && NODE_TYPE(n) == 3) {
+            tv_exclaim_end(self, n->value);
+            if (Phone_TestMask(n, 0x80, 0))
+                v = tv_exclaimed(self, n, v, de_v_contour(st));
+        }
         if (v > top)
             v = top;
         else if (v < 0x32)

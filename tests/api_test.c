@@ -2194,6 +2194,115 @@ static void test_phonemes(void)
 }
 
 /*
+ * TVTTS_EXT_EXCLAIM and TVTTS_EXT_LIMIT: a sentence that is exclaimed, in the engines of
+ * 1995, and what is too loud for 16 bits.
+ */
+static int first_voice(const char *lang)
+{
+    int i;
+
+    for (i = 0; i < tvtts_voice_count(); i++)
+        if (strcmp(tvtts_voice_language(i), lang) == 0)
+            return i;
+    return -1;
+}
+
+static int turns_over(const sink *s)
+{
+    size_t i;
+    int n = 0;
+
+    for (i = 1; i < s->n; i++)
+        if (s->pcm[i] - s->pcm[i - 1] > 55000 || s->pcm[i - 1] - s->pcm[i] > 55000)
+            n++;
+    return n;
+}
+
+static void test_exclaim(void)
+{
+    static const struct { const char *lang, *text, *loud, *two, *mark; int plain; } L[] = {
+        { "es", "El hombre viejo se fue a la casa", "\xa1" "Cuidado, ni\xf1os!",
+          "No, gracias", "Se fue a casa\x1b[33i", 1 },
+        { "fr", "Le vieil homme est parti chez lui", "Attention, les enfants!",
+          "Non, merci", "Il est parti\x1b[33i", 1 },
+        { "de", "Der alte Mann ging nach Hause", "Vorsicht, Kinder!",
+          "Nein, danke", "Er ging nach Hause\x1b[33i", 0 },
+        { "it", "Il vecchio uomo torna a casa", "Attenti, bambini!",
+          "No, grazie", "Torna a casa\x1b[33i", 0 },
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_EXCLAIM, NOL = TVTTS_EXT_ALL & ~TVTTS_EXT_LIMIT;
+    int l;
+
+    for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
+        sink dot = {0}, bang = {0}, dot_on = {0}, bang_on = {0}, ask = {0}, ask_on = {0};
+        sink two = {0}, two_on = {0}, m = {0}, m_on = {0}, hi = {0}, hi_l = {0};
+        char t[128];
+        int v = first_voice(L[l].lang), k, over = 0, over_l = 0;
+        char what[96];
+
+#define SAY(end, ext, out) (sprintf(t, "%s%s", L[l].text, end), \
+                            say_at(L[l].lang, v, tvtts_voice_pitch(v), ext, t, out))
+        SAY(".", OFF, &dot);
+        SAY("!", OFF, &bang);
+        SAY("?", OFF, &ask);
+        SAY(".", TVTTS_EXT_ALL, &dot_on);
+        SAY("!", TVTTS_EXT_ALL, &bang_on);
+        SAY("?", TVTTS_EXT_ALL, &ask_on);
+#undef SAY
+        sprintf(what, "%s: an exclamation as the original says it%s", L[l].lang,
+                 L[l].plain ? " is a full stop" : " is not a full stop");
+        check(same(&dot, &bang) == L[l].plain, what);
+        sprintf(what, "%s: with the extension it is neither", L[l].lang);
+        check(!same(&bang, &bang_on) && !same(&dot_on, &bang_on), what);
+        sprintf(what, "%s: and a statement and a question are as they were", L[l].lang);
+        check(same(&dot, &dot_on) && same(&ask, &ask_on), what);
+        sprintf(what, "%s: it is as long", L[l].lang);
+        check(bang.n == bang_on.n && bang.ended && bang_on.ended, what);
+        printf("    [%s median Hz: stated %d, exclaimed %d]\n", L[l].lang, median_hz(&dot_on), median_hz(&bang_on));
+        sprintf(what, "%s: and higher", L[l].lang);
+        check(median_hz(&bang_on) * 10 > median_hz(&dot_on) * 11, what);
+
+        /* a comma is in the sentence, and a command is not */
+        sprintf(t, "%s!", L[l].two);
+        say_at(L[l].lang, v, tvtts_voice_pitch(v), OFF, t, &two);
+        say_at(L[l].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, t, &two_on);
+        sprintf(what, "%s: what is before a comma is exclaimed too", L[l].lang);
+        check(two.n == two_on.n && two.n > 4000 && memcmp(two.pcm, two_on.pcm, 4000 * sizeof(int16_t)) != 0, what);
+        sprintf(t, "%s.", L[l].mark);
+        say_at(L[l].lang, v, tvtts_voice_pitch(v), OFF, t, &m);
+        say_at(L[l].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, t, &m_on);
+        sprintf(what, "%s: mark 33 is not an exclamation mark", L[l].lang);
+        check(same(&m, &m_on), what);
+
+        /* and nothing pops */
+        for (k = v; k < v + 10; k++) {
+            hi.n = hi_l.n = 0;
+            say_at(L[l].lang, k, 300, NOL, L[l].loud, &hi);
+            say_at(L[l].lang, k, 300, TVTTS_EXT_ALL, L[l].loud, &hi_l);
+            over += turns_over(&hi);
+            over_l += turns_over(&hi_l);
+        }
+        printf("    [%s at a pitch of 300, samples that turn over: without the limit %d, with %d]\n",
+               L[l].lang, over, over_l);
+        sprintf(what, "%s: what is too loud does not turn over", L[l].lang);
+        check(over_l == 0 || over_l * 50 < over, what);
+        sink_free(&dot);
+        sink_free(&bang);
+        sink_free(&dot_on);
+        sink_free(&bang_on);
+        sink_free(&ask);
+        sink_free(&ask_on);
+        sink_free(&two);
+        sink_free(&two_on);
+        sink_free(&m);
+        sink_free(&m_on);
+        sink_free(&hi);
+        sink_free(&hi_l);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_FINE: every word a minute a rate of its own, in every language.
  */
 static void test_fine_rate(void)
@@ -3480,6 +3589,7 @@ int main(void)
     test_fr_voices();
     test_1995_marks();
     test_fr_extensions();
+    test_exclaim();
     test_camel_case();
     test_pitch_after_escape();
     test_lexicon();

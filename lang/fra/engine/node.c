@@ -31,6 +31,7 @@ Node *TV_THISCALL Engine_NodeAlloc(Engine *self, Node *ref, int32_t after, int32
     n->value = value;
     n->arg = 0;
     n->b15 = 0;
+    n->tv_shout = 0;
     n->flags &= ~0xf8u;
 
     st = self->stage;

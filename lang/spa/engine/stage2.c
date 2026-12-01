@@ -710,6 +710,19 @@ uint8_t TV_THISCALL Stage2_Elide(Engine *self)
 }
 
 /*
+ * OpenTV: TVTTS_EXT_EXCLAIM; see src/tv_exclaim.h.
+ */
+int tv_es_ext_exclaim = 0;
+int tv_es_ext_limit = 0;        /* TVTTS_EXT_LIMIT; see src/tv_limit.h */
+
+#define TV_EX_SPEECH(p)  (g_10058618[s2_cls0((p)->value)] & 0x80)
+#define TV_EX_SHOUT(p)   ((p)->tv_shout)
+#define TV_EX_STRESS     0x10u
+#define TV_EX_LETTERS    95
+#define TV_EX_AFTER      2
+#include "tv_exclaim.h"
+
+/*
  * How high this phoneme is: the pitch contour, in the control node's b15.
  *
  * English's Stage2_Contour is the same function, and b15 is what stage 3 turns
@@ -744,8 +757,10 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         self->s2_87e4 =
             (int32_t)((uint32_t)self->s2_87e4 * 85u / 100u);
 
-    if (self->s2_3d8 == 0)
+    if (self->s2_3d8 == 0) {
+        tv_exclaim_end(self, ctl->value);       /* OpenTV */
         return;
+    }
 
     c = self->s2_3e1;
     pitch = es_v_contour(st);           /* OpenTV: st->pitch, for a stock voice */
@@ -827,6 +842,8 @@ void TV_THISCALL Stage2_Contour(Engine *self)
     }
 
     v = es_contour_scale(v, pitch);
+    if (tv_es_ext_exclaim)
+        v = tv_exclaimed(self, ctl, v, pitch);
     if (pitch == 0)
         v = 0;
     else if (v > es_pitch_max())

@@ -36,6 +36,20 @@ static int32_t contour_scale(int32_t v, int32_t pitch)
     return v;
 }
 
+/*
+ * OpenTV: TVTTS_EXT_EXCLAIM; see src/tv_exclaim.h.  The last accent is the
+ * last vowel of the sentence, which is where French has it.
+ */
+int tv_fr_ext_exclaim = 0;
+int tv_fr_ext_limit = 0;        /* TVTTS_EXT_LIMIT; see src/tv_limit.h */
+
+#define TV_EX_SPEECH(p)  (F0((p)->value) & 0x80)
+#define TV_EX_SHOUT(p)   ((p)->value == '!' || (p)->tv_shout)
+#define TV_EX_STRESS     0x18u
+#define TV_EX_LETTERS    62
+#define TV_EX_AFTER      0
+#include "tv_exclaim.h"
+
 /* A pause's pitch, as so many 85ths of the voice's own. */
 static uint8_t pause_pitch(int32_t pitch, int32_t of)
 {
@@ -242,6 +256,8 @@ void TV_THISCALL Stage2_Pitch(Engine *self)
             break;
         }
         v = contour_scale(v, fr_v_contour(st));
+        if (tv_fr_ext_exclaim)
+            v = tv_exclaimed(self, st->ctl, v, fr_v_contour(st));
     }
     if (v > top)
         v = top;
@@ -268,6 +284,7 @@ void TV_THISCALL Stage2_Pause(Engine *self)
     uint32_t k;
     Node *n;
 
+    tv_exclaim_end(self, self->d2_val);         /* OpenTV */
     if (self->d2_val == ')' && st->rate_index >= 6)
         return;
     v = st->ctl->prev->value;

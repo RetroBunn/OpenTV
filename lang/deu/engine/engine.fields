@@ -162,7 +162,7 @@ struct Cell 0x4
                                # the dictionary says of its stress
 end
 
-struct Engine 0x8970
+struct Engine 0x897c
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007730, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -666,4 +666,5 @@ struct Engine 0x8970
 0x881c uint8_t  s1_881c          # the letter before
 0x8820 Cell    *s1_cells         # the library's: where the word is
 0x8960 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
+0x8970 int32_t  excl_st[3]        # and this: see src/tv_exclaim.h
 end

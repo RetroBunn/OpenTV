@@ -182,6 +182,8 @@ void de_set_extensions(uint32_t mask)
     tv_de_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_de_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
     tv_de_ext_fine = tv_de_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
+    tv_de_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
+    tv_de_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
     tv_de_ext_voice = (mask & TVTTS_EXT_VOICE) != 0;
 }
 
@@ -481,6 +483,7 @@ int de_speak_bytes(void *p, const void *text, uint32_t len,
     E->rate_st[TV_RATE_ACC] = 0;
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
+    memset(E->excl_st, 0, sizeof E->excl_st);
     E->out_count = 0;
     s->cb = cb;
     s->user = user;

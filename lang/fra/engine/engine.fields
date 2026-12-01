@@ -58,6 +58,7 @@ struct Node 0x1c
 0x12 uint8_t  n_12             # Stage3_Run compares it against 1 and, when
                               # it matches, pins s3_1fb8 and trk_490[17] at
                               # 100.  Nothing in the image writes it.
+0x13 uint8_t  tv_shout         # the library's: a '.' that was a '!'
 0x14 uint32_t notify           # 'i' index marks: the TextData notify context
 end
 
@@ -162,7 +163,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0x98f4
+struct Engine 0x9900
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -450,4 +451,5 @@ struct Engine 0x98f4
 0x98c8 uint8_t  s1_liaison       # the word lends its last consonant to the next
 0x98c9 uint8_t  s1_elided        # what was taken off its front was an elided word
 0x98e4 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
+0x98f4 int32_t  excl_st[3]        # and this: see src/tv_exclaim.h
 end

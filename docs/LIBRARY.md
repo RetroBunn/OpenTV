@@ -510,6 +510,33 @@ It matters most for whichever voice sits lowest.  Jorge and Sidney both have a
 pitch of 50, and without this only Sidney can get there.  Above the
 substitution the flag changes nothing at all.  See docs/SPANISH.md.
 
+### TVTTS_EXT_EXCLAIM
+
+Spanish, French, Italian and German.  The 1997 English engine has a contour for a sentence
+that ends in an exclamation mark: it begins at up to three times the voice's pitch, comes
+down to it half way to the last stressed vowel, climbs to more than twice it there, and
+falls.  The engines of 1995 do not.  Spanish and French make a full stop of the mark in
+their letter-to-sound rules, so that the two sentences are the same bytes, in the DLLs as
+here.  Italian takes another tone on the last stressed syllable and German a stronger
+stress, some 25 hertz.
+
+The flag takes English's line for an exclamation over English's line for a statement, and
+multiplies the engine's own pitch by it, phoneme by phoneme.  What each language's melody is
+stays, and what it hangs on moves.  Where the sentence ends and its last stress is are looked
+for in the engine's window, behind it, and in the text waiting to come in, since Spanish sees
+twenty phonemes and no further than a comma, and Italian and French split a long sentence.
+A statement and a question are the same bytes with it on or off.  Nothing is longer or
+shorter.  See `src/tv_exclaim.h`.
+
+### TVTTS_EXT_LIMIT
+
+Spanish, French, Italian and German.  Each of them ends by shifting a sample left by three
+into sixteen bits, and one that is too loud comes out with its sign turned over, which is
+a pop.  It is rare in a voice as it was set and common in one that has been moved up, where
+a harmonic comes to a formant.  The flag turns the level down from the sample that is over,
+by as much as that one needs, and lets it back over a fifth of a second.  Nothing that
+fitted is changed.  See `src/tv_limit.h`.
+
 ### TVTTS_EXT_VOICE
 
 German only.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in

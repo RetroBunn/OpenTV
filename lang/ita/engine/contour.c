@@ -213,6 +213,20 @@ void TV_THISCALL Stage2_StartGlide(Engine *self, int32_t by, int32_t until,
 }
 
 /*
+ * OpenTV: TVTTS_EXT_EXCLAIM; see src/tv_exclaim.h.  The tone that this
+ * engine has for an exclamation it still takes.
+ */
+int tv_it_ext_exclaim = 0;
+int tv_it_ext_limit = 0;        /* TVTTS_EXT_LIMIT; see src/tv_limit.h */
+
+#define TV_EX_SPEECH(p)  (g_100546c8[ct_cls0((p)->value)] & 0x80)
+#define TV_EX_SHOUT(p)   ((p)->value == '!')
+#define TV_EX_STRESS     0x10u
+#define TV_EX_LETTERS    95
+#define TV_EX_AFTER      2
+#include "tv_exclaim.h"
+
+/*
  * Which tone the syllable that starts here takes.
  *
  * An unstressed one takes 0x1c when the next phoneme is emphasised, else 1.
@@ -345,6 +359,8 @@ void TV_THISCALL Stage2_Contour(Engine *self)
     uint8_t c;
 
     if (self->s2_3d8 == 0) {
+        if (NODE_TYPE(n) == 3)
+            tv_exclaim_end(self, n->value);     /* OpenTV */
         if (st->cur == n && !(g_100546c8[ct_cls200(n->value)] & 8)) {
             self->s2_894c = 6;
             if (self->s2_895a != 0)
@@ -590,5 +606,10 @@ void TV_THISCALL Stage2_Contour(Engine *self)
         self->s2_888c = 0;
     else if (self->cur_bac == 2)
         self->s2_888c = it_v_contour(st);
-    n->b15 = (uint8_t)(self->s2_888c >> 1);
+    k = self->s2_888c;
+    if (tv_it_ext_exclaim && self->cur_bac != 1 && self->cur_bac != 2 && k != 0) {
+        k = tv_exclaimed(self, n, k, it_v_contour(st));
+        k = k > 0x1f4 ? 0x1f4 : k < 0x32 ? 0x32 : k;
+    }
+    n->b15 = (uint8_t)(k >> 1);
 }

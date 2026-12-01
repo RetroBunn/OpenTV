@@ -284,6 +284,15 @@ against a binary that has no extensions.
   ships sit above that, so they come out monotone.  See docs/SPANISH.md.  Italian's
   and German's contours stop at 400 and French's at 240, and go to 500 with it.
 
+* **`TVTTS_EXT_EXCLAIM`** -- Spanish, French, Italian and German: a sentence that ends in
+  an exclamation mark is spoken with the 1997 engine's line, as a ratio on the engine's own.
+  Spanish and French cannot tell the mark from a full stop without it.  Nothing else is
+  changed.  See `src/tv_exclaim.h` and docs/LIBRARY.md.
+
+* **`TVTTS_EXT_LIMIT`** -- Spanish, French, Italian and German: the last shift turns over a
+  sample that is too loud for sixteen bits, and this turns the level down instead.  See
+  `src/tv_limit.h`.
+
 * **`TVTTS_EXT_CONTOUR`** -- Spanish, German and French: those engines' contour is built from
   fixed numbers of hertz rather than a fraction of the pitch, so its intonation
   thins out as the pitch is raised.  The flag scales the excursion by the pitch

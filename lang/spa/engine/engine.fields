@@ -95,6 +95,7 @@ struct Node 0x1c
 0x12 uint8_t  n_12             # Stage3_Run compares it against 1 and, when
                               # it matches, pins s3_1fb8 and trk_490[17] at
                               # 100.  Nothing in the image writes it.
+0x13 uint8_t  tv_shout         # the library's: a '.' that was a '!'
 0x14 uint32_t notify           # 'i' index marks: the TextData notify context
 end
 
@@ -184,7 +185,7 @@ struct TextIn 0xac
 0xa8 int32_t  err_count        # how many have been reported
 end
 
-struct Engine 0x8850
+struct Engine 0x885c
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007810, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -646,4 +647,5 @@ struct Engine 0x8850
 # From sub_1000fa10, the Stage1_Reset counterpart.
 0x8834 int32_t  s1_8834
 0x8840 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
+0x8850 int32_t  excl_st[3]        # and this: see src/tv_exclaim.h
 end

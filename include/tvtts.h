@@ -527,7 +527,31 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_FINE  0x200u
 
-#define TVTTS_EXT_ALL   0x35fu
+/*
+ * TVTTS_EXT_EXCLAIM has the Spanish, French, Italian and German engines exclaim.
+ *
+ * The English engine speaks a sentence that ends in an exclamation mark with a pitch
+ * that begins high, dips, leaps on the last stressed word and falls.  Spanish and French
+ * turn the mark into a full stop before they have chosen any pitch, and say the same
+ * thing for both, and Italian and German make very little of it.  With this on, their
+ * own melody is taken up and down as English's is: src/tv_exclaim.h.  It does nothing to
+ * a sentence that ends in anything else, or to English, which needs none of it.
+ */
+#define TVTTS_EXT_EXCLAIM 0x400u
+
+/*
+ * TVTTS_EXT_LIMIT keeps the Spanish, French, Italian and German engines from popping.
+ *
+ * What they say last is a sample shifted left by three into sixteen bits, and one that is
+ * too loud for that comes out with its sign turned over, which is a click.  It is rare as
+ * the voices were set, and not where they have been moved: at a high pitch, or in a
+ * sentence that is exclaimed, a harmonic comes to a formant.  With this on the level
+ * is down for a fifth of a second from a sample that is over, by as much as it takes
+ * (src/tv_limit.h), and nothing that fitted is changed.
+ */
+#define TVTTS_EXT_LIMIT 0x800u
+
+#define TVTTS_EXT_ALL   0xf5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

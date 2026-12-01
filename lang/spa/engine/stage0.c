@@ -160,7 +160,10 @@ void TV_THISCALL Stage0_Emit(Engine *self, int32_t type, uint8_t value,
     StageCtx *st = &self->stage_ctx[0];
 
     if (st->ctl != NULL) {
-        Engine_NodeAlloc(self, st->ctl, 0, type, value);
+        Node *made = Engine_NodeAlloc(self, st->ctl, 0, type, value);
+
+        if (tv_es_ext_exclaim && type == 3 && value == '.' && st->ctl->value == '!')
+            made->tv_shout = 1;         /* OpenTV */
         if (mark != 0) {
             Node *n = Engine_StagePrev(self, st->ctl);
 

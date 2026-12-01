@@ -65,6 +65,7 @@
  * decide whether a constant of 0x4000 is used.
  */
 #include "fr_engine.h"
+#include "tv_limit.h"
 
 
 /* @0x1004eaf0 */
@@ -379,6 +380,10 @@ have_exc:
             self->o_207c = (int16_t)d;
             if (mutebit != 0)
                 d = 0;
+            /* OpenTV: the shift turns over what is too loud for 16 bits, and a voice
+             * that is taken up in pitch is, where a harmonic comes to a formant. */
+            if (tv_fr_ext_limit)
+                d = tv_limit(&self->excl_st[TV_EX_GAIN], d);
             *(int16_t *)(self->out_buf + (self->out_count & ~1u)) =
                 (int16_t)((int16_t)d << 3);
             self->out_count += 2;

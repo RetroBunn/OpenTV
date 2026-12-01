@@ -256,6 +256,8 @@ void TV_THISCALL Stage0_Emit(Engine *self, int32_t type, uint8_t value)
     }
     if (st->ctl != NULL) {
         n = Engine_NodeAlloc(self, st->ctl, 0, type, value);
+        if (tv_fr_ext_exclaim && type == 3 && value == '.' && st->ctl->value == '!')
+            n->tv_shout = 1;            /* OpenTV */
     } else {
         n = Engine_NodeAlloc(self, self->work_tail->prev, 1, type, value);
         st->last = n;
