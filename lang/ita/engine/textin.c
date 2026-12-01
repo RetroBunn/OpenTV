@@ -481,6 +481,10 @@ int32_t TV_THISCALL TextIn_Emit(TextIn *self, int32_t final)
     if (final == 0) {
         int32_t back = 0;
 
+        /* OpenTV: a rule can leave the cursor at the head, before which there is
+         * nothing, and the original goes there all the same */
+        if (stop == head)
+            return 0;
         if (stop->prev != head) {
             while (back < 100) {
                 stop = stop->prev;

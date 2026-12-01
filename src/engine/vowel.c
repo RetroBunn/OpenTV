@@ -97,6 +97,8 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
     int16_t ch16;
     uint8_t d;
     uint32_t f;
+    Node none;                      /* OpenTV; see below */
+    const Node *after;
 
     p = self->s1_next_start;
     if (p != NULL && (attr_hi(p->value) & 0x40))
@@ -111,6 +113,15 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
     nxt2 = Node_NextWord(self, nxt);
     if (nxt2 != NULL)
         ch_next2 = (int8_t)nxt2->value;
+    /*
+     * OpenTV: marks take up the window as phonemes do, and with a dozen of them in a row
+     * it can end before there is a phoneme after the next.  The rules below ask what it is
+     * all the same, in places, through a null pointer.  There is nothing after, and that is
+     * what they are told.
+     */
+    memset(&none, 0, sizeof none);
+    none.next = none.prev = &none;
+    after = nxt2 != NULL ? nxt2 : &none;
 
     /* the nearest vowel behind, across the syllable boundaries */
     while (prv != NULL) {
@@ -229,7 +240,7 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
             goto post;
         }
         if ((ch_prev == '@' || ch_prev == '|') && ch_next == 'Z' &&
-            ((attr_lo(nxt2->value) & 8) || (attr_hi(nxt2->value) & 1))) {
+            ((attr_lo(after->value) & 8) || (attr_hi(after->value) & 1))) {
             n->value = 'j';
             goto post;
         }
@@ -550,7 +561,7 @@ Node *TV_THISCALL Stage1_Vowel(Engine *self, Node *n)
                 ((Phone_Attr((int16_t)((int16_t)(int8_t)d | 0x200)) & 0x40) ||
                  d == 'E' || d == 'O')) {
                 if (ch_next2 != 'N' ||
-                    (attr_lo(nxt2->next->value) & 0x80)) {
+                    (attr_lo(after->next->value) & 0x80)) {
                     n->value = 't';
                     n->b18 = c;
                     goto post;
@@ -695,9 +706,9 @@ after_accent:
     if (c == 'e' && !(n->flags & 0x20u)) {
         int32_t hit = 0;
 
-        if (ch_next == 'K' && nxt2->value == 'S')
+        if (ch_next == 'K' && after->value == 'S')
             hit = 1;
-        else if (ch_next == 'G' && nxt2->value == 'Z')
+        else if (ch_next == 'G' && after->value == 'Z')
             hit = 1;
         if (hit && (ch_prev == '&' || ch_prev == '%' || ch_prev == ' ')) {
             n->value = '|';
@@ -872,8 +883,8 @@ no_pause:
         } else if (!TV_GB(self) && c == 'I' && ch_next2 != '|' &&
                    ch_next2 != '@' && ch_next2 != 'O' &&
                    !(ch_next2 == '[' &&
-                     (nxt2->next->value == '|' || nxt2->next->value == '@' ||
-                      nxt2->next->value == 'O'))) {
+                     (after->next->value == '|' || after->next->value == '@' ||
+                      after->next->value == 'O'))) {
             /*
              * `5` is the engine's single phoneme for PRICE plus an /r/, and
              * it is the one vowel General British has no target for: the 21
@@ -894,8 +905,8 @@ no_pause:
         } else if (c == 'b' || c == 'u') {
             n->value = 'c';
         } else if ((c == 'I' && ch_next == 'R' &&
-                    nxt2->value != '@' && nxt2->value != 'O' &&
-                    nxt2->value != '|') ||
+                    after->value != '@' && after->value != 'O' &&
+                    after->value != '|') ||
                    c == 'f' || c == 'y') {
             nxt_saved->value = '3';
             /*
@@ -912,7 +923,7 @@ no_pause:
         if (n->value != c) {
             int32_t kill = 0;
 
-            if (Phone_IsVowel(nxt2->value))
+            if (Phone_IsVowel(after->value))
                 kill = 1;
             else {
                 p = n->next->next;
@@ -922,9 +933,9 @@ no_pause:
             if (kill && !gb_keep_r(self, nxt_saved))
                 ret = Engine_NodeFree(self, nxt_saved, 0);
         }
-        d = nxt2->value;
+        d = after->value;
         if (!(attr_x(d) & 2)) {
-            if (d == '[' && (attr_x(nxt2->next->value) & 2))
+            if (d == '[' && (attr_x(after->next->value) & 2))
                 goto post;
             if (nxt_saved->value != '3' && !gb_keep_r(self, nxt_saved))
                 ret = Engine_NodeFree(self, nxt_saved, 0);
@@ -950,7 +961,7 @@ r_done:
 
     if ((c == '3' || c == '4' || c == '5' || c == 'k' || c == 'r' ||
          c == 'c' || c == 'g') && ch_next == 'R') {
-        d = nxt2->value;
+        d = after->value;
         if ((d == 'E' || d == 'A' || d == 'e' || d == 'a' || d == 'I' ||
              d == 'i' || d == 'f' || d == 'v' || d == 'O' || d == 'y' ||
              d == '@' || d == 'b' || d == '|') &&

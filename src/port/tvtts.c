@@ -1315,6 +1315,10 @@ int en_speak_phonemes(void *vs, const char *phonemes,
     buf[no + n + nc] = 0;
     r = en_speak_bytes(s, buf, (uint32_t)(no + n + nc), cb, user);
     free(buf);
+    /* Stopped, and it may not have come to the command that ends it: the next text would
+     * be read as phonemes. */
+    if (r > 0)
+        en_speak_bytes(s, close, (uint32_t)nc, discard_audio, NULL);
     return r;
 }
 
