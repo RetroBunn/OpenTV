@@ -15,6 +15,9 @@
  * string.  Mode 4, the mail reader, is last.
  */
 #include "es_engine.h"
+#include "tv_room.h"
+
+int tv_es_ext_long = 0;        /* TVTTS_EXT_LONG; see src/tv_feed.h and src/tv_room.h */
 
 /* @0x1001dc10 */
 int32_t TV_THISCALL TextIn_GetChar(TextIn *self)
@@ -486,6 +489,8 @@ int32_t TV_THISCALL TextIn_Emit(TextIn *self, int32_t final)
             const char *s = t->text2 != NULL ? t->text2 : t->text;
             char trail[2];
 
+            if (tv_es_ext_long && !tv_has_room(self->engine, t))
+                break;                  /* OpenTV */
             if (s != NULL)
                 TextIn_PutString(self, s);
             if (t->trail != 0) {
@@ -502,6 +507,8 @@ int32_t TV_THISCALL TextIn_Emit(TextIn *self, int32_t final)
         const char *s = t->text2 != NULL ? t->text2 : t->text;
         char trail[2];
 
+        if (tv_es_ext_long && !tv_has_room(self->engine, t))
+            break;                      /* OpenTV */
         if (s != NULL)
             TextIn_PutString(self, s);
         if (t->trail != 0) {
@@ -803,11 +810,20 @@ int32_t TV_THISCALL TextIn_ReadToken(TextIn *self, Token **out)
             break;
         }
         if (c == 0x1b) {
+            int32_t was;
+
             if (n != 0) {
                 cls = g_tok_class[c];
                 break;
             }
+            was = self->engine != NULL ? self->engine->in_rd : 0;
             TextIn_ReadEscape(self, NULL, NULL, 0);
+            /* OpenTV: an ESC with nothing after it goes back, to be read again, and
+             * there is no end to that. */
+            if (tv_es_ext_long && self->engine != NULL && self->engine->in_rd != was &&
+                self->engine->in_rd == (was + (int32_t)sizeof self->engine->in_ring - 1) %
+                                           (int32_t)sizeof self->engine->in_ring)
+                return 0;
             continue;
         }
         if (c == 0 || c == 0x0d)

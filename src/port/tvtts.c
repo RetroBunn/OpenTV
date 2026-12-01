@@ -29,6 +29,12 @@
 #include "tvtts_port.h"
 #include "bytelist.h"
 
+#define TV_FEED_LINES 10
+#define TV_FEED_STOP  "."
+#define TV_FEED_WORD(t) ((t)->head)
+#define TV_FEED_TIDY
+#include "tv_feed.h"
+
 /* Which OpenTV extensions are on; see tvtts_set_extensions.
  * Process-wide, which is why it is not in tvtts_synth. */
 /* Which extensions are on is src/port/api.c's, because every language has to
@@ -38,6 +44,7 @@ void en_set_extensions(uint32_t mask)
     tv_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
     tv_ext_fine = tv_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
+    tv_ext_long = (mask & TVTTS_EXT_LONG) != 0;
 }
 
 /* The engine object has no allocator of its own -- in the original it lives
@@ -932,6 +939,7 @@ static void begin_utterance(struct en_synth *s)
         E->cur_pitch = (uint32_t)(uint16_t)s->cfg.pitch;
         Engine_SetPitch(E, (int32_t)E->cur_pitch);
     }
+    tv_feed_forget(E);
     s->started = 1;
     s->rebased = 0;
     E->rate_st[TV_RATE_DRIFT] = 0;
@@ -978,7 +986,8 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
     Engine *E;
     char *buf;
     uint32_t textlen, pos = 0;
-    int pending = 0, fed_all = 0, r;
+    int pending = 0, fed_all = 0, longer, r;
+    TvFeed feed;
     long steps = 0;
 
     if (s == NULL || (text == NULL && len != 0))
@@ -1011,6 +1020,8 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
     }
     memset(buf + len, 0, (size_t)s->nuls + 1);
     textlen = len + (uint32_t)s->nuls;
+    /* OpenTV: TVTTS_EXT_LONG; see src/tv_feed.h */
+    longer = tv_ext_long && !tv_feed_fits(buf, textlen);
 
     begin_utterance(s);
     E->preformat = (uint8_t)s->preformat;
@@ -1027,6 +1038,12 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
         if (E->st_idle && E->st_input_empty) {
             if (E->item_done) {
                 if (fed_all) {
+                    /* words that there was no room for; see src/tv_room.h */
+                    if (tv_ext_long && E->textin_on && E->textin != NULL &&
+                        TV_FEED_WORD(E->textin) != NULL) {
+                        flush = 0;
+                        goto flush;
+                    }
                     if (!pending)
                         break;
                     goto params;
@@ -1037,7 +1054,8 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
                  * mark only reports itself when it is non-zero; the library
                  * has no such context, so a constant stands in for it. */
                 E->item_notify = 1;
-                Engine_Feed(E, buf, textlen, &pos);
+                if (tv_feed(E, &feed, longer, buf, textlen, &pos))
+                    steps = 0;
                 if (E->item_done)
                     fed_all = 1;
                 flush = 1;
@@ -1045,13 +1063,15 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
         }
         if (flush < 0) {
             if (!E->item_done && Engine_InFree(E) > 0x800) {
-                Engine_Feed(E, buf, textlen, &pos);
+                if (tv_feed(E, &feed, longer, buf, textlen, &pos))
+                    steps = 0;
                 if (E->item_done)
                     fed_all = 1;
             } else if (E->st_idle) {
                 flush = 0;
             }
         }
+    flush:
         if (flush >= 0) {
             Engine_Flush(E, flush);
             pending = 1;
@@ -1063,8 +1083,10 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
         if (r & 2) {
             uint32_t n = E->out_count / 2;
             E->out_count = 0;
-            if (n != 0)
+            if (n != 0) {
                 emit_audio(s, (const int16_t *)s->outbuf, n);
+                steps = 0;
+            }
         }
         if (r & 1)
             pending = 0;

@@ -12,6 +12,10 @@
  * (en_phonemes_to_frames), without the silence round them, and before anything but the end
  * of a sentence they end as they do at a comma, which is without the fall.
  *
+ * A long text is not put together whole before any of it is said.  It is said as far as
+ * the pause after a sentence whenever there is enough of it, and the synthesiser starts
+ * again in that pause, which has that much less of its own.
+ *
  * The escapes are the engines' own: ESC[<n>i a mark, ESC[<n>s a pause of n - 49 hundredths
  * of a second, ESC[<n>p a pitch of 2n, ESC[<n>r a rate in words a minute.  The others mean
  * nothing here and are dropped.
@@ -213,8 +217,12 @@ typedef struct {
     double   *hz;               /* 0 for the pitch that is in the frame */
     uint32_t *at;               /* twice where it was in the text */
     size_t    n, cap;
-    int       oom;
+    int       oom, longer;      /* of a long text */
 } stream;
+
+#define LONG_TEXT   4000        /* characters, more than which are a long one */
+#define LONG_ENOUGH 1500        /* frames, to say at once of that */
+#define LONG_PAUSE  20          /* frames of silence after them */
 
 static int room(stream *q, size_t more)
 {
@@ -362,6 +370,47 @@ static size_t spaces(const text *t, size_t i)
     return i;
 }
 
+/* How many silent frames there are at the end of the stream, counted to `most`. */
+static size_t silent(const stream *q, size_t most)
+{
+    size_t n = 0;
+
+    while (n < most && n < q->n && !sounding(q->frame + (q->n - 1 - n) * CMN_TRACKS))
+        n++;
+    return n;
+}
+
+static int full_stop(uint32_t c)
+{
+    return c == 0x3002u || c == 0xff01u || c == 0xff1fu || c == 0x2026u || c == '!' || c == '?';
+}
+
+/* Of a long text, where a piece is to end at the latest: after what ends a sentence, or, if it
+ * goes on and on, after a comma or a space.  A full stop in Latin has to have a word before
+ * it that is no abbreviation, and something begin after it. */
+static size_t sentence(const text *t, size_t i, size_t end)
+{
+    size_t k;
+
+    for (k = i; k < end; k++) {
+        uint32_t c = t->c[k], d = k + 1 < t->n ? t->c[k + 1] : ' ';
+
+        if (full_stop(c) && (c > 0x7fu || d == ' ' || full_stop(d))) {
+            while (k + 1 < end && full_stop(t->c[k + 1]))
+                k++;
+            return k + 1;
+        }
+        if (c == '.' && d == ' ' && k >= i + 4 && cmn_is_letter(t->c[k - 1]) && cmn_is_letter(t->c[k - 2]) &&
+            cmn_is_letter(t->c[k - 3]) && cmn_is_letter(t->c[k - 4]) && k + 2 < t->n && !(t->c[k + 2] >= 'a' && t->c[k + 2] <= 'z'))
+            return k + 1;
+        if (k - i >= 400 && (c == ',' || c == 0xff0cu || c == 0x3001u || c == 0xff1bu) && (c > 0x7fu || d == ' '))
+            return k + 1;
+        if (k - i >= 4000 && c == ' ')
+            return k + 1;
+    }
+    return end;
+}
+
 /* A break: where the next escape is that changes something or pauses.  Marks do not. */
 static size_t next_break(const text *t, size_t ev, size_t i)
 {
@@ -404,15 +453,21 @@ static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
     memset(&l, 0, sizeof l);
     memset(&fr, 0, sizeof fr);
     /* A stop that comes after something that was said another way. */
-    if (q->n > 0 && head < b && ends(t->c[head]))
+    if (q->n > 0 && head < b && ends(t->c[head]) && !(q->longer && silent(q, 1)))
         rest(q, ends(t->c[head]) == ',' ? CMN_COMMA : CMN_STOP, (uint32_t)where(t, head) * 2);
     cmn_analyse(t->c + a, t->at + a, b - a, &l);
     if (l.oom)
         goto done;
     while (tail > a && closing(t->c[tail - 1]))
         tail--;
-    if (q->n > 0 && !ends(t->c[head]))
+    if (q->longer && silent(q, LONG_PAUSE) == LONG_PAUSE) {
+        /* A sentence after a sentence: it begins by itself, with two frames of silence
+         * (cmn_front.c), and they are out of the pause there is. */
+        q->n -= 2;
+        from = q->n;
+    } else if (q->n > 0 && !ends(t->c[head])) {
         how |= CMN_JOIN_BEFORE;
+    }
     if (after)
         how |= tail > a && ends(t->c[tail - 1]) ? CMN_PAUSE_AFTER : CMN_JOIN_AFTER;
     cmn_build(&l, by, how, &fr);
@@ -626,6 +681,7 @@ int zh_speak_bytes(void *s, const void *bytes, uint32_t len, tvtts_callback cb, 
         free(t.ev);
         return -1;
     }
+    q.longer = (tvtts_get_extensions() & TVTTS_EXT_LONG) != 0 && t.n > LONG_TEXT;
     rate = en_get_rate(s);
     pitch = en_get_pitch(s);
     while ((i < t.n || ev < t.nev) && !o.stop && rc >= 0) {
@@ -665,6 +721,8 @@ int zh_speak_bytes(void *s, const void *bytes, uint32_t len, tvtts_callback cb, 
         {
             size_t brk = next_break(&t, ev, i);
 
+            if (q.longer)
+                brk = sentence(&t, i, brk);
             if (cmn_is_letter(t.c[i])) {
                 j = latin(&t, i, brk);
                 rc = add_latin(s, &t, i, j, &q);
@@ -679,6 +737,11 @@ int zh_speak_bytes(void *s, const void *bytes, uint32_t len, tvtts_callback cb, 
         i = j;
         if (q.oom)
             rc = -1;
+        if (rc >= 0 && q.longer && q.n >= LONG_ENOUGH && i < t.n && silent(&q, LONG_PAUSE) == LONG_PAUSE) {
+            q.n -= TVTTS_LEAD_FRAMES + 2;
+            rc = flush(s, &t, &q, from, ev, &o);
+            from = ev;
+        }
     }
     if (rc >= 0 && !o.stop) {
         /* What rings, and it is done. */

@@ -18,6 +18,11 @@
 #include "tvtts.h"
 #include "tvtts_port.h"
 
+#define TV_FEED_LINES 20
+#define TV_FEED_STOP  " ."
+#define TV_FEED_WORD(t) ((t)->head->next)
+#include "tv_feed.h"
+
 /* The engine's own fields reach 0x98cb; the struct wins where a wider pointer has
  * made it larger than the original's. */
 #define ENGINE_ALLOC (sizeof(Engine) > 0x9900 ? sizeof(Engine) : (size_t)0x9900)
@@ -183,6 +188,7 @@ void fr_set_extensions(uint32_t mask)
     tv_fr_ext_fine = tv_fr_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
     tv_fr_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
     tv_fr_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
+    tv_fr_ext_long = (mask & TVTTS_EXT_LONG) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */
@@ -527,7 +533,8 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
     Engine *E;
     char *buf;
     uint32_t textlen, pos = 0;
-    int pending = 0, fed_all = 0, r;
+    int pending = 0, fed_all = 0, longer, r;
+    TvFeed feed;
     long steps = 0;
 
     if (s == NULL || (text == NULL && len != 0))
@@ -561,9 +568,12 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
         len = join_ordinals(buf, len);
     memset(buf + len, 0, (size_t)s->nuls + 1);
     textlen = len + (uint32_t)s->nuls;
+    /* OpenTV: TVTTS_EXT_LONG; see src/tv_feed.h */
+    longer = tv_fr_ext_long && !tv_feed_fits(buf, textlen);
 
     if (s->started)
         Engine_Reset(E);
+    tv_feed_forget(E);
     s->started = 1;
     E->rate_st[TV_RATE_ACC] = 0;
     E->preformat = (uint8_t)s->preformat;
@@ -581,6 +591,12 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
         if (E->st_idle && E->st_input_empty) {
             if (E->item_done) {
                 if (fed_all) {
+                    /* words that there was no room for; see src/tv_room.h */
+                    if (tv_fr_ext_long && E->textin_on && E->textin != NULL &&
+                        TV_FEED_WORD(E->textin) != NULL) {
+                        flush = 0;
+                        goto flush;
+                    }
                     if (!pending)
                         break;
                     goto params;
@@ -590,7 +606,8 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
                 /* SAPI put the caller's TextData context here, and an index
                  * mark only reports itself when it is non-zero. */
                 E->item_notify = 1;
-                Engine_Feed(E, buf, textlen, &pos);
+                if (tv_feed(E, &feed, longer, buf, textlen, &pos))
+                    steps = 0;
                 if (E->item_done)
                     fed_all = 1;
                 flush = 1;
@@ -598,13 +615,15 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
         }
         if (flush < 0) {
             if (!E->item_done && Engine_InFree(E) > 0x800) {
-                Engine_Feed(E, buf, textlen, &pos);
+                if (tv_feed(E, &feed, longer, buf, textlen, &pos))
+                    steps = 0;
                 if (E->item_done)
                     fed_all = 1;
             } else if (E->st_idle) {
                 flush = 0;
             }
         }
+    flush:
         if (flush >= 0) {
             Engine_Flush(E, flush);
             pending = 1;
@@ -634,8 +653,10 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
         if (r & 2) {
             uint32_t n = E->out_count / 2;
             E->out_count = 0;
-            if (n != 0)
+            if (n != 0) {
                 emit_audio(s, (const int16_t *)s->outbuf, n);
+                steps = 0;
+            }
         }
         if (r & 1)
             pending = 0;

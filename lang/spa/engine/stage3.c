@@ -181,6 +181,28 @@ static int32_t cls180(uint8_t v)
 }
 
 /*
+ * OpenTV: TVTTS_EXT_LONG.  A K after a pause is given two frames of noise at the end of
+ * Stage3_Build.  The closure before it allowed for three, and before a nasal, an R or
+ * another stop there is none, and the two are all that it has of track 1.  So the track is
+ * behind the others from there on, and further for each.  Nothing puts it right before the
+ * utterance is over: the noise of everything comes earlier and earlier, and when it is some
+ * two hundred frames out there is no room in the tracks for what is next, and no more is
+ * said.
+ *
+ * So in a long text, and in any that is a second out, which would not have been said to
+ * the end, the sound after the K has that much more of track 1.  It begins where it did, at
+ * the end of the K, whose level it comes down from, and ends with the rest of itself.
+ */
+static void catch_up(Engine *self)
+{
+    int32_t lost = self->trk_wr[12] + self->trk_param[12][3] -
+                   self->trk_wr[1] - self->trk_param[1][3];
+
+    if (lost > 0 && tv_es_ext_long && (self->long_text || lost >= 100))
+        self->trk_param[1][3] += lost;
+}
+
+/*
  * One phoneme's worth of stage 3.
  *
  * Stage3_Run walks the node list and calls this once per phoneme; every
@@ -262,8 +284,10 @@ void TV_THISCALL Stage3_Build(Engine *self)
                     if (!(g_10058618[cls100(c_scan)] & 1) ||
                         ctl->value == 'P' || ctl->value == 'D' ||
                         ctl->value == 'T') {
-                        if (!(ctl->flags & 0x40) && c_scan != ' ')
+                        if (!(ctl->flags & 0x40) && c_scan != ' ') {
+                            catch_up(self);             /* OpenTV */
                             Stage3_StopClosure(self);
+                        }
                     }
                 }
                 if (g_10058618[cls0(st->ctl->value)] & 0x10)
@@ -352,6 +376,8 @@ void TV_THISCALL Stage3_Build(Engine *self)
         self->trk_param[6][0] = 4;
         self->trk_param[4][6] = 0x14;
         self->trk_param[5][6] = 0x14;
+    } else {
+        catch_up(self);                 /* OpenTV */
     }
 
     for (i = 0; i < 22; i++)

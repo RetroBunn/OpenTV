@@ -684,6 +684,7 @@ extern int tv_it_ext_rate;
 extern int tv_it_ext_fine;
 extern int tv_it_ext_exclaim;
 extern int tv_it_ext_limit;
+extern int tv_it_ext_long;
 extern int tv_it_ext_clarity;
 extern const TvRateCurve tv_it_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */

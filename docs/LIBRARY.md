@@ -537,6 +537,34 @@ a harmonic comes to a formant.  The flag turns the level down from the sample th
 by as much as that one needs, and lets it back over a fifth of a second.  Nothing that
 fitted is changed.  See `src/tv_limit.h`.
 
+### TVTTS_EXT_LONG
+
+Every language.  A text goes into a ring of 4096 characters, ten or twenty lines at a time,
+and what there is no room for is lost: the end of a line of more than some 4,080 characters,
+all of one of more than 32,767, and lines in the middle of a text whose paragraphs are long.
+240 sentences in paragraphs of a thousand characters came to 41% of themselves in English and
+a third in Spanish.  Numbers are words by the time they reach a second ring, and what there is
+no room for there is lost as well: of 120 numbers of six figures Spanish said 69.  And what
+ends a text is nine characters of commands; the engines of 1995 look for the rest of one that
+was cut for ever.  Centigram's DLLs do it too: the English and the Spanish, on the same
+texts, lose what these lose, sample for sample.
+
+With the flag a text that may not fit goes in as there is room, done to as it would have been,
+and is divided only after a space and never in a command, so that the engine cannot tell
+(`src/tv_feed.h`); and words go on to the second ring as there is room for them
+(`src/tv_room.h`).  A text that fits goes in as it always did and is the same, sample for
+sample.
+
+A long text found something in Spanish.  A K after a pause is given two frames of noise where
+the closure before it allowed for three, and the noise track is a frame behind the others from
+there on and another for each, which is heard, and after two hundred there is no room in the
+tracks for what is next and the rest is not said.  In a long text the sound after the K makes it
+up, and in any that is a second out.  And Mandarin, which puts a text together before it says
+it, says a long one a few sentences at a time.
+
+What was left of a text that was stopped is forgotten, whatever the flag.  It was the
+beginning of the next: the engine would say the words of the old one that it had read.
+
 ### TVTTS_EXT_VOICE
 
 German only.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in

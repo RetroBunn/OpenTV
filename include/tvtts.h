@@ -551,7 +551,18 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_LIMIT 0x800u
 
-#define TVTTS_EXT_ALL   0xf5fu
+/*
+ * TVTTS_EXT_LONG says all of a text, however long it is.
+ *
+ * Every engine takes its text into a ring of 4096 characters, and what it has no room for
+ * it loses: the end of a long line, lines in the middle of a long text, and, where numbers
+ * are turned into words, words.  The engines of 1995 can besides look for ever for the end
+ * of what was cut.  With this on a text goes in as there is room for it.  One that fitted is
+ * spoken as it was.  See src/tv_feed.h and src/tv_room.h.
+ */
+#define TVTTS_EXT_LONG  0x1000u
+
+#define TVTTS_EXT_ALL   0x1f5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

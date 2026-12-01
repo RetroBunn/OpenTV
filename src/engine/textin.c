@@ -10,6 +10,9 @@
  */
 #include "engine.h"
 #include "crt.h"
+#include "tv_room.h"
+
+int tv_ext_long = 0;        /* TVTTS_EXT_LONG; see src/tv_feed.h and src/tv_room.h */
 
 /* Character classes used by the tokenizer (indexed by 0..255):
  *   0x01 whitespace       0x02 trailing punctuation   0x04 letter
@@ -825,11 +828,15 @@ int32_t TV_THISCALL TextIn_Emit(TextIn *self, int32_t all)
         for (i = 0; stop->prev != NULL && i < 100; i++)
             stop = stop->prev;
         while (t != NULL && t != stop) {
+            if (tv_ext_long && !tv_has_room(self->engine, t))
+                break;                  /* OpenTV */
             emit_token(self, t);
             t = TextIn_RemoveToken(self, t, 1);
         }
     } else {
         while (t != NULL) {
+            if (tv_ext_long && !tv_has_room(self->engine, t))
+                break;                  /* OpenTV */
             emit_token(self, t);
             t = TextIn_RemoveToken(self, t, 1);
         }

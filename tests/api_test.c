@@ -2303,6 +2303,179 @@ static void test_exclaim(void)
 }
 
 /*
+ * TVTTS_EXT_LONG: all of a text, however long; see src/tv_feed.h and src/tv_room.h.
+ */
+#define LONG_MARKS 300          /* MAX_MARKS is fewer, so these are counted here */
+
+typedef struct {
+    uint32_t n, next, wrong, ends, after;
+    uint32_t stop;
+} long_sink;
+
+static int long_event(const tvtts_event *ev, void *user)
+{
+    long_sink *l = (long_sink *)user;
+
+    if (ev->type == TVTTS_AUDIO) {
+        l->n += ev->count;
+        l->after += ev->count;
+        if (l->stop != 0 && l->n > l->stop)
+            return 1;
+    } else if (ev->type == TVTTS_MARK) {
+        /* 1 to 250 and again, in order, and each with sound since the last */
+        if (ev->mark != l->next % 250 + 1 || (l->next > 0 && l->after < 400))
+            l->wrong++;
+        l->next++;
+        l->after = 0;
+    } else if (ev->type == TVTTS_END) {
+        l->ends++;
+    }
+    return 0;
+}
+
+/* `count` of the same thing, each with a mark before it, and `per` of them to a line. */
+static char *long_text(const char *what, int count, int per)
+{
+    char *t = (char *)malloc((strlen(what) + 12) * (size_t)count + 1), *q = t;
+    int i;
+
+    for (i = 0; i < count; i++)
+        q += sprintf(q, "\x1b[%di%s%s", i % 250 + 1, what, (i + 1) % per == 0 ? "\n" : " ");
+    *q = 0;
+    return t;
+}
+
+static void long_say(const char *lang, unsigned ext, const char *text, size_t n, long_sink *out)
+{
+    tvtts_synth *t;
+
+    memset(out, 0, sizeof *out);
+    tvtts_set_extensions(ext);
+    t = tvtts_create_lang(11025, lang);
+    tvtts_speak_bytes(t, text, (uint32_t)n, long_event, out);
+    tvtts_destroy(t);
+}
+
+static void test_long(void)
+{
+    static const struct { const char *lang, *one; } L[] = {
+        { "en", "The old man walked down to the river, and looked at the boats." },
+        { "en-GB", "The old man walked down to the river, and looked at the boats." },
+        { "es", "El hombre viejo, que vive en la casa, dijo que no." },
+        { "fr", "Le vieil homme est descendu, et a vu les bateaux." },
+        { "de", "Der alte Mann ging zum Fluss, und sah sich die Boote an." },
+        { "it", "Il vecchio uomo scese al fiume, e vide le barche." },
+        /* today's weather is very good, and we go to the park with Windows */
+        { "zh", "\xe4\xbb\x8a\xe5\xa4\xa9\xe5\xa4\xa9\xe6\xb0\x94\xe5\xbe\x88\xe5\xa5\xbd\xef\xbc\x8c"
+                "\xe6\x88\x91\xe4\xbb\xac\xe5\x8e\xbbWindows\xe5\x85\xac\xe5\x9b\xad\xe3\x80\x82" },
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_LONG;
+    char what[128];
+    int l, k;
+
+    for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
+        long_sink a, b;
+        sink on = {0}, off = {0}, one = {0}, two = {0};
+        char *t;
+        int zh = strcmp(L[l].lang, "zh") == 0, back = 1;
+
+        for (k = 1; k <= 40; k = k == 1 ? 8 : k * 5) {
+            t = long_text(L[l].one, LONG_MARKS, k);
+            long_say(L[l].lang, TVTTS_EXT_ALL, t, strlen(t), &a);
+            sprintf(what, "%s: %d sentences, %d to a line, are all said", L[l].lang, LONG_MARKS, k);
+            check(a.next == LONG_MARKS && a.wrong == 0 && a.ends == 1, what);
+            free(t);
+        }
+
+        /* numbers, which are many words each */
+        t = long_text("123456", 150, 150);
+        long_say(L[l].lang, TVTTS_EXT_ALL, t, strlen(t), &a);
+        sprintf(what, "%s: 150 numbers are all said", L[l].lang);
+        check(a.next == 150 && a.wrong == 0 && a.ends == 1, what);
+        free(t);
+
+        /* a line of any length comes back: some of these the engines of 1995 looked for the
+         * end of for ever */
+        for (k = 4070; k < 4092 && !zh; k++) {
+            char *q = (char *)malloc((size_t)k + 1);
+            int i;
+
+            for (i = 0; i < k; i++)
+                q[i] = "casa perro "[i % 11];
+            long_say(L[l].lang, TVTTS_EXT_ALL, q, (size_t)k, &b);
+            if (b.ends != 1 || b.n < 1000000)
+                back = 0;
+            free(q);
+        }
+        sprintf(what, "%s: a line of every length from 4070 to 4091 is said", L[l].lang);
+        check(back, what);
+        t = (char *)malloc(70001);
+        for (k = 0; k < 70000; k++)
+            t[k] = "casa perro "[k % 11];
+        long_say(L[l].lang, TVTTS_EXT_ALL, t, 7000, &a);
+        long_say(L[l].lang, TVTTS_EXT_ALL, t, 70000, &b);
+        sprintf(what, "%s: ten times as long a line is ten times as long", L[l].lang);
+        check(b.ends == 1 && b.n / 10 > a.n - a.n / 20 && b.n / 10 < a.n + a.n / 20, what);
+        free(t);
+
+        /* one that goes in at once is the same, sample for sample */
+        t = long_text(L[l].one, zh ? 30 : 48, 7);
+        say_at(L[l].lang, first_voice(L[l].lang), 100, OFF, t, &off);
+        say_at(L[l].lang, first_voice(L[l].lang), 100, TVTTS_EXT_ALL, t, &on);
+        sprintf(what, "%s: %d characters, which fit, are as they were", L[l].lang, (int)strlen(t));
+        check(strlen(t) < 4000 && same(&on, &off) && on.marks == off.marks, what);
+        free(t);
+
+        /* and what is said after one that was stopped is that and no more */
+        {
+            tvtts_synth *f;
+
+            tvtts_set_extensions(TVTTS_EXT_ALL);
+            f = tvtts_create_lang(11025, L[l].lang);
+            tvtts_speak_bytes(f, L[l].one, (uint32_t)strlen(L[l].one), on_event, &one);
+            tvtts_destroy(f);
+            f = tvtts_create_lang(11025, L[l].lang);
+            t = long_text(L[l].one, LONG_MARKS, 5);
+            memset(&a, 0, sizeof a);
+            a.stop = 30000;
+            tvtts_speak_bytes(f, t, (uint32_t)strlen(t), long_event, &a);
+            tvtts_speak_bytes(f, L[l].one, (uint32_t)strlen(L[l].one), on_event, &two);
+            tvtts_destroy(f);
+            sprintf(what, "%s: nothing of a text that was stopped is in the next", L[l].lang);
+            /* French keeps whether it was asking, and begins a little otherwise for it */
+            check(strcmp(L[l].lang, "fr") == 0 ? one.n == two.n : same(&one, &two), what);
+            free(t);
+        }
+
+        /* a run of marks is nodes, and the window ends at a dozen of them */
+        {
+            static const char *const W[] = { "car", "fire", "Chapter", "Happier", "tour", "casa", "Haus", "guerre" };
+            int got = 0;
+
+            for (k = 0; k < (int)(sizeof W / sizeof W[0]); k++) {
+                char q[256], *e = q;
+                int i;
+
+                e += sprintf(e, "%s ", W[k]);
+                for (i = 0; i < 14; i++)
+                    e += sprintf(e, "\x1b[%di", i + 1);
+                sprintf(e, "%s.", W[k]);
+                memset(&a, 0, sizeof a);
+                long_say(L[l].lang, TVTTS_EXT_ALL, q, strlen(q), &a);
+                got += a.next == 14 && a.ends == 1;
+            }
+            sprintf(what, "%s: fourteen marks in a row after a word", L[l].lang);
+            check(got == (int)(sizeof W / sizeof W[0]), what);
+        }
+        sink_free(&on);
+        sink_free(&off);
+        sink_free(&one);
+        sink_free(&two);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_FINE: every word a minute a rate of its own, in every language.
  */
 static void test_fine_rate(void)
@@ -3590,6 +3763,7 @@ int main(void)
     test_1995_marks();
     test_fr_extensions();
     test_exclaim();
+    test_long();
     test_camel_case();
     test_pitch_after_escape();
     test_lexicon();

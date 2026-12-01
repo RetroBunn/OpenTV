@@ -528,6 +528,7 @@ extern int tv_de_ext_rate;
 extern int tv_de_ext_fine;
 extern int tv_de_ext_exclaim;
 extern int tv_de_ext_limit;
+extern int tv_de_ext_long;
 extern int tv_de_ext_clarity;
 extern const TvRateCurve tv_de_rate_curve;
 extern int tv_de_ext_voice;

@@ -289,6 +289,11 @@ against a binary that has no extensions.
   Spanish and French cannot tell the mark from a full stop without it.  Nothing else is
   changed.  See `src/tv_exclaim.h` and docs/LIBRARY.md.
 
+* **`TVTTS_EXT_LONG`** -- every language: a text of any length is said, all of it, where
+  the originals lose what does not fit a ring of 4096 characters and in the engines of 1995
+  can hang.  One that fits is the same, sample for sample.  See `src/tv_feed.h`,
+  `src/tv_room.h` and docs/LIBRARY.md.
+
 * **`TVTTS_EXT_LIMIT`** -- Spanish, French, Italian and German: the last shift turns over a
   sample that is too loud for sixteen bits, and this turns the level down instead.  See
   `src/tv_limit.h`.
