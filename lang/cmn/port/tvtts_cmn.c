@@ -101,6 +101,106 @@ static uint32_t utf8(const unsigned char *s, uint32_t len, uint32_t *i)
     return v;
 }
 
+static int line_end(uint32_t c)
+{
+    return c == 0x0a || c == 0x0d || c == 0x85u || c == 0x2028u || c == 0x2029u;
+}
+
+static int blank(uint32_t c)
+{
+    return c == ' ' || c == 0x09 || c == 0xa0u || c == 0x3000u;
+}
+
+static int han(uint32_t c)
+{
+    return (c >= 0x3400u && c <= 0x9fffu) || c == 0x3007u || (c >= 0xf900u && c <= 0xfaffu) || (c >= 0x20000u && c <= 0x3ffffu);
+}
+
+/* Past the end of a line, which can be two characters. */
+static size_t next_line(const text *t, size_t i, size_t n)
+{
+    uint32_t c = t->c[i++];
+
+    if (i < n && ((c == 0x0d && t->c[i] == 0x0a) || (c == 0x0a && t->c[i] == 0x0d)))
+        i++;
+    return i;
+}
+
+/*
+ * The ends of lines.  The other engines end a line of fewer than forty characters with a full
+ * stop, if it has no mark at its end, for it is a heading, or an item of a list, or a line of
+ * a poem, and the next is not the rest of it; and an empty line ends what is before it.  A
+ * longer line goes on in the next.
+ *
+ * Their forty is in bytes, and a character of Chinese was two, so that it is two here: twenty of
+ * them are forty.  And where the others have a space between one line and the next there
+ * is none between two characters of Chinese, and what is divided is a word as often as not.
+ */
+#define LINE_SHORT 40
+
+static int ends(uint32_t c);
+static int closing(uint32_t c);
+
+static void take_lines(text *t)
+{
+    size_t i = 0, n = 0, k;
+    const size_t all = t->n;
+
+    while (i < all) {
+        size_t e = i, a, b, q, wide = 0, empty = 0;
+
+        while (e < all && !line_end(t->c[e]))
+            e++;
+        for (a = i; a < e && blank(t->c[a]); a++)
+            ;
+        for (b = e; b > a && blank(t->c[b - 1]); b--)
+            ;
+        for (k = a; k < b; k++)
+            wide += t->c[k] >= 0x2000u ? 2 : 1;
+        /* what is at the end of the text stays, and what is at the end of a line goes */
+        for (k = e == all || a < b ? i : e; k < (e == all ? e : b); k++) {
+            uint32_t c = t->c[k], at = t->at[k];
+
+            t->c[n] = c;
+            t->at[n++] = at;
+        }
+        if (e == all)
+            break;
+        /* the next line that has something on it */
+        q = next_line(t, e, all);
+        for (;;) {
+            size_t p = q;
+
+            while (p < all && blank(t->c[p]))
+                p++;
+            if (p == all || !line_end(t->c[p])) {
+                q = p;
+                break;
+            }
+            empty = 1;
+            q = next_line(t, p, all);
+        }
+        if (a < b && q < all) {
+            uint32_t mark = ' ';
+
+            for (k = b; k > a && closing(t->c[k - 1]); k--)
+                ;
+            if ((k == a || !ends(t->c[k - 1])) && (wide < LINE_SHORT || empty))
+                mark = 0x3002u;
+            else if (han(t->c[b - 1]) && han(t->c[q]))
+                mark = 0;
+            if (mark != 0) {
+                uint32_t at = t->at[e];
+
+                t->c[n] = mark;
+                t->at[n++] = at;
+            }
+        }
+        i = q;
+    }
+    t->n = n;
+}
+
 static int take(const void *bytes, uint32_t len, text *t)
 {
     const unsigned char *s = (const unsigned char *)bytes;
@@ -144,6 +244,7 @@ static int take(const void *bytes, uint32_t len, text *t)
         t->c[t->n++] = utf8(s, len, &i);
     }
     t->end = t->n;
+    take_lines(t);
     cmn_normalise(t->c, t->at, t->n, &r);
     if (r.oom) {
         cmn_run_free(&r);

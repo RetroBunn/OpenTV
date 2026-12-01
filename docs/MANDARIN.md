@@ -33,6 +33,12 @@ the synthesiser never stops.  A number is not English's: whatever
 it stands beside it is Chinese, and so are dates, times, money, percentages, fractions,
 ranges, scores, telephones, units and sums.
 
+A line of text that ends without a mark is a sentence if it is short, as in the other languages,
+which end one of fewer than forty characters with a full stop; and an empty line ends what is
+before it.  Their forty is in bytes, where a character of Chinese was two, and so it is twenty of
+them here.  A longer line goes on in the next, and between two characters of Chinese there is
+nothing where a space would be in English, since it is as often as not a word that is divided.
+
 ## The speech
 
 Bo Shi's thesis (UCL, 1990) is a whole system by rule for a formant synthesiser, and most of

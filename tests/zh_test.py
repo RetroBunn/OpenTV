@@ -119,8 +119,22 @@ if __name__ == '__main__':
     for x in ('我用Windows很好', '我用NVDA和Windows', '1 of 5', 'Windows 11', '打开Microsoft Word吧'):
         check(longest(say(s, x)[0]) < 100, '%s: the longest silence in it is %d ms' % (x, longest(say(s, x)[0])))
     check(longest(say(s, '我用Windows。你呢？')[0]) > 200, 'and after a stop there is one')
-    for x in ('你好。\nWindows', '他说“你好。”Windows'):
+
+    # A line of fewer than forty columns is a sentence, as it is in the other languages, and
+    # so is what is before an empty one; a longer line goes on in the next, and a word that
+    # is divided is one word.
+    twenty = '我们今天早上七点从学校出发去公园看花和鸟'
+    for x in ('你好\n我们走', '你好\r\n我们走', '你好\nWindows', 'Windows\n我们走', 'Windows\nNVDA', twenty[:19] + '\n我们走',
+              twenty + '\n\n我们走', '“你好”\n我们走', '你好。\nWindows', '他说“你好。”Windows', '你好，\n我们走'):
         check(longest(say(s, x)[0]) >= 200, '%r has a pause in it' % x)
+    for x in (twenty + '\n我们走', '你好\n', '\n你好', '\n\n 你好 \n\n', 'This is a long line of English that goes on\nin the next'):
+        check(longest(say(s, x)[0]) <= 100, '%r has none' % x)
+    for x, y in (('我们今天早上从学校出发去参观故宫博物院和北\n  京动物园', '我们今天早上从学校出发去参观故宫博物院和北京动物园'),
+                 ('This is a long line of English that goes on\nin the next', 'This is a long line of English that goes on in the next'),
+                 ('你好\r\n我们走', '你好。我们走'), ('你好\n', '你好'), ('\n你好', '你好')):
+        check(say(s, x)[0] == say(s, y)[0], '%r is %r' % (x, y))
+    h, m, e, r = say(s, E + '1i第一行\n' + E + '2i第二行\n\n' + E + '3i第三行' + E + '4i\n')
+    check([k for k, _ in m] == [1, 2, 3, 4] and len(e) == 1 and all(b - a > 5000 for (_, a), (_, b) in zip(m, m[1:])), 'marks and the ends of lines')
     h, m, e, r = say(s, E + '1i第' + E + '2i12' + E + '3i页' + E + '4i')
     check([x for x, _ in m] == [1, 2, 3, 4] and m[1][1] < m[2][1] < m[3][1], 'marks round a number: %s' % m)
     h, m, e, r = say(s, E + '5iHello, world. ' + E + '6i世界' + E + '7i')
