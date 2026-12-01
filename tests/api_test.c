@@ -2303,6 +2303,137 @@ static void test_exclaim(void)
 }
 
 /*
+ * TVTTS_EXT_NOISE: the noise of a Spanish sentence is where its voice is, however many
+ * there have been.
+ */
+#define HISS_MAX 600
+
+/* Which hundredths of a second of a stretch are hiss, by how much the samples turn. */
+static int hiss_of(const sink *s, uint32_t from, uint32_t to, uint8_t *out)
+{
+    static int v[HISS_MAX];
+    int n = 0, top = 1, i;
+    uint32_t k;
+
+    for (; from + 112 < to && n < HISS_MAX; from += 110, n++) {
+        int sum = 0;
+
+        for (k = from + 2; k < from + 112; k++) {
+            int d = s->pcm[k] - 2 * s->pcm[k - 1] + s->pcm[k - 2];
+
+            sum += (d < 0 ? -d : d) / 16;
+        }
+        v[n] = sum;
+        if (sum > top)
+            top = sum;
+    }
+    for (i = 0; i < n; i++)
+        out[i] = (uint8_t)(v[i] * 4 > top);
+    return n;
+}
+
+/* How much of the hiss of either of two sentences is hiss in both, in a hundred. */
+static int hiss_alike(const sink *s, int a, int b)
+{
+    static uint8_t x[HISS_MAX], y[HISS_MAX];
+    int n = hiss_of(s, s->mark_pos[a], s->mark_pos[a + 1], x);
+    int m = hiss_of(s, s->mark_pos[b], s->mark_pos[b + 1], y);
+    int i, both = 0, either = 0;
+
+    for (i = 0; i < n && i < m; i++) {
+        both += x[i] && y[i];
+        either += x[i] || y[i];
+    }
+    return either > 0 ? both * 100 / either : 0;
+}
+
+/* Samples after the last that is heard. */
+static int quiet_end(const sink *s)
+{
+    size_t i = s->n;
+
+    while (i > 0 && s->pcm[i - 1] < 150 && s->pcm[i - 1] > -150)
+        i--;
+    return (int)(s->n - i);
+}
+
+static void test_es_noise(void)
+{
+    static const char ONE[] = "Se\xf1ores, que pasen todos, que hace fr\xedo.";
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_NOISE;
+    int es = first_voice("es"), k, lo = 100, hi = 0, i;
+    char t[2400], *q = t;
+
+    for (i = 0; i < 24; i++)
+        q += sprintf(q, "\x1b[%di%s ", i + 1, ONE);
+    for (k = 0; k < 11; k++) {
+        sink off = {0}, on = {0};
+        int a, b;
+
+        say_at("es", es + k, tvtts_voice_pitch(es + k), OFF, t, &off);
+        say_at("es", es + k, tvtts_voice_pitch(es + k), TVTTS_EXT_ALL, t, &on);
+        a = hiss_alike(&off, 2, 22);
+        b = hiss_alike(&on, 2, 22);
+        if (a > hi)
+            hi = a;
+        if (b < lo)
+            lo = b;
+        sink_free(&off);
+        sink_free(&on);
+    }
+    printf("    [hiss of the 23rd sentence where the third's is, of a hundred: "
+           "at most %d without, at least %d with]\n", hi, lo);
+    check(lo >= 50 && hi <= 40, "Spanish: the noise stays in step with the voice");
+
+    {
+        sink off = {0}, on = {0};
+
+        *q = 0;
+        for (i = 0, q = t; i < 40; i++)
+            q += sprintf(q, "%s ", ONE);
+        say_at("es", es, tvtts_voice_pitch(es), OFF, t, &off);
+        say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL, t, &on);
+        printf("    [silence after 40 sentences, samples: %d without, %d with]\n", quiet_end(&off), quiet_end(&on));
+        check(quiet_end(&on) > 3300 && quiet_end(&off) < 1100, "Spanish: and the end of a paragraph is not cut");
+        sink_free(&off);
+        sink_free(&on);
+    }
+    {
+        sink off = {0}, on = {0};
+        static const char NONE[] = "Buenos d\xed" "as, se\xf1or. Mi hijo vive en esa mesa, y toma leche. \xbfViene usted? Vamos.";
+
+        say_at("es", es, tvtts_voice_pitch(es), OFF, NONE, &off);
+        say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL, NONE, &on);
+        check(same(&off, &on), "Spanish: and where there is no such K nothing is changed");
+        sink_free(&off);
+        sink_free(&on);
+    }
+    {
+        /* with the tail that goes into what is after it, so that nothing differs before
+         * the next sound that is noise: the S of the first, a third of a second in */
+        static const char *const W[] = { "Casa.", "Que hace.", "Claro, se\xf1or.", "Cinco. Crisis.", "Quiz\xe1s." };
+        int as = 1;
+
+        for (k = 0; k < (int)(sizeof W / sizeof W[0]); k++) {
+            sink off = {0}, on = {0};
+            size_t n;
+
+            say_at("es", es, tvtts_voice_pitch(es), OFF, W[k], &off);
+            say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL, W[k], &on);
+            for (n = 0; n < off.n && n < on.n && off.pcm[n] == on.pcm[n]; n++)
+                ;
+            printf("    [%d samples of %d are the same]\n", (int)n, (int)off.n);
+            if (n < 3300)
+                as = 0;
+            sink_free(&off);
+            sink_free(&on);
+        }
+        check(as, "Spanish: and the K is as it was");
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_LONG: all of a text, however long; see src/tv_feed.h and src/tv_room.h.
  */
 #define LONG_MARKS 300          /* MAX_MARKS is fewer, so these are counted here */
@@ -3763,6 +3894,7 @@ int main(void)
     test_1995_marks();
     test_fr_extensions();
     test_exclaim();
+    test_es_noise();
     test_long();
     test_camel_case();
     test_pitch_after_escape();

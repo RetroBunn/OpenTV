@@ -714,6 +714,7 @@ uint8_t TV_THISCALL Stage2_Elide(Engine *self)
  */
 int tv_es_ext_exclaim = 0;
 int tv_es_ext_limit = 0;        /* TVTTS_EXT_LIMIT; see src/tv_limit.h */
+int tv_es_ext_noise = 0;        /* TVTTS_EXT_NOISE; see Stage3_Build in stage3.c */
 
 #define TV_EX_SPEECH(p)  (g_10058618[s2_cls0((p)->value)] & 0x80)
 #define TV_EX_SHOUT(p)   ((p)->tv_shout)

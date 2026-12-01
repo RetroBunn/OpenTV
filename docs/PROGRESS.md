@@ -289,6 +289,10 @@ against a binary that has no extensions.
   Spanish and French cannot tell the mark from a full stop without it.  Nothing else is
   changed.  See `src/tv_exclaim.h` and docs/LIBRARY.md.
 
+* **`TVTTS_EXT_NOISE`** -- Spanish: a K after a pause leaves the noise of every later sound
+  a frame early, and the end of a long paragraph cut.  The sound after it makes it up.  See
+  docs/LIBRARY.md.
+
 * **`TVTTS_EXT_LONG`** -- every language: a text of any length is said, all of it, where
   the originals lose what does not fit a ring of 4096 characters and in the engines of 1995
   can hang.  One that fits is the same, sample for sample.  See `src/tv_feed.h`,

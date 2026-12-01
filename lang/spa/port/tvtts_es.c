@@ -199,6 +199,7 @@ void es_set_extensions(uint32_t mask)
     tv_es_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
     tv_es_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
     tv_es_ext_long = (mask & TVTTS_EXT_LONG) != 0;
+    tv_es_ext_noise = (mask & TVTTS_EXT_NOISE) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */

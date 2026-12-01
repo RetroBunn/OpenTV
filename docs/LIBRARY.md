@@ -555,15 +555,28 @@ and is divided only after a space and never in a command, so that the engine can
 (`src/tv_room.h`).  A text that fits goes in as it always did and is the same, sample for
 sample.
 
-A long text found something in Spanish.  A K after a pause is given two frames of noise where
-the closure before it allowed for three, and the noise track is a frame behind the others from
-there on and another for each, which is heard, and after two hundred there is no room in the
-tracks for what is next and the rest is not said.  In a long text the sound after the K makes it
-up, and in any that is a second out.  And Mandarin, which puts a text together before it says
-it, says a long one a few sentences at a time.
+A long text found something in Spanish, which is what TVTTS_EXT_NOISE is for, below.  Without
+that flag the same is done to a long text, and to any that is a second out, since the rest of it
+would not be said.  And Mandarin, which puts a text together before it says it, says a long one a
+few sentences at a time.
 
 What was left of a text that was stopped is forgotten, whatever the flag.  It was the
 beginning of the next: the engine would say the words of the old one that it had read.
+
+### TVTTS_EXT_NOISE
+
+Spanish only.  A K after a pause, as in *, que* or at the start of a sentence, is given two
+frames of noise where the closure before it allowed for three, and the track that the noise of
+every sound is on is a frame behind the others from there to the end of the utterance, and
+another for each; or eight, where there is no closure, as before the r of *cristal*.  The DLL
+does it.  The s and f and j of a sentence came a tenth of a second early after ten of them, and
+a second after a hundred; what ends an utterance is reckoned by the track that is furthest
+behind, so that the silence after a paragraph went, and then the end of its last word; and at
+some two hundred there is no room in the tracks for what is next and no more is said.  The
+marks, which go by the same track, were early as well.
+
+With the flag the sound after the K has that much more noise, at its end, and everything after
+it is where its voice is.  The K is as it was, with the tail that goes into the next sound.
 
 ### TVTTS_EXT_VOICE
 

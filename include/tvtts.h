@@ -562,7 +562,19 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_LONG  0x1000u
 
-#define TVTTS_EXT_ALL   0x1f5fu
+/*
+ * TVTTS_EXT_NOISE keeps the noise of the Spanish engine in step with its voice.
+ *
+ * A K after a pause, as in ", que" or at the start of a sentence, is given two frames of
+ * noise where the closure before it allowed for three, and the track that the noise of
+ * every sound is on is a frame behind the others from there to the end of the utterance,
+ * and another for each; or eight, before an r.  So its s and f and j come earlier and
+ * earlier, by a tenth of a second after ten of them.  With this on the track catches up in
+ * the sound after the K.  The K is as it was, and no other engine has it.
+ */
+#define TVTTS_EXT_NOISE 0x2000u
+
+#define TVTTS_EXT_ALL   0x3f5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.
