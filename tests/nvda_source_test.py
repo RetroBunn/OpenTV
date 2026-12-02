@@ -55,8 +55,9 @@ class Conf(dict):
         return False
 
 
+# The output device is in speech before NVDA 2025.1, and in audio from it.
 speechConf = Conf(autoLanguageSwitching=True, autoDialectSwitching=False, trustVoiceLanguage=True, synth='opentv',
-                  opentv=Conf(capPitchChange=30))
+                  opentv=Conf(capPitchChange=30), outputDevice='default')
 import builtins                    # noqa: E402
 builtins._ = lambda x: x
 builtins.pgettext = lambda c, x: x

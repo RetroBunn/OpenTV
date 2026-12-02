@@ -51,6 +51,13 @@ cannot leave a token behind.  That matters because the voice number in a token
 outlives the voice: when Japanese was shelved its ten tokens would have gone on
 naming numbers that had become British voices.
 
+The installer asks which languages to install, all of them checked to begin with,
+and writes the codes of those checked to `Languages` under `HKLM\SOFTWARE\OpenTV`,
+in the 64-bit view -- `en de en-GB`, say.  `DllRegisterServer` registers tokens for
+those languages only, at both widths, and for every language when there is no such
+value, as after a bare `regsvr32`.  Every language is in both DLLs either way, so
+running the installer again with another choice is all it takes to change it.
+
 ## How it is put together
 
 SAPI knows about engines; applications know about *voices*.  One engine
@@ -167,7 +174,8 @@ widths.
 
 The last twenty-four of those check what `DllRegisterServer` actually writes,
 which would otherwise be the one untested part -- including that it clears a
-stale token of its own and leaves another vendor's alone.  Setting
+stale token of its own and leaves another vendor's alone, and that a choice of
+languages registers those and no others.  Setting
 `OPENTV_SAPI_TEST_HIVE`
 sends the registration to `HKEY_CURRENT_USER` under a key of this project's
 own instead of to `HKEY_LOCAL_MACHINE`, so the real registration path runs --
