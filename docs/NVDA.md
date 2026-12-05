@@ -29,8 +29,7 @@ Nothing else differs but where NVDA keeps the audio device.  2025.1 moved it fro
 which of the two to give the player.  Everything else it uses of NVDA -- the player, the
 driver settings and the speech commands -- is in 2023.1 as it is in 2026.1, and the
 driver's annotations are left unevaluated, so it imports on the Python 3.7 that NVDA ran
-on until 2024.1.  2025.1 is the oldest the manifest allows, but nothing in the driver
-needs it: an older NVDA needs only a lower `minimumNVDAVersion`.  2025.1 is also where
+on until 2024.1.  The manifest allows 2019.3 and later.  2025.1 is also where
 NVDA's own SAPI 5 driver took up Sonic for its rate boost; this add-on does not use it.
 Both libraries want nothing but `kernel32` and `msvcrt`.
 
