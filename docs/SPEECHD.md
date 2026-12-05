@@ -41,9 +41,13 @@ directory, so that a real one is used if there is one.
 
 puts `sd_opentv` in `~/.local/libexec/speech-dispatcher-modules`, which is where Speech
 Dispatcher looks for a user's own modules (it is `$XDG_DATA_HOME/../libexec/...`), and
-stops a server that is running, since a server looks for modules when it starts.  With
-`--system`, as root, it goes where Speech Dispatcher's own modules are, for everyone.
-`--uninstall` takes it away again.
+stops a server that is running, since a server looks for modules when it starts.
+
+    sudo sh speech-dispatcher/install.sh
+
+puts it where Speech Dispatcher's own modules are, for everyone, and stops the server of
+whoever ran it; other users' servers see it when they next start.  `--uninstall` takes it
+away again, from wherever the same command would have put it.
 
 Then
 
