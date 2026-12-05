@@ -12,7 +12,8 @@ import wave
 
 W = struct.calcsize('P') * 8
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = C.CDLL(os.path.join(ROOT, 'build', 'bin', 'tvtts64.dll' if W == 64 else 'tvtts.dll'))
+D = C.CDLL(os.path.join(ROOT, 'build', 'bin', 'tvtts64.dll' if W == 64 else 'tvtts.dll') if os.name == 'nt'
+           else os.path.join(ROOT, 'build', 'linux', 'libtvtts.so'))
 sys.stdout.reconfigure(encoding='utf-8')
 
 
@@ -31,7 +32,8 @@ for f in ('voice', 'rate', 'pitch'):
 D.tvtts_set_volume.argtypes = [C.c_void_p, C.c_uint32]
 D.tvtts_voice_name.restype = C.c_char_p
 D.tvtts_voice_language.restype = C.c_char_p
-D.tvtts_speak_utf16.argtypes = [C.c_void_p, C.c_wchar_p, CB, C.c_void_p]
+# UTF-16 as bytes: a wchar_t is that on Windows and UTF-32 elsewhere.
+D.tvtts_speak_utf16.argtypes = [C.c_void_p, C.c_char_p, CB, C.c_void_p]
 
 ZH = next(i for i in range(D.tvtts_voice_count()) if D.tvtts_voice_language(i) == b'zh')
 
@@ -53,7 +55,7 @@ def say(s, text, stop_after=None):
         else:
             ends.append(pos[0])
         return 1 if stop_after is not None and pos[0] > stop_after else 0
-    r = D.tvtts_speak_utf16(s, text, cb, None)
+    r = D.tvtts_speak_utf16(s, text.encode('utf-16-le') + b'\0\0', cb, None)
     assert not bad, (text, bad[:3])
     return b''.join(pcm), marks, ends, r
 

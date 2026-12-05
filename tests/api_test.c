@@ -13,6 +13,11 @@
 
 #include "tvtts.h"
 
+/* The 32-bit test links the original msvcrt.dll, which has only this name for it. */
+#ifndef _WIN32
+#define _snprintf snprintf
+#endif
+
 static int failures;
 
 static void check(int ok, const char *what)

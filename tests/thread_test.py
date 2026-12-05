@@ -53,8 +53,9 @@ def load(path):
 	d.tvtts_create.argtypes = [ctypes.c_uint32]
 	d.tvtts_destroy.argtypes = [ctypes.c_void_p]
 	d.tvtts_set_voice.argtypes = [ctypes.c_void_p, ctypes.c_int]
+	# UTF-16 as bytes: a wchar_t is that on Windows and UTF-32 elsewhere.
 	d.tvtts_speak_utf16.argtypes = [
-		ctypes.c_void_p, ctypes.c_wchar_p, Callback, ctypes.c_void_p]
+		ctypes.c_void_p, ctypes.c_char_p, Callback, ctypes.c_void_p]
 	d.tvtts_voice_language.restype = ctypes.c_char_p
 	return d
 
@@ -71,7 +72,7 @@ def say(d, voice, text):
 	callback = Callback(on_event)
 	s = d.tvtts_create(11025)
 	d.tvtts_set_voice(s, voice)
-	d.tvtts_speak_utf16(s, text, callback, None)
+	d.tvtts_speak_utf16(s, text.encode('utf-16-le') + b'\0\0', callback, None)
 	d.tvtts_destroy(s)
 	return digest.hexdigest()
 
@@ -79,7 +80,8 @@ def say(d, voice, text):
 def main():
 	bits = ctypes.sizeof(ctypes.c_void_p) * 8
 	path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-		ROOT, "build", "bin", {64: "tvtts64.dll", 32: "tvtts.dll"}[bits])
+		ROOT, "build", "bin", {64: "tvtts64.dll", 32: "tvtts.dll"}[bits]) if os.name == "nt" \
+		else os.path.join(ROOT, "build", "linux", "libtvtts.so")
 	only = sys.argv[2].split(",") if len(sys.argv) > 2 else None
 	d = load(path)
 	languages = [d.tvtts_voice_language(i).decode() for i in range(d.tvtts_voice_count())]
