@@ -1,10 +1,12 @@
 #!/bin/sh
-# Build the library on Linux.
+# Build the library on Linux, and the Speech Dispatcher module over it.
 #
 #   build/linux/libtvtts.so     the library, exporting tvtts_* and nothing else
 #   build/linux/libtvtts.a      the same, to link into a program
 #   build/linux/tv              the command line speaker, for checking
 #   build/linux/api_test        tests/api_test.c against the library
+#   build/linux/sd_opentv       the Speech Dispatcher output module, if the
+#                               module headers are installed (libspeechd-dev)
 #   build/linux/obj             intermediates; safe to delete at any time
 #
 # It is the 64-bit library of harness/build.sh, built the same way from the same
@@ -13,9 +15,10 @@
 # from the same committed tables, so a Linux build needs nothing that is not in
 # the repository.
 #
-# Needs a C compiler, binutils (nm, ar) and Python 3:
+# Needs a C compiler, binutils (nm, ar) and Python 3.  For the module, Speech
+# Dispatcher's headers and module library:
 #
-#   sudo apt install build-essential python3
+#   sudo apt install build-essential python3 libspeechd-dev
 #
 # CC and PYTHON can be set to use others.
 set -e
@@ -132,3 +135,19 @@ echo "built $OUT/tv"
 $CC $CF -Iinclude -c tests/api_test.c -o "$OBJ/api_test.o"
 $CC -o "$OUT/api_test" "$OBJ/api_test.o" "$OUT/libtvtts.a" -lm
 echo "built $OUT/api_test"
+
+# --- the Speech Dispatcher module ---------------------------------------------------
+# Built against libspeechd_module, which is Speech Dispatcher's own module main loop
+# and protocol, and linked with the library itself so that it is one file to install.
+# speech-dispatcher/compat stands in for a header Speech Dispatcher does not install.
+SPD_INC=${SPD_INC:-/usr/include/speech-dispatcher}
+if [ -f "$SPD_INC/spd_module_main.h" ]; then
+  $CC $CF -Wextra -Iinclude -I"$SPD_INC" -Ispeech-dispatcher/compat \
+    -c speech-dispatcher/sd_opentv.c -o "$OBJ/sd_opentv.o"
+  $CC -o "$OUT/sd_opentv" "$OBJ/sd_opentv.o" "$OUT/libtvtts.a" -lspeechd_module \
+    -lpthread -lm
+  echo "built $OUT/sd_opentv"
+else
+  echo "no $SPD_INC/spd_module_main.h: the Speech Dispatcher module is not built" >&2
+  echo "  (sudo apt install libspeechd-dev, or set SPD_INC)" >&2
+fi

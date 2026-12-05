@@ -17,6 +17,10 @@ reproduce the recording byte for byte.  See `ref/` in WORKFLOW.md.
 `docs/NVDA.md` describes the NVDA add-on in `nvda-addon/`: a native
 synthesizer driver over the library, with no SAPI in the way.
 
+`docs/SPEECHD.md` describes the Speech Dispatcher module in `speech-dispatcher/`,
+which is the library on Linux for Orca and anything else that speaks through Speech
+Dispatcher, and `harness/build_linux.sh`, which builds the library there.
+
 `docs/LIBRARY.md` describes `include/tvtts.h`, the flat C API the engine is
 packaged behind: `tvtts.dll` for screen readers and anything else that wants
 the synthesizer without SAPI.  The command line front end is built on it, so

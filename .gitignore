@@ -80,6 +80,9 @@ dkms.conf
 /TGSpeechBox/
 # And NVDA's own source, read to see what it asks of a synthesizer.
 /nvda-release-*/
+# And Speech Dispatcher's, read to see what it asks of an output module.  OpenTV's
+# module is speech-dispatcher/.
+/speechd/
 # Japanese is shelved (see README), but wherever it was worked on may still
 # hold its Open JTalk checkout and, in lang/jpn/research/, the phonetics papers
 # it was sourced from -- published, copyrighted and not ours to redistribute.

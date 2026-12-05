@@ -684,6 +684,11 @@ docs/NVDA.md.  It is also the worked example of how the callback is meant
 to be used -- buffer the audio, flush it with a completion callback when a
 mark arrives, and let the host raise the bookmark when playback reaches it.
 
+`speech-dispatcher/` is an output module for Speech Dispatcher, on Linux, built on it
+with `harness/build_linux.sh`; see docs/SPEECHD.md.  It is the other way of using the
+callback: the audio goes on to the server as it comes, the marks are reported by name
+as the engine comes to them, and the callback says stop when the server has.
+
 ## Not here yet
 
 A SAPI5 shim, which would let applications that only speak SAPI5 -- book

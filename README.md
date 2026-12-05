@@ -18,7 +18,7 @@ and SAPI 5 voices, at both 32 and 64 bits.
 | Verified | 335/335 configurations byte-identical, in all three builds |
 | Reference | 3/3 against audio recorded from the shipping engine |
 | Word widths | 32-bit and 64-bit, both byte-identical to the original |
-| Interfaces | a C library, an NVDA driver, and SAPI 5 voices at both word widths |
+| Interfaces | a C library, an NVDA driver, and SAPI 5 voices at both word widths; on Linux, a Speech Dispatcher module, a work in progress |
 | Remaining | SAPI 4 COM glue, config dialogs and `waveOut` playback are documented but not ported |
 
 As far as we know the 64-bit build is the first time TruVoice has ever run as
@@ -95,6 +95,23 @@ Produces `build/bin/opentv-<version>.nvda-addon`. It is a native driver over
 the library — no SAPI anywhere — with a 64-bit build of it and a 32-bit one inside, so
 it runs in NVDA 2025.1 and later, on either side of NVDA becoming a 64-bit program.
 See [docs/NVDA.md](docs/NVDA.md).
+
+### With Speech Dispatcher, on Linux
+
+A work in progress.  `speech-dispatcher/` is an output module for Speech Dispatcher,
+which is how Orca and other Linux programs speak, with every voice of the library in it.
+It speaks, and passes its tests, and has not yet been put to daily use.  It is built
+from the source:
+
+```sh
+sudo apt install build-essential libspeechd-dev speech-dispatcher
+sh harness/build_linux.sh
+sh speech-dispatcher/install.sh
+spd-say -o opentv "Hello"
+```
+
+`harness/build_linux.sh` builds the library for Linux too, as `build/linux/libtvtts.so`.
+See [docs/SPEECHD.md](docs/SPEECHD.md).
 
 ### As a speak window
 
@@ -334,6 +351,7 @@ outside `build/` this time.
 | [docs/GERMAN.md](docs/GERMAN.md) | the fourth: how it takes a compound apart, what it does by accident, and where the original falls over |
 | [docs/FRENCH.md](docs/FRENCH.md) | the fifth: where it comes from, what it does by accident, and where the original falls over |
 | [docs/SAPI5.md](docs/SAPI5.md) | the SAPI 5 voices, and the two traps that cost time |
+| [docs/SPEECHD.md](docs/SPEECHD.md) | the Speech Dispatcher module for Linux, a work in progress, and the Linux build |
 | [docs/SPEAKWIN.md](docs/SPEAKWIN.md) | the speak window, and how it stays accessible |
 | [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |
 
