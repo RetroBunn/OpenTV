@@ -846,7 +846,7 @@ void TV_THISCALL Stage3_Phone(Engine *self)
             self->s3_param[12].target = tv_v_f4max(st->voice);
     }
 
-    self->s3_param[21].target |= st->voice << 4;
+    self->s3_param[21].target |= TV_V_TRACK(st->voice);
     self->s3_param[20].target |= st->volume_atten << 4;
 
     if (self->s3_1fdd != 0) {

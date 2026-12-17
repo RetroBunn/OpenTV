@@ -607,6 +607,11 @@ CB = C.CFUNCTYPE(C.c_int, C.POINTER(Ev), C.c_void_p)
 _dll = None
 
 
+def track21(voice):
+    """How track 21 has a voice: TV_V_TRACK, in src/tv_common.h."""
+    return voice << 4 if voice < 15 else 0xf0 | (voice - 15)
+
+
 def speak(fr, hz, voice=0, rate=11025):
     global _dll
     if _dll is None:
@@ -626,7 +631,7 @@ def speak(fr, hz, voice=0, rate=11025):
         if e.type == 0:
             out.append(C.string_at(e.samples, e.count * 2))
         return 0
-    buf = b''.join(bytes([x if k != 21 else x | voice << 4 for k, x in enumerate(f)]) for f in fr)
+    buf = b''.join(bytes([x if k != 21 else x | track21(voice) for k, x in enumerate(f)]) for f in fr)
     per = (C.c_uint16 * len(fr))(*[rnd(rate / h * 256) if f[0] and h > 45 else 0 for f, h in zip(fr, hz)])
     r = _dll.tvtts_speak_frames_periods(s, buf, per, len(fr), cb, None)
     assert r == 0, r

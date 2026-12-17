@@ -119,6 +119,7 @@ void        en_set_british(void *s, int on);
  * but what makes one and what its voices are called is English's.
  */
 void       *engb_create(uint32_t sample_rate);
+int         engb_voice_count(void);
 const char *engb_voice_name(int voice);
 
 /*
@@ -162,6 +163,7 @@ int         en_phonemes_to_frames(void *s, const char *phonemes,
  */
 int         zh_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
+int         zh_voice_count(void);
 const char *zh_voice_name(int voice);
 
 /* Spanish, lang/spa/port/tvtts_es.c. */

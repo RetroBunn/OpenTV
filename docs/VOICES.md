@@ -189,7 +189,7 @@ Nothing else exposes any of it.  `ENGLISH.INI` is COM registration and nothing m
 
 ## Voices of OpenTV's own
 
-The engine reads every per-voice table as `TABLE[voice]`, and carries the voice in four bits of track 21 (`stage3.c` ORs it in there and `frame.c` takes it back out), so sixteen voices are addressable where ten are defined.  Only two things stood in the way of using the rest: the tables stop at ten, and `Engine_SetVoice` refuses anything past them.
+The engine reads every per-voice table as `TABLE[voice]`, and carries the voice in four bits of track 21 (`stage3.c` ORs it in there and `frame.c` takes it back out), which is room for sixteen where ten are defined.  The other four bits of the track are 0 in every one of Centigram's voices, so from the sixteenth voice on they count further (`TV_V_TRACK`), and a number can go up to thirty.  Only two things stood in the way of using the rest: the tables stop at ten, and `Engine_SetVoice` refuses anything past them.
 
 `src/engine/voices.c` fills the gap.  Every read site in the engine now goes through an accessor that answers from the DLL's tables below `TV_STOCK_VOICES` and from definitions in that file above it; for a stock voice an accessor is exactly the subscript it replaced, which is why the corpus is unaffected.  `Engine_SetVoice`'s bound moves out to however many are defined, and a number past *those* is still ignored, as it always was.
 
@@ -236,19 +236,67 @@ What is left is mostly bass.  A shelf of 20 dB at 100 Hz lifts the first harmoni
 
 Frank's source level was wrong as well.  The English engine multiplies the source by a number for the voice, `g_tab_5418[voice]`, and Frank's was read from past the end of the ten: 32766, where Peter's is 17368.  He was 5.5 dB too loud, and gets Peter's now.
 
-Frank was chosen by measurement, not by ear.  This engine tears at 8 and 11 kHz when a voice's formants are raised far, and how badly follows the boost exactly.  All eight of the TextAssist voices were built and rendered, and the table counts adjacent samples that jump more than 32000, which speech does not do:
+Frank came first because he was the one of the eight that asks the filter bank for *less* than Peter does.  Five of the others ask for a good deal more, and tore; "What a short vocal tract costs" has why, and what was done about it.
 
-| voice | formants | 8 kHz | 11 kHz |
-| --- | --- | --- | --- |
-| **Frank** | **-9%** | **0** | **0** |
-| Harry | 0% | 4 | 0 |
-| Wendy | +23% | 1360 | 262 |
-| Rita | +23% | 1504 | 302 |
-| Kit | +30% | 4637 | 1362 |
-| Timmy | +30% | 4846 | 1528 |
-| Johnny | +47% | 11453 | 3811 |
+### The rest of TextAssist's
 
-Frank is the one of the eight that asks the filter bank for *less* than Peter does rather than more, and he is clean everywhere.  Harry would do as well but is Peter's tract at Peter's pitch and would be hard to tell from him.  The interesting voices (the child and female ones) are exactly the ones that tear, which is the trade this engine currently imposes.
+Kit, Harry, Johnny, Rita, Timmy and Wendy come after Frank in every language; this is what they are in American English.  Bill is left out, since he is Peter.  What their files change, of what this engine has a place for:
+
+| | `F0Def` | `F0Min`, `F0Max` | `IntonLevel` | `HeadSize` | formants here | `Breath` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kit | 250 | | 1.0 | 0.77 | +30% | |
+| Harry | 88 | | 1.0 | 1.0 | 0 | 0.1 |
+| Johnny | 308 | | 0.63 | 0.68 | +47% | |
+| Rita | 239 | 202 and up | 0.55 | 0.81 | +23% | |
+| Timmy | 298 | up to 462 | 0.83 | 0.77 | +30% | |
+| Wendy | 188 | 100 to 300 | 1.0 | 0.81 | +23% | 0.5 |
+
+Those are carried over as they are, all but `Breath`, which "Breathiness" below has.  `F0Min` and `F0Max` hold a voice's pitch between two limits, and here they go with the pitch the voice is set to, so that Rita set to half her own has half her floor.  Without them Rita falls to 179 Hz in a sentence, where TextAssist stops her at 202.
+
+Kit is the nearest to a plain translation, as his file has neither shelves nor a pulse of its own.  Johnny, Rita, Timmy and Wendy have shelves that lift one end of the spectrum over another by 10 to 24 dB, and Harry, Johnny and Rita each have a pulse.  As with Frank, the kind of pulse, how long it is open, the tilt of the output and the width of the fourth formant were searched for what comes nearest to TextAssist, over six sentences and at both rates together, with everything in the table above held.  Two more sentences had no part in it:
+
+| | 11 kHz, six sentences | two others | 8 kHz, six sentences | two others |
+| --- | --- | --- | --- | --- |
+| Rita | 3.58 dB | 3.56 | 4.15 | 4.18 |
+| Harry | 3.67 | 3.58 | 4.11 | 4.04 |
+| Kit | 3.83 | 3.79 | 4.78 | 4.69 |
+| Timmy | 4.09 | 4.11 | 4.85 | 4.83 |
+| Johnny | 4.36 | 4.14 | 4.97 | 4.71 |
+| Wendy | 5.35 | 5.16 | 4.95 | 4.83 |
+
+Wendy's is the furthest because half of her is noise, and one noise is never like another a frame at a time.  A longer or a shorter tract than the file's makes Kit worse either way, 4.10 dB at +25% and 3.83 at +35% against 3.75 before his settings were rounded, so the formants are where they should be.
+
+`gain` makes each of them as loud as Peter: 80 for Kit, 100 for Harry, 76 for Johnny, 107 for Rita, 68 for Timmy and 166 for Wendy, who gives a quarter of her voice to the noise.
+
+### In the other languages
+
+| American English | German | French | Spanish | Italian | British English | Mandarin |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kit | Karsten | Sébastien | Juanito | Rico | Robin | Xiao Kai |
+| Harry | Hans | Michel | Humberto | Umberto | Harold | Han |
+| Johnny | Jonas | Jeannot | Pepito | Gianni | Jack | Xiao Bao |
+| Rita | Rita | Margot | Rita | Rita | Moira | Li |
+| Timmy | Timo | Timothée | Timoteo | Timoteo | Toby | Xiao Tian |
+| Wendy | Wendy | Nadia | Wendy | Wendy | Gwen | Wen |
+
+DECtalk has voices called Kit, Harry, Rita and Wendy too, and their German, French and Spanish names here are the ones it gives them, all but Rita's in French, since that is Jacqueline and the DLL has a Jacqueline.  Margot is the French for her name, as both are short for Margaret.
+
+British English and Mandarin are spoken by the American engine, so the voices there are the American ones.  Mandarin's noise is stronger than English's, and `zh_quieter` takes off what is too much for a voice.  These have their friction in voice 0's filters, and so only Harry and Rita need any taken off.
+
+The four engines of 1995 build a frame as the 1997 one does, with less that goes by the voice: the fifth formant is the same for everybody, and the output has no tilt.  `src/tv_own.h` has what these voices need of an engine, once for the four: friction in filters of its own, the fifth formant left out, the noise, the limits to the pitch and the tilt.  It also has their settings, one set for all four, which are the American ones but for Harry's and for how loud they are.  Searching again found nothing better than a tenth of a decibel for Kit, Johnny, Rita and Timmy.  At 11 kHz, over four sentences in each language:
+
+| | Spanish | Italian | German | French |
+| --- | --- | --- | --- | --- |
+| Harry | 3.79 dB | 3.59 | 4.27 | 4.03 |
+| Kit | 3.83 | 3.79 | 4.19 | 3.95 |
+| Rita | 3.93 | 3.67 | 3.86 | 3.94 |
+| Timmy | 4.10 | 3.79 | 4.46 | 3.91 |
+| Johnny | 4.61 | 4.36 | 4.34 | 3.97 |
+| Wendy | 5.03 | 4.66 | 5.66 | 5.01 |
+
+TextAssist speaks only English, so what these are held to is its synthesiser given the frames of each engine's own voice 0.  French's voice 0 is at 75 Hz where the others' are at 85, and that is allowed for, so that a voice is as high in French as anywhere.
+
+A formant that is raised by nearly half can leave the tables if it was high to begin with, as some of Mandarin's are, so `tv_v_within` holds them inside.
 
 ### The Voice Editor's six sliders, and where each one lives
 
@@ -258,9 +306,9 @@ TextAssist's help screen shows its Voice Editor with Bill loaded, and that scree
 | --- | --- | --- | --- |
 | Volume | `Volume` | 100 | the utterance volume |
 | Head size | `HeadSize` | **110** | `adjust[0..6]`, the formant percentages |
-| Frication rate | `FricRate` | 70 | nowhere |
+| Frication rate | `FricRate` | 70 | `fric`, which Frank does without |
 | Richness | `Rich` | 65 | `adjust[13]` and `[14]`, with the pulse |
-| Breathiness | `Breath` | 10 | nowhere that suits; see below |
+| Breathiness | `Breath` | 10 | `noise`, which he also does without; see below |
 | **Creakiness** | `Larynx` | **0** | `adj[10]` and `adj[11]` |
 
 ### Creakiness: jitter and shimmer, which Frank does not want
@@ -312,6 +360,16 @@ Nothing is audible below about 68 and 88 clips, so a voice wanting more than abo
 
 Frank asks for 10 of 100 where Wendy asks 50, and was put at the gentle end, 76.  That was by ear and against nothing.  Against TextAssist's own Frank it is the worst thing about him: put back at 76 it takes him from 4.33 dB away to 6.06, at 64 to 4.48, and by 56 it is too quiet to matter.  A tenth of the voicing handed to the noise is a *tenth*, going up and down with the voice, and a floor is not.  So he has none, and `aspir` is for a voice of one's own that wants it.
 
+`noise` is the tenth.  It takes so many hundredths off the voice and gives them to the aspiration, and so it rises and falls with the voice.  Wendy has 24 and Harry 8.  The distance between two spectra is no guide to it, because it counts two noises as different however alike they are in strength, and left to itself it has Wendy without any.  So what was matched is how alike one period of a vowel is to the next, in four bands, where 1 is a pure tone and 0 is noise:
+
+| Wendy | up to 1000 Hz | 1000 to 2000 | 2000 to 3500 | 3500 and up |
+| --- | --- | --- | --- | --- |
+| TextAssist | 0.859 | 0.449 | 0.330 | 0.264 |
+| TextAssist, with `Breath` at 0 | 0.971 | 0.821 | 0.742 | 0.664 |
+| here | 0.854 | 0.459 | 0.322 | 0.209 |
+
+The number is not her file's 50, as it depends on the pulse the noise is heard beside.
+
 ### The one thing that is not carried: the glottal wave
 
 `Frank.tav` has a section `Bill.tav` does not: a COM-embedded array of 225 doubles called `Wave`, a glottal pulse shape of its own.  Four of the eight TextAssist voices carry one:
@@ -334,73 +392,34 @@ That is a one-tap filter on the output, so it is a spectral tilt and nothing to 
 
 ### What a short vocal tract costs
 
-The figures in this section were measured while OpenTV also had a 16 kHz rate of its own, since removed after listeners found it did not sound good.  Its columns are left as they were measured, because the comparisons against it are what rule causes out below.
+With their formants raised and nothing else done, the voices with short tracts tear.  This counts adjacent samples that jump more than 32000, which speech does not do, over six sentences at 11 kHz, as the causes are taken away one after another:
 
-Johnny was clean at 16 kHz and tears at both of the engine's rates, and so did Kit, less so in proportion to how far its formants were raised.  The table counts adjacent samples that jump more than 32000, which speech does not do:
+| | formants | at first | source level read right | friction in voice 0's filters | no fifth formant |
+| --- | --- | --- | --- | --- | --- |
+| Johnny | +47% | 61236 | 30149 | 25584 | 0 |
+| Timmy | +30% | 14882 | 9306 | 4345 | 0 |
+| Kit | +30% | 13137 | 8417 | 3504 | 0 |
+| Rita | +23% | 1848 | 935 | 24 | 0 |
+| Wendy | +23% | 1687 | 974 | 44 | 0 |
+| Harry | 0 | 0 | 0 | 0 | 0 |
 
-| | 8 kHz | 11.025 kHz | 16 kHz |
-| --- | --- | --- | --- |
-| Johnny (+47%) | 11630 | 9077 | **0** |
-| Kit (+30%) | 4637 | 1362 | **0** |
-| Peter | 0 | 0 | 0 |
+The source level is the number that was read past the end of its table, as "Frank, and why it is Frank" has above, and made every one of them 5.5 dB too loud.
 
-`build/check/voicediag.exe` says why.  It is built with `TV_DIAG`, which is the only thing that compiles its counters in, and it reports the widest value every filter state reaches (the bank keeps its state in 16 bits):
+Friction is the noise of an s or an f.  The engine has one set of filters for both the voice and the friction, and works out how loud the friction is through each of them from how far apart the formants are.  With the formants up by nearly a third, the friction through the fourth is three times as loud.  In TextAssist the friction of every voice goes through voice 0's filters, whatever the voice's own formants are, and `FricRate` is how loud it is.  `fric` does the same here: `own_friction` in `frame.c` makes a second set of filters out of the tracks before the voice's percentages, and `generate.c` gives them to the parallel branch; in the engines of 1995 it is `own_frame`, in `src/tv_own.h`.
 
-| | 8 kHz | 11.025 kHz | 16 kHz |
-| --- | --- | --- | --- |
-| Peter | 3240 | 6485 | 11285 |
-| Wanda | 4814 | 5126 | 10800 |
-| Johnny | **rails** | **rails** | 19379 |
+The source and the friction have to be told apart to see this.  With the source at one per cent Kit still jumps 4987 times, which looks as if something other than the source were filling the cascade; but 4949 of those are in friction, which the source has no part in, and 37 are in vowels.
 
-`voicediag` also finds the line where it goes wrong.  It probes the output stage at each step; on "Hello there, my name is Johnny. I am a little kid." at 8 kHz, the widest value reached at each point is
+The fifth formant is the last of it.  Kit's fourth is at about 4260 Hz, and the engine keeps the fifth at least 400 above the fourth, so two narrow formants meet just under the top of the band and whistle.  TextAssist puts the fifth at 2500 Hz and 2048 wide for every voice, where it only takes the top down.  The engine leaves out a fifth formant that is past the top of the band, so `adjust[8]` at 5990 leaves it out; the fourth is made 680 to 716 wide for all five of them but Rita, and the tilt does the rest.
 
-| | Peter | Johnny |
-| --- | --- | --- |
-| the parallel sum | 2251 | 13954 |
-| after 6221/32768 | 427 | 2649 |
-| less the de-emphasis state | 813 | 5174 |
-| **plus the direct source path** | 1275 | **40292** |
-| times eight, into sat16 | 10200 | 261896 |
+At 8 kHz it is the fourth formant that is past the top, and that one the engine does not leave out.  It puts it at 3990 Hz, where Kit's six sentences jump 16193 times.  A voice of OpenTV's own with a shorter tract has it left out, from 3500 Hz at that rate and from 5168 at 11 kHz, and that leaves 170, all of them friction.
 
-`di = (int16_t)((int16_t)di + (int16_t)si)` is where it leaves sixteen bits.  `si` is the pre-emphasised source fed straight to the output, already saturated to 32767 on its own, and adding it to a de-emphasis term of 5174 cannot fit.  The truncation wraps, and `o_207c` (the de-emphasis state) is written from the wrapped value, so the next sample starts from it.
+Over 22 minutes of the test corpus at 11 kHz, as the voices are now, Kit reaches the limit of 16 bits once and Wendy jumps by more than 26000 once, and the other four do neither.  On the same text Eager Eddie reaches the limit 514 times and Wanda 258.
 
-Saturating there does not help.  Compared at the same gain, it makes the count worse: 9077 jumps at 11 kHz become 13327.  By that point the signal is six times too hot (rms 18928 of a possible 32767), and clipping it produces a square wave that alternates rails as readily as wrapping did.  The level has to come down, not the peaks.
-
-The level does not come down enough, and that is where it still stands: at 1 per cent source gain the filter states are all in range at every rate, yet 8 and 11 kHz still tear.  So there is a path into the output that the voice's `gain` does not scale.
-
-Four causes were ruled out along the way, each measured on its own:
-
-* The resonators.  Their pole radii were instrumented.  Johnny's are *lower* than Peter's at the rates that fail (0.98195 against 0.98753 at 11 kHz, a gain of 55 against 80), because his bandwidths are raised with his formants.  At 16 kHz, where he is clean, they are *higher*.
-* A formant above Nyquist.  F4 is clamped already; clamping F2 and F3 too changes nothing.
-* A table overrun.  Johnny reads within table 8 where he tears and past the end of it at 16 kHz, where he does not.
-* A wrapped pole coefficient.  None of the five Q13-to-Q15 scalings leaves int16 for any voice at any rate.
-
-So a voice with a tract this short only ever worked at 16 kHz, which is why none is offered now that the engine has its original two rates.  The next thing to find is what feeds `si` so hard at those rates, since that is the one term the source gain does not reach.
+`build/check/voicediag.exe [voice]` reports the widest value every filter state reaches, which is the first thing to look at in a new voice.  It is built with `TV_DIAG`, which is the only thing that compiles its counters in.
 
 ### What MindMaker changed, which is the synthesiser
 
-MindMaker's `Syn.dll` carries Centigram's synthesis tables byte for byte: tables 5, 6, 7 and 8 at both rates, the pulse table, and table 9, all found by content rather than by address.  `Clapi.dll` beside it carries Centigram's ten-voice adjustment table, equally unchanged.  This document took that to mean that the eight voices came out of Centigram's filters.  They do not: the filters are there, and what is spoken has only their coefficients in it, as "Frank, and why it is Frank" has above.  MindMaker's own synthesiser is in floating point, which has no sixteenth bit for a short tract to leave by, and that is all there is to how it can speak as Johnny.
-
-One measurement says where ours goes wrong, at a source gain of 1 per cent with Johnny at 8 kHz:
-
-| | gain 70% | gain 1% |
-| --- | --- | --- |
-| the parallel sum | 13954 | **13954** |
-| plus the direct source path | 40292 | 6585 |
-
-The source gain reaches the direct path and does not reach the parallel branch at all: that branch is driven from the cascade output and the formant amplitude tracks, neither of which a voice currently has any say over.  Scaling it as well does bring the level down (8 kHz falls from 11453 jumps to 8636 at 30 per cent) without removing them, and it costs a function call per sample for every stock voice, so it is not in the engine.
-
-That pointed at the formant *amplitudes*, and an amplitude trim was written and measured: `filt_coef[20]`, `[22]`, `[24]`, `[26]` and `[28]` scaled once per frame.  The trim does almost nothing: at 12 per cent the jumps at 8 kHz fall from 11630 to 11523 and the level by four parts in a thousand, so it was taken out again rather than shipped.
-
-The reason it does so little corrects the reading above.  The parallel resonators add their output *into* `dx`, which already holds the cascade's; trimming the parallel amplitudes therefore trims a small part of a large sum.  The 13954 arriving at the output stage is mostly cascade, not parallel, and the earlier note that "the source gain does not reach the parallel branch", while true, identified the wrong branch as the problem.
-
-So the energy is in the cascade, and what puts it there is still unaccounted for: the source gain scales the cascade's input and yet the arriving level barely moves with it.  That contradiction is the next thing to resolve, and it is where this stands.
-
-### Two things the diagnostic found on its way past
-
-`voicediag` also reports how far each resonator table is read.  Table 8 is 700 int32, 2800 bytes, and at 16 kHz both Wanda and Johnny read past the end of it, to byte 3000 and 3016.  It was not what caused the tearing, since the rates that tear stay inside it; it was a real overrun in the 16 kHz path this project added, fixed there with a longer table, and it went with that rate.
-
-The `gain` field on a voice definition came out of this and is worth keeping.  It scales the voiced and the aspiration sources together, as a percentage, and it is the knob a voice needs when its formants are raised far enough to drive the bank harder than Centigram's ten ever do.  No voice defined here needs it yet (Frank asks the bank for less than Peter does), so it sits at 100.
+MindMaker's `Syn.dll` carries Centigram's synthesis tables byte for byte: tables 5, 6, 7 and 8 at both rates, the pulse table, and table 9, all found by content rather than by address.  `Clapi.dll` beside it carries Centigram's ten-voice adjustment table, equally unchanged.  What is spoken has only the filters' coefficients in it, as "Frank, and why it is Frank" has above.  MindMaker's own synthesiser is in floating point, with friction in filters of its own and a fifth formant that is the same for everybody, and it was the last two of those that this engine needed to speak as Johnny.
 
 ### IntonLevel
 
@@ -410,7 +429,7 @@ TextAssist has the engine speak as voice 0 at voice 0's pitch, and what it makes
 
     F0 = F0Def * (1 + IntonLevel * (pitch / 100 - 1))        from 50 to 500 Hz
 
-which takes in all the engine does to a pitch, the fixed numbers of hertz as well: the glide from 100 a phrase begins on, the 155 a question goes up to, the 55 that come off the end.  So it is done here in the same two halves.  `tv_v_contour` gives stage 2 Peter's pitch to build on, and `tv_v_pitched` does the sum where `Synth_Frame` reads track 17, with the pitch the voice is set to for `F0Def`.  The limits are TextAssist's and also this engine's own, so Frank is held to what every voice is.  It stays on the track's grid of two hertz, and `tvtts_phonemes_to_frames` hands over what comes of it, so a frame of Frank's says its pitch as a frame of anybody's does.
+which takes in all the engine does to a pitch, the fixed numbers of hertz as well: the glide from 100 a phrase begins on, the 155 a question goes up to, the 55 that come off the end.  So it is done here in the same two halves.  `tv_v_contour` gives stage 2 Peter's pitch to build on, and `tv_v_pitched` does the sum where `Synth_Frame` reads track 17, with the pitch the voice is set to for `F0Def`.  The limits are TextAssist's and also this engine's own, so Frank is held to what every voice is.  A voice whose file has closer ones, as Rita's, Timmy's and Wendy's do, is held to those first.  It stays on the track's grid of two hertz, and `tvtts_phonemes_to_frames` hands over what comes of it, so a frame of Frank's says its pitch as a frame of anybody's does.
 
 `api_test` checks every frame of a sentence against the sum, at five pitches.  Before this `IntonLevel` narrowed the contour about its middle, as `rate_pitch_pct` does for fast speech, which is the same idea about the wrong point and left all of the fixed numbers at their full size.
 

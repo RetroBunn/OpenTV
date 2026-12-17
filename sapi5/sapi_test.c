@@ -679,6 +679,17 @@ int main(int argc, char **argv)
         ok(reg_is(TOKENS L"OpenTV Frank 409\\Attributes", L"Gender",
                   L"Male"),
            "  as Frank is");
+        ok(reg_is(TOKENS L"OpenTV Kit 409\\Attributes", L"Age", L"Child") &&
+           reg_is(TOKENS L"OpenTV Frank 409\\Attributes", L"Age", L"Adult"),
+           "  and Kit is a child, which Frank is not");
+        ok(reg_is(TOKENS L"OpenTV Wendy 409\\Attributes", L"Gender", L"Female") &&
+           reg_is(TOKENS L"OpenTV Wendy 409\\Attributes", L"Age", L"Adult") &&
+           reg_is(TOKENS L"OpenTV Harry 409\\Attributes", L"Gender", L"Male"),
+           "  Wendy is a woman, and Harry a man");
+        ok(reg_is(TOKENS L"OpenTV Karsten 407\\Attributes", L"Age", L"Child") &&
+           reg_is(TOKENS L"OpenTV S\x00e9" L"bastien 40c\\Attributes", L"Age", L"Child") &&
+           reg_is(TOKENS L"OpenTV Nadia 40c\\Attributes", L"Gender", L"Female"),
+           "  and so they are in other languages");
         ok(reg_is(TOKENS L"OpenTV Dieter 407", NULL,
                   L"OpenTV Dieter (German)"),
            "German voices likewise");

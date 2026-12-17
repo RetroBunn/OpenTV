@@ -1,6 +1,6 @@
 # Speech Dispatcher
 
-`speech-dispatcher/` is an output module for Speech Dispatcher, which is how speech reaches programs on Linux: Orca, `spd-say`, and anything else that speaks through it.  The module is a program, `sd_opentv`, that the Speech Dispatcher server starts and talks to; it carries the whole library, all seventy-seven voices in seven languages, and has nothing else to install.
+`speech-dispatcher/` is an output module for Speech Dispatcher, which is how speech reaches programs on Linux: Orca, `spd-say`, and anything else that speaks through it.  The module is a program, `sd_opentv`, that the Speech Dispatcher server starts and talks to; it carries the whole library, all 119 voices in seven languages, and has nothing else to install.
 
 It is a work in progress.  It speaks through the server, and passes its tests and the library's on Linux; it has not yet been put to daily use with Orca, and it is built from the source.
 
@@ -49,7 +49,7 @@ The module lists every voice the library has, named as the library names them, e
 A voice is chosen from three settings, as Speech Dispatcher sends them:
 
 * The language chooses its first voice, Peter or Dieter or Didier.  Any English but British is American; `es-ES` is the Spanish there is.  A language the library does not have is American English.
-* A client asks for the kind of voice as `male1` or `female2`.  The voices are in the same roles in every language, so a kind is the same speaker in all of them: `male1`, `male2` and `male3` are voices 0, 1 and 2, `female1` and `female3` are voice 8 and `female2` voice 9 (Wanda and Julia in English), and a child is the highest of either.
+* A client asks for the kind of voice as `male1` or `female2`.  The voices are in the same roles in every language, so a kind is the same speaker in all of them: `male1`, `male2` and `male3` are voices 0, 1 and 2, `female1` and `female3` are voice 8 and `female2` voice 9 (Wanda and Julia in English), and a child is the highest of either, which in American English is Johnny for a boy and Rita for a girl.
 * A voice's name chooses that voice; and a name in another language than the one asked for is the same speaker in the language asked for, Peter in German being Dieter, as NVDA's language switching has it.  Frank is in English and German both, and is the one of the language asked for.
 
 ## Settings

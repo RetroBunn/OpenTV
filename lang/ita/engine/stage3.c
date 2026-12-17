@@ -810,7 +810,7 @@ void TV_THISCALL Stage3_Build(Engine *self)
 
             P[i][k] = v < 0 ? 0 : v;
         }
-    P[21][6] |= st->voice << 4;
+    P[21][6] |= TV_V_TRACK(st->voice);
 
     if (self->s3_1fdd != 0) {
         for (i = 0; i < 22; i++)

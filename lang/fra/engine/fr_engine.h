@@ -28,6 +28,7 @@
  * on the host, so every table of them is a table of tv_ref.  See src/tv_ref.h. */
 #include "tv_ref.h"
 #include "tv_rate.h"
+#include "tv_own.h"
 
 #include "fr_engine_struct.h" /* generated from lang/fra/engine/engine.fields */
 
@@ -496,6 +497,7 @@ typedef struct {
     int32_t     inton;          /* OpenTV's own: contour depth, per cent; and
                                  * then `pitch` is in hertz (src/engine.h) */
     int32_t     aspir;          /* OpenTV's own: breathiness floor */
+    TvOwn       own;            /* and the rest of it: src/tv_own.h */
 } FrVoiceDef;
 
 extern const int32_t fr_extra_voice_count;
@@ -503,6 +505,10 @@ const char *fr_extra_voice_name(int32_t v);
 const int32_t *fr_v_adjust(int32_t v);
 int32_t fr_v_gain(int32_t voice, int32_t v);
 int32_t fr_v_aspir(int32_t voice);
+/* What a voice of our own has that the engine does not, or NULL for a stock one; and the
+ * stock voice it is based on. */
+const TvOwn *fr_v_own(int32_t v);
+int32_t fr_v_base(int32_t v);
 /* The pitch stage 2 builds a contour on, which for a stock voice is the one it is
  * set to speak at; and what a voice set to `set` makes of a frame's track 17. */
 int32_t fr_v_contour(const StageCtx *st);

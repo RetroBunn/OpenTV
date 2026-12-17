@@ -125,6 +125,13 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
      * epilogue writes it out and this reads it back. */
     int16_t noise = (int16_t)self->o_2088;
     int16_t last_t = 0;   /* o_208e gets the last sample's shaped pulse */
+    /* OpenTV: the filters of the friction, fifth formant to second, where a voice of our
+     * own has some for it: src/tv_own.h */
+#if !defined(TV_HOOK_BUILD)
+    const int16_t *fr = self->own_fric ? self->own_filt : NULL;
+#else
+    const int16_t *fr = NULL;
+#endif
 
     /* OpenTV: in a frame made short for speed the formants change with it and not
      * where a period of the voice begins; src/engine/generate.c says why. */
@@ -329,32 +336,32 @@ have_exc:
             sum = SAT(t);
 
             old = self->o_20ae[14];
-            t = (int32_t)((uint32_t)((int32_t)old * coef[4]) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[15] * NEG16(coef[5]))
+            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[0] : coef[4])) * 2u
+                 + (uint32_t)((int32_t)self->o_20ae[15] * NEG16(fr ? fr[1] : coef[5]))
                  + (uint32_t)((int32_t)npar * coef[20])) >> 15;
             self->o_20ae[14] = (int16_t)t;
             self->o_20ae[15] = old;
             sum = SAT((int16_t)sum + t);
 
             old = self->o_20ae[16];
-            t = (int32_t)((uint32_t)((int32_t)old * coef[6]) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[17] * NEG16(coef[7]))
+            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[2] : coef[6])) * 2u
+                 + (uint32_t)((int32_t)self->o_20ae[17] * NEG16(fr ? fr[3] : coef[7]))
                  + (uint32_t)((int32_t)npar * coef[22])) >> 15;
             self->o_20ae[16] = (int16_t)t;
             self->o_20ae[17] = old;
             sum = SAT((int16_t)sum + t);
 
             old = self->o_20ae[18];
-            t = (int32_t)((uint32_t)((int32_t)old * self->o_2092[6]) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[19] * self->o_2092[7])
+            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[4] : self->o_2092[6])) * 2u
+                 + (uint32_t)((int32_t)self->o_20ae[19] * (fr ? NEG16(fr[5]) : self->o_2092[7]))
                  + (uint32_t)((int32_t)npar * coef[24])) >> 15;
             self->o_20ae[18] = (int16_t)t;
             self->o_20ae[19] = old;
             sum = SAT((int16_t)sum + t);
 
             old = self->o_20ae[20];
-            t = (int32_t)((uint32_t)((int32_t)old * self->o_2092[3]) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[21] * self->o_2092[4])
+            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[6] : self->o_2092[3])) * 2u
+                 + (uint32_t)((int32_t)self->o_20ae[21] * (fr ? NEG16(fr[7]) : self->o_2092[4]))
                  + (uint32_t)((int32_t)npar * coef[26])) >> 15;
             self->o_20ae[20] = (int16_t)t;
             self->o_20ae[21] = old;
@@ -380,6 +387,17 @@ have_exc:
             self->o_207c = (int16_t)d;
             if (mutebit != 0)
                 d = 0;
+#if !defined(TV_HOOK_BUILD)
+            /* OpenTV: the tilt the 1997 engine has for a voice, for one of ours */
+            if (self->own_tilt != 0) {
+                int32_t was = d;
+
+                d -= self->own_tilt * self->tilt_prev / 100;
+                self->tilt_prev = was;
+                if (!tv_it_ext_limit)
+                    d = d > 4095 ? 4095 : d < -4096 ? -4096 : d;
+            }
+#endif
             /* OpenTV: the shift turns over what is too loud for 16 bits, and a voice
              * that is taken up in pitch is, where a harmonic comes to a formant. */
             if (tv_it_ext_limit)

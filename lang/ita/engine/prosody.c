@@ -72,6 +72,10 @@ extern const int32_t g_voice_adj[150];
 /* @0x1004c808 */
 extern const int32_t g_voice_c[10];
 
+/* OpenTV: what a voice of our own has of its own, done to a frame that is built. */
+#define TV_OWN_FRAME
+#include "tv_own.h"
+
 /* One step of the pitch-jitter generator, returning the low six bits.  The
  * English engine has this as a function of its own; here it is written out
  * at each of its four uses, so it is a helper rather than a hook. */
@@ -89,6 +93,7 @@ static int32_t jitter_step(Engine *self)
 void TV_THISCALL Prosody_Build(Engine *self)
 {
     int32_t par[22];
+    int32_t own[22], breath = 0;        /* OpenTV */
     int32_t hi, row, jit, i;
     const int32_t *adj;
     uint8_t bit_was_set;
@@ -121,9 +126,10 @@ void TV_THISCALL Prosody_Build(Engine *self)
     for (i = 0; i < 22; i++)
         par[i] = self->trk_buf[i][self->trk_04 & 0xff];
 
-    row = (par[21] & 0xf0) >> 4;
+    row = TV_V_OF(par[21]);
     /* OpenTV: where a voice of our own puts its pitch */
     par[17] = it_v_pitched(row, self->stage_ctx[4].pitch, par[17]) * 2;
+    memcpy(own, par, sizeof own);       /* before its percentages */
     adj = it_v_adjust(row);
     par[9] += adj[0] * par[9] / 100;
     par[13] += adj[1] * par[13] / 100;
@@ -132,6 +138,8 @@ void TV_THISCALL Prosody_Build(Engine *self)
     par[11] += adj[4] * par[11] / 100;
     par[15] += adj[5] * par[15] / 100;
     par[12] += adj[6] * par[12] / 100;
+    if (it_v_own(row) != NULL)           /* OpenTV */
+        tv_v_within(par, (int16_t)self->sample_rate / 2);
     if (par[12] < par[11] + 0x14)
         par[12] = par[11] + 0x14;
     if (row != 0) {
@@ -214,6 +222,9 @@ void TV_THISCALL Prosody_Build(Engine *self)
         self->filt_coef[34] = (int16_t)t;
         t = Synth_MulQ15((int16_t)t, g_par19_a[par[19]]);
         t >>= 3;
+        /* OpenTV: how loud a voice of our own is, and how much of it is noise */
+        t = tv_own_source(it_v_own(self->voice), it_v_gain(self->voice, t),
+                          (int32_t)self->sample_rate, &breath);
         self->filt_coef[34] = (int16_t)t;
         {
             int16_t m = (int16_t)(self->filt_coef[30] >> 2);
@@ -238,6 +249,8 @@ void TV_THISCALL Prosody_Build(Engine *self)
     }
 
     self->filt_coef[16] = (int16_t)it_v_gain(self->voice, g_par0_a[par[2]]);
+    if (breath != 0)
+        self->filt_coef[16] = tv_own_breath(self->filt_coef[16], breath);
     /* Italian's own: with track 1 above 0x31, the top nibble of track 20 goes
      * into the control word above the mute bit. */
     if (par[1] > 0x31)
@@ -325,7 +338,8 @@ void TV_THISCALL Prosody_Build(Engine *self)
             (int16_t)(*(const int32_t *)((const char *)self->syn_tab[9] +
                                          (par[16] & ~3))) * 2);
 
-        if (par[1] <= 0) {
+        /* OpenTV: a voice with filters of its own for this has the levels from own_frame */
+        if (par[1] <= 0 || (it_v_own(row) != NULL && it_v_own(row)->fric != 0)) {
             self->filt_coef[18] = 0;
             self->filt_coef[20] = 0;
             self->filt_coef[22] = 0;
@@ -388,6 +402,11 @@ void TV_THISCALL Prosody_Build(Engine *self)
             self->filt_coef[28] = (int16_t)((int16_t)g_amp2[par[8] + par[1]] << 2);
         }
     }
+
+#if !defined(TV_HOOK_BUILD)
+    own_frame(self, it_v_own(row), par, adj[6] > 0, own, it_v_adjust(it_v_base(row)),
+              bit_was_set);
+#endif
 
     Tracks_Op(self, 4, -1);
     Synth_Gate(self, 4);

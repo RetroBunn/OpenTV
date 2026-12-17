@@ -50,6 +50,16 @@ extern const int32_t g_voice_c[10];
  * Francois, the French for Francis and the nearest thing to Frank, is one of
  * the DLL's own.
  */
+/*
+ * And the rest of TextAssist's voices, with what they are in src/tv_own.h, one set for all
+ * four of these engines.  Here they have their French names.
+ */
+#define X FR_V_INHERIT
+#define TEXTASSIST(name, who) TEXTASSIST_(name, who)
+#define TEXTASSIST_(name, formants, width, pulse, open, pitch, gain, inton, ...)          \
+    { name, 0, TV_OWN_ROW(formants, width, pulse, open), pitch, X, X, X, X, X, X, X, \
+      gain, inton, X, { __VA_ARGS__ } }
+
 static const FrVoiceDef g_extra_voices[] = {
     {
         "Fabrice", 0,                   /* based on Didier */
@@ -72,7 +82,13 @@ static const FrVoiceDef g_extra_voices[] = {
         FR_V_INHERIT,                   /* gain */
         70,                             /* inton */
         FR_V_INHERIT                    /* aspir */
-    }
+    },
+    TEXTASSIST("S\xc3\xa9" "bastien", TV_TA_KIT),
+    TEXTASSIST("Michel", TV_TA_HARRY),
+    TEXTASSIST("Jeannot", TV_TA_JOHNNY),
+    TEXTASSIST("Margot", TV_TA_RITA),
+    TEXTASSIST("Timoth\xc3\xa9" "e", TV_TA_TIMMY),
+    TEXTASSIST("Nadia", TV_TA_WENDY)
 };
 
 const int32_t fr_extra_voice_count =
@@ -100,12 +116,15 @@ const char *fr_extra_voice_name(int32_t v)
  */
 const int32_t *fr_v_adjust(int32_t v)
 {
-    static int32_t row[15];
+    /* a row for each, since two of them can be speaking at once on two threads */
+    static int32_t rows[sizeof g_extra_voices / sizeof g_extra_voices[0]][15];
     const FrVoiceDef *d = def_of(v);
+    int32_t *row;
     int i;
 
     if (d == NULL)
         return &g_voice_adj[v * 15];
+    row = rows[d - g_extra_voices];
     for (i = 0; i < 15; i++)
         row[i] = d->adjust[i] == FR_V_INHERIT
                  ? g_voice_adj[d->base * 15 + i]
@@ -133,6 +152,20 @@ int32_t fr_v_aspir(int32_t voice)
     return (d == NULL || d->aspir == FR_V_INHERIT) ? 0 : d->aspir;
 }
 
+const TvOwn *fr_v_own(int32_t v)
+{
+    const FrVoiceDef *d = def_of(v);
+
+    return d == NULL ? NULL : &d->own;
+}
+
+int32_t fr_v_base(int32_t v)
+{
+    const FrVoiceDef *d = def_of(v);
+
+    return d == NULL ? v : d->base;
+}
+
 /* The pitch the contour is built on. */
 int32_t fr_v_contour(const StageCtx *st)
 {
@@ -156,6 +189,7 @@ int32_t fr_v_pitched(int32_t v, int32_t set, int32_t track)
         return track;
     of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
     hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
+    hz = tv_own_held(&d->own, d->pitch, set, hz);
     if (hz > 0x1f4)
         hz = 0x1f4;
     else if (hz < 0x32)

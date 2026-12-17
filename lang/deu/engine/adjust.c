@@ -1199,7 +1199,7 @@ void TV_THISCALL Stage3_Build(Engine *self)
         if (P(12, 6) > 0xfff)
             P(12, 6) = 0xfff;
     }
-    P(21, 6) |= st->voice << 4;
+    P(21, 6) |= TV_V_TRACK(st->voice);
     P(20, 6) |= st->volume_atten << 4;
 
     if (self->s3_1fdd != 0) {

@@ -27,6 +27,7 @@
 #include "tvtts.h"
 #include "tvtts_port.h"
 #include "cmn.h"
+#include "tv_common.h"
 
 /* What the thesis's speaker's pitch is multiplied by, at a pitch of 85, Peter's own:
  * his register is 84 to 228 hertz, and this is 65 to 176. */
@@ -48,7 +49,7 @@
  * the decibels it makes where a formant of noise is at its ceiling.  tools/cmn_voices.py
  * looks for it.
  */
-static const uint8_t zh_quieter[11][4] = {
+static const uint8_t zh_quieter[][4] = {
     /*             s sh  x  breath */
     /* Peter    */ { 0, 0, 0, 0 },
     /* Sidney   */ { 0, 0, 0, 2 },
@@ -61,6 +62,12 @@ static const uint8_t zh_quieter[11][4] = {
     /* Wanda    */ { 0, 16, 20, 13 },
     /* Julia    */ { 0, 0, 10, 4 },
     /* Frank    */ { 0, 0, 4, 9 },
+    /* Kit      */ { 0, 0, 0, 0 },
+    /* Harry    */ { 2, 0, 2, 6 },
+    /* Johnny   */ { 0, 0, 0, 0 },
+    /* Rita     */ { 2, 0, 0, 0 },
+    /* Timmy    */ { 0, 0, 0, 0 },
+    /* Wendy    */ { 0, 0, 0, 0 },
 };
 
 #define ESC_CH 0x1bu
@@ -580,7 +587,8 @@ static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
             double hz = fr.hz[i] > 0 ? within(fr.hz[i], by) : 0;
             int h = fr.hiss[i];
 
-            if (h >= CMN_H_S && h <= CMN_H_ASP && voice >= 0 && voice < 11) {
+            if (h >= CMN_H_S && h <= CMN_H_ASP && voice >= 0 &&
+                voice < (int)(sizeof zh_quieter / sizeof zh_quieter[0])) {
                 int cut = zh_quieter[voice][h - CMN_H_S];
 
                 f[1] = (uint8_t)(f[1] > cut ? f[1] - cut : 0);
@@ -713,7 +721,7 @@ static int flush(void *s, const text *t, stream *q, size_t ev, size_t evend, out
         }
         for (c = 0; c < 3; c++)
             f[c] = (uint8_t)(f[c] > atten ? f[c] - atten : 0);
-        f[21] = (uint8_t)(voice << 4);
+        f[21] = (uint8_t)TV_V_TRACK(voice);
         /* At 8 kHz a voice with a short tract has the third formant of some noise up
          * against the fourth, which is held under 4 kHz, and the two together are louder
          * than 16 bits. */
@@ -878,9 +886,23 @@ static const char *const g_names[] = {
     "Fang",             /* 8, for Wanda */
     "Mei",              /* 9, for Julia */
     "Hao",              /* 10, for Frank, the deep voice OpenTV added */
+    "Xiao Kai",         /* 11, for Kit: little, as the children are */
+    "Han",              /* 12, for Harry */
+    "Xiao Bao",         /* 13, for Johnny */
+    "Li",               /* 14, for Rita */
+    "Xiao Tian",        /* 15, for Timmy */
+    "Wen",              /* 16, for Wendy */
 };
 
 #define NAMES ((int)(sizeof g_names / sizeof g_names[0]))
+
+/* As many as there are names for, and noise measured for (zh_quieter). */
+int zh_voice_count(void)
+{
+    int n = en_voice_count();
+
+    return n < NAMES ? n : NAMES;
+}
 
 const char *zh_voice_name(int voice)
 {

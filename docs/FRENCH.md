@@ -128,7 +128,7 @@ Over all 292 functions, 103,125 bytes, the corpus runs 5,909 of 7,324 blocks, an
 
 French is code `fr`, voices 22 to 32, SAPI LCID 40c.  `lang/fra/data/engine.tvdata` is its data, `lang/fra/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `fr_`.  The names of the voices are the first that are not ASCII, and `tvtts_voice_name` answers in UTF-8.
 
-The eleventh voice, Fabrice, is Frank: the same definition, over Didier.  The name would have been François, but that is one of the DLL's own.
+The eleventh voice, Fabrice, is Frank: the same definition, over Didier.  The name would have been François, but that is one of the DLL's own.  Sébastien, Michel, Jeannot, Margot, Timothée and Nadia come after him, the rest of TextAssist's voices; docs/VOICES.md has who they are.
 
 Of OpenTV's extensions, the rate one uses the last of the twenty-six rows there are and then shortens what comes of it, least lengths and all, down to two frames, and the fine one fills in between (docs/LIBRARY.md).  The pitch one lifts the ceiling from 240 to 500, and the contour and floor ones are Spanish's.  Each is off in the comparisons above.
 

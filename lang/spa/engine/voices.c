@@ -14,8 +14,7 @@
  *
  * The row the adjustment table is read with is track 21's high nibble, and
  * lang/spa/engine/stage3.c ORs `st->voice << 4` into it, so the nibble *is* the voice index.
- * Four bits of it: a language cannot have more than sixteen voices, and the
- * stock ten leave room for six.
+ * Past fifteen it goes on in the low one (TV_V_TRACK, src/tv_common.h).
  */
 #include "es_engine.h"
 
@@ -45,6 +44,16 @@ extern const int32_t g_voice_c[];
  * Spanish names, and so that he does not collide with Franco, which is what the
  * Italian engine calls its Alex.
  */
+/*
+ * And the rest of TextAssist's voices, with what they are in src/tv_own.h, one set for all
+ * four of these engines.  Here they have their Spanish names.
+ */
+#define X ES_V_INHERIT
+#define TEXTASSIST(name, who) TEXTASSIST_(name, who)
+#define TEXTASSIST_(name, formants, width, pulse, open, pitch, gain, inton, ...)          \
+    { name, 0, TV_OWN_ROW(formants, width, pulse, open), pitch, X, X, X, X, X, X, X, X, X, \
+      gain, inton, X, { __VA_ARGS__ } }
+
 static const EsVoiceDef g_extra_voices[] = {
     {
         "Francisco", 0,                 /* based on Pedro */
@@ -69,7 +78,13 @@ static const EsVoiceDef g_extra_voices[] = {
         ES_V_INHERIT,                   /* gain */
         70,                             /* inton */
         ES_V_INHERIT                    /* aspir */
-    }
+    },
+    TEXTASSIST("Juanito", TV_TA_KIT),
+    TEXTASSIST("Humberto", TV_TA_HARRY),
+    TEXTASSIST("Pepito", TV_TA_JOHNNY),
+    TEXTASSIST("Rita", TV_TA_RITA),
+    TEXTASSIST("Timoteo", TV_TA_TIMMY),
+    TEXTASSIST("Wendy", TV_TA_WENDY)
 };
 
 const int32_t es_extra_voice_count =
@@ -96,12 +111,15 @@ const char *es_extra_voice_name(int32_t v)
  */
 const int32_t *es_v_adjust(int32_t v)
 {
-    static int32_t row[15];
+    /* a row for each, since two of them can be speaking at once on two threads */
+    static int32_t rows[sizeof g_extra_voices / sizeof g_extra_voices[0]][15];
     const EsVoiceDef *d = def_of(v);
+    int32_t *row;
     int i;
 
     if (d == NULL)
         return &g_voice_adj[v * 15];
+    row = rows[d - g_extra_voices];
     for (i = 0; i < 15; i++)
         row[i] = d->adjust[i] == ES_V_INHERIT
                  ? g_voice_adj[d->base * 15 + i]
@@ -131,6 +149,20 @@ int32_t es_v_aspir(int32_t voice)
     return (d == NULL || d->aspir == ES_V_INHERIT) ? 0 : d->aspir;
 }
 
+const TvOwn *es_v_own(int32_t v)
+{
+    const EsVoiceDef *d = def_of(v);
+
+    return d == NULL ? NULL : &d->own;
+}
+
+int32_t es_v_base(int32_t v)
+{
+    const EsVoiceDef *d = def_of(v);
+
+    return d == NULL ? v : d->base;
+}
+
 /* The pitch the contour is built on. */
 int32_t es_v_contour(const StageCtx *st)
 {
@@ -154,6 +186,7 @@ int32_t es_v_pitched(int32_t v, int32_t set, int32_t track)
         return track;
     of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
     hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
+    hz = tv_own_held(&d->own, d->pitch, set, hz);
     if (hz > 0x1f4)
         hz = 0x1f4;
     else if (hz < 0x32)

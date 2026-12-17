@@ -914,22 +914,22 @@ Two defects turned up on the way, both of the same kind: one address with two C 
 
 The add-on cannot carry CGRM_ES.DLL, so a Spanish voice needs the engine built standalone.  It now is, in the same library as English rather than beside it.  `tvtts.dll` carries both engines and `src/port/api.c` is the only file that knows there is more than one.
 
-The API grew a language.  Voices are numbered across the languages (English 0..10, German 11..21, French 22..32, Spanish 33..43, and so on; docs/LIBRARY.md has them all), so a caller that does not care about languages asks for a voice list and gets all of them, with `tvtts_voice_language` to say what each one speaks.  `tvtts_set_voice(s, 35)` switches the synth to Spanish voice 2, which is the whole of how a caller changes language if it would rather think in voices; `tvtts_set_language`, `tvtts_create_lang`, `tvtts_language_count` and `tvtts_language` are there for callers that would rather not.  Changing language builds a new engine and throws the old one away, because the two have nothing in common to carry over: rate, pitch and the output rate follow the caller, and the voice becomes the new language's first.
+The API grew a language.  Voices are numbered across the languages (English 0..16, German 17..33, French 34..50, Spanish 51..67, and so on; docs/LIBRARY.md has them all), so a caller that does not care about languages asks for a voice list and gets all of them, with `tvtts_voice_language` to say what each one speaks.  `tvtts_set_voice(s, 53)` switches the synth to Spanish voice 2, which is the whole of how a caller changes language if it would rather think in voices; `tvtts_set_language`, `tvtts_create_lang`, `tvtts_language_count` and `tvtts_language` are there for callers that would rather not.  Changing language builds a new engine and throws the old one away, because the two have nothing in common to carry over: rate, pitch and the output rate follow the caller, and the voice becomes the new language's first.
 
 These are Spanish's ten voices, in the order 0x1000830e registers them, which is not the order they sit in memory, any more than English's is:
 
 | voice | name | wpm | pitch |
 | --- | --- | --- | --- |
-| 33 | Pedro | 150 | 85 |
-| 34 | Jorge | 150 | 50 |
-| 35 | Ricardo | 150 | 125 |
-| 36 | Paco | 150 | 73 |
-| 37 | Luis | 150 | 129 |
-| 38 | Ezequiel | 120 | 89 |
-| 39 | Rogelio | 150 | 117 |
-| 40 | Carlos | 150 | 203 |
-| 41 | Josefa | 150 | 208 |
-| 42 | Isabel | 150 | 152 |
+| 51 | Pedro | 150 | 85 |
+| 52 | Jorge | 150 | 50 |
+| 53 | Ricardo | 150 | 125 |
+| 54 | Paco | 150 | 73 |
+| 55 | Luis | 150 | 129 |
+| 56 | Ezequiel | 120 | 89 |
+| 57 | Rogelio | 150 | 117 |
+| 58 | Carlos | 150 | 203 |
+| 59 | Josefa | 150 | 208 |
+| 60 | Isabel | 150 | 152 |
 
 Ezequiel is the one that speaks at 120 rather than 150, which is the slot English gives Grandpa Amos.  The same position carries the same character in both languages, which is what says the order was read right.
 
@@ -1087,7 +1087,7 @@ The 1997 engine gained voices past the ten in its DLL; [VOICES.md](VOICES.md#voi
 
 The mechanism is mirrored rather than shared.  `lang/spa/engine/voices.c` is a copy of `src/engine/voices.c`'s shape, not a second caller of it, because the two generations keep their per-voice data in differently named tables: the 1995 engine's are `g_1004c7e8`, `g_1004c7f8`, `g_1004c808`, `g_1004c818`, `g_1004c8a0`, `g_1004c7c0`, beside the `g_voice_*` it shares the names of.  Ten read sites across `control.c`, `phone.c`, `prosody.c` and `stage3.c` now go through an accessor; below `ES_STOCK_VOICES` each one is exactly the subscript it replaced, which is why the 205-input corpus is byte-identical.
 
-Four bits of track 21 carry the voice here too (`lang/spa/engine/stage3.c:327` ORs `st->voice << 4` into it), so this engine is also capped at sixteen, and the stock ten leave room for six.
+Four bits of track 21 carry the voice here too (`lang/spa/engine/stage3.c:354` ORs it in), which is room for sixteen.  From the sixteenth voice on the other four bits count further, as they do in the 1997 engine, and Wendy is the seventeenth.
 
 The table shows what carried over without a change, and what had to be built:
 
@@ -1114,6 +1114,8 @@ The three fields OpenTV adds to a voice definition each needed a site in this en
 
 Frank would have been a name in the wrong language sitting among Pedro, Jorge and Ricardo.  `Franco` was the obvious Spanish form and is taken: it is what the Italian DLL calls its Alex.  So `Francisco`, which is Spanish, is unmistakably the same voice, and collides with nothing.
 
+Juanito, Humberto, Pepito, Rita, Timoteo and Wendy come after him.  They are the rest of TextAssist's voices, and docs/VOICES.md has who they are.
+
 With both set to 72, his contour reaches 220 parts per thousand above monotone where Pedro's reaches 296.
 
 ## Where it stands
@@ -1122,7 +1124,7 @@ There are three tests with different reach: `difftest --lang es` asks whether th
 
 As it stands, counting only code the corpus executes and excluding the C runtime, which is bound rather than decompiled (the MSVC 4.2 objects begin at 0x1002345a; everything below that address is the engine's own), the decompilation covers 196 of 196 functions and 87,277 of 87,277 bytes, 100%.  212 functions are written in all.  Rerun the measurement with `python tools/covrun.py --lang es --full`.
 
-An NVDA user can hear Spanish now.  The driver lists every voice, each as its name and the language it speaks, such as "Pedro (Latin American Spanish)", because a list of names with no language between them says nothing about which is which, and two languages can share a name: there is a Frank in English and another in German.  The list was twenty-two long when Spanish joined it, eleven in each language, the DLL's ten and one of OpenTV's own, and with every language since it is seventy-seven.  The id is still `"<language>:<index within that language>"`, so nobody's saved voice moved; what the driver keeps now is a map from that to the index the library wants, since the library counts across the languages and the id counts within one.  They part company after the eleventh voice, where English ends.
+An NVDA user can hear Spanish now.  The driver lists every voice, each as its name and the language it speaks, such as "Pedro (Latin American Spanish)", because a list of names with no language between them says nothing about which is which, and two languages can share a name: there is a Frank in English and another in German.  The list was twenty-two long when Spanish joined it, eleven in each language, the DLL's ten and one of OpenTV's own, and it has grown since.  The id is still `"<language>:<index within that language>"`, so nobody's saved voice moved; what the driver keeps now is a map from that to the index the library wants, since the library counts across the languages and the id counts within one.  They part company where English ends.
 
 Spanish spoke at 16 kHz for a while.  OpenTV had a third rate of its own, and the port to Spanish was smaller than the finding behind it: the same three formulas that reproduce both of English's sets reproduce all 2120 values of Spanish's own two sets too, and all twenty tables the two engines select between are byte-identical (docs/VOICES.md, "The resonator tables are formulas").  The rate has since been removed, after listeners found it did not sound good.  `api_test` still runs every language at both of the original's rates and checks the samples scale with the rate, since the same words take the same time to say.
 

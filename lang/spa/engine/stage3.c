@@ -351,7 +351,7 @@ void TV_THISCALL Stage3_Build(Engine *self)
 
     /* tracks 20 and 21 are how the voice number and the attenuation reach
      * the synthesiser: shifted up four and or-ed in, not assigned */
-    self->trk_param[21][6] |= st->voice << 4;
+    self->trk_param[21][6] |= TV_V_TRACK(st->voice);
     self->trk_param[20][6] |= st->volume_atten << 4;
 
     if (self->s3_1fdd != 0) {

@@ -154,7 +154,9 @@ static void wbuf_add_ch(WBuf *b, WCHAR c)
  * original's DLLs: of its ten voices the last two are the female ones and voice
  * 5 is the elderly one -- Grandpa Amos in English, Opa in German, Ezequiel in
  * Spanish, Armando in Italian, Gaston in French.  docs/VOICES.md establishes both.
- * What comes after the ten is OpenTV's own -- Frank and his namesakes -- and male.
+ * What comes after the ten is OpenTV's own: Frank, a man, and the rest of TextAssist's,
+ * 11 to 16, which in American English are Kit, Harry, Johnny, Rita, Timmy and Wendy.
+ * Rita and Wendy are women, and Kit, Johnny and Timmy children.
  */
 
 static int voice_index_in_language(int voice)
@@ -175,12 +177,14 @@ static const WCHAR *voice_gender(int voice)
 {
     int i = voice_index_in_language(voice);
 
-    return i == 8 || i == 9 ? L"Female" : L"Male";
+    return i == 8 || i == 9 || i == 14 || i == 16 ? L"Female" : L"Male";
 }
 
 static const WCHAR *voice_age(int voice)
 {
-    return voice_index_in_language(voice) == 5 ? L"Senior" : L"Adult";
+    int i = voice_index_in_language(voice);
+
+    return i == 5 ? L"Senior" : i == 11 || i == 13 || i == 15 ? L"Child" : L"Adult";
 }
 
 /*

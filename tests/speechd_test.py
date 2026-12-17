@@ -177,13 +177,13 @@ def main():
     check(m.lines_until("203 OK AUDIO")[-1] == "203 OK AUDIO INITIALIZED", "and sends its audio to the server")
     m.send("LIST VOICES\n")
     lst = [l[4:].split("\t") for l in m.lines_until("200 OK VOICE")[:-1] if l.startswith("200-")]
-    check(len(lst) == len(VOICES) == 77, "it lists all %d voices" % len(lst))
+    check(len(lst) == len(VOICES) == 119, "it lists all %d voices" % len(lst))
     check(lst[0] == ["Peter", "en-US", "none"] and ["Nigel", "en-GB", "none"] in lst and
           ["Pedro", "es-MX", "none"] in lst and ["Wei", "zh-CN", "none"] in lst and
           ["Jérôme", "fr-FR", "none"] in lst, "with their names and languages")
     m.send("LIST VOICES de\n")
     de = m.lines_until("200 OK VOICE")[:-1]
-    check(len(de) == 11 and all("\tde-DE\t" in l for l in de), "and those of one language")
+    check(len(de) == 17 and all("\tde-DE\t" in l for l in de), "and those of one language")
 
     base = dict(rate=0, pitch=0, volume=100, punctuation_mode="none", spelling_mode="off",
                 cap_let_recogn="none", language="en", voice="male1", synthesis_voice="NULL")
@@ -242,6 +242,15 @@ def main():
     m.settings(language="de", synthesis_voice="Wanda")
     a, _m, end = m.speak("<speak>Hallo.</speak>")
     check(a == reference("Hallo.", first("de") + 8)[0], "and Wanda in German is %s" % VOICES[first("de") + 8][0])
+    m.settings(language="de", synthesis_voice="Kit")
+    a, _m, end = m.speak("<speak>Hallo.</speak>")
+    check(a == reference("Hallo.", first("de") + 11)[0], "and Kit %s" % VOICES[first("de") + 11][0])
+    m.settings(language="en", synthesis_voice="NULL", voice="child_male")
+    a, _m, end = m.speak("<speak>Hello.</speak>")
+    check(a == reference("Hello.", 13)[0], "and a boy in English is Johnny, the highest")
+    m.settings(voice="child_female")
+    a, _m, end = m.speak("<speak>Hello.</speak>")
+    check(a == reference("Hello.", 14)[0], "and a girl Rita")
     m.settings(language="en", synthesis_voice="NULL", voice="male1")
 
     m.settings(rate=100)

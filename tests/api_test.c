@@ -728,6 +728,127 @@ static void test_custom_voices(void)
 }
 
 /*
+ * The rest of TextAssist's: voices this engine could not speak in without tearing.  Their
+ * formants are up to 47 per cent up, so what they are listened to for is whether the
+ * filters hold, on words with everything in them, at both rates; and whether what is
+ * theirs alone, their friction and their breath, goes when they do.
+ */
+static long harsh(const sink *a)
+{
+    long n = 0;
+    uint32_t i;
+
+    for (i = 0; i < a->n; i++)
+        if (a->pcm[i] >= 32767 || a->pcm[i] <= -32767 ||
+            (i > 0 && abs((int)a->pcm[i] - (int)a->pcm[i - 1]) > 26000))
+            n++;
+    return n;
+}
+
+static void test_textassist_voices(void)
+{
+    static const int PITCH[6] = { 250, 88, 308, 239, 298, 188 };
+    static const struct {
+        const char *lang, *name[6], *text[2];
+    } IN[] = {
+        { "en", { "Kit", "Harry", "Johnny", "Rita", "Timmy", "Wendy" },
+          { "She sells sea shells by the sea shore, and zebras fizz with fuzzy visions!",
+            "Press the escape key to go back, or choose another item. Are you sure?" } },
+        { "de", { "Karsten", "Hans", "Jonas", "Rita", "Timo", "Wendy" },
+          { "Fischers Fritz fischt frische Fische.", "Wo ist der Bahnhof? Ich brauche eine Fahrkarte." } },
+        { "fr", { "S\xc3\xa9" "bastien", "Michel", "Jeannot", "Margot", "Timoth\xc3\xa9" "e", "Nadia" },
+          { "Les chaussettes de l'archiduchesse.", "O\xc3\xb9 se trouve la gare? J'ai besoin d'un billet." } },
+        { "es", { "Juanito", "Humberto", "Pepito", "Rita", "Timoteo", "Wendy" },
+          { "El perro de San Roque no tiene rabo.", "Vamos a comer queso y ocho huevos fritos." } },
+        { "it", { "Rico", "Umberto", "Gianni", "Rita", "Timoteo", "Wendy" },
+          { "Gli gnocchi di zucca sono pronti, signora.", "Dove si trova la stazione?" } },
+        { "en-GB", { "Robin", "Harold", "Jack", "Moira", "Toby", "Gwen" },
+          { "She sells sea shells by the sea shore.", "Press the escape key to go back." } },
+        { "zh", { "Xiao Kai", "Han", "Xiao Bao", "Li", "Xiao Tian", "Wen" },
+          { "\xe4\xbb\x8a\xe5\xa4\xa9\xe5\xa4\xa9\xe6\xb0\x94\xe5\xbe\x88\xe5\xa5\xbd\xe3\x80\x82",
+            "\xe5\x9b\x9b\xe5\x8d\x81\xe4\xb8\x83\xe5\x8f\xb7\xef\xbc\x8c\xe8\xaf\xb7\xe5\x9d\x90\xe3\x80\x82" } }
+    };
+    int q, k, i, hz;
+
+    for (q = 0; q < (int)(sizeof IN / sizeof IN[0]); q++) {
+        int first = -1, named = 1, set = 1, like = 0, clean = 1;
+        char what[128];
+        long bad = 0;
+
+        for (i = tvtts_voice_count() - 1; i >= 0; i--)
+            if (strcmp(tvtts_voice_language(i), IN[q].lang) == 0)
+                first = i;
+        if (first < 0)
+            continue;
+        for (k = 0; k < 6; k++) {
+            int v = first + 11 + k;
+
+            if (strcmp(tvtts_voice_language(v), IN[q].lang) != 0 ||
+                strcmp(tvtts_voice_name(v), IN[q].name[k]) != 0)
+                named = 0;
+            if (tvtts_voice_pitch(v) != PITCH[k] || tvtts_voice_rate(v) != tvtts_voice_rate(first))
+                set = 0;
+        }
+        sprintf(what, "%s: TextAssist's voices come after Frank's", IN[q].lang);
+        check(named, what);
+        check(set, "  at the pitch of their files, and at the rate of voice 0");
+        if (!named)
+            continue;
+
+        for (hz = 8000; hz <= 11025; hz += 3025)
+            for (i = 0; i < 2; i++) {
+                sink plain = {0};
+                tvtts_synth *s = tvtts_create_lang((uint32_t)hz, IN[q].lang);
+
+                /* voice 0 on a synth that none of them was ever on */
+                tvtts_set_voice(s, first);
+                tvtts_set_pitch(s, 120);
+                say(s, " ", &plain);
+                sink_free(&plain);
+                say(s, IN[q].text[i], &plain);
+                tvtts_destroy(s);
+                for (k = 0; k < 6; k++) {
+                    sink a = {0}, b = {0};
+
+                    s = tvtts_create_lang((uint32_t)hz, IN[q].lang);
+                    tvtts_set_voice(s, first + 11 + k);
+                    tvtts_set_pitch(s, 120);
+                    say(s, IN[q].text[i], &a);
+                    if (a.n < 2000 || same(&a, &plain))
+                        like++;
+                    sink_free(&a);
+                    tvtts_set_pitch(s, PITCH[k]);
+                    say(s, IN[q].text[i], &a);
+                    bad += harsh(&a);
+                    sink_free(&a);
+                    tvtts_destroy(s);
+
+                    /* and after each of them */
+                    s = tvtts_create_lang((uint32_t)hz, IN[q].lang);
+                    tvtts_set_voice(s, first + 11 + k);
+                    say(s, " ", &b);
+                    sink_free(&b);
+                    tvtts_set_voice(s, first);
+                    tvtts_set_pitch(s, 120);
+                    say(s, IN[q].text[i], &b);
+                    if (!same(&b, &plain))
+                        clean = 0;
+                    sink_free(&b);
+                }
+                sink_free(&plain);
+            }
+        if (bad != 0)
+            printf("    [%ld samples at the limit or jumping]\n", bad);
+        check(like == 0, "  each speaks, and not as voice 0 does at the same pitch");
+        /* A loud vowel or a breath can swing so far in a sample now and then, as voice 0
+         * of Mandarin does 17 times in one sentence; a voice that tears does it by the
+         * thousand. */
+        check(bad <= 20, "  none of them tears");
+        check(clean, "  and none leaves anything behind for the next voice");
+    }
+}
+
+/*
  * Francisco: the same mechanism on the 1995 Spanish engine.
  *
  * lang/spa/engine/voices.c mirrors src/engine/voices.c rather than sharing it,
@@ -1728,8 +1849,8 @@ static void test_contour(void)
             say_at(es, i, 300, TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR, TXT, &c);
             say_at(es, i, 300, TVTTS_EXT_ALL, TXT, &d);
             /* but OpenTV's own, whose contour is a ratio of its pitch either way */
-            if (strcmp(tvtts_voice_name(i), "Francisco") == 0)
-                own_same = same(&c, &d);
+            if (tested >= 10)
+                own_same = own_same && same(&c, &d);
             else if (same(&c, &d))
                 changed_away = 0;
 
@@ -1745,7 +1866,7 @@ static void test_contour(void)
               "at the reference pitch every voice is byte-identical either way");
         check(changed_away,
               "away from it every one of the DLL's is affected, none left behind");
-        check(own_same, "and Francisco is not, who needs no help");
+        check(own_same, "and OpenTV's own are not, who need no help");
     }
 
     /*
@@ -2002,9 +2123,9 @@ static void test_voices(void)
             if (l == 7) {
                 ok = 1;
                 for (i = 0; i < n; i++)
-                    if (strcmp(tvtts_voice_language(i), want[i / 11]) != 0)
+                    if (strcmp(tvtts_voice_language(i), want[i / 17]) != 0)
                         ok = 0;
-                check(ok && n == 77, "and the voices are, eleven to each");
+                check(ok && n == 119, "and the voices are, seventeen to each");
             }
             ok = 1;
         }
@@ -3488,29 +3609,33 @@ static void pitch_frames(int voice, int pitch, const char *phonemes, frames *f)
 }
 
 /*
- * Frank's pitch, which is TextAssist's rule: Peter's contour at Peter's own pitch, a
- * hundred hertz of which is Frank's 72 and the rest of it 0.7 as far from there; and
- * held, like every voice's, between 50 and 500.
+ * The pitch of a voice from TextAssist, which is its rule: Peter's contour at Peter's own
+ * pitch, a hundred hertz of which is the voice's, Frank's 72 and Kit's 250, and the rest
+ * of it `inton` hundredths as far from there; held between what its file has for it, `lo`
+ * and `hi` at its own pitch and as far from any other; and, like every voice's, between 50
+ * and 500.
  */
-static void test_frank_pitch(const char *phonemes)
+static void test_textassist_pitch(int voice, int inton, int lo, int hi, const char *phonemes,
+                                  const char *what)
 {
-    static const int SET[] = { 50, 72, 100, 200, 500 };
+    static const int SET[] = { 50, 72, 100, 200, 250, 500 };
     frames p, f;
-    int i, wrong = 0, out = 0, moved = 0;
+    int i, wrong = 0, out = 0, moved = 0, own = tvtts_voice_pitch(voice);
     uint32_t k;
 
     pitch_frames(0, 85, phonemes, &p);
     for (i = 0; i < (int)(sizeof SET / sizeof SET[0]); i++) {
-        pitch_frames(10, SET[i], phonemes, &f);
+        pitch_frames(voice, SET[i], phonemes, &f);
         if (f.n != p.n || f.n == 0)
             wrong++;
         for (k = 0; k < f.n && k < p.n; k++) {
             int fe = 2 * p.tracks[k * TVTTS_FRAME_TRACKS + 17];
             int is = 2 * f.tracks[k * TVTTS_FRAME_TRACKS + 17];
-            int want = SET[i] * (300 + 7 * fe) / 1000;
+            int want = SET[i] * (100 * (100 - inton) + inton * fe) / 10000;
 
             if (fe == 0)
                 continue;
+            want = want > SET[i] * hi / own ? SET[i] * hi / own : want < SET[i] * lo / own ? SET[i] * lo / own : want;
             want = want < 50 ? 50 : want > 500 ? 500 : want;
             if (is < want - 2 || is > want + 2)
                 wrong++;
@@ -3522,7 +3647,7 @@ static void test_frank_pitch(const char *phonemes)
         frames_free(&f);
     }
     frames_free(&p);
-    check(wrong == 0 && moved > 100, "Frank's pitch is Peter's contour by TextAssist's rule");
+    check(wrong == 0 && moved > 100, what);
     check(out == 0, "and held between the 50 and 500 of every voice");
 }
 
@@ -3564,7 +3689,15 @@ static void test_frames_out(void)
     check(round_trip(0, buf, NULL), "and a sentence with its pauses");
     check(round_trip(5, buf, NULL), "in a voice with jitter of its own");
     check(round_trip(10, buf, NULL), "and in Frank, a voice of OpenTV's");
-    test_frank_pitch(buf);
+    test_textassist_pitch(10, 70, 1, 5000, buf,
+                          "Frank's pitch is Peter's contour by TextAssist's rule");
+    check(round_trip(11, buf, NULL), "and in Kit, whose friction has its own filters");
+    test_textassist_pitch(11, 100, 1, 5000, buf, "and so is Kit's");
+    test_textassist_pitch(14, 55, 202, 5000, buf, "and Rita's, with the floor she has");
+    test_textassist_pitch(16, 100, 100, 300, buf, "and Wendy's, with a floor and a ceiling");
+    /* the voice goes in four bits of a track, and these two are past them */
+    check(round_trip(15, buf, NULL) && round_trip(16, buf, NULL),
+          "and frames know the sixteenth voice and the seventeenth");
 
     /* Past twenty seconds Tracks_Op takes 0x800 off every position; the
      * numbering has to carry on through it. */
@@ -3890,6 +4023,7 @@ int main(void)
     test_pitch_floor();
     test_es_rate();
     test_custom_voices();
+    test_textassist_voices();
     test_es_custom_voices();
     test_it_custom_voices();
     test_it_extensions();

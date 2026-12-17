@@ -85,7 +85,7 @@
       en_get_voice, en_get_rate, en_get_pitch,                          \
       en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
       en_set_textin_mode,                                                   \
-      en_voice_count, engb_voice_name, en_voice_rate, en_voice_pitch,   \
+      engb_voice_count, engb_voice_name, en_voice_rate, en_voice_pitch,   \
       en_rate_time, en_speak_bytes, en_set_extensions }
 
 /*
@@ -98,25 +98,26 @@
       en_get_voice, en_get_rate, en_get_pitch,                          \
       en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
       en_set_textin_mode,                                                   \
-      en_voice_count, zh_voice_name, en_voice_rate, en_voice_pitch,     \
+      zh_voice_count, zh_voice_name, en_voice_rate, en_voice_pitch,     \
       en_rate_time, zh_speak_bytes, en_set_extensions, 1 }
 
 /* In voice order, which is the order SAPI 4 lists Centigram's own in -- American
  * English, German, French, Spanish, Italian -- and then what is not Centigram's.  Of
- * 77 voices, en is 0..10 (Peter..Frank), de 11..21 (Dieter..Frank), fr 22..32
- * (Didier..Fabrice), es 33..43 (Pedro..Francisco), it 44..54 (Piero..Federico) and
- * en-GB 55..65 (Nigel..Bernard), and zh 66..76 (Wei..Hao).  Note that tvtts_set_voice(s, 0) on a synth of
+ * 119 voices, en is 0..16 (Peter..Wendy), de 17..33 (Dieter..Wendy), fr 34..50
+ * (Didier..Nadia), es 51..67 (Pedro..Wendy), it 68..84 (Piero..Wendy) and en-GB
+ * 85..101 (Nigel..Gwen), and zh 102..118 (Wei..Wen).  Note that tvtts_set_voice(s, 0) on a synth of
  * another language hands back Peter and switches the language to suit.
  *
  * Names are unique within a language and not between them: there is a Frank in
- * English and a Frank in German, who are the same voice.
+ * English and a Frank in German, who are the same voice, and a Rita in four.
  *
- * The numbers have moved twice.  Japanese sat between Spanish and British until it
- * was shelved; and until every Centigram language was in, each new one went on the
- * end.  No saved choice depends on them -- the NVDA driver keys a voice by its
- * language and its index within it, and a SAPI token is named by voice and LCID,
- * with the number inside it rewritten whenever the server registers -- so nobody's
- * voice moved with them.  A language of OpenTV's own still goes on the end. */
+ * The numbers have moved before.  Japanese sat between Spanish and British until it
+ * was shelved; until every Centigram language was in, each new one went on the end;
+ * and a voice added to a language moves the languages after it.  No saved choice
+ * depends on them -- the NVDA driver keys a voice by its language and its index within
+ * it, and a SAPI token is named by voice and LCID, with the number inside it rewritten
+ * whenever the server registers -- so nobody's voice moved with them.  A language of
+ * OpenTV's own still goes on the end. */
 static const tvtts_lang g_langs[] = {
     EN_LANG,
 /*

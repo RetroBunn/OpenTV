@@ -175,15 +175,230 @@ static int32_t with_jitter(int32_t q, int32_t pitch, int32_t jittered)
     return (int32_t)(((int64_t)q * pitch + jittered / 2) / jittered);
 }
 
+/* A voice's percentages on the four formants and their bandwidths; and where the fifth
+ * then is. */
+static int32_t voice_formants(int32_t *p, const int32_t *adj)
+{
+    int32_t v, t24;
+
+    p[9] += (adj[0] * p[9]) / 100;
+    p[13] += (adj[1] * p[13]) / 100;
+    p[10] += (adj[2] * p[10]) / 100;
+    if (p[10] > 0xff)
+        p[10] = 0xff;
+    p[14] += (adj[3] * p[14]) / 100;
+    p[11] += (adj[4] * p[11]) / 100;
+    p[15] += (adj[5] * p[15]) / 100;
+    p[12] += (adj[6] * p[12]) / 100;
+    v = p[11] + 0x14;
+    if (v > p[12])
+        p[12] = v;
+    t24 = adj[8];
+    v = (p[12] + 0x19) << 4;
+    if (v > t24)
+        t24 = v;
+    return t24;
+}
+
+/*
+ * The filters of the fifth formant to the second, and in `dc` what each of the last
+ * three passes at nothing a second, which the friction is measured by.  The fourth is
+ * moved, in p[12], if it is past the top of the band.
+ */
+static void formant_filters(const Engine *self, int32_t *p, const int32_t *adj, int32_t t24,
+                            int32_t flag, int shorter, int32_t *dc, int16_t *coef)
+{
+    int32_t v, lo, t14 = 0;
+    int no4;
+
+    v = (int32_t)(int16_t)((int32_t)self->sample_rate / 2);
+    if (v < t24) {
+        coef[21] = 0x2000;
+        coef[4] = 0;
+        coef[5] = 0;
+    } else {
+        int32_t o9 = bw_widen(self, adj[9] & ~3);
+
+        v = SYN(7, o9);
+        lo = Synth_MulShr12(SYN(6, o9), SYN(8, ((t24 & ~6) >> 1)), &t14);
+        coef[4] = (int16_t)lo;
+        coef[5] = (int16_t)Q15(0, v * 4);
+        coef[21] = (int16_t)((int16_t)((int16_t)v - (int16_t)t14) + 0x2000);
+    }
+
+    v = (int32_t)(int16_t)((int32_t)self->sample_rate / 2);
+    no4 = shorter && (p[12] << 4) >= v - v / (self->sample_rate == 0x1f40 ? 8 : 16);
+    if ((p[12] << 4) >= v)
+        p[12] = (v - 0xa) >> 4;
+
+
+    /* ---- F1: from adj[7] and p[12] ---------------------------------- */
+    {
+        int32_t o7 = bw_widen(self, adj[7] & ~3);
+
+        dc[0] = SYN(7, o7);
+        lo = Synth_MulShr12(SYN(6, o7), SYN(8, p[12] * 8), &t14);
+        coef[6] = (int16_t)lo;
+        coef[7] = (int16_t)Q15(1, dc[0] * 4);
+        dc[0] = dc[0] - t14 + 0x2000;
+        /* OpenTV: the engine leaves out a fifth formant that the band does not reach, but
+         * a fourth it puts at the very top of it, which no stock voice minds and a voice
+         * with a much shorter tract whistles with.  So one of ours that has such a tract
+         * has it left out too, from a little under the top, where it is no better. */
+        if (no4) {
+            coef[6] = 0;
+            coef[7] = 0;
+            dc[0] = 0x2000;
+        }
+        coef[23] = (int16_t)dc[0];
+    }
+
+    /* ---- F2: from p[15] and p[11] ----------------------------------- */
+    {
+        int32_t off = bw_widen(self, (p[15] & ~1) * 2);
+        int32_t bwoff = flag ? (((p[11] * 10) & ~6) >> 1) : (p[11] * 8);
+
+        dc[1] = SYN(7, off);
+        lo = Synth_MulShr12(SYN(6, off), SYN(8, bwoff), &t14);
+        coef[8] = (int16_t)lo;
+        coef[9] = (int16_t)Q15(2, dc[1] * 4);
+        dc[1] = dc[1] - t14 + 0x2000;
+        coef[25] = (int16_t)dc[1];
+    }
+
+    /* ---- F3: from p[14] and p[10] ----------------------------------- */
+    {
+        int32_t off = bw_widen(self, (p[14] & ~1) * 2);
+        int32_t bwoff = flag ? (((p[10] * 10) & ~6) >> 1) : (p[10] * 4 + 0xfc);
+
+        dc[2] = SYN(7, off);
+        lo = Synth_MulShr12(SYN(6, off), SYN(8, bwoff), &t14);
+        coef[10] = (int16_t)lo;
+        coef[11] = (int16_t)Q15(3, dc[2] * 4);
+        dc[2] = dc[2] - t14 + 0x2000;
+        coef[27] = (int16_t)dc[2];
+    }
+}
+
+/* How loud the friction through each of those is. */
+static void friction_levels(const Engine *self, const int32_t *p, int32_t flag,
+                            const int32_t *dc, int16_t *coef)
+{
+    int32_t v, k, d1, d2, d3, e1, e2, e3, t10, t18, t20, lo, hi;
+
+    if (p[1] <= 0) {
+        coef[20] = 0;
+        coef[22] = 0;
+        coef[24] = 0;
+        coef[26] = 0;
+        v = 0;
+    } else {
+        d1 = flag ? ((p[9] * 10) >> 5) : (p[9] >> 3);
+        d2 = flag ? ((p[10] * 10) >> 5) : ((p[10] >> 2) + 0x10);
+        e1 = g_tab_123b70[d1] * 2;
+        t10 = e1 - g_tab_123b70[d2] - 0x2c;
+        t18 = e1 + g_tab_123b70[d2] * 2 - 0xeb;
+        d3 = flag ? ((p[11] * 10) >> 5) : (p[11] >> 1);
+        e3 = (p[12] >> 1) - d3;
+        e2 = d3 - d2;
+        e1 = d2 - d1;
+        if (e1 <= 2)
+            e1 = 0;
+        e2 -= 2;
+        if (e2 <= 2)
+            e2 = 0;
+        e3 -= 5;
+        if (e3 <= 2)
+            e3 = 0;
+        lo = g_tab_123d58[e2];
+        hi = g_tab_123d58[e3];
+        t20 = g_tab_123d58[e1];
+
+        v = t10 + t20 * 2 + 0x1e + lo + p[1] + p[3];
+        if (v < 0)
+            v = 0;
+        k = g_tab_123818[v];
+        if (k > 0xa0)
+            k = 0xa0;
+        coef[26] = (int16_t)Synth_MulShr11(k, dc[2]);
+
+        v = t18 + lo * 2 + 0x16 + hi + p[1] + p[4];
+        if (v < 0)
+            v = 0;
+        if (v > 0xa0)
+            v = 0xa0;
+        coef[24] = (int16_t)(-(int16_t)Synth_MulShr11(g_tab_123818[v], dc[1]));
+
+        v = t18 + hi * 2 + p[5] + p[1] + 0x11;
+        if (v < 0)
+            v = 0;
+        if (v > 0xa0)
+            v = 0xa0;
+        coef[22] = (int16_t)Synth_MulShr11(g_tab_123818[v], dc[0]);
+        if (self->sample_rate == 0x1f40)
+            coef[22] = (int16_t)(coef[22] >> 1);
+
+        v = t18 + p[1] + p[6] + 0x10;
+        if (v < 0)
+            v = 0;
+        if (v > 0x9a)
+            v = 0x9a;
+        coef[20] =
+            (int16_t)(-(int16_t)Synth_MulShr11(g_tab_123818[v],
+                                               (int32_t)coef[21]));
+
+        v = (int16_t)((int16_t)g_tab_1238ac[p[8] + p[1]] << 2);
+    }
+    coef[28] = (int16_t)v;
+}
+
+/*
+ * OpenTV: the friction of a voice that asks for it in the filters of the voice it is
+ * based on (TvVoiceDef), out of `own`, the tracks as they were before this voice's
+ * percentages.  Synth_Generate has them from self->fric.  Returns 0 for a voice that
+ * leaves it to the engine.
+ */
+static int own_friction(Engine *self, int32_t voice, int32_t *own, int32_t flag)
+{
+#if !defined(TV_HOOK_BUILD)
+    int32_t level = tv_v_fric(voice), dc[3];
+    const int32_t *adj;
+    int16_t coef[40];
+    int i;
+
+    self->fric_on = level != TV_V_INHERIT;
+    if (!self->fric_on)
+        return 0;
+    adj = tv_v_adjust(tv_v_base(voice));
+    formant_filters(self, own, adj, voice_formants(own, adj), flag, 0, dc, coef);
+    friction_levels(self, own, flag, dc, coef);
+    for (i = 0; i < 8; i++)
+        self->fric[i] = coef[4 + i];
+    /* to the nearest: a faint one is only ten or so to begin with */
+    for (i = 20; i <= 28; i += 2)
+        self->filt_coef[i] =
+            (int16_t)((coef[i] * level + (coef[i] < 0 ? -50 : 50)) / 100);
+    return 1;
+#else
+    (void)self;
+    (void)voice;
+    (void)own;
+    (void)flag;
+    return 0;
+#endif
+}
+
 void TV_THISCALL Synth_Frame(Engine *self)
 {
     int32_t p[22];
+    int32_t own[22];                    /* OpenTV: before the voice's percentages */
     const int32_t *adj;
-    int32_t pos, i, k, v, sr2, jit, t10, t14 = 0, t1c, t18, t20, t24;
-    int32_t c23, c25, c27, lo, hi, d1, d2, d3, e1, e2, e3;
+    int32_t pos, i, k, v, sr2, jit, t10, t14 = 0, t1c, t24;
+    int32_t dc[3], lo;
     int32_t flag;
     int32_t f30, f31;                   /* OpenTV: the two jittered pitches */
     int32_t given = 0;                  /* OpenTV: a period tv_tap_period gave */
+    int32_t breath = 0;                 /* OpenTV: and the noise in a breathy voice */
     int16_t w;
 
     if (self->s3_1fe0 + self->trk_04 >= self->trk_0c)
@@ -217,26 +432,14 @@ void TV_THISCALL Synth_Frame(Engine *self)
         tv_tap_frame(self);
 
     /* ---- per-voice adjustments -------------------------------------- */
-    t1c = (p[21] & 0xf0) >> 4;
+    t1c = TV_V_OF(p[21]);
     /* OpenTV: where a voice of our own puts its pitch */
     p[17] = tv_v_pitched(t1c, self->stage_ctx[4].pitch, p[17]);
+    memcpy(own, p, sizeof own);
     adj = tv_v_adjust(t1c);
-    p[9] += (adj[0] * p[9]) / 100;
-    p[13] += (adj[1] * p[13]) / 100;
-    p[10] += (adj[2] * p[10]) / 100;
-    if (p[10] > 0xff)
-        p[10] = 0xff;
-    p[14] += (adj[3] * p[14]) / 100;
-    p[11] += (adj[4] * p[11]) / 100;
-    p[15] += (adj[5] * p[15]) / 100;
-    p[12] += (adj[6] * p[12]) / 100;
-    v = p[11] + 0x14;
-    if (v > p[12])
-        p[12] = v;
-    t24 = adj[8];
-    v = (p[12] + 0x19) << 4;
-    if (v > t24)
-        t24 = v;
+    t24 = voice_formants(p, adj);
+    if (t1c >= TV_STOCK_VOICES)
+        tv_v_within(p, (int32_t)self->sample_rate / 2);
     p[18] = adj[13];
     p[19] = adj[14];
     p[2] += adj[12];
@@ -356,6 +559,15 @@ void TV_THISCALL Synth_Frame(Engine *self)
         /* OpenTV: a voice of our own can ask for a quieter source, which is
          * what keeps its filter states inside 16 bits.  See TvVoiceDef. */
         v = tv_v_gain(self->cur_voice, v);
+        /* OpenTV: and can hand a part of it to the noise.  Five of the noise's units are
+         * one of the voice's, going by how TextAssist takes the two; and the voice's go by
+         * how long the period is, in samples, so this is for one of the hundred hertz or so
+         * that a level is meant for, whatever the pitch. */
+        k = tv_v_noise(self->cur_voice);
+        if (k != 0) {
+            breath = v * ((int32_t)self->sample_rate / 344) * k / 250;
+            v = v * (100 - k) / 100;
+        }
         self->filt_coef[34] = (int16_t)v;
         w = (int16_t)((int16_t)(self->filt_coef[30] >> 2) * (int16_t)v);
         self->filt_coef[34] = w;
@@ -384,68 +596,16 @@ void TV_THISCALL Synth_Frame(Engine *self)
      * resonators as hard as ever. */
     self->filt_coef[16] =
         (int16_t)tv_v_gain(self->cur_voice, g_tab_1239bc[p[2]]);
+    if (breath != 0) {
+        breath += self->filt_coef[16];
+        self->filt_coef[16] = (int16_t)(breath > 0x7fff ? 0x7fff : breath);
+    }
     self->filt_coef[38] = (int16_t)*(const int32_t *)self->syn_tab[0];
     self->filt_coef[39] = (int16_t)*(const int32_t *)self->syn_tab[1];
     self->filt_coef[37] = (int16_t)*(const int32_t *)self->syn_tab[2];
 
-    v = (int32_t)(int16_t)((int32_t)self->sample_rate / 2);
-    if (v < t24) {
-        self->filt_coef[21] = 0x2000;
-        self->filt_coef[4] = 0;
-        self->filt_coef[5] = 0;
-    } else {
-        int32_t o9 = bw_widen(self, adj[9] & ~3);
-
-        t20 = 0;
-        v = SYN(7, o9);
-        lo = Synth_MulShr12(SYN(6, o9), SYN(8, ((t24 & ~6) >> 1)), &t14);
-        self->filt_coef[4] = (int16_t)lo;
-        self->filt_coef[5] = (int16_t)Q15(0, v * 4);
-        self->filt_coef[21] = (int16_t)((int16_t)((int16_t)v - (int16_t)t14) + 0x2000);
-    }
-
-    v = (int32_t)(int16_t)((int32_t)self->sample_rate / 2);
-    if ((p[12] << 4) >= v)
-        p[12] = (v - 0xa) >> 4;
-
-
-    /* ---- F1: from adj[7] and p[12] ---------------------------------- */
-    {
-        int32_t o7 = bw_widen(self, adj[7] & ~3);
-
-        c23 = SYN(7, o7);
-        lo = Synth_MulShr12(SYN(6, o7), SYN(8, p[12] * 8), &t14);
-        self->filt_coef[6] = (int16_t)lo;
-        self->filt_coef[7] = (int16_t)Q15(1, c23 * 4);
-        c23 = c23 - t14 + 0x2000;
-        self->filt_coef[23] = (int16_t)c23;
-    }
-
-    /* ---- F2: from p[15] and p[11] ----------------------------------- */
-    {
-        int32_t off = bw_widen(self, (p[15] & ~1) * 2);
-        int32_t bwoff = flag ? (((p[11] * 10) & ~6) >> 1) : (p[11] * 8);
-
-        c25 = SYN(7, off);
-        lo = Synth_MulShr12(SYN(6, off), SYN(8, bwoff), &t14);
-        self->filt_coef[8] = (int16_t)lo;
-        self->filt_coef[9] = (int16_t)Q15(2, c25 * 4);
-        c25 = c25 - t14 + 0x2000;
-        self->filt_coef[25] = (int16_t)c25;
-    }
-
-    /* ---- F3: from p[14] and p[10] ----------------------------------- */
-    {
-        int32_t off = bw_widen(self, (p[14] & ~1) * 2);
-        int32_t bwoff = flag ? (((p[10] * 10) & ~6) >> 1) : (p[10] * 4 + 0xfc);
-
-        c27 = SYN(7, off);
-        lo = Synth_MulShr12(SYN(6, off), SYN(8, bwoff), &t14);
-        self->filt_coef[10] = (int16_t)lo;
-        self->filt_coef[11] = (int16_t)Q15(3, c27 * 4);
-        c27 = c27 - t14 + 0x2000;
-        self->filt_coef[27] = (int16_t)c27;
-    }
+    formant_filters(self, p, adj, t24, flag, t1c >= TV_STOCK_VOICES && adj[6] > 0, dc,
+                    self->filt_coef);
 
     /* ---- F4: from p[13] and p[9] ------------------------------------ */
     {
@@ -472,70 +632,8 @@ void TV_THISCALL Synth_Frame(Engine *self)
                                                (p[16] & ~3))) * 2);
 
     /* ---- the amplitudes --------------------------------------------- */
-    if (p[1] <= 0) {
-        self->filt_coef[20] = 0;
-        self->filt_coef[22] = 0;
-        self->filt_coef[24] = 0;
-        self->filt_coef[26] = 0;
-        v = 0;
-    } else {
-        d1 = flag ? ((p[9] * 10) >> 5) : (p[9] >> 3);
-        d2 = flag ? ((p[10] * 10) >> 5) : ((p[10] >> 2) + 0x10);
-        e1 = g_tab_123b70[d1] * 2;
-        t10 = e1 - g_tab_123b70[d2] - 0x2c;
-        t18 = e1 + g_tab_123b70[d2] * 2 - 0xeb;
-        d3 = flag ? ((p[11] * 10) >> 5) : (p[11] >> 1);
-        e3 = (p[12] >> 1) - d3;
-        e2 = d3 - d2;
-        e1 = d2 - d1;
-        if (e1 <= 2)
-            e1 = 0;
-        e2 -= 2;
-        if (e2 <= 2)
-            e2 = 0;
-        e3 -= 5;
-        if (e3 <= 2)
-            e3 = 0;
-        lo = g_tab_123d58[e2];
-        hi = g_tab_123d58[e3];
-        t20 = g_tab_123d58[e1];
-
-        v = t10 + t20 * 2 + 0x1e + lo + p[1] + p[3];
-        if (v < 0)
-            v = 0;
-        k = g_tab_123818[v];
-        if (k > 0xa0)
-            k = 0xa0;
-        self->filt_coef[26] = (int16_t)Synth_MulShr11(k, c27);
-
-        v = t18 + lo * 2 + 0x16 + hi + p[1] + p[4];
-        if (v < 0)
-            v = 0;
-        if (v > 0xa0)
-            v = 0xa0;
-        self->filt_coef[24] = (int16_t)(-(int16_t)Synth_MulShr11(g_tab_123818[v], c25));
-
-        v = t18 + hi * 2 + p[5] + p[1] + 0x11;
-        if (v < 0)
-            v = 0;
-        if (v > 0xa0)
-            v = 0xa0;
-        self->filt_coef[22] = (int16_t)Synth_MulShr11(g_tab_123818[v], c23);
-        if (self->sample_rate == 0x1f40)
-            self->filt_coef[22] = (int16_t)(self->filt_coef[22] >> 1);
-
-        v = t18 + p[1] + p[6] + 0x10;
-        if (v < 0)
-            v = 0;
-        if (v > 0x9a)
-            v = 0x9a;
-        self->filt_coef[20] =
-            (int16_t)(-(int16_t)Synth_MulShr11(g_tab_123818[v],
-                                               (int32_t)self->filt_coef[21]));
-
-        v = (int16_t)((int16_t)g_tab_1238ac[p[8] + p[1]] << 2);
-    }
-    self->filt_coef[28] = (int16_t)v;
+    if (!own_friction(self, t1c, own, flag))
+        friction_levels(self, p, flag, dc, self->filt_coef);
 
     self->trk_04++;
     self->synth_19ad = 1;

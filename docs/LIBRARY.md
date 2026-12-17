@@ -123,21 +123,21 @@ Voice, pitch, rate and volume survive the change.  They have to be put back deli
 
 ## Voices
 
-The library numbers its voices across every language it has, seventy-seven of them, eleven to a language:
+The library numbers its voices across every language it has, a hundred and nineteen of them, seventeen to a language:
 
 | voices | language | first | last |
 | --- | --- | --- | --- |
-| 0..10 | `en`, American English | Peter | Frank |
-| 11..21 | `de`, German | Dieter | Frank |
-| 22..32 | `fr`, French | Didier | Fabrice |
-| 33..43 | `es`, Latin American Spanish | Pedro | Francisco |
-| 44..54 | `it`, Italian | Piero | Federico |
-| 55..65 | `en-GB`, British English | Nigel | Bernard |
-| 66..76 | `zh`, Mandarin Chinese | Wei | Hao |
+| 0..16 | `en`, American English | Peter | Wendy |
+| 17..33 | `de`, German | Dieter | Wendy |
+| 34..50 | `fr`, French | Didier | Nadia |
+| 51..67 | `es`, Latin American Spanish | Pedro | Wendy |
+| 68..84 | `it`, Italian | Piero | Wendy |
+| 85..101 | `en-GB`, British English | Nigel | Gwen |
+| 102..118 | `zh`, Mandarin Chinese | Wei | Wen |
 
-`tvtts_voice_count`, `tvtts_voice_name` and `tvtts_voice_language` say what there is.  A name is unique within a language but not across them: there is a Frank in English and another in German.  Setting a voice of another language switches the synth to that language's engine, so `tvtts_set_voice(s, 0)` on a German synth gives Peter, in English.
+`tvtts_voice_count`, `tvtts_voice_name` and `tvtts_voice_language` say what there is.  A name is unique within a language but not across them: there is a Frank in English and another in German, and a Rita in four languages.  Setting a voice of another language switches the synth to that language's engine, so `tvtts_set_voice(s, 0)` on a German synth gives Peter, in English.
 
-In each language the first ten are Centigram's, in the engine's own order, and the eleventh is OpenTV's own: Frank, who is the same voice as Fabrice in French, Francisco in Spanish, Federico in Italian and Bernard in British English.  British English has the American ten under British names, and each Mandarin voice is the same speaker as the American voice in its place.  The English engine's own table names its ten, indexed 0..9: Peter, Sidney, Eager Eddie, Deep Douglas, Biff, Grandpa Amos, Melvin, Alex, Wanda, Julia.  That is the order the engine registers them in, which is *not* the order the name strings sit in memory (see docs/VOICES.md).  Peter and Grandpa Amos land in the same place under either order, so checking those two alone proves nothing, and did not.
+In each language the first ten are Centigram's, in the engine's own order, and the eleventh is OpenTV's own: Frank, who is the same voice as Fabrice in French, Francisco in Spanish, Federico in Italian and Bernard in British English.  Six more of OpenTV's own come after him, who like Frank are from MindMaker's TextAssist: Kit, Harry, Johnny, Rita, Timmy and Wendy in American English, of whom Kit, Johnny and Timmy are children.  docs/VOICES.md has their names in the other languages.  British English has the American ten under British names, and each Mandarin voice is the same speaker as the American voice in its place.  The English engine's own table names its ten, indexed 0..9: Peter, Sidney, Eager Eddie, Deep Douglas, Biff, Grandpa Amos, Melvin, Alex, Wanda, Julia.  That is the order the engine registers them in, which is *not* the order the name strings sit in memory (see docs/VOICES.md).  Peter and Grandpa Amos land in the same place under either order, so checking those two alone proves nothing, and did not.
 
 `tvtts_voice_rate` and `tvtts_voice_pitch` give a voice's defaults, which is what to reset to after the user has been moving sliders.  docs/VOICES.md has both the ordering and what a voice actually is.
 

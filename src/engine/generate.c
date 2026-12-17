@@ -146,6 +146,8 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
     int32_t d90, d94, d98, d9c, da0, da4, da8, dac;
     int32_t si, di, ax, bx, dx, i;
     int16_t w;
+    const int16_t *fric = TV_FRIC(self);    /* OpenTV */
+    int32_t fta, ft8, f20, f24, f34, f30, f2c, f28;
 
     /* ---- unpack the frame ------------------------------------------- */
     dx = coef[0];
@@ -193,6 +195,24 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
     d94 = t2a;
     d90 = t26;
     d38 = t1a;
+
+    /* OpenTV: the filters of the friction are the voice's, as the engine has it, unless
+     * the voice gives it some of its own (TvVoiceDef). */
+    fta = ta;
+    ft8 = t8;
+    f20 = d20;
+    f24 = d24;
+    f34 = f30 = f2c = f28 = 0;
+    if (fric != NULL) {
+        fta = fric[0];
+        ft8 = -fric[1];
+        f20 = fric[2];
+        f24 = -fric[3];
+        f34 = fric[4];
+        f30 = -fric[5];
+        f2c = fric[6];
+        f28 = -fric[7];
+    }
 
     /*
      * OpenTV: the formants change where a period of the voice begins, and a low voice
@@ -447,12 +467,20 @@ have_source:
         if (self->o_2076 != 0 && self->o_2078 < 0)
             dx = (int16_t)((int16_t)dx >> 1);
 
+        /* the voice's second and third change with its periods */
+        if (fric == NULL) {
+            f34 = d34;
+            f30 = d30;
+            f2c = d2c;
+            f28 = d28;
+        }
+
         bx = 0;
         if (sample_rate != 0x1f40) {
             ax = self->o_20ae[14];
             t1a = (int16_t)ax;
-            bx = (int32_t)(int16_t)ax * (int32_t)ta;
-            ax = (int32_t)self->o_20ae[15] * TVP(5, t8);
+            bx = (int32_t)(int16_t)ax * fta;
+            ax = (int32_t)self->o_20ae[15] * TVP(5, ft8);
             bx = ax + bx * 2;
             ax = (int32_t)t12 * (int32_t)(int16_t)dx;
             bx += ax;
@@ -464,8 +492,8 @@ have_source:
 
         d1c = (int32_t)(int16_t)dx;
         di = self->o_20ae[16];
-        dx = (int32_t)(int16_t)di * d20;
-        ax = (int32_t)self->o_20ae[17] * TVP(6, d24);
+        dx = (int32_t)(int16_t)di * f20;
+        ax = (int32_t)self->o_20ae[17] * TVP(6, f24);
         self->o_20ae[17] = (int16_t)TVD(17, di);
         dx = ax + dx * 2;
         dx += d94 * d1c;
@@ -474,10 +502,10 @@ have_source:
         dx += (int32_t)(int16_t)bx;
         dx = sat16(dx);
 
-        bx = (int32_t)self->o_20ae[19] * TVP(7, d30);
+        bx = (int32_t)self->o_20ae[19] * TVP(7, f30);
         di = self->o_20ae[18];
         dx = (int32_t)(int16_t)dx;
-        ax = (int32_t)(int16_t)di * d34;
+        ax = (int32_t)(int16_t)di * f34;
         self->o_20ae[19] = (int16_t)TVD(19, di);
         ax = bx + ax * 2;
         ax += d1c * d90;
@@ -486,10 +514,10 @@ have_source:
         dx += ax;
         dx = sat16(dx);
 
-        bx = (int32_t)self->o_20ae[21] * TVP(8, d28);
+        bx = (int32_t)self->o_20ae[21] * TVP(8, f28);
         di = self->o_20ae[20];
         dx = (int32_t)(int16_t)dx;
-        ax = (int32_t)(int16_t)di * d2c;
+        ax = (int32_t)(int16_t)di * f2c;
         self->o_20ae[21] = (int16_t)TVD(21, di);
         ax = bx + ax * 2;
         ax += d1c * d38;

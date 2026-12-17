@@ -193,7 +193,7 @@ Three in a hundred of the fuzzer's inputs crash `CGRM_IT.DLL`.  A screen reader 
 
 Italian is code `it`, voices 44 to 54, SAPI LCID 410.  `lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.
 
-The eleventh voice, Federico, is Frank's definition over Piero.  `Franco`, the obvious Italian for Frank, is the DLL's name for its Alex.  Italian has three tables by voice that Spanish does not, in stage 2, of which only the first two of ten entries are not zero, and he takes Piero's.
+The eleventh voice, Federico, is Frank's definition over Piero.  `Franco`, the obvious Italian for Frank, is the DLL's name for its Alex.  Italian has three tables by voice that Spanish does not, in stage 2, of which only the first two of ten entries are not zero, and he takes Piero's.  So do Rico, Umberto, Gianni, Rita, Timoteo and Wendy, who come after him, the rest of TextAssist's voices; docs/VOICES.md has who they are.
 
 Of OpenTV's extensions, the rate one holds the row to the 26 there are and scales lengths past it, to 40% at 400 wpm, where the original reads a bit pattern as a percentage at 254 and all but stops.  The pitch one lifts the falling line's ceiling from 400 to the 500 that everything else allows.  The floor one is Spanish's.  Each is off in the comparisons above.
 

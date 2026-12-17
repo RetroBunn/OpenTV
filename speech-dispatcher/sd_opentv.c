@@ -20,8 +20,8 @@
  * Settings come as Speech Dispatcher's: a rate, pitch and volume of -100 to 100, where 0
  * is the voice's own rate and pitch and 100 is full volume, a language, a voice by name,
  * and a kind of voice (male1, female1...).
- * The library's voices are each language's eleven, in the same roles in every language,
- * so a kind of voice is the same speaker whatever the language.  A voice asked for by
+ * The library's voices are each language's seventeen, in the same roles in every
+ * language, so a kind of voice is the same speaker whatever the language.  A voice asked for by
  * name in another language than the one asked for is that speaker in the language asked
  * for, as NVDA's language switching does it.
  */
@@ -411,8 +411,9 @@ static int first_voice(const char *lang, int *count)
 
 /*
  * Which voice of a language a kind of voice is.  The roles are the same in every
- * language: the last two of the ten Centigram had are women, and the eleventh is a
- * man.  A child is the highest of either.
+ * language: the last two of the ten Centigram had are women, the eleventh is a man, and
+ * of the six after him, who are Kit, Harry, Johnny, Rita, Timmy and Wendy in American
+ * English, the fourth and the last are women.  A child is the highest of either.
  */
 static int role(const char *kind, int first, int n)
 {
@@ -432,7 +433,7 @@ static int role(const char *kind, int first, int n)
         int girl = strcasecmp(kind, "child_female") == 0;
 
         for (i = 0; i < n; i++) {
-            int woman = i == 8 || i == 9;
+            int woman = i == 8 || i == 9 || i == 14 || i == 16;
 
             if (woman == girl &&
                 (best < 0 || tvtts_voice_pitch(first + i) > tvtts_voice_pitch(first + best)))

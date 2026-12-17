@@ -146,7 +146,7 @@ struct TextIn 0xac
 0xa8 int32_t  err_count        # how many have been reported
 end
 
-struct Engine 0x8a5c
+struct Engine 0x8a78
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007730, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -653,4 +653,10 @@ struct Engine 0x8a5c
 0x89d0 uint8_t  s3_89d0          # the first L of two has been built
 0x8a40 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
 0x8a50 int32_t  excl_st[3]        # and this: see src/tv_exclaim.h
+# A voice of OpenTV's own: its friction's filters, when it has them, and the tilt of its
+# output (src/tv_own.h).
+0x8a5c int16_t  own_filt[8]
+0x8a6c int32_t  own_fric
+0x8a70 int32_t  own_tilt
+0x8a74 int32_t  tilt_prev
 end

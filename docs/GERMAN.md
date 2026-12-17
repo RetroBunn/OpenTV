@@ -126,7 +126,7 @@ The escape is kept out of the fuzzer's inputs, because the original does not alw
 
 German is code `de`, voices 11 to 21, SAPI LCID 407.  `lang/deu/data/engine.tvdata` is its data, `lang/deu/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `de_`.
 
-The eleventh voice is called Frank here too, because Frank is already a German name, where Francisco, Bernard and Federico had to be found.  So the library has two Franks, told apart by their language: a name is unique within a language but not across languages.  The German Frank is the same definition, over Dieter.
+The eleventh voice is called Frank here too, because Frank is already a German name, where Francisco, Bernard and Federico had to be found.  So the library has two Franks, told apart by their language: a name is unique within a language but not across languages.  The German Frank is the same definition, over Dieter.  Karsten, Hans, Jonas, Rita, Timo and Wendy come after him, the rest of TextAssist's voices; docs/VOICES.md has who they are.
 
 Of OpenTV's extensions, the rate one holds the row to the 26 there are and scales lengths past it, and the pitch one lifts the line's ceiling from 400 to the 500 that everything else allows.  The contour and floor ones are Spanish's, and the voice one is for Marga.  Each is off in the comparisons above.
 

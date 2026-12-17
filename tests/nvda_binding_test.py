@@ -333,26 +333,29 @@ def binding_tests(_opentv):
 		      "Spanish counts from zero as well")
 	if "it" in codes:
 		want_it = ["Piero", "Sergio", "Giorgio", "Mauro", "Massimo",
-		           "Armando", "Enzo", "Franco", "Grazia", "Licia", "Federico"]
+		           "Armando", "Enzo", "Franco", "Grazia", "Licia", "Federico",
+		           "Rico", "Umberto", "Gianni", "Rita", "Timoteo", "Wendy"]
 		got_it = [t[3] for t in table if t[1] == "it"]
-		check(got_it == want_it, "the Italian voices are all there, with Federico last")
+		check(got_it == want_it, "the Italian voices are all there, with Federico and the six after him")
 		if got_it != want_it:
 			print("     got: %s" % ", ".join(got_it))
 		check(_opentv.languageName("it") == "Italian", "and Italian says it is Italian")
 	if "de" in codes:
 		want_de = ["Dieter", "Horst", "Willi", "Helmut", "Klaus",
-		           "Opa", "Heinz", "Fritz", "Petra", "Marga", "Frank"]
+		           "Opa", "Heinz", "Fritz", "Petra", "Marga", "Frank",
+		           "Karsten", "Hans", "Jonas", "Rita", "Timo", "Wendy"]
 		got_de = [t[3] for t in table if t[1] == "de"]
-		check(got_de == want_de, "the German voices are all there, with Frank last")
+		check(got_de == want_de, "the German voices are all there, with Frank and the six after him")
 		if got_de != want_de:
 			print("     got: %s" % ", ".join(got_de))
 		check(_opentv.languageName("de") == "German", "and German says it is German")
 	if "fr" in codes:
 		want_fr = ["Didier", "Gustave", "Guillaume", "J\xe9r\xf4me", "Nicolas",
 		           "Gaston", "Henri", "Fran\xe7ois", "Madeleine", "Jacqueline",
-		           "Fabrice"]
+		           "Fabrice", "S\xe9bastien", "Michel", "Jeannot", "Margot",
+		           "Timoth\xe9e", "Nadia"]
 		got_fr = [t[3] for t in table if t[1] == "fr"]
-		check(got_fr == want_fr, "the French voices are all there, with Fabrice last")
+		check(got_fr == want_fr, "the French voices are all there, with Fabrice and the six after him")
 		if got_fr != want_fr:
 			print("     got: %s" % ", ".join(got_fr))
 		check(_opentv.languageName("fr") == "French", "and French says it is French")
@@ -845,7 +848,9 @@ def language_tests(_opentv, commands, driver, sayPieces, fired):
 	for vid, lang, want in (("en:1", "de", "de:1"), ("en:10", "de", "de:10"),
 			("en:10", "fr", "fr:10"), ("en:8", "de", "de:9"), ("en:9", "de", "de:8"),
 			("en:8", "es", "es:8"), ("de:9", "en", "en:8"), ("it:5", "fr", "fr:5"),
-			("en-GB:3", "it", "it:3")):
+			("en-GB:3", "it", "it:3"),
+			("en:11", "de", "de:11"), ("fr:13", "en_GB", "en-GB:13"),
+			("en:14", "it", "it:14"), ("en:16", "es", "es:16")):
 		driver.voice = vid
 		check(spoken([Lang(lang), "x"])[0] == [(want, "x")],
 			"%s speaks %s as %s" % (vid, lang, want))

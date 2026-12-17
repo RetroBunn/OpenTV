@@ -163,7 +163,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0x9900
+struct Engine 0x991c
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -452,4 +452,10 @@ struct Engine 0x9900
 0x98c9 uint8_t  s1_elided        # what was taken off its front was an elided word
 0x98e4 int32_t  rate_st[4]        # the library's: see src/tv_rate.h
 0x98f4 int32_t  excl_st[3]        # and this: see src/tv_exclaim.h
+# A voice of OpenTV's own: its friction's filters, when it has them, and the tilt of its
+# output (src/tv_own.h).
+0x9900 int16_t  own_filt[8]
+0x9910 int32_t  own_fric
+0x9914 int32_t  own_tilt
+0x9918 int32_t  tilt_prev
 end

@@ -727,7 +727,7 @@ void TV_THISCALL Phone_Draw(Engine *self)
             t[i].from = quieter(t[i].from, st->volume_atten);
         }
     }
-    tgt[21] |= st->voice << 4;
+    tgt[21] |= TV_V_TRACK(st->voice);
     tgt[20] |= st->volume_atten << 4;
     for (i = 0; i < 22; i++)
         self->s3_last[i] = tgt[i];

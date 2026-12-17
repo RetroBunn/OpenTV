@@ -641,7 +641,8 @@ uint8_t TV_THISCALL Engine_MidPut(Engine *self, uint8_t c);
 /* ---- voices past the ten in the DLL -------------------------------------- */
 /*
  * The engine reads every per-voice table as TABLE[voice] and carries the voice
- * in four bits of track 21, so sixteen are addressable where ten are defined.
+ * in four bits of track 21, so sixteen are addressable where ten are defined, and
+ * more with the other four (TV_V_TRACK).
  * src/engine/voices.c fills the rest: the accessors below answer from the DLL's
  * tables under TV_STOCK_VOICES and from its own definitions above, and for a
  * stock voice each is exactly the subscript it replaced.
@@ -708,6 +709,29 @@ typedef struct {
      * down on `gain` to pay for it.
      */
     int32_t     aspir;
+    /*
+     * OpenTV's own: friction through the filters of the voice this one is based on,
+     * at this level, as a percentage of that voice's; TextAssist's FricRate, where a
+     * voice's friction is always voice 0's.
+     *
+     * The engine has one set of filters for both, so the noise of an s goes through
+     * the voice's formants, and how loud each part of it is comes of how far apart they
+     * are.  Raise them by a third and an s is several times as loud, too loud for 16
+     * bits.  Left to be inherited, it is as the engine has it.
+     */
+    int32_t     fric;
+    /*
+     * OpenTV's own: TextAssist's Breath, the part of the voice that is noise, in
+     * hundredths.  It comes off the voice and goes to the aspiration, and so it rises
+     * and falls with the voice, where `aspir` is a floor and does not.
+     */
+    int32_t     noise;
+    /*
+     * OpenTV's own, for a voice with `inton`: TextAssist's F0Min and F0Max, between
+     * which its pitch is held, in hertz when it is set to its own.  Set to another,
+     * they go with it.
+     */
+    int32_t     f0_min, f0_max;
 } TvVoiceDef;
 
 extern const int32_t tv_extra_voice_count;
@@ -736,7 +760,12 @@ int32_t tv_v_level(int32_t v);
 int32_t tv_v_rate_row(int32_t v, int32_t row, int32_t wpm);
 /* The voice's breathiness as a track-2 floor; 0 for a stock one. */
 int32_t tv_v_aspir(int32_t voice);
-int32_t tv_v_amp(int32_t voice, int32_t v);
+/* The level of a voice's friction when it has filters of its own, which are those of
+ * tv_v_base; TV_V_INHERIT for a stock voice. */
+int32_t tv_v_fric(int32_t v);
+int32_t tv_v_base(int32_t v);
+/* The part of a voice that is noise, in hundredths: 0 for a stock one. */
+int32_t tv_v_noise(int32_t voice);
 
 /*
  * General British (src/engine/gb.c).  Stage 3 applies the shift once per
@@ -749,6 +778,12 @@ int32_t tv_v_amp(int32_t voice, int32_t v);
 #define TV_GB(self) 0
 #else
 #define TV_GB(self) ((self)->gb)
+#endif
+/* The filters a voice's friction has to itself, or NULL: likewise the library's. */
+#if defined(TV_HOOK_BUILD)
+#define TV_FRIC(self) ((const int16_t *)NULL)
+#else
+#define TV_FRIC(self) ((self)->fric_on ? (self)->fric : (const int16_t *)NULL)
 #endif
 void tv_gb_track_shift(uint8_t *f1, uint8_t *f2, uint8_t *f3,
                        int32_t from, int32_t to, int cls);

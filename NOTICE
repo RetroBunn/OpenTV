@@ -171,8 +171,8 @@ emulated Apple engine; `sapi5/tvsapi.c` is C over this project's own library,
 and the two have no line in common.  What crossed over is the two findings
 above and the confidence that the shape is right.
 
-The voices named Frank, Francisco, Federico and Bernard
--------------------------------------------------------
+The voices named Frank, Francisco, Federico and Bernard, and TextAssist's others
+--------------------------------------------------------------------------------
 
 `src/engine/voices.c` defines a deep male voice called Frank, and its
 description comes from MindMaker's TextAssist build of this engine.  Those files were
@@ -190,6 +190,11 @@ engine, based on its Didier.
 British English runs the American engine, so its voice ten is Frank under a
 British name.
 
+`src/engine/voices.c` also defines Kit, Harry, Johnny, Rita, Timmy and Wendy, whose
+descriptions and names come from the same product, and everything below applies to
+them as it does to Frank.  They are in every language, under names that docs/VOICES.md
+lists, and for the 1995 engines their settings are in `src/tv_own.h`.
+
 TextAssist took Centigram's engine for its front end, spoke with a synthesiser of its
 own, and shipped each voice as a plain-text file of Klatt-style parameters.  `Frank.tav`
 is twenty-three of them, and against Bill -- that product's name for voice 0, which is
@@ -202,9 +207,10 @@ reproduced; settings of this engine's were chosen so that Frank measures as near
 that product's as this engine comes, and docs/VOICES.md has the measurements.
 
 `Frank.tav` also carries a 225-point array of glottal pulse samples that
-`Bill.tav` does not.  That is data out of the product rather than a description
-of it, so it is **not** reproduced here and no part of it appears in this
-repository; this engine keeps its own single pulse table.
+`Bill.tav` does not, and so do `Harry.tav`, `Johnny.tav` and `Rita.tav`.  That is
+data out of the product rather than a description of it, so it is **not** reproduced
+here and no part of it appears in this repository; this engine keeps its own single
+pulse table.
 
 The product's synthesiser was read and run, to learn what it does with those
 parameters, and to measure against.  No code of it is here, and it is not

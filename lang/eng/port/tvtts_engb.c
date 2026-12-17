@@ -57,9 +57,24 @@ static const char *const g_engb_names[] = {
     "Fiona",            /* 8, for Wanda */
     "Imogen",           /* 9, for Julia */
     "Bernard",          /* 10, for Frank, the deep voice OpenTV added */
+    "Robin",            /* 11, for Kit, a child, and the rest of TextAssist's */
+    "Harold",           /* 12, for Harry */
+    "Jack",             /* 13, for Johnny, a small child */
+    "Moira",            /* 14, for Rita */
+    "Toby",             /* 15, for Timmy, a child */
+    "Gwen",             /* 16, for Wendy */
 };
 
 #define TV_ENGB_NAMES ((int)(sizeof g_engb_names / sizeof g_engb_names[0]))
+
+/* As many as there are names for: a voice put on the American engine is not a British
+ * one until it has a name here. */
+int engb_voice_count(void)
+{
+    int n = en_voice_count();
+
+    return n < TV_ENGB_NAMES ? n : TV_ENGB_NAMES;
+}
 
 const char *engb_voice_name(int voice)
 {

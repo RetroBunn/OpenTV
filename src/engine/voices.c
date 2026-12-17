@@ -4,7 +4,7 @@
  * Every per-voice table in the engine is read as TABLE[voice], and the voice
  * itself travels in the high nibble of track 21 (stage3.c ORs it in there), so
  * the encoding has always had room for sixteen voices while the tables have
- * held ten.  This file is what fills the gap: the accessors below answer from
+ * held ten; and the low one is spare, which makes room for more (TV_V_TRACK).  This file is what fills the gap: the accessors below answer from
  * the DLL's tables below TV_STOCK_VOICES and from the definitions here above
  * it, and every read site in the engine goes through them.
  *
@@ -68,6 +68,36 @@
  *
  * What cannot be had is his bass: the shelf is 20 dB at 100 Hz, where his pitch is,
  * and nothing in this engine reaches under the first formant.
+ *
+ * Kit, a child, from the same place, and nearer to it: his file has no pulse and no
+ * shelves, so there is less to do without.
+ *
+ *     F0Def       100 -> 250     `pitch`
+ *     HeadSize    1.0 ->  0.77   a shorter tract: everything over 0.77, which is 30
+ *     FricRate   .509 ->  1.0    `fric`: friction through voice 0's filters, as it is
+ *                                for every voice there, and at what level
+ *
+ * His fourth formant and the engine's fifth would come together under the top of the
+ * band and whistle.  There the fifth is at 2500 Hz and 2048 wide whoever speaks, and
+ * only takes the top down; here it is put past the top, which leaves it out, the
+ * fourth is wide, and the tilt does the rest.  That, the pulse, the level of the
+ * friction and `gain`, which makes him as loud as Peter, are by measurement, as
+ * Frank's are, at both rates.
+ *
+ * And the rest of TextAssist's, but for Bill, who is Peter:
+ *
+ *             F0Def  within   IntonLevel  HeadSize    Breath
+ *     Harry      88              1.0       1.0         0.1    a man
+ *     Johnny    308              0.63      0.68  +47          a small child
+ *     Rita      239  202-        0.55      0.81  +23          a woman
+ *     Timmy     298     -462     0.83      0.77  +30          a child
+ *     Wendy     188  100-300     1.0       0.81  +23   0.5    a woman, and breathy
+ *
+ * Their shelves, and the pulses that Harry, Johnny and Rita have of their own, are what
+ * the pulse, the tilt and the fourth formant's width here come nearest to; the same
+ * measure has them 3.6 to 5.3 dB from TextAssist's.  `noise` is what makes a vowel as
+ * noisy, from one period to the next, as it is there: 24 for a Breath of a half and 8 for
+ * a tenth, as that depends on the pulse it is heard beside.
  */
 static const TvVoiceDef g_extra_voices[] = {
     {
@@ -94,7 +124,184 @@ static const TvVoiceDef g_extra_voices[] = {
         TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
         TV_V_INHERIT,                           /* gain */
         70,                                     /* inton: IntonLevel */
-        TV_V_INHERIT                            /* aspir */
+        TV_V_INHERIT,                           /* aspir */
+        TV_V_INHERIT,                           /* fric */
+        TV_V_INHERIT,                           /* noise */
+        TV_V_INHERIT, TV_V_INHERIT              /* f0_min, f0_max */
+    },
+    {
+        "Kit", 0,
+        /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
+        {    30,  30,  30,  30,  30,  30,  30,
+             680,                   /*  7  fourth formant's bandwidth */
+             5990,                  /*  8  fifth formant: out of the band */
+             TV_V_INHERIT,          /*  9  and its bandwidth */
+             TV_V_INHERIT,          /* 10  jitter depth */
+             TV_V_INHERIT,          /* 11  shimmer depth */
+             TV_V_INHERIT,          /* 12  added to track 2 */
+             22,                    /* 13  track 18: the kind of pulse */
+             9 },                   /* 14  track 19: how long it is open */
+        250,                                    /* pitch: F0Def */
+        TV_V_INHERIT,                           /* speed */
+        TV_V_INHERIT,                           /* rate_index */
+        -36,                                    /* breath: the output's tilt */
+        TV_V_INHERIT,                           /* nasal_rate */
+        TV_V_INHERIT,                           /* f4 */
+        TV_V_INHERIT,                           /* f4max */
+        TV_V_INHERIT,                           /* pitch_scale */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p18, p19 */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
+        80,                                     /* gain */
+        100,                                    /* inton: IntonLevel */
+        TV_V_INHERIT,                           /* aspir */
+        16,                                     /* fric */
+        TV_V_INHERIT,                           /* noise */
+        TV_V_INHERIT, TV_V_INHERIT              /* f0_min, f0_max */
+    },
+    {
+        "Harry", 0,
+        /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
+        {     0,   0,   0,   0,   0,   0,   0,
+             628,                   /*  7  fourth formant's bandwidth */
+             3600,                  /*  8  fifth formant, or where it stops */
+             716,                   /*  9  and its bandwidth */
+             TV_V_INHERIT,          /* 10  jitter depth */
+             TV_V_INHERIT,          /* 11  shimmer depth */
+             TV_V_INHERIT,          /* 12  added to track 2 */
+             13,                    /* 13  track 18: the kind of pulse */
+             6 },                   /* 14  track 19: how long it is open */
+        88,                                     /* pitch: F0Def */
+        TV_V_INHERIT,                           /* speed */
+        TV_V_INHERIT,                           /* rate_index */
+        -23,                                    /* breath: the output's tilt */
+        TV_V_INHERIT,                           /* nasal_rate */
+        TV_V_INHERIT,                           /* f4 */
+        TV_V_INHERIT,                           /* f4max */
+        TV_V_INHERIT,                           /* pitch_scale */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p18, p19 */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
+        100,                                    /* gain */
+        100,                                    /* inton: IntonLevel */
+        TV_V_INHERIT,                           /* aspir */
+        70,                                     /* fric */
+        8,                                      /* noise */
+        TV_V_INHERIT, TV_V_INHERIT              /* f0_min, f0_max */
+    },
+    {
+        "Johnny", 0,
+        /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
+        {    47,  47,  47,  47,  47,  47,  47,
+             708,                   /*  7  fourth formant's bandwidth */
+             5990,                  /*  8  fifth formant, or where it stops */
+             TV_V_INHERIT,          /*  9  and its bandwidth */
+             TV_V_INHERIT,          /* 10  jitter depth */
+             TV_V_INHERIT,          /* 11  shimmer depth */
+             TV_V_INHERIT,          /* 12  added to track 2 */
+             11,                    /* 13  track 18: the kind of pulse */
+             16 },                  /* 14  track 19: how long it is open */
+        308,                                    /* pitch: F0Def */
+        TV_V_INHERIT,                           /* speed */
+        TV_V_INHERIT,                           /* rate_index */
+        -60,                                    /* breath: the output's tilt */
+        TV_V_INHERIT,                           /* nasal_rate */
+        TV_V_INHERIT,                           /* f4 */
+        TV_V_INHERIT,                           /* f4max */
+        TV_V_INHERIT,                           /* pitch_scale */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p18, p19 */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
+        76,                                     /* gain */
+        63,                                     /* inton: IntonLevel */
+        TV_V_INHERIT,                           /* aspir */
+        6,                                      /* fric */
+        TV_V_INHERIT,                           /* noise */
+        TV_V_INHERIT, TV_V_INHERIT              /* f0_min, f0_max */
+    },
+    {
+        "Rita", 0,
+        /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
+        {    23,  23,  23,  23,  23,  23,  23,
+             233,                   /*  7  fourth formant's bandwidth */
+             5990,                  /*  8  fifth formant, or where it stops */
+             TV_V_INHERIT,          /*  9  and its bandwidth */
+             TV_V_INHERIT,          /* 10  jitter depth */
+             TV_V_INHERIT,          /* 11  shimmer depth */
+             TV_V_INHERIT,          /* 12  added to track 2 */
+             13,                    /* 13  track 18: the kind of pulse */
+             12 },                  /* 14  track 19: how long it is open */
+        239,                                    /* pitch: F0Def */
+        TV_V_INHERIT,                           /* speed */
+        TV_V_INHERIT,                           /* rate_index */
+        7,                                      /* breath: the output's tilt */
+        TV_V_INHERIT,                           /* nasal_rate */
+        TV_V_INHERIT,                           /* f4 */
+        TV_V_INHERIT,                           /* f4max */
+        TV_V_INHERIT,                           /* pitch_scale */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p18, p19 */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
+        107,                                    /* gain */
+        55,                                     /* inton: IntonLevel */
+        TV_V_INHERIT,                           /* aspir */
+        9,                                      /* fric */
+        TV_V_INHERIT,                           /* noise */
+        202, TV_V_INHERIT                       /* f0_min, f0_max */
+    },
+    {
+        "Timmy", 0,
+        /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
+        {    30,  30,  30,  30,  30,  30,  30,
+             716,                   /*  7  fourth formant's bandwidth */
+             5990,                  /*  8  fifth formant, or where it stops */
+             TV_V_INHERIT,          /*  9  and its bandwidth */
+             TV_V_INHERIT,          /* 10  jitter depth */
+             TV_V_INHERIT,          /* 11  shimmer depth */
+             TV_V_INHERIT,          /* 12  added to track 2 */
+             17,                    /* 13  track 18: the kind of pulse */
+             14 },                  /* 14  track 19: how long it is open */
+        298,                                    /* pitch: F0Def */
+        TV_V_INHERIT,                           /* speed */
+        TV_V_INHERIT,                           /* rate_index */
+        -30,                                    /* breath: the output's tilt */
+        TV_V_INHERIT,                           /* nasal_rate */
+        TV_V_INHERIT,                           /* f4 */
+        TV_V_INHERIT,                           /* f4max */
+        TV_V_INHERIT,                           /* pitch_scale */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p18, p19 */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
+        68,                                     /* gain */
+        83,                                     /* inton: IntonLevel */
+        TV_V_INHERIT,                           /* aspir */
+        7,                                      /* fric */
+        TV_V_INHERIT,                           /* noise */
+        TV_V_INHERIT, 462                       /* f0_min, f0_max */
+    },
+    {
+        "Wendy", 0,
+        /*  F1%  B1%  F2%  B2%  F3%  B3%  F4% */
+        {    23,  23,  23,  23,  23,  23,  23,
+             716,                   /*  7  fourth formant's bandwidth */
+             5990,                  /*  8  fifth formant, or where it stops */
+             TV_V_INHERIT,          /*  9  and its bandwidth */
+             TV_V_INHERIT,          /* 10  jitter depth */
+             TV_V_INHERIT,          /* 11  shimmer depth */
+             TV_V_INHERIT,          /* 12  added to track 2 */
+             17,                    /* 13  track 18: the kind of pulse */
+             11 },                  /* 14  track 19: how long it is open */
+        188,                                    /* pitch: F0Def */
+        TV_V_INHERIT,                           /* speed */
+        TV_V_INHERIT,                           /* rate_index */
+        43,                                     /* breath: the output's tilt */
+        TV_V_INHERIT,                           /* nasal_rate */
+        TV_V_INHERIT,                           /* f4 */
+        TV_V_INHERIT,                           /* f4max */
+        TV_V_INHERIT,                           /* pitch_scale */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p18, p19 */
+        TV_V_INHERIT, TV_V_INHERIT,             /* p20, p21 */
+        166,                                    /* gain */
+        100,                                    /* inton: IntonLevel */
+        TV_V_INHERIT,                           /* aspir */
+        31,                                     /* fric */
+        24,                                     /* noise */
+        100, 300                                /* f0_min, f0_max */
     }
 };
 
@@ -117,17 +324,20 @@ const char *tv_extra_voice_name(int32_t v)
 
 /*
  * The adjustment row.  A voice of our own is a copy of its base row with the
- * columns it overrides written over it, built once here and handed back; the
- * engine reads it every frame and never writes to it.
+ * columns it overrides written over it, built here and handed back; the engine
+ * reads it every frame and never writes to it.  Each voice has a row to itself, since
+ * two of them can be speaking at once on two threads.
  */
 const int32_t *tv_v_adjust(int32_t v)
 {
-    static int32_t row[15];
+    static int32_t rows[sizeof g_extra_voices / sizeof g_extra_voices[0]][15];
     const TvVoiceDef *d = def_of(v);
+    int32_t *row;
     int i;
 
     if (d == NULL)
         return &g_voice_adjust[v * 15];
+    row = rows[d - g_extra_voices];
     for (i = 0; i < 15; i++)
         row[i] = d->adjust[i] == TV_V_INHERIT
                  ? g_voice_adjust[d->base * 15 + i]
@@ -157,6 +367,29 @@ int32_t tv_v_aspir(int32_t voice)
     return (d == NULL || d->aspir == TV_V_INHERIT) ? 0 : d->aspir;
 }
 
+/* The part of it that is noise, and goes up and down with it. */
+int32_t tv_v_noise(int32_t voice)
+{
+    const TvVoiceDef *d = def_of(voice);
+
+    return (d == NULL || d->noise == TV_V_INHERIT) ? 0 : d->noise;
+}
+
+/* The level of a voice's friction in filters of its own, and whose those are. */
+int32_t tv_v_fric(int32_t v)
+{
+    const TvVoiceDef *d = def_of(v);
+
+    return d == NULL ? TV_V_INHERIT : d->fric;
+}
+
+int32_t tv_v_base(int32_t v)
+{
+    const TvVoiceDef *d = def_of(v);
+
+    return d == NULL ? v : d->base;
+}
+
 /* The pitch the contour is built on. */
 int32_t tv_v_contour(const StageCtx *st)
 {
@@ -180,6 +413,10 @@ int32_t tv_v_pitched(int32_t v, int32_t set, int32_t track)
         return track;
     of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
     hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
+    if (d->f0_max != TV_V_INHERIT && hz > set * d->f0_max / d->pitch)
+        hz = set * d->f0_max / d->pitch;
+    if (d->f0_min != TV_V_INHERIT && hz < set * d->f0_min / d->pitch)
+        hz = set * d->f0_min / d->pitch;
     if (hz > 0x1f4)
         hz = 0x1f4;
     else if (hz < 0x32)

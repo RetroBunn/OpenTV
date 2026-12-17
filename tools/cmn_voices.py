@@ -38,7 +38,8 @@ ENGLISH = ['She sees seven cheap shoes.', 'The sea is so shallow in summer.', 'S
            'Change the cash at the station.', 'A tall cat took a piece of cheese.']
 MANDARIN = ['今天天气很好，我们一起去公园吧。', '这是四十七号，请坐，谢谢。', '小西写信给校长。', '他在超市买了菜和茶。',
             '七只山羊吃草。', '妈妈说四是四，十是十。', '春天的花很香。', '出租车司机很客气。']
-NAMES = 'Peter Sidney Eddie Douglas Biff Amos Melvin Alex Wanda Julia Frank'.split()
+NAMES = ('Peter Sidney Eddie Douglas Biff Amos Melvin Alex Wanda Julia Frank '
+         'Kit Harry Johnny Rita Timmy Wendy').split()
 KINDS = ('s', 'sh', 'x', 'asp')
 CLASS = {}
 for _k, _v in (('s', 'S Z4 Z5 C1'), ('sh', 'SH Z1 Z2 C4'), ('x', 'X J1 J2 Q1 Q2'),
@@ -113,7 +114,7 @@ def english(v):
             if e.type == 0:
                 pcm.append(C.string_at(e.samples, e.count * 2))
             return 0
-        assert DLL.tvtts_speak_frames(s, b''.join(f[:21] + bytes([v << 4]) for f in fr), len(fr), snd, None) == 0
+        assert DLL.tvtts_speak_frames(s, b''.join(f[:21] + bytes([P.track21(v)]) for f in fr), len(fr), snd, None) == 0
         DLL.tvtts_destroy(s)
         name = ''
         for i, e in enumerate(energies(b''.join(pcm), len(fr))):
@@ -169,7 +170,7 @@ def needed(v, kind, want):
 def table():
     """What the C has now."""
     src = open(os.path.join(P.ROOT, 'lang', 'cmn', 'port', 'tvtts_cmn.c'), encoding='utf-8').read()
-    m = re.search(r'zh_quieter\[11\]\[4\] = \{(.*?)\n\};', src, re.S)
+    m = re.search(r'zh_quieter\[\]\[4\] = \{(.*?)\n\};', src, re.S)
     return {(v, k): int(x) for v, row in enumerate(re.findall(r'\{\s*([\d, ]+)\}', m.group(1)))
             for k, x in zip(KINDS, row.split(','))}
 
@@ -177,9 +178,10 @@ def table():
 def main():
     after = 'after' in sys.argv
     cut = table() if after else {}
-    e = [level(*english(v)) for v in range(11)]
-    m = [level(*mandarin(v, cut)) for v in range(11)]
-    over = [{k: m[v][k] - e[v][k] for k in KINDS} for v in range(11)]
+    every = range(len(NAMES))
+    e = [level(*english(v)) for v in every]
+    m = [level(*mandarin(v, cut)) for v in every]
+    over = [{k: m[v][k] - e[v][k] for k in KINDS} for v in every]
     print('louder than the same speaker in English, dB, and beside Peter\'s margin')
     for v, n in enumerate(NAMES):
         print('%-8s' % n, '  '.join('%s %+5.1f (%+5.1f)' % (k, over[v][k], over[v][k] - over[0][k]) for k in KINDS))

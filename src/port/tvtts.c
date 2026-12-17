@@ -340,7 +340,7 @@ static void tap_frame(Engine *E)
         ev->tracks[i] = E->trk_buf[i][E->trk_04 & 0xff];
     /* the pitch it will be spoken at, which a voice of OpenTV's own makes of the one
      * it is given */
-    ev->tracks[17] = (uint8_t)tv_v_pitched(ev->tracks[21] >> 4, E->stage_ctx[4].pitch,
+    ev->tracks[17] = (uint8_t)tv_v_pitched(TV_V_OF(ev->tracks[21]), E->stage_ctx[4].pitch,
                                            ev->tracks[17]);
 }
 
