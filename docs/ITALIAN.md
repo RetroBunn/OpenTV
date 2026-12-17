@@ -1,23 +1,12 @@
 # Italian
 
-The third decompilation, and the second of the 1995 family.  Every engine
-function that any input has been seen to run is written and byte-exact, and the
-language is in the library.  This file is the record: what was established, and
-how.  It leans on
-docs/SPANISH.md throughout, because nearly everything said there about the
-1995 engine is true of this one too, and says only what is different.
+Italian is the third decompilation and the second of the 1995 family.  Every engine function that any input has been seen to run is written and byte-exact, and the language is in the library.  This file records what was established, and how.  It leans on docs/SPANISH.md throughout, because nearly everything said there about the 1995 engine is true of this one too, and it says only what is different.
 
 ## What the DLL is
 
-`CGRM_IT.DLL` is "Italian TruVoice", version 2.0.0.12, LANGID 0x0410.  Its PE
-timestamp is 1995-11-29 01:04:34 -- fifty-nine minutes before `CGRM_ES.DLL`,
-which is version 3.0.0.10.  Same linker, same seven sections in the same order
-at nearly the same addresses, a `.bss` at 0x1002e000 in both, 778 functions
-where Spanish has 766.
+`CGRM_IT.DLL` is "Italian TruVoice", version 2.0.0.12, LANGID 0x0410.  Its PE timestamp is 1995-11-29 01:04:34, fifty-nine minutes before `CGRM_ES.DLL`, which is version 3.0.0.10.  The two have the same linker and the same seven sections in the same order at nearly the same addresses, with a `.bss` at 0x1002e000 in both, and Italian has 778 functions where Spanish has 766.
 
-Its ten voices are in `.data` at 0x100496ec, in the same ANSI-then-UTF-16 form
-as every other engine's.  In the order the engine registers them, which is the
-order `tools/voicedump.py` prints:
+Its ten voices are in `.data` at 0x100496ec, in the same ANSI-then-UTF-16 form as every other engine's.  In the order the engine registers them, which is the order `tools/voicedump.py` prints, they are:
 
 | voice | name | wpm | pitch | the English voice in that slot |
 | --- | --- | --- | --- | --- |
@@ -32,19 +21,13 @@ order `tools/voicedump.py` prints:
 | 8 | Grazia | 150 | 208 | Wanda |
 | 9 | Licia | 150 | 152 | Julia |
 
-The pitch and speed tables are value for value Spanish's, and Armando is the
-one who speaks at 120, as Ezequiel is there.
+The pitch and speed tables are value for value Spanish's, and Armando is the one who speaks at 120, as Ezequiel is there.
 
 ## How much of it is Spanish
 
-docs/SPANISH.md expected a great deal: "the same 1995 build as Spanish with the
-layout displaced in blocks".  `tools/xport.py` was written to measure that
-rather than assume it, and the answer is less than hoped and more interesting.
+docs/SPANISH.md expected a great deal: "the same 1995 build as Spanish with the layout displaced in blocks".  `tools/xport.py` was written to measure that instead of assuming it, and the answer is less than hoped and more interesting.
 
-`xport` pairs the functions of two engines and then compares each pair exactly,
-with only what a relink changes taken out: relocated addresses compare as "an
-address", calls out as "a call out", branches by the instruction they land on.
-Of Spanish's 766 functions:
+`xport` pairs the functions of two engines and then compares each pair exactly, with only what a relink changes taken out: relocated addresses compare as "an address", calls out as "a call out", and branches by the instruction they land on.  Of Spanish's 766 functions:
 
 | level | functions | bytes | |
 | --- | --- | --- | --- |
@@ -54,9 +37,7 @@ Of Spanish's 766 functions:
 | DIFF | 97 | 56,011 | a partner, but not the same code |
 | NONE | 53 | 37,836 | no partner |
 
-That looks like a lot of SAME, and it is the wrong 564: the C runtime, and the
-SAPI layer nobody has decompiled.  Counting only the 225 functions Spanish has
-*written*:
+That looks like a lot of SAME, but it is the wrong 564: the C runtime, and the SAPI layer nobody has decompiled.  Counting only the 225 functions Spanish has *written*:
 
 | level | functions | bytes |
 | --- | --- | --- |
@@ -66,55 +47,21 @@ SAPI layer nobody has decompiled.  Counting only the 225 functions Spanish has
 
 So one byte in seven of the Spanish C is Italian C as it stands.
 
-**The same source, compiled differently.**  The first comparison scored
-`Engine_NodeAlloc` -- 200 bytes in both, 77 instructions in both -- as
-unrelated.  Side by side it is the same function with `this` in `esi` where
-Spanish has it in `ebx`, and one `pop` scheduled an instruction earlier.  That
-is not what a relink does; it is what a compiler does to source that differs
-somewhere, and it is everywhere.  `Preformat_PutChar` tests `rd != wr` in one
-engine and `wr != rd` in the other.  `Phone_TestMask` is a member function in
-Spanish (`ret 0xc`) and a plain one in Italian (`ret`, and the caller cleans
-up).  Italian's `Stage0_Finish` makes a call Spanish's does not.  The two were
-built the same night from trees that are not the same tree.  Which is the
-older is not settled: Italian's version number is the lower, 2.0.0.12 against
-3.0.0.10, but where the two differ in calling convention it is Italian that
-agrees with the 1997 English engine, and Italian's mode 4 announcements are
-translated where Spanish's are still in German.
+Many pairs are the same source, compiled differently.  The first comparison scored `Engine_NodeAlloc` (200 bytes in both, 77 instructions in both) as unrelated.  Side by side it is the same function with `this` in `esi` where Spanish has it in `ebx`, and one `pop` scheduled an instruction earlier.  A relink does not do that.  A compiler does, to source that differs somewhere, and it happens everywhere.  `Preformat_PutChar` tests `rd != wr` in one engine and `wr != rd` in the other.  `Phone_TestMask` is a member function in Spanish (`ret 0xc`) and a plain one in Italian (`ret`, and the caller cleans up).  Italian's `Stage0_Finish` makes a call Spanish's does not.  The two were built the same night from trees that are not the same tree.  Which is older is not settled.  Italian's version number is the lower, 2.0.0.12 against 3.0.0.10, but where the two differ in calling convention it is Italian that agrees with the 1997 English engine, and Italian's mode 4 announcements are translated where Spanish's are still in German.
 
-`xport` therefore measures similarity with the register choice and the frame
-offsets taken out, and `REGS` exists as a level.  Thirty-six of the functions
-the corpus runs then score 0.95 or better against Spanish C that is already
-written -- 22 KB -- and in nine of those the matcher can see no difference at
-all once the registers are taken out.
+So `xport` measures similarity with the register choice and the frame offsets taken out, and `REGS` exists as a level.  Thirty-six of the functions the corpus runs then score 0.95 or better against Spanish C that is already written (22 KB), and in nine of those the matcher can see no difference at all once the registers are taken out.
 
-**What is Italian's own** is what one would guess: stage 1's spelling rules,
-stage 2's durations and intonation, the parameter tracks of stage 3, the
-number grammar.  Sixty-five Italian functions have no Spanish partner at all.
+What is Italian's own is what one would guess: stage 1's spelling rules, stage 2's durations and intonation, the parameter tracks of stage 3, and the number grammar.  Sixty-five Italian functions have no Spanish partner at all.
 
 ## The object
 
-Spanish's, with twelve more bytes.  Every `Engine` field from Spanish's 0x448
-up to the end of the parameter tracks is 0xc higher in Italian, and nothing
-below 0x448 moved: every LAYOUT pair agrees.  The twelve bytes went in
-between 0x438 and 0x448, among stage 3's scalars.  Past the tracks the two part company entirely -- Spanish's stage 2
-keeps its scratch state from 0x8788 to 0x8838, Italian's own runs to 0x8a24 --
-and Italian also uses gaps Spanish leaves alone (0x388 to 0x3b8, 0x404 to
-0x424).
+The engine object is Spanish's, with twelve more bytes.  Every `Engine` field from Spanish's 0x448 up to the end of the parameter tracks is 0xc higher in Italian, and nothing below 0x448 moved: every LAYOUT pair agrees.  The twelve bytes went in between 0x438 and 0x448, among stage 3's scalars.  Past the tracks the two part company entirely.  Spanish's stage 2 keeps its scratch state from 0x8788 to 0x8838, and Italian's own runs to 0x8a24.  Italian also uses gaps Spanish leaves alone (0x388 to 0x3b8, 0x404 to 0x424).
 
-`lang/ita/engine/engine.fields` was Spanish's file put through that rule, with
-everything past the tracks left out and then filled in as Italian's stages 1 and
-2 were read.  The field names still carry Spanish offsets (`s3_448` is at
-0x454), because the Spanish C is what named them, except past the tracks, where
-they are Italian's own.
+`lang/ita/engine/engine.fields` was Spanish's file put through that rule, with everything past the tracks left out, and then filled in as Italian's stages 1 and 2 were read.  The field names still carry Spanish offsets (`s3_448` is at 0x454), because the Spanish C is what named them, except past the tracks, where they are Italian's own.
 
-`TextIn`, `Token`, `Node`, `StageCtx` and the SAPI central object have not been
-seen to differ.
+`TextIn`, `Token`, `Node`, `StageCtx` and the SAPI central object have not been seen to differ.
 
-**Token flags are numbered differently.**  The 96-bit flag set a token
-carries is the same idea in both engines and a different enumeration: where
-Spanish's code sets flag 0x51, Italian's sets 0x58.  It is not a shift.  Read
-off the calls the two engines make in step to `Bits_Test`, `Bits_Set` and
-`Bits_Clear`:
+Token flags are numbered differently.  The 96-bit flag set a token carries is the same idea in both engines and a different enumeration: where Spanish's code sets flag 0x51, Italian's sets 0x58.  It is not a shift.  Read off the calls the two engines make in step to `Bits_Test`, `Bits_Set` and `Bits_Clear`, they are:
 
 | Spanish | Italian | | Spanish | Italian | | Spanish | Italian |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -127,132 +74,48 @@ off the calls the two engines make in step to `Bits_Test`, `Bits_Set` and
 | 0x19 | 0x18 | | 0x46 | 0x4b | | 0x54 | 0x5b |
 | | | | 0x47 | 0x4c | | | |
 
-Those are the ones seen at two sites or more, or as the cases of a switch; a
-dozen more have been seen once, in functions not yet read through, and are
-left out until they have been.  Every flag in a function carried across is
-rewritten site by site from the Italian instruction that pushes it, not from
-this table; the table is what the sites add up to.  The rule tables are numbered by the same flags, so Italian's
-`g_rules_08` is the table its `Rule_Select` picks for flag 8, and has nothing
-to do with Spanish's `g_rules_08`, which does not exist.
+Those are the ones seen at two sites or more, or as the cases of a switch.  A dozen more have been seen once, in functions not yet read through, and are left out until they have been.  Every flag in a function carried across is rewritten site by site from the Italian instruction that pushes it, not from this table; the table is what the sites add up to.  The rule tables are numbered by the same flags, so Italian's `g_rules_08` is the table its `Rule_Select` picks for flag 8, and has nothing to do with Spanish's `g_rules_08`, which does not exist.
 
-**The phoneme flag table is longer, and laid out differently.**  Spanish's is
-four rows of 0x80 at 0x10058618; Italian's is six at 0x100546c8, and a
-question is not asked of the same row or the same bit.  "Does this punctuation
-restart the synthesiser" is bit 0x80 of row 3 in Spanish and true of `, . ?`;
-in Italian it is bit 8 of row 4 and true of `! . : ?`.  Each use has to be read
-at its own instruction, and `xsame` shows each, as a constant that differs.
+The phoneme flag table is longer, and laid out differently.  Spanish's is four rows of 0x80 at 0x10058618, Italian's is six at 0x100546c8, and a question is not asked of the same row or the same bit.  "Does this punctuation restart the synthesiser" is bit 0x80 of row 3 in Spanish and true of `, . ?`; in Italian it is bit 8 of row 4 and true of `! . : ?`.  Each use has to be read at its own instruction, and `xsame` shows each, as a constant that differs.
 
-**Some functions changed calling convention.**  `Phone_TestMask` and
-`Synth_ScaleParam` are stdcall in Spanish and plain cdecl in Italian, as they
-are in the 1997 English engine; `Ramp_Fill`, `Stage0_Emit` and
-`Stage0_CharClass` pop a different number of bytes, so their prototypes differ
-too.  A prototype carried across unread would unbalance the stack of every C
-function that calls it, so these are checked for every pair before a
-declaration is trusted.
+Some functions changed calling convention.  `Phone_TestMask` and `Synth_ScaleParam` are stdcall in Spanish and plain cdecl in Italian, as they are in the 1997 English engine, and `Ramp_Fill`, `Stage0_Emit` and `Stage0_CharClass` pop a different number of bytes, so their prototypes differ too.  A prototype carried across unread would unbalance the stack of every C function that calls it, so these are checked for every pair before a declaration is trusted.
 
 ## The harness, and the recording
 
-`harness/tvh.c` has a third row, `abi_it`, and picks it when the image holds
-the name `Piero`.  Every value in it is Spanish's put through the two maps
-`xport` writes -- functions and data -- and the 0xc rule.  `Engine_Init` was
-the one address that had to be found by eye: the disassembler ends it at the
-`jmp` into its second half, so it comes out 84 bytes long in one image and 300
-in the other and no measure of similarity pairs them.
+`harness/tvh.c` has a third row, `abi_it`, and picks it when the image holds the name `Piero`.  Every value in it is Spanish's put through the two maps `xport` writes (functions and data) and the 0xc rule.  `Engine_Init` was the one address that had to be found by eye: the disassembler ends it at the `jmp` into its second half, so it comes out 84 bytes long in one image and 300 in the other, and no measure of similarity pairs them.
 
-`Italian.wav`, in the repository root and not in the repository, is the real
-engine recorded through Balabolka saying *Salve. Questo è un esempio di
-sintesi vocale in italiano con TruVoice.*  `tools/reftest.py` reproduces
-it sample for sample -- 74,250 frames -- as two `TextData` items, each spoken
-by an engine in its starting state.  One engine fed the whole line is 3,080
-frames short, and a CRLF leading the second item, which is what the Spanish
-recording needed, is 3,410 too many: Balabolka cut this one at the sentence.
-That is the oracle validated for Italian on the first input it was tried with,
-which says the address row is right.
+`Italian.wav`, which sits in the repository's root folder but is not committed, is the real engine recorded through Balabolka saying *Salve. Questo è un esempio di sintesi vocale in italiano con TruVoice.*  `tools/reftest.py` reproduces it sample for sample (74,250 frames) as two `TextData` items, each spoken by an engine in its starting state.  One engine fed the whole line is 3,080 frames short, and a CRLF leading the second item, which is what the Spanish recording needed, gives 3,410 too many: Balabolka cut this one at the sentence.  So the oracle was validated for Italian on the first input it was tried with, which says the address row is right.
 
 ## The tree
 
-`lang/ita/engine/` began as the 84 definitions `tools/port_sibling.py` kept
-from `lang/spa/engine/`: the ones at SAME, LAYOUT or REGS.  It rewrites each
-address through the maps, removes every other definition, and turns the
-annotation of anything it cannot place into a note, so that a reference to an
-unplaced symbol fails at link time instead of binding to a Spanish address in
-an Italian image.  The header says which of its declarations can be trusted.
+`lang/ita/engine/` began as the 84 definitions `tools/port_sibling.py` kept from `lang/spa/engine/`: the ones at SAME, LAYOUT or REGS.  It rewrites each address through the maps, removes every other definition, and turns the annotation of anything it cannot place into a note, so that a reference to an unplaced symbol fails at link time instead of binding to a Spanish address in an Italian image.  The header says which of its declarations can be trusted.
 
-`harness/build.sh` builds `build/check/tvh_hook_it.exe` from it, and
-`python tools/difftest.py --lang it --full` compares that against the original
-over `tests/corpus_it/`, which is `tests/corpus_es/` case for case in Italian:
-205 configurations.
+`harness/build.sh` builds `build/check/tvh_hook_it.exe` from it, and `python tools/difftest.py --lang it --full` compares that against the original over `tests/corpus_it/`, which is `tests/corpus_es/` case for case in Italian: 205 configurations.
 
-The first run was 170 of 205, and the failures were all numbers, symbols and
-abbreviations.  Enabling one hook at a time named `Abbrev_Init` and
-`Abbrev_Find`: Spanish has 506 abbreviations and Italian has 731, and a table
-size is exactly what LAYOUT lets differ.  `xport` lists such differences, and
-those two functions were the only ones carried across that had one.
+The first run passed 170 of 205, and the failures were all numbers, symbols and abbreviations.  Enabling one hook at a time named `Abbrev_Init` and `Abbrev_Find`: Spanish has 506 abbreviations and Italian has 731, and a table size is exactly what LAYOUT lets differ.  `xport` lists such differences, and those two functions were the only ones carried across that had one.
 
-A tree that has been started is never regenerated.  `port_sibling.py --add`
-brings one definition across at a time, with whatever it leans on at the top
-level of its file; `--prune` takes out what no annotated function reaches,
-which is how a file started from Spanish's sheds Spanish's OpenTV extensions;
-and `--rebind` annotates declarations the map has since become sure of.
+A tree that has been started is never regenerated.  `port_sibling.py --add` brings one definition across at a time, with whatever it leans on at the top level of its file.  `--prune` takes out what no annotated function reaches, which is how a file started from Spanish's sheds Spanish's OpenTV extensions, and `--rebind` annotates declarations the map has since become sure of.
 
 ## Reading one function through the other
 
-A similarity score finds the pairs.  It cannot say that two functions do the
-same thing, and taking the registers out of the comparison -- which is what
-finds the pairs -- also takes out the one thing that tells `a - b` from
-`b - a`.  `tools/xsame.py` puts it back.  It lines two paired functions up and
-follows four things through every stretch that lines up:
+A similarity score finds the pairs.  It cannot say that two functions do the same thing, and taking the registers out of the comparison, which is what finds the pairs, also takes out the one thing that tells `a - b` from `b - a`.  `tools/xsame.py` puts it back.  It lines two paired functions up and follows four things through every stretch that lines up:
 
-  * **registers**: which register of one engine holds what which register of
-    the other does.  A register that is written starts a new pairing; one that
-    is read has to be read through the pairing it was given.  A renaming
-    passes and a swapped operand does not.
-  * **the frame**: every `[esp+n]` as an offset from the stack pointer on
-    entry, so an argument is the same argument however many registers were
-    pushed first, and locals have to pair off one to one.
-  * **constants** of 0x100 or more that differ, less what the 0xc rule
-    explains.  Smaller ones are never hidden from the alignment at all.
-  * **where it goes**: calls, addresses, branches and the byte tables of
-    switches have to lead to each other's partner.
+  * registers: which register of one engine holds what which register of the other does.  A register that is written starts a new pairing, and one that is read has to be read through the pairing it was given.  A renaming passes, and a swapped operand does not.
+  * the frame: every `[esp+n]` as an offset from the stack pointer on entry, so an argument is the same argument however many registers were pushed first, and locals have to pair off one to one.
+  * constants of 0x100 or more that differ, less what the 0xc rule explains.  Smaller ones are never hidden from the alignment at all.
+  * where it goes: calls, addresses, branches and the byte tables of switches have to lead to each other's partner.
 
-What does not line up is printed as it stands, and those are the places to
-read.  Two things it had to learn before it was any use, both of them ways the
-two compilers differ without the code differing: `[ebp + edi]` is `[edi + ebp]`,
-and two instructions that do not depend on each other -- two loads of two
-arguments, `add esi, 4` and `add ecx, 4` -- come out in either order.  It
-re-pairs look-alike neighbours where that makes a disagreement go away, and
-only when the two could legitimately cross.
+What does not line up is printed as it stands, and those are the places to read.  It had to learn two things before it was any use, both of them ways the two compilers differ without the code differing.  `[ebp + edi]` is `[edi + ebp]`, and two instructions that do not depend on each other (two loads of two arguments, `add esi, 4` and `add ecx, 4`) come out in either order.  It re-pairs look-alike neighbours where that makes a disagreement go away, and only when the two could legitimately cross.
 
-It is calibrated the only way such a thing can be: every pair `xport` calls
-identical passes with nothing found, `Abbrev_Find` is reported for its one
-constant, and `Preformat_PutChar` for writing `rd != wr` the other way round.
-Of the nine functions the matcher scored 1.00 without calling identical, eight
-pass outright and the ninth, `Bits_AnyIn`, has the two sides of an `&` the
-other way round.
+It is calibrated the only way such a thing can be: every pair `xport` calls identical passes with nothing found, `Abbrev_Find` is reported for its one constant, and `Preformat_PutChar` for writing `rd != wr` the other way round.  Of the nine functions the matcher scored 1.00 without calling identical, eight pass outright, and the ninth, `Bits_AnyIn`, has the two sides of an `&` the other way round.
 
-**A likeness is not an address.**  `Rule_Select` is a switch of twenty-one
-cases, each storing a different rule table.  The one case with a test in it
-comes fifth in Italian's and sixth in Spanish's, so the two lined up one case
-out, and the address map faithfully recorded twenty tables each paired with
-its neighbour's partner.  Nothing had
-used them yet.  The maps now say how each entry was established -- `sure`
-where two identical functions use it in step, `checked` where `xsame --confirm`
-has read a differing pair through and found no register or frame slot out of
-place, or the 64 bytes at the two addresses are the same bytes, and otherwise a
-likeness -- and `port_sibling.py` binds only the first two.  Forty-six
-declarations in the tree lost their annotation when that went in.
+Two functions that look alike do not make two addresses the same.  `Rule_Select` is a switch of twenty-one cases, each storing a different rule table.  The one case with a test in it comes fifth in Italian's and sixth in Spanish's, so the two lined up one case out, and the address map faithfully recorded twenty tables each paired with its neighbour's partner.  Nothing had used them yet.  The maps now say how each entry was established.  It is `sure` where two identical functions use it in step, and `checked` where `xsame --confirm` has read a differing pair through and found no register or frame slot out of place, or where the 64 bytes at the two addresses are the same bytes.  Anything else is only a likeness, and `port_sibling.py` binds only the first two.  Forty-six declarations in the tree lost their annotation when that went in.
 
-The same pass pairs functions that share no code at all.  Five functions that
-line up cleanly all call Spanish's `Number_Words` at one point and Italian's
-`sub_1001f230` at the same point: Spanish's is a 33-byte wrapper and Italian's
-is 392 bytes of its own, the similarity between them is 0.13, and they are the
-same routine.
+The same pass pairs functions that share no code at all.  Five functions that line up cleanly all call Spanish's `Number_Words` at one point and Italian's `sub_1001f230` at the same point.  Spanish's is a 33-byte wrapper and Italian's is 392 bytes of its own, the similarity between them is 0.13, and they are the same routine.
 
 ## The thirty-six
 
-All thirty-six functions that scored 0.95 or better against Spanish C are
-written, and with them `Synth_ScaleParam`, which one of them calls, and two of
-Italian's own.  What each needed:
+All thirty-six functions that scored 0.95 or better against Spanish C are written, and with them `Synth_ScaleParam`, which one of them calls, and two of Italian's own.  What each needed:
 
 | | functions |
 | --- | --- |
@@ -266,119 +129,55 @@ Italian's own.  What each needed:
 
 The three that really differ:
 
-`Stage2_Adjust` is Spanish's with three things missing.  It does not keep the
-previous `s2_378`, it cuts a space at 0xff rather than 0x32, and on the way back
-it does not give a space with no level a level of 0x32.  Its three scratch
-fields are the first of Italian's stage 2 state to be placed, at 0x87f4 to
-0x87fc.
+`Stage2_Adjust` is Spanish's with three things missing.  It does not keep the previous `s2_378`, it cuts a space at 0xff instead of 0x32, and on the way back it does not give a space with no level a level of 0x32.  Its three scratch fields are the first of Italian's stage 2 state to be placed, at 0x87f4 to 0x87fc.
 
-`Stage3_Pause` asks the flag table its question in Italian's row and bit, and
-calls `Engine_StagePrev` where Spanish has the same test written out inline.
+`Stage3_Pause` asks the flag table its question in Italian's row and bit, and calls `Engine_StagePrev` where Spanish has the same test written out inline.
 
-`Stage0_Finish` makes a call Spanish's does not, to a function Spanish does not
-have.  `Stage0_Sweep` goes through what stage 0 has finished and frees every
-node of type 2 or 3 whose character a 128-entry table does not allow, then a
-lone `&` if that is all that is left.  `Stage0_IsStray` is the test, and it
-indexes the table with the character sign-extended, so a character of 0x80 or
-more is answered by whatever bytes stand in front of the table.
+`Stage0_Finish` makes a call Spanish's does not, to a function Spanish does not have.  `Stage0_Sweep` goes through what stage 0 has finished and frees every node of type 2 or 3 whose character a 128-entry table does not allow, then a lone `&` if that is all that is left.  `Stage0_IsStray` is the test, and it indexes the table with the character sign-extended, so a character of 0x80 or more is answered by whatever bytes stand in front of the table.
 
-`Synth_Generate` is the one `xsame` could not follow: 4 KB of fixed point in
-which one compiler kept in a register what the other kept on the stack, fifty
-places that do not line up and no way to read one through the other.  It is
-tested the way Spanish's is instead.  `harness/unit_synth.h` is the suite
-`harness/unit_es.c` used to hold, moved out so that both harnesses include it;
-it drives the original and the C with the same coefficients and compares the
-samples and the whole object afterwards.
+`Synth_Generate` is the one `xsame` could not follow: 4 KB of fixed point in which one compiler kept in a register what the other kept on the stack, with fifty places that do not line up and no way to read one through the other.  It is tested the way Spanish's is instead.  `harness/unit_synth.h` is the suite `harness/unit_es.c` used to hold, moved out so that both harnesses include it.  It drives the original and the C with the same coefficients and compares the samples and the whole object afterwards.
 
     tvh_hook_it.exe -H none -U synth      537/537 identical
     difftest --lang it --full             205/205, 123 functions hooked
 
 ## The fourteen
 
-The functions between 0.80 and 0.95 came next: `Prosody_Build`, `Stage3_Run`,
-the two tokenizers, `Rule_ClassifyToken`, `Stage3_LoadPhone`, `Stage1_Lexicon`,
-`Track_Emit` and six smaller ones.  `Stage3_LoadPhone` was written by hand from
-the listing, its tables being laid out otherwise; the rest were carried across
-and mended.  Nine inputs aimed at what they do went into the corpus with them,
-26 to 34, which makes 232 configurations.
+The functions between 0.80 and 0.95 came next: `Prosody_Build`, `Stage3_Run`, the two tokenizers, `Rule_ClassifyToken`, `Stage3_LoadPhone`, `Stage1_Lexicon`, `Track_Emit` and six smaller ones.  `Stage3_LoadPhone` was written by hand from the listing, because its tables are laid out otherwise, and the rest were carried across and mended.  Nine inputs aimed at what they do went into the corpus with them, 26 to 34, which makes 232 configurations.
 
 ## What is Italian's own
 
-The rest was read cold.  What is there:
+The rest was read cold.
 
-**Stage 1** (`word.c`, `stress.c`, `letters.c`, `stage1.c`) shares nothing with
-Spanish's, which is one switch on the letter.  A word is looked up in two
-packed dictionaries -- 1,593 function words and 1,156 stems, five bits to a
-letter, three letters to two bytes, with the stem's final vowel taken off and
-kept as its ending class -- and then, if neither knows it, in a list of 682
-words by where their stress falls, mostly imperatives with a pronoun on the
-end.  Then come rules for the stress, and 278 spelling rules written as
-strings: `1S,C,E,R,V=ts` is the C of -scerv-.  An entry can be a word with two
-readings, and which is taken depends on the categories of the two words before.
-The exception lexicon, which Spanish ships full, is empty.
+Stage 1 (`word.c`, `stress.c`, `letters.c`, `stage1.c`) shares nothing with Spanish's, which is one switch on the letter.  A word is looked up in two packed dictionaries, of 1,593 function words and 1,156 stems.  They are packed five bits to a letter, three letters to two bytes, with the stem's final vowel taken off and kept as its ending class.  If neither knows the word, it is looked up in a list of 682 words by where their stress falls, mostly imperatives with a pronoun on the end.  Then come rules for the stress, and 278 spelling rules written as strings: `1S,C,E,R,V=ts` is the C of -scerv-.  An entry can be a word with two readings, and which is taken depends on the categories of the two words before.  The exception lexicon, which Spanish ships full, is empty.
 
-**Stage 2** (`stage2.c`, `length.c`, `contour.c`).  Words carry a category, and
-the categories of neighbours decide which of them lose their stress.  Lengths
-are products of percentages, one for each rule that applies, over the part of a
-phoneme's length above its least.  Word-initial consonants are doubled where
-the word before asks for it -- *raddoppiamento sintattico* -- by 20 to 85
-percent as the letter goes.  Pitch is in tenths of a semitone over a line that
-falls across the sentence, with a small state machine for the tones; it is
-nothing like Spanish's one formula, and is why Spanish's contour extension has
-nothing to do here.
+In stage 2 (`stage2.c`, `length.c`, `contour.c`), words carry a category, and the categories of neighbours decide which of them lose their stress.  Lengths are products of percentages, one for each rule that applies, over the part of a phoneme's length above its least.  Word-initial consonants are doubled where the word before asks for it (*raddoppiamento sintattico*), by 20 to 85 percent as the letter goes.  Pitch is in tenths of a semitone over a line that falls across the sentence, with a small state machine for the tones.  It is nothing like Spanish's one formula, which is why Spanish's contour extension has nothing to do here.
 
-**Stage 3** (`adjust.c`, `pair.c`) begins by looking the pair of phonemes up in
-a bit matrix.  A pair that is in it has numbers of its own and skips the general
-corrections.
+Stage 3 (`adjust.c`, `pair.c`) begins by looking the pair of phonemes up in a bit matrix.  A pair that is in it has numbers of its own and skips the general corrections.
 
-**The rules and the numbers** (`rule.c`, `number.c`): numbers into words,
-ordinals made from cardinals the way Italian makes them, fractions, dates with
-nothing between their parts, abbreviations that agree with what they stand
-beside.
+The rules and the numbers (`rule.c`, `number.c`) turn numbers into words, make ordinals from cardinals the way Italian makes them, and handle fractions, dates with nothing between their parts, and abbreviations that agree with what they stand beside.
 
-Two things that came up in reading, both the sort of thing that is easy to get
-wrong twice.  `Stage2_Phoneme` tests an uninitialised stack slot: what is there
-is always the same return address, so it reads a byte of its own code, and the
-answer is always no.  And `je` and `jne` are not to be trusted to memory: seven
-mistakes were found in stages 2 and 3 by running them, and every one was one of
-those read as the other.
+Two things came up in reading that are easy to get wrong twice.  `Stage2_Phoneme` tests an uninitialised stack slot.  What is there is always the same return address, so it reads a byte of its own code, and the answer is always no.  And `je` and `jne` are not to be trusted to memory: seven mistakes were found in stages 2 and 3 by running them, and every one was one of those read as the other.
 
 ## What the corpus can and cannot see
 
-Thirty-two of the edits that make a function Italian's rather than Spanish's
-were undone one at a time, to see whether the corpus noticed.  It noticed
-eighteen.  The others are a constant taken from the instruction it belongs to,
-which is good evidence and not the same thing as a test, or something with no
-effect that can be heard.
+Thirty-two of the edits that make a function Italian's instead of Spanish's were undone one at a time, to see whether the corpus noticed.  It noticed eighteen.  The others are a constant taken from the instruction it belongs to, which is good evidence but not a test, or something with no effect that can be heard.
 
-So there is a second test.  `tools/fuzz.py` makes its own inputs, out of the
-engine's own dictionaries, with numbers, dates, abbreviations, stray bytes,
-escapes, mail headers and odd settings mixed in, and says each with the original
-and with the C.  The first 24,000 found the last of the seven, an inverted test
-that 232 configurations of the corpus had never reached:
+So there is a second test.  `tools/fuzz.py` makes its own inputs out of the engine's own dictionaries, with numbers, dates, abbreviations, stray bytes, escapes, mail headers and odd settings mixed in, and says each with the original and with the C.  The first 24,000 found the last of the seven, an inverted test that 232 configurations of the corpus had never reached:
 
     difftest --lang it --full             232/232 hooked
     difftest --lang it --full --port      231/231, and --port64 the same
     tvh_hook_it.exe -H none -U synth      537/537
     fuzz, 38,000 inputs since             no differences
 
-(The one left out of the library's is an input that adds to the user lexicon,
-which the library offers for English.)
+The library's comparisons leave out one input, which adds to the user lexicon, and the library offers that only for English.
 
-Over all the functions written, the corpus runs 5,400 of 6,759 blocks and the
-two together 6,097.  Four functions have never been entered by anything:
-`Rule_Op77` and `Rule_Op85`, which no rule in the tables asks for,
-`TextIn_PublishMode` and `TextIn_Error`.
+Over all the functions written, the corpus runs 5,400 of 6,759 blocks, and the two together 6,097.  Four functions have never been entered by anything: `Rule_Op77` and `Rule_Op85`, which no rule in the tables asks for, `TextIn_PublishMode` and `TextIn_Error`.
 
-**One difference is known between the library and the harness, and it is the
-harness's.**  `ESC[nc` sets a context value, and `harness/tvh.c` puts it back to the host's after every step,
-which is what the 1997 SAPI layer does and the 1995 one does not; the library
-keeps it.  Both 1995 engines are the same here.
+One difference is known between the library and the harness, and the harness is the one that differs from the original.  `ESC[nc` sets a context value, and `harness/tvh.c` puts it back to the host's after every step, which is what the 1997 SAPI layer does and the 1995 one does not.  The library keeps it.  Both 1995 engines are the same here.
 
 ## Where the original falls over
 
-Three in a hundred of the fuzzer's inputs crash `CGRM_IT.DLL`.  A screen reader
-can be handed any of them, so the C does not, and this is what it does instead:
+Three in a hundred of the fuzzer's inputs crash `CGRM_IT.DLL`.  A screen reader can be handed any of them, so the C does not crash on them, and this is what it does instead:
 
 | input | in the original | here |
 | --- | --- | --- |
@@ -392,20 +191,11 @@ can be handed any of them, so the C does not, and this is what it does instead:
 
 ## In the library
 
-Italian is code `it`, voices 44 to 54, SAPI LCID 410.
-`lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns
-an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.
+Italian is code `it`, voices 44 to 54, SAPI LCID 410.  `lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.
 
-**Federico** is the eleventh voice, Frank's definition over Piero.  `Franco`, the
-obvious Italian for Frank, is the DLL's name for its Alex.  Italian has three
-tables by voice that Spanish does not, in stage 2, of which only the first two
-of ten entries are not zero; he takes Piero's.
+The eleventh voice, Federico, is Frank's definition over Piero.  `Franco`, the obvious Italian for Frank, is the DLL's name for its Alex.  Italian has three tables by voice that Spanish does not, in stage 2, of which only the first two of ten entries are not zero, and he takes Piero's.
 
-Of OpenTV's extensions, the rate one holds the row to the 26 there are and
-scales lengths past it, to 40% at 400 wpm; the original reads a bit pattern as
-a percentage at 254 and all but stops.  The pitch one lifts the falling line's
-ceiling from 400 to the 500 everything else allows.  The floor one is Spanish's.
-Each is off in the comparisons above.
+Of OpenTV's extensions, the rate one holds the row to the 26 there are and scales lengths past it, to 40% at 400 wpm, where the original reads a bit pattern as a percentage at 254 and all but stops.  The pitch one lifts the falling line's ceiling from 400 to the 500 that everything else allows.  The floor one is Spanish's.  Each is off in the comparisons above.
 
 ## Rerunning it
 

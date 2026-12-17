@@ -17,8 +17,9 @@
  * and breaks become the engine's escapes, and the other tags are left out.  ESC starts an
  * engine command, so one in the text is a space.
  *
- * Settings come as Speech Dispatcher's: a rate, pitch and volume of -100 to 100 with 0
- * the voice's own, a language, a voice by name, and a kind of voice (male1, female1...).
+ * Settings come as Speech Dispatcher's: a rate, pitch and volume of -100 to 100, where 0
+ * is the voice's own rate and pitch and 100 is full volume, a language, a voice by name,
+ * and a kind of voice (male1, female1...).
  * The library's voices are each language's eleven, in the same roles in every language,
  * so a kind of voice is the same speaker whatever the language.  A voice asked for by
  * name in another language than the one asked for is that speaker in the language asked
