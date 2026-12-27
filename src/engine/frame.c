@@ -36,6 +36,7 @@
 #define TV_RT_MASK g_s0_flag_lo
 #define TV_RT_FLOOR 1
 #include "tv_retime.h"
+#include "tv_glide.h"
 
 /* @0x10025150 */
 int32_t TV_STDCALL Synth_MulQ15(int32_t a, int32_t b)
@@ -413,6 +414,8 @@ void TV_THISCALL Synth_Frame(Engine *self)
     int32_t dc[3], lo;
     int32_t flag;
     int32_t f30, f31;                   /* OpenTV: the two jittered pitches */
+    int32_t gl_plain;                   /* OpenTV: the pitch before its five moved (tv_glide.h) */
+    int16_t gl30, gl31;
     int32_t given = 0;                  /* OpenTV: a period tv_tap_period gave */
     int32_t breath = 0;                 /* OpenTV: and the noise in a breathy voice */
     int32_t span;                       /* OpenTV: the speed split's step (rs_span) */
@@ -506,7 +509,12 @@ void TV_THISCALL Synth_Frame(Engine *self)
     if (p[0] == 0)
         p[17] = 0;
     p[17] <<= 1;
+    gl_plain = p[17];
+    if (tv_ext_glide)
+        self->gl_next = -1;
     if (p[17] == 0) {
+        if (tv_ext_glide)
+            tv_gl_silent(self);
         self->filt_coef[0] = 0;
         self->filt_coef[30] = 0;
         self->filt_coef[31] = 0;
@@ -561,6 +569,15 @@ void TV_THISCALL Synth_Frame(Engine *self)
                 if (tv_tap_fraction != NULL)
                     tv_tap_fraction(self, q30 & 0xff, q31 & 0xff);
             }
+        }
+
+        /* OpenTV: the pitch glides and does not step (src/tv_glide.h) */
+        if (!given && tv_ext_glide &&
+            tv_gl_periods(self, gl_plain, p[17], (int32_t)self->sample_rate,
+                          f30, f31, &gl30, &gl31)) {
+            self->filt_coef[30] = gl30;
+            self->filt_coef[31] = gl31;
+            w = gl30;
         }
 
         self->filt_coef[0] = (int16_t)p[18];

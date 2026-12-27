@@ -683,6 +683,7 @@ extern int tv_it_ext_pitch;
 extern int tv_it_ext_floor;
 extern int tv_it_ext_rate;
 extern int tv_it_ext_fine;
+extern int tv_it_ext_glide;
 extern int tv_it_ext_exclaim;
 extern int tv_it_ext_limit;
 extern int tv_it_ext_long;

@@ -164,7 +164,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0x9c60
+struct Engine 0x9c78
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -480,4 +480,11 @@ struct Engine 0x9c60
 0x9c54 int32_t  mel_wh            # the phrase of the window with the word that asks
 0x9c58 int32_t  mel_start         # where the phrase comes from
 0x9c5c int32_t  mel_comma         # it ends at a comma
+# Smooth pitch glides (src/tv_glide.h): what is left of the periods past their samples.
+0x9c60 int32_t  gl_sum            # leftovers so far, in 256ths of a sample
+0x9c64 int32_t  gl_part0          # slot 30's leftover
+0x9c68 int32_t  gl_part1          # slot 31's
+0x9c6c int32_t  gl_next           # which slot the next period is, or -1 for none
+0x9c70 int32_t  gl_f1             # the glide's first smoothing, in 256ths, or 0
+0x9c74 int32_t  gl_f2             # and its second, which the periods follow
 end

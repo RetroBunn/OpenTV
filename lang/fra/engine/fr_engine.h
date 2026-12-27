@@ -471,6 +471,7 @@ extern int tv_fr_ext_contour;
 extern int tv_fr_ext_floor;
 extern int tv_fr_ext_rate;
 extern int tv_fr_ext_fine;
+extern int tv_fr_ext_glide;
 extern int tv_fr_ext_exclaim;
 extern int tv_fr_ext_limit;
 extern int tv_fr_ext_long;

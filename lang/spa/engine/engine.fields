@@ -185,7 +185,7 @@ struct TextIn 0xac
 0xa8 int32_t  err_count        # how many have been reported
 end
 
-struct Engine 0x8890
+struct Engine 0x88a8
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007810, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -661,4 +661,11 @@ struct Engine 0x8890
 0x8884 int32_t  rs_flag
 0x8888 int32_t  rs_left
 0x888c int32_t  rs_step
+# Smooth pitch glides (src/tv_glide.h): what is left of the periods past their samples.
+0x8890 int32_t  gl_sum            # leftovers so far, in 256ths of a sample
+0x8894 int32_t  gl_part0          # slot 30's leftover
+0x8898 int32_t  gl_part1          # slot 31's
+0x889c int32_t  gl_next           # which slot the next period is, or -1 for none
+0x88a0 int32_t  gl_f1             # the glide's first smoothing, in 256ths, or 0
+0x88a4 int32_t  gl_f2             # and its second, which the periods follow
 end

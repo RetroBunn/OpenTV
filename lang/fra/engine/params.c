@@ -90,6 +90,7 @@ int tv_fr_ext_rate = 0;
  * tools/rate_curve.py measures them.
  */
 int tv_fr_ext_fine = 0;
+int tv_fr_ext_glide = 0;
 
 const TvRateCurve tv_fr_rate_curve = {
     {

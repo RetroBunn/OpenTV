@@ -884,6 +884,7 @@ int tv_gb_mark(const char *word);
 /* Non-zero enables the rate rows above the original's table. */
 extern int tv_ext_rate;
 extern int tv_ext_fine;
+extern int tv_ext_glide;
 extern int tv_ext_long;
 extern const TvRateCurve tv_rate_curve;
 

@@ -52,6 +52,7 @@ void TV_THISCALL Engine_SetPitch(Engine *self, int32_t pitch)
  * tools/rate_curve.py measures them.
  */
 int tv_de_ext_fine = 0;
+int tv_de_ext_glide = 0;
 
 const TvRateCurve tv_de_rate_curve = {
     {

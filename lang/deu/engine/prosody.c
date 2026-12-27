@@ -43,6 +43,7 @@ extern const uint32_t g_bit_mask[8];
 #define TV_RT_MASK g_bit_mask
 #define TV_RT_FLOOR 0
 #include "tv_retime.h"
+#include "tv_glide.h"
 
 /* @0x100541f4 */
 extern const int32_t g_par0_a[];
@@ -99,6 +100,8 @@ void TV_THISCALL Prosody_Build(Engine *self)
     const int32_t *adj;
     uint8_t bit_was_set;
     int32_t span;                       /* OpenTV: the speed split's step */
+    int32_t gl_plain = 0, gl_used, gl_j30 = 0, gl_j31 = 0;   /* OpenTV: tv_glide.h */
+    int16_t gl30, gl31;
 
     if (tv_de_ext_fine && !tv_rt_catch_up(self))   /* OpenTV: src/tv_retime.h */
         return;
@@ -184,7 +187,11 @@ void TV_THISCALL Prosody_Build(Engine *self)
 
     if (par[0] == 0)
         par[17] = 0;
+    if (tv_de_ext_glide)
+        self->gl_next = -1;
     if (par[17] == 0) {
+        if (tv_de_ext_glide)
+            tv_gl_silent(self);
         self->filt_coef[0] = 0;
         self->filt_coef[30] = 0;
         self->filt_coef[31] = 0;
@@ -194,6 +201,7 @@ void TV_THISCALL Prosody_Build(Engine *self)
         int32_t a, b, t;
         int16_t f30;
 
+        gl_plain = par[17];
         if (par[17] == 0x45 || par[17] == 0x4a || par[17] == 0x4f ||
             par[17] == 0x54 || par[17] == 0x5a)
             par[17]++;
@@ -208,18 +216,31 @@ void TV_THISCALL Prosody_Build(Engine *self)
             Engine_Trace(self, g_fmt_parl, par[17]);
             par[17] = 0x41;
         }
+        gl_used = par[17];
+        if (gl_used - gl_plain != 0 && gl_used - gl_plain != 1)
+            gl_plain = gl_used;         /* the floor's 0x41 is the pitch it is */
         a = Synth_MulQ15(par[17], g_pitch_a[adj[10]]);
         b = Synth_MulQ15(a, g_jitter[jit]);
         self->filt_coef[30] = (int16_t)((int16_t)par[17] + b * 8);
         jit = jitter_step(self);
         b = Synth_MulQ15(a, g_jitter[jit]);
         self->filt_coef[31] = (int16_t)((int16_t)par[17] + b * 8);
+        gl_j30 = self->filt_coef[30];
+        gl_j31 = self->filt_coef[31];
 
         self->filt_coef[30] =
             (int16_t)(2 * (int16_t)self->sample_rate / self->filt_coef[30] / 2);
         f30 = self->filt_coef[30];
         self->filt_coef[31] =
             (int16_t)(2 * (int16_t)self->sample_rate / self->filt_coef[31] / 2);
+        /* OpenTV: the pitch glides and does not step (src/tv_glide.h) */
+        if (tv_de_ext_glide &&
+            tv_gl_periods(self, gl_plain, gl_used, (int32_t)self->sample_rate,
+                          gl_j30, gl_j31, &gl30, &gl31)) {
+            self->filt_coef[30] = gl30;
+            self->filt_coef[31] = gl31;
+            f30 = gl30;
+        }
         self->filt_coef[0] = (int16_t)par[18];
 
         t = Synth_MulQ15(f30, par[19] << 0xb);

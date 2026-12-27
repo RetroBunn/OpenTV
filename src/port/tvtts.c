@@ -45,6 +45,7 @@ void en_set_extensions(uint32_t mask)
     tv_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
     tv_ext_fine = tv_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
+    tv_ext_glide = tv_ext_fine && (mask & TVTTS_EXT_GLIDE) != 0;
     tv_ext_long = (mask & TVTTS_EXT_LONG) != 0;
     tv_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
 }
@@ -989,6 +990,9 @@ static void begin_utterance(struct en_synth *s)
     /* which reads a frame many times over or passes it by, and tvtts_phonemes_to_frames
      * promises every one of them once */
     E->rs_off = s->fcb != NULL;
+    E->gl_sum = E->gl_part0 = E->gl_part1 = 0;            /* smooth glides (src/tv_glide.h) */
+    E->gl_next = -1;
+    E->gl_f1 = E->gl_f2 = 0;
     s->first = E->trk_0c;
 }
 
