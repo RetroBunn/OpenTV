@@ -608,7 +608,17 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_MELODY 0x8000u
 
-#define TVTTS_EXT_ALL   0xff5fu
+/*
+ * TVTTS_EXT_VOWELS puts the French vowels where French speakers have them.
+ *
+ * The engine's "deux" is as open as its "neuf", its "tu" leans to English "too", its "si"
+ * is an English one, and its "dans" is too far forward.  With this on thirteen vowels, and
+ * the sounds that begin "hier" and "huit", have formants from between the published
+ * measurements.  The consonants, the lengths and the pitch are as they were.
+ */
+#define TVTTS_EXT_VOWELS 0x10000u
+
+#define TVTTS_EXT_ALL   0x1ff5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

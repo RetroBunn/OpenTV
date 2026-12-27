@@ -33,8 +33,10 @@ extern const int32_t g_meet_frac[4][4];
 
 static int32_t phone_target(Engine *self, int track, uint8_t v)
 {
-    return Synth_ScaleParam(track,
+    int32_t hz = Synth_ScaleParam(track,
                             TV_REF(uint8_t, g_phone_target[track])[phone_index(v)]);
+
+    return track >= 9 && track <= 12 ? fr_vowel_formant(track, v, hz) : hz;
 }
 
 /*

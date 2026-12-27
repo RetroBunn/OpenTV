@@ -191,6 +191,7 @@ void fr_set_extensions(uint32_t mask)
     tv_fr_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
     tv_fr_ext_long = (mask & TVTTS_EXT_LONG) != 0;
     tv_fr_ext_melody = (mask & TVTTS_EXT_MELODY) != 0;
+    tv_fr_ext_vowels = (mask & TVTTS_EXT_VOWELS) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */

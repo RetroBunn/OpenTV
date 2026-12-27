@@ -66,14 +66,18 @@ static __inline int32_t phone_index(uint8_t v)
     return i;
 }
 
+/* OpenTV: TVTTS_EXT_VOWELS; see vowel.c.  What a phoneme wants of a formant's track, 9 to
+ * 12, given what the engine's table says. */
+int32_t fr_vowel_formant(int track, uint8_t v, int32_t hz);
+
 static __inline int32_t formant2(uint8_t v)
 {
-    return g_phone_f2[phone_index(v)] * 8 + 500;
+    return fr_vowel_formant(10, v, g_phone_f2[phone_index(v)] * 8 + 500);
 }
 
 static __inline int32_t formant3(uint8_t v)
 {
-    return g_phone_f3[phone_index(v)] * 16;
+    return fr_vowel_formant(11, v, g_phone_f3[phone_index(v)] * 16);
 }
 
 static __inline int32_t smaller(int32_t a, int32_t b)

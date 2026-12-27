@@ -3,6 +3,49 @@
  */
 #include "phone.h"
 
+/*
+ * OpenTV: TVTTS_EXT_VOWELS, the vowels where French speakers have them.
+ *
+ * Most of the engine's are, and some are not.  Its "deux" has nearly the first formant of
+ * "jeune", so that it opens where it should close.  Its "tu" has the second and third
+ * formants twice as far apart as they are, which is on the way to English "too".  Its "si"
+ * has the third next to the second, as in English; in French it is next to the fourth, and
+ * that is what makes it sharp.  "Dans" is too far forward, and "bon" too open.
+ *
+ * These are for a man's voice, in hertz, as the table is; the voices do the rest.  Nought
+ * is a formant that is left alone.  docs/FRENCH.md has the measurements they are between.
+ */
+int tv_fr_ext_vowels = 0;
+
+int32_t fr_vowel_formant(int track, uint8_t v, int32_t hz)
+{
+    static const struct { uint8_t v; int16_t f[4]; } OWN[] = {
+        { 'I', {   0, 2164, 3008, 3440 } },     /* si */
+        { 'Y', {   0, 2204, 2960, 3440 } },     /* hier */
+        { 'U', {   0, 1780, 2144,    0 } },     /* tu */
+        { 'h', { 300, 1764, 2144,    0 } },     /* huit */
+        { 'e', { 528, 1780, 2544,    0 } },     /* sept */
+        { 'A', { 704, 1420,    0,    0 } },     /* patte */
+        { 'Q', { 388, 1420, 2256,    0 } },     /* deux */
+        { 'q', { 520, 1412, 2384,    0 } },     /* neuf */
+        { '@', { 456, 1420, 2336,    0 } },     /* le */
+        { 'O', { 404,  804, 2304,    0 } },     /* dos */
+        { 'o', { 520, 1012, 2400,    0 } },     /* note */
+        { 'i', { 584, 1548, 2448,    0 } },     /* vin */
+        { 'd', { 604, 1404, 2400,    0 } },     /* un */
+        { 'b', { 680, 1004, 2448,    0 } },     /* dans */
+        { 'c', { 476,  756, 2240,    0 } },     /* bon */
+    };
+    int i;
+
+    if (!tv_fr_ext_vowels)
+        return hz;
+    for (i = 0; i < (int)(sizeof OWN / sizeof OWN[0]); i++)
+        if (OWN[i].v == v)
+            return OWN[i].f[track - 9] != 0 ? OWN[i].f[track - 9] : hz;
+    return hz;
+}
+
 /* @0x1001bab0 */
 void TV_THISCALL Vowel_FromPause(Engine *self)
 {
@@ -304,7 +347,7 @@ void TV_THISCALL Phone_BackVowel(Engine *self)
     Track *t = self->track;
     int32_t *tgt = self->s3_target, *lvl = self->s3_level;
 
-    if (CUR == 'o' && NEXT == 'R')
+    if (CUR == 'o' && NEXT == 'R' && !tv_fr_ext_vowels)
         tgt[10] -= 200;
     switch (PREV) {
     case ' ':

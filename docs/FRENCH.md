@@ -160,6 +160,48 @@ The sources are:
   * "Pragmatic effects on the sentence-final intonation of answered wh-in-situ questions in French", Journal of French Language Studies, for the questions that a word asks: <https://www.cambridge.org/core/product/F61DD67C99B5E8F83907628F0E41093F/core-reader>
   * P. Delattre, "Les dix intonations de base du français", The French Review 40, 1966, by way of the papers above
 
+## The vowels
+
+`TVTTS_EXT_VOWELS` changes what `Phone_Targets` reads for the formants of thirteen vowels and two glides.  The engine's own numbers are in the table at 0x10055c58, and `fr_vowel_formant` in `lang/fra/engine/vowel.c` has the ones that replace them.  All are in hertz, for a man's voice.
+
+| sound | as in | the engine's F1, F2, F3 | with the flag | what was wrong |
+| --- | --- | --- | --- | --- |
+| `I` | si | 248 2372 2688 | 248 2164 3008 | F3 was next to F2, as in English; in French it is up by F4, which goes from 3600 to 3440 |
+| `Y` | hier | 240 2348 2576 | 240 2204 2960 | the same |
+| `U` | tu | 300 1668 2288 | 300 1780 2144 | F2 and F3 were 620 apart, and are nearly together in French |
+| `h` | huit | 328 1548 2144 | 300 1764 2144 | it is `U`, but shorter |
+| `e` | sept | 568 1900 2496 | 528 1780 2544 | too far forward |
+| `A` | patte | 700 1468 2496 | 704 1420 2496 | a little too far forward |
+| `Q` | deux | 500 1548 2096 | 388 1420 2256 | nearly as open as `q` |
+| `q` | neuf | 572 1468 2368 | 520 1412 2384 | a little too open |
+| `@` | le | 468 1316 2064 | 456 1420 2336 | F2 and F3 too low |
+| `O` | dos | 448 796 2288 | 404 804 2304 | a little too open |
+| `o` | note | 572 900 2336 | 520 1012 2400 | too far back, and by 200 more before an R |
+| `i` | vin | 548 1700 2400 | 584 1548 2448 | too close to `e` |
+| `d` | un | 500 1500 2496 | 604 1404 2400 | too close to `Q` |
+| `b` | dans | 600 1196 2240 | 680 1004 2448 | too far forward |
+| `c` | bon | 548 796 2192 | 476 756 2240 | too open, and too close to `o` |
+
+The numbers with the flag are chosen from between the sources, which differ among themselves, and moved apart where two vowels would have come too close.  This is how far they are from each source on average, in bark, over F1, F2 and a third of F3:
+
+| source | the engine's | with the flag |
+| --- | --- | --- |
+| Calliope's women, times 0.85 | 0.66 | 0.43 |
+| Gendrot and Adda-Decker's men | 0.86 | 0.53 |
+| the table in Wikipedia | 0.86 | 0.54 |
+| Delvaux's nasal vowels | 1.52 | 0.73 |
+
+*Un* and *vin* are as near to each other as they are for most speakers now.  Spoken by Didier and measured in the audio by linear prediction, the vowels have the formants that they were given.
+
+A nasal vowel is still made with wide bandwidths and no nasal resonance of its own, which is how the engine makes it.
+
+The sources are:
+
+  * L. Georgeton, N. Paillereau, S. Landron, J. Gao and T. Kamiyama, "Analyse formantique des voyelles orales du français en contexte isolé", JEP 2012, which prints Calliope's values of 1989 for women, and says which formants come together in *i* and *u*: <https://aclanthology.org/F12-1019.pdf>
+  * C. Gendrot and M. Adda-Decker, "Impact of duration on F1/F2 formant values of oral vowels", Interspeech 2005
+  * V. Delvaux, "Timbre et nasalité vocalique : le cas du français", 2007, for the nasal vowels: <https://orbi.umons.ac.be/bitstream/20.500.12907/11641/1/DelvauxSubmission_11_2007.pdf>
+  * "Formant" in the French Wikipedia, for its table of vowels, the schwa and the glides among them
+
 ## Rerunning it
 
     python tools/extract_data.py TruVoice/CGRM_FR.DLL \

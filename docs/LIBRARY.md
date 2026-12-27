@@ -349,6 +349,10 @@ With the flag on, a phrase is looked at whole before any of it is said:
 
 The numbers are fractions of the voice's pitch, so the melody has the same shape in every voice, and `inton` in a voice's definition still scales it.  A sentence that is exclaimed keeps what `TVTTS_EXT_EXCLAIM` gives it, sample for sample.  In a monotone or a whisper only the lengths change.  See `lang/fra/engine/melody.c`, and docs/FRENCH.md for where the shapes come from.
 
+### TVTTS_EXT_VOWELS
+
+For French.  Some of the engine's vowels are not where French speakers have them.  *Deux* is nearly as open as *neuf*, *tu* leans towards English "too", *si* is an English vowel, and *dans* is too far forward.  The flag gives thirteen vowels, and the sounds that begin *hier* and *huit*, formants from between the published measurements.  The consonants, the lengths and the pitch are as they were, and so is how loud each vowel is, to within about a decibel.  The numbers are for a man's voice, and each voice scales them as it scaled the engine's.  See `fr_vowel_formant` in `lang/fra/engine/vowel.c`, and docs/FRENCH.md for the numbers.
+
 ### TVTTS_EXT_VOICE
 
 This one is for German.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in it, but is left out of the list SAPI is shown, and `Engine_SetVoice` ignores the number.  Only `ESC[9V` in the text reaches the voice.  The flag lets it be chosen; without it, choosing Marga changes nothing but the pitch.  See docs/GERMAN.md.

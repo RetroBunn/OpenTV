@@ -2562,6 +2562,75 @@ static void test_fr_melody(void)
 }
 
 /*
+ * TVTTS_EXT_VOWELS: where the energy of a French vowel is, by how much there is of it in one
+ * band against another.
+ */
+static double band(const sink *s, int from, int to)
+{
+    double sum = 0;
+    size_t i, k;
+    int hz;
+
+    for (hz = from; hz < to; hz += 20) {
+        /* two of a turn's coordinates, a sample on at a time: no sine to link with */
+        double w = 2 * 3.14159265358979 * hz / 11025, w2 = w * w;
+        double c = 2 * (1 - w2 / 2 + w2 * w2 / 24 - w2 * w2 * w2 / 720 + w2 * w2 * w2 * w2 / 40320);
+
+        for (i = 0; i + 1024 <= s->n; i += 1024) {
+            double a = 0, b = 0;
+
+            for (k = 0; k < 1024; k++) {
+                double v = s->pcm[i + k] + c * a - b;
+
+                b = a;
+                a = v;
+            }
+            sum += a * a + b * b - c * a * b;
+        }
+    }
+    return sum;
+}
+
+static void test_fr_vowels(void)
+{
+    /* a word, the band its vowel is to be in, and the one that it was in */
+    static const struct { const char *word; int to, from; } W[] = {
+        { "Ceux.", 340, 460 }, { "Suce.", 1760, 1600 }, { "Sans.", 940, 1160 }, { "Notes.", 980, 840 },
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    int v = first_voice("fr"), i;
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < (int)(sizeof W / sizeof W[0]); i++) {
+        sink off = {0}, on = {0};
+        int was, is;
+
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, W[i].word, &off);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, W[i].word, &on);
+        was = (int)(100 * band(&off, W[i].to, W[i].to + 100) / (band(&off, W[i].from, W[i].from + 100) + 1));
+        is = (int)(100 * band(&on, W[i].to, W[i].to + 100) / (band(&on, W[i].from, W[i].from + 100) + 1));
+        printf("    [fr, %s %d Hz against %d: %d%% as it was, %d%%]\n", W[i].word, W[i].to, W[i].from, was, is);
+        sprintf(what, "fr: the vowel of %s has moved, and nothing is longer", W[i].word);
+        check(is * 2 > was * 3 && on.n == off.n, what);
+        sink_free(&off);
+        sink_free(&on);
+    }
+    /* it is only in French */
+    {
+        sink off = {0}, on = {0};
+
+        say_at("es", first_voice("es"), 85, OFF, "Una luna muy azul.", &off);
+        say_at("es", first_voice("es"), 85, TVTTS_EXT_ALL, "Una luna muy azul.", &on);
+        check(same(&on, &off), "and Spanish has its own");
+        sink_free(&off);
+        sink_free(&on);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_NOISE: the noise of a Spanish sentence is where its voice is, however many
  * there have been.
  */
@@ -4378,6 +4447,7 @@ int main(void)
     test_fr_extensions();
     test_exclaim();
     test_fr_melody();
+    test_fr_vowels();
     test_es_noise();
     test_long();
     test_camel_case();

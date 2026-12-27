@@ -476,6 +476,7 @@ extern int tv_fr_ext_limit;
 extern int tv_fr_ext_long;
 extern int tv_fr_ext_clarity;
 extern int tv_fr_ext_melody;
+extern int tv_fr_ext_vowels;
 extern const TvRateCurve tv_fr_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define FR_RATE_ROW_MAX 44
