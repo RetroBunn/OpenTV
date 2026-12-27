@@ -188,6 +188,7 @@ void it_set_extensions(uint32_t mask)
     tv_it_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_it_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
     tv_it_ext_fine = tv_it_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
+    tv_it_ext_glide = tv_it_ext_fine && (mask & TVTTS_EXT_GLIDE) != 0;
     tv_it_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
     tv_it_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
     tv_it_ext_long = (mask & TVTTS_EXT_LONG) != 0;
@@ -502,6 +503,9 @@ int it_speak_bytes(void *p, const void *text, uint32_t len,
     s->started = 1;
     E->rate_st[TV_RATE_ACC] = 0;
     E->rs_frac = E->rs_pos = E->rs_left = E->rs_step = 0;   /* src/tv_retime.h */
+    E->gl_sum = E->gl_part0 = E->gl_part1 = 0;            /* src/tv_glide.h */
+    E->gl_next = -1;
+    E->gl_f1 = E->gl_f2 = 0;
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     memset(E->excl_st, 0, sizeof E->excl_st);

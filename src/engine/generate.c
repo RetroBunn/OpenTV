@@ -20,6 +20,7 @@
 #define TV_RT_FLOOR 1
 extern const uint32_t g_s0_flag_lo[16];
 #include "tv_retime.h"
+#include "tv_glide.h"
 
 /* Glottal pulse shape, indexed 0..255 (also read reflected around 0x80). */
 /* @0x100e2778 */ extern const int16_t g_synth_pulse[];
@@ -271,6 +272,10 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
                  * which is how voicing ends */
                 if (tv_tap_latch != NULL && n_left > 0)
                     self->o_2076 = (int16_t)(self->o_2076 + tv_tap_latch(self));
+                /* and when the pitch glides, a sample more as its fractions make one
+                   (src/tv_glide.h) */
+                if (tv_ext_glide && n_left > 0)
+                    self->o_2076 = (int16_t)(self->o_2076 + tv_gl_latch(self));
                 w = n_left;
                 n_left = te;
                 te = w;

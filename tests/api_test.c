@@ -432,6 +432,15 @@ static int excursion(const sink *s, int pitch)
  */
 #define YIN_GATE   500                  /* d' x 1000 */
 
+/*
+ * What the contours are measured with: everything but TVTTS_EXT_GLIDE.  YIN here counts a
+ * period in whole samples, and a glide's are given in fractions, a sample more now and
+ * then, which this reads as spread -- by more in one voice than another.  Measured in
+ * fractions of a sample the glides leave IntonLevel's ratios as they were (Frank's to
+ * Peter's, 0.77 and 0.78) and every contour a little narrower.
+ */
+#define YIN_EXT (TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE)
+
 static int yin_taus(const sink *s, int *out, int cap)
 {
     static int tau_of[4096], smooth[4096];
@@ -697,8 +706,8 @@ static void test_custom_voices(void)
         sink f = {0}, p = {0};
         int ef, ep;
 
-        say_at("en", kit, 72, TVTTS_EXT_ALL, TXT, &f);
-        say_at("en", peter, 72, TVTTS_EXT_ALL, TXT, &p);
+        say_at("en", kit, 72, YIN_EXT, TXT, &f);
+        say_at("en", peter, 72, YIN_EXT, TXT, &p);
         ef = yin_excursion(&f);
         ep = yin_excursion(&p);
         printf("    [inton, contour in parts per thousand of period: Frank %d, "
@@ -911,8 +920,8 @@ static void test_es_custom_voices(void)
         sink f = {0}, p = {0};
         int ef, ep;
 
-        say_at("es", fran, 72, TVTTS_EXT_ALL, TXT, &f);
-        say_at("es", pedro, 72, TVTTS_EXT_ALL, TXT, &p);
+        say_at("es", fran, 72, YIN_EXT, TXT, &f);
+        say_at("es", pedro, 72, YIN_EXT, TXT, &p);
         ef = yin_excursion(&f);
         ep = yin_excursion(&p);
         printf("    [inton, contour in parts per thousand of period: Francisco "
@@ -981,8 +990,8 @@ static void test_it_custom_voices(void)
         sink f = {0}, p = {0};
         int ef, ep;
 
-        say_at("it", fed, 130, TVTTS_EXT_ALL, SUNG, &f);
-        say_at("it", piero, 130, TVTTS_EXT_ALL, SUNG, &p);
+        say_at("it", fed, 130, YIN_EXT, SUNG, &f);
+        say_at("it", piero, 130, YIN_EXT, SUNG, &p);
         ef = yin_excursion(&f);
         ep = yin_excursion(&p);
         printf("    [inton, contour in parts per thousand of period: Federico "
@@ -1164,8 +1173,8 @@ static void test_de_voices(void)
         sink f = {0}, d = {0};
         int ef, ed;
 
-        say_at("de", frank, 130, TVTTS_EXT_ALL, SUNG, &f);
-        say_at("de", dieter, 130, TVTTS_EXT_ALL, SUNG, &d);
+        say_at("de", frank, 130, YIN_EXT, SUNG, &f);
+        say_at("de", dieter, 130, YIN_EXT, SUNG, &d);
         ef = yin_excursion(&f);
         ed = yin_excursion(&d);
         printf("    [inton, contour in parts per thousand of period: Frank "
@@ -1392,8 +1401,8 @@ static void test_fr_voices(void)
         sink f = {0}, d = {0};
         int ef, ed;
 
-        say_at("fr", fabrice, 130, TVTTS_EXT_ALL, SUNG, &f);
-        say_at("fr", didier, 130, TVTTS_EXT_ALL, SUNG, &d);
+        say_at("fr", fabrice, 130, YIN_EXT, SUNG, &f);
+        say_at("fr", didier, 130, YIN_EXT, SUNG, &d);
         ef = yin_excursion(&f);
         ed = yin_excursion(&d);
         printf("    [inton, contour in parts per thousand of period: Fabrice "
@@ -3020,6 +3029,68 @@ static void test_long(void)
 }
 
 /*
+ * TVTTS_EXT_GLIDE: the pitch slides, and nothing else changes.
+ */
+static void test_glide(void)
+{
+    static const struct {
+        const char *lang, *text;
+    } L[] = {
+        { "en", "Did you really think so? I thought it was lovely." },
+        { "de", "Hast du das wirklich gedacht? Ich fand es schoen." },
+        { "fr", "Tu le crois vraiment? Je l'ai trouve tres beau." },
+        { "es", "De verdad lo crees? A mi me parecio precioso." },
+        { "it", "Lo pensi davvero? A me e sembrato bellissimo." },
+        { "en-GB", "Did you really think so? I thought it was lovely." },
+    };
+    static const int rates[] = { 20, 150, 600 };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE;
+    int l, r, i;
+
+    check((tvtts_get_extensions() & TVTTS_EXT_GLIDE) != 0, "the glides are on by default");
+    for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
+        int voice = -1, ok_len = 1, ok_diff = 1, ok_old = 1;
+        char what[100];
+
+        for (i = 0; i < tvtts_voice_count() && voice < 0; i++)
+            if (strcmp(tvtts_voice_language(i), L[l].lang) == 0)
+                voice = i;
+        if (voice < 0)
+            continue;
+        for (r = 0; r < (int)(sizeof rates / sizeof rates[0]); r++) {
+            sink a = {0}, b = {0};
+
+            say_rate(L[l].lang, voice, rates[r], OFF, L[l].text, &a);
+            say_rate(L[l].lang, voice, rates[r], TVTTS_EXT_ALL, L[l].text, &b);
+            /* the same frames, so the same length, give or take a period at the end */
+            if (a.n == 0 || (a.n > b.n ? a.n - b.n : b.n - a.n) > 300)
+                ok_len = 0;
+            if (same(&a, &b))
+                ok_diff = 0;
+            sink_free(&a);
+            sink_free(&b);
+        }
+        {
+            /* and without TVTTS_EXT_FINE, which it needs, it is not there at all */
+            sink a = {0}, b = {0};
+
+            say_rate(L[l].lang, voice, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, L[l].text, &a);
+            say_rate(L[l].lang, voice, 150, OFF & ~TVTTS_EXT_FINE, L[l].text, &b);
+            ok_old = same(&a, &b);
+            sink_free(&a);
+            sink_free(&b);
+        }
+        sprintf(what, "%s: a glide takes no longer", L[l].lang);
+        check(ok_len, what);
+        sprintf(what, "%s: and does slide", L[l].lang);
+        check(ok_diff, what);
+        sprintf(what, "%s: and is not there without the fine rate", L[l].lang);
+        check(ok_old, what);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_FINE: every word a minute a rate of its own, in every language.
  */
 static void test_fine_rate(void)
@@ -3065,7 +3136,7 @@ static void test_fine_rate(void)
             if (r == 14 && own == 160)
                 w = 160;
             say_rate(L[l].lang, voice, w, OLD, L[l].text, &a);
-            say_rate(L[l].lang, voice, w, TVTTS_EXT_ALL, L[l].text, &b);
+            say_rate(L[l].lang, voice, w, TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE, L[l].text, &b);
             if (!same(&a, &b)) {
                 printf("     %s differs at %d\n", L[l].lang, w);
                 ok = 0;
@@ -3073,6 +3144,8 @@ static void test_fine_rate(void)
             sink_free(&a);
             sink_free(&b);
         }
+        /* (with the glides as they were: TVTTS_EXT_GLIDE changes how the pitch moves
+         * and nothing else, and test_glide checks that) */
         sprintf(what, "%s: the rows to its own are still the original's", L[l].lang);
         check(ok, what);
         ok = slow >= 0;
@@ -3080,7 +3153,8 @@ static void test_fine_rate(void)
             sink a = {0}, b = {0};
 
             say_rate(L[l].lang, i, tvtts_voice_rate(i), OLD, L[l].text, &a);
-            say_rate(L[l].lang, i, tvtts_voice_rate(i), TVTTS_EXT_ALL, L[l].text, &b);
+            say_rate(L[l].lang, i, tvtts_voice_rate(i), TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE,
+                     L[l].text, &b);
             if (!same(&a, &b))
                 ok = 0;
             sink_free(&a);
@@ -3723,16 +3797,21 @@ static void test_bare_hold(void)
 
     /* A hold on its own sounds, and sounds the same either way. */
     say_at("en", 0, 0, 0, "\x1b[120g", &off);
-    say_at("en", 0, 0, TVTTS_EXT_ALL, "\x1b[120g", &on);
+    say_at("en", 0, 0, TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE, "\x1b[120g", &on);
     check(off.n > 4000, "a hold with nothing before it renders frames");
     check(peak(&off) > 100, "and they are not silence");
     check(same(&off, &on), "and the extensions leave it alone");
+    sink_free(&on);
+    /* but for TVTTS_EXT_GLIDE, which gives a held pitch its period to a 256th of a
+     * sample and not to the sample: as long, and as loud */
+    say_at("en", 0, 0, TVTTS_EXT_ALL, "\x1b[120g", &on);
+    check(on.n == off.n && peak(&on) > 100, "and with the glides it is as long and sounds");
     sink_free(&off);
     sink_free(&on);
 
     /* The same once the tracks have been placed by hand. */
     say_at("en", 0, 0, 0, "\x1b[9;160l\x1b[120g", &off);
-    say_at("en", 0, 0, TVTTS_EXT_ALL, "\x1b[9;160l\x1b[120g", &on);
+    say_at("en", 0, 0, TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE, "\x1b[9;160l\x1b[120g", &on);
     check(peak(&on) > 100,
           "a hold after a parameter escape is not silence");
     check(same(&off, &on), "and that is the same either way too");
@@ -4514,6 +4593,7 @@ int main(void)
     test_phonemes();
     test_rate_extension();
     test_fine_rate();
+    test_glide();
     test_sample_rate();
     test_clarity();
     test_pitch_ceiling();

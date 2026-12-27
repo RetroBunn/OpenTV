@@ -363,6 +363,14 @@ The numbers are fractions of the voice's pitch, so the melody has the same shape
 
 For French.  Some of the engine's vowels are not where French speakers have them.  *Deux* is nearly as open as *neuf*, *tu* leans towards English "too", *si* is an English vowel, and *dans* is too far forward.  The flag gives thirteen vowels, and the sounds that begin *hier* and *huit*, formants from between the published measurements.  The consonants, the lengths and the pitch are as they were, and so is how loud each vowel is, to within about a decibel.  The numbers are for a man's voice, and each voice scales them as it scaled the engine's.  See `fr_vowel_formant` in `lang/fra/engine/vowel.c`, and docs/FRENCH.md for the numbers.
 
+### TVTTS_EXT_GLIDE
+
+Every engine, English and the four of 1995, writes its pitch as track 17: a byte for each hundredth of a second, doubled, so in steps of 2 Hz.  Each frame divides it into the sample rate for two periods of whole samples, which at 11025 Hz is 0.9 Hz of a 100 Hz voice and 3.6 Hz of a 200 Hz one.  A pitch that falls slowly fell in stairs, held for several frames and then dropped, and one that moves quickly moved a step a frame.
+
+With the flag the pitch a frame asks for goes through two one-pole smoothings of 12 ms one after the other, stepped every 5 ms, once for each of the frame's two periods; and each period is given in 256ths of a sample, the fraction left over adding a sample to a period whenever the leftovers make one.  A step of the track is a slide that is over in about 40 ms and a staircase a slope; a pitch held comes to that pitch exactly.  After a frame without a voice the voice starts at its own pitch, as it did.  The jitter a voice has is put on as before, and the five values the engines move up by one are not, since that is a rounding of their own.
+
+Only frames already built go into it.  A line drawn through the staircase would need the frames ahead, and those are not settled while stage 3 can still go back over them, which it does for up to twelve; waiting for them changes how stage 3 and the synthesiser take turns, and so what is said.  So nothing waits, the length of everything is as it was, and frames traced with `tvtts_phonemes_to_frames` and spoken with `tvtts_speak_frames` glide exactly as the text did.  `tvtts_speak_frames_periods` gives its own periods and is not touched.  It needs `TVTTS_EXT_FINE`, and is in `src/tv_glide.h`.
+
 ### TVTTS_EXT_VOICE
 
 This one is for German.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in it, but is left out of the list SAPI is shown, and `Engine_SetVoice` ignores the number.  Only `ESC[9V` in the text reaches the voice.  The flag lets it be chosen; without it, choosing Marga changes nothing but the pitch.  See docs/GERMAN.md.

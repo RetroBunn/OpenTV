@@ -70,6 +70,7 @@ extern const uint32_t g_bit_mask[8];
 #define TV_RT_MASK g_bit_mask
 #define TV_RT_FLOOR 0
 #include "tv_retime.h"
+#include "tv_glide.h"
 #include "tv_limit.h"
 
 
@@ -186,6 +187,9 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
                  * period alternates between the two.  Assigning coef[31]
                  * here instead alternates once and then sticks. */
                 self->o_2076 = c30;
+                /* OpenTV: a sample more as a glide's fractions make one (src/tv_glide.h) */
+                if (tv_de_ext_glide && c30 > 0)
+                    self->o_2076 = (int16_t)(self->o_2076 + tv_gl_latch(self));
                 {
                     int16_t sw = c30;
                     c30 = c31;

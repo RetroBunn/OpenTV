@@ -622,7 +622,20 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_VOWELS 0x10000u
 
-#define TVTTS_EXT_ALL   0x1ff5fu
+/*
+ * TVTTS_EXT_GLIDE makes the voice slide where its pitch moves, as a tone generator does.
+ *
+ * Every engine has its pitch as a byte a hundredth of a second, in steps of 2 Hz, and
+ * plays it as periods of whole samples, which at 11025 Hz are steps of 1 to 4 Hz more.
+ * So a pitch that falls slowly fell in stairs, and one that moves quickly a step a frame.
+ * With this on the pitch each frame asks for is smoothed twice over 12 ms, twice a frame,
+ * and the periods are given in 256ths of a sample (src/tv_glide.h): a staircase is a
+ * slope, a step a slide of about 40 ms, and a pitch held is held exactly.  Nothing is read
+ * ahead, so the timing is as it was.  It needs TVTTS_EXT_FINE to be on as well.
+ */
+#define TVTTS_EXT_GLIDE 0x20000u
+
+#define TVTTS_EXT_ALL   0x3ff5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.
