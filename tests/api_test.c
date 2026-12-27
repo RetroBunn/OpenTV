@@ -2356,7 +2356,9 @@ static void test_exclaim(void)
         { "it", "Il vecchio uomo torna a casa", "Attenti, bambini!",
           "No, grazie", "Torna a casa\x1b[33i", 0 },
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_EXCLAIM, NOL = TVTTS_EXT_ALL & ~TVTTS_EXT_LIMIT;
+    /* French has a melody for what is not exclaimed, and test_fr_melody has that */
+    const unsigned ON = TVTTS_EXT_ALL & ~TVTTS_EXT_MELODY, OFF = ON & ~TVTTS_EXT_EXCLAIM;
+    const unsigned NOL = ON & ~TVTTS_EXT_LIMIT;
     int l;
 
     for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
@@ -2371,9 +2373,9 @@ static void test_exclaim(void)
         SAY(".", OFF, &dot);
         SAY("!", OFF, &bang);
         SAY("?", OFF, &ask);
-        SAY(".", TVTTS_EXT_ALL, &dot_on);
-        SAY("!", TVTTS_EXT_ALL, &bang_on);
-        SAY("?", TVTTS_EXT_ALL, &ask_on);
+        SAY(".", ON, &dot_on);
+        SAY("!", ON, &bang_on);
+        SAY("?", ON, &ask_on);
 #undef SAY
         sprintf(what, "%s: an exclamation as the original says it%s", L[l].lang,
                  L[l].plain ? " is a full stop" : " is not a full stop");
@@ -2391,12 +2393,12 @@ static void test_exclaim(void)
         /* a comma is in the sentence, and a command is not */
         sprintf(t, "%s!", L[l].two);
         say_at(L[l].lang, v, tvtts_voice_pitch(v), OFF, t, &two);
-        say_at(L[l].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, t, &two_on);
+        say_at(L[l].lang, v, tvtts_voice_pitch(v), ON, t, &two_on);
         sprintf(what, "%s: what is before a comma is exclaimed too", L[l].lang);
         check(two.n == two_on.n && two.n > 4000 && memcmp(two.pcm, two_on.pcm, 4000 * sizeof(int16_t)) != 0, what);
         sprintf(t, "%s.", L[l].mark);
         say_at(L[l].lang, v, tvtts_voice_pitch(v), OFF, t, &m);
-        say_at(L[l].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, t, &m_on);
+        say_at(L[l].lang, v, tvtts_voice_pitch(v), ON, t, &m_on);
         sprintf(what, "%s: mark 33 is not an exclamation mark", L[l].lang);
         check(same(&m, &m_on), what);
 
@@ -2425,6 +2427,137 @@ static void test_exclaim(void)
         sink_free(&hi);
         sink_free(&hi_l);
     }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
+ * TVTTS_EXT_MELODY: a French statement ends low, a comma high, and a question by what
+ * asks it.
+ */
+
+/* The median pitch of the last tenth of a second of the sound, which is less than
+ * yin_taus will look at. */
+#define END_LOOKS 9
+
+static int end_hz(const sink *s)
+{
+    int found[END_LOOKS], i, j, k, tau, n = 0;
+    size_t end = s->n;
+
+    while (end > 0 && s->pcm[end - 1] < 1500 && s->pcm[end - 1] > -1500)
+        end--;
+    if (end < 110 * END_LOOKS + 600)
+        return 0;
+    for (i = 0; i < END_LOOKS; i++) {
+        const int16_t *x = s->pcm + end - 600 - 110 * i;
+        double run = 0, low = 1e30;
+        int at = 0;
+
+        for (tau = 1; tau < 220; tau++) {
+            double d = 0;
+
+            for (k = 0; k < 360; k++) {
+                double t = (double)x[k] - x[k + tau];
+
+                d += t * t;
+            }
+            run += d;
+            if (tau >= 20 && run > 0 && d * tau / run < low * 0.8) {
+                low = d * tau / run;
+                at = tau;
+            }
+        }
+        if (at == 0)
+            continue;
+        for (j = n++; j > 0 && found[j - 1] > at; j--)
+            found[j] = found[j - 1];
+        found[j] = at;
+    }
+    return n == 0 ? 0 : 11025 / found[n / 2];
+}
+
+static int fr_end_hz(int voice, unsigned ext, const char *text)
+{
+    sink a = {0};
+    int hz;
+
+    say_at("fr", voice, tvtts_voice_pitch(voice), ext, text, &a);
+    hz = end_hz(&a);
+    sink_free(&a);
+    return hz;
+}
+
+static void test_fr_melody(void)
+{
+    static const char *const TELLS = "Vous venez demain matin.";
+    static const char *const RISES = "Vous venez demain matin?";
+    static const char *const ASKS = "Quand venez-vous le matin?";
+    static const char *const LOUD = "Vous venez demain matin!";
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_MELODY;
+    int v = first_voice("fr"), k, down = 1, up = 1, was_up = 0;
+    sink a = {0}, b = {0}, c = {0};
+
+    if (v < 0)
+        return;
+    for (k = v; k < v + 10; k++) {
+        int at = tvtts_voice_pitch(k);
+        int tells = fr_end_hz(k, TVTTS_EXT_ALL, TELLS), rises = fr_end_hz(k, TVTTS_EXT_ALL, RISES);
+        int asks = fr_end_hz(k, TVTTS_EXT_ALL, ASKS), old = fr_end_hz(k, OFF, ASKS);
+
+        printf("    [%s, pitch %d, Hz at the end: stated %d, asked %d, asked with \"quand\" %d (%d without)]\n",
+               tvtts_voice_name(k), at, tells, rises, asks, old);
+        down &= tells > 0 && tells < at + at / 20 && asks > 0 && asks < at + at / 10;
+        up &= rises * 10 > tells * 13;
+        was_up += old * 10 > asks * 13;
+    }
+    check(down, "fr: a statement ends low in every voice, and so does a question that \"quand\" asks");
+    check(up, "fr: one that nothing else asks ends high");
+    check(was_up >= 8, "fr: without the extension both of them do");
+
+    /* what is up to a comma: the sentence stops there, and it is not the end of it */
+    {
+        static const char *const IS = "Si vous venez demain matin", *const REST = " il sera content.";
+        char t[96], m[16];
+        sink on = {0}, off = {0};
+        int high, low;
+
+        tvtts_mark_sequence(m, sizeof m, 1);
+        sprintf(t, "%s,%s%s", IS, m, REST);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, t, &on);
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, t, &off);
+        on.n = on.marks > 0 ? on.mark_pos[0] : 0;
+        off.n = off.marks > 0 ? off.mark_pos[0] : 0;
+        high = end_hz(&on);
+        low = end_hz(&off);
+        printf("    [fr: at a comma %d Hz, %d without]\n", high, low);
+        check(high * 10 > low * 11 && high * 10 > tvtts_voice_pitch(v) * 13, "fr: a comma is high");
+        sink_free(&on);
+        sink_free(&off);
+    }
+
+    say_at("fr", v, tvtts_voice_pitch(v), OFF, LOUD, &a);
+    say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, LOUD, &b);
+    check(a.n > 4000 && same(&a, &b), "fr: what is exclaimed is as it was");
+    sink_free(&a);
+    sink_free(&b);
+
+    /* stopped in the middle of a question, and then something else */
+    {
+        tvtts_synth *s = tvtts_create_lang(11025, "fr");
+
+        tvtts_set_voice(s, v);
+        say(s, TELLS, &a);
+        c.stop_after = 9000;
+        tvtts_speak_utf8(s, "Est-ce que vous venez, ou non, avec vos parents, demain matin?", on_event, &c);
+        say(s, TELLS, &b);
+        /* not to the sample: the noise goes on from where it was, as it always has */
+        check(c.n > 0 && a.n == b.n && end_hz(&a) == end_hz(&b),
+              "fr: a question that is stopped is not gone on with in the next");
+        tvtts_destroy(s);
+    }
+    sink_free(&a);
+    sink_free(&b);
+    sink_free(&c);
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
@@ -4244,6 +4377,7 @@ int main(void)
     test_1995_marks();
     test_fr_extensions();
     test_exclaim();
+    test_fr_melody();
     test_es_noise();
     test_long();
     test_camel_case();

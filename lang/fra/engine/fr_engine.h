@@ -475,6 +475,7 @@ extern int tv_fr_ext_exclaim;
 extern int tv_fr_ext_limit;
 extern int tv_fr_ext_long;
 extern int tv_fr_ext_clarity;
+extern int tv_fr_ext_melody;
 extern const TvRateCurve tv_fr_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define FR_RATE_ROW_MAX 44
@@ -605,6 +606,17 @@ void TV_THISCALL Stage2_Space(Engine *self);
 void TV_THISCALL Stage2_Pitch(Engine *self);
 /* @0x10015b20 */
 void TV_THISCALL Stage2_Pause(Engine *self);
+
+/* OpenTV: the melody of French (melody.c); see tvtts.h. */
+#define MEL_NONE (-1000)                /* the pause has the pitch it had */
+uint8_t tv_fr_ends_in(Engine *self, Node *n);
+void TV_THISCALL fr_melody_plan(Engine *self, Node *n, int32_t line);
+int32_t TV_THISCALL fr_melody_comma(Engine *self, Node *const *marks, int32_t i);
+Node *TV_THISCALL fr_melody_cut(Engine *self, Node *n, Node *end);
+void TV_THISCALL fr_melody_mark(Engine *self);
+void TV_THISCALL fr_melody_reset(Engine *self);
+int32_t TV_THISCALL fr_melody_pitch(Engine *self, int32_t pitch);
+void TV_THISCALL fr_melody_length(Engine *self);
 /* @0x100131a0 */
 int32_t TV_THISCALL Cluster_Index(Engine *self, int32_t n, uint8_t a, uint8_t b,
                                   uint8_t c, uint8_t d);

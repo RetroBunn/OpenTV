@@ -137,6 +137,8 @@ int32_t TV_THISCALL Stage2_ScanWord(Engine *self)
                 st->scan = Engine_StageNext(self, st->scan);
             } else {
                 back = Engine_StagePrev(self, self->d2_8a44);
+                if (tv_fr_ext_melody && back != NULL)
+                    back = fr_melody_cut(self, st->cur, back);
                 if (back != NULL) {
                     st->scan = back;
                     self->d2_8afc -= self->d2_8a4c;
@@ -275,6 +277,7 @@ void TV_THISCALL Stage2_Breaks(Engine *self, int32_t why)
                     found = 0;
                 }
                 if (found != 0 && i - last >= 5) {
+                    n = A[fr_melody_comma(self, A, i)];    /* OpenTV */
                     Engine_NodeAlloc(self, n, 0, 3, ',');
                     n->flags |= 0x80u;
                     last = i;
@@ -700,6 +703,8 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
         self->d2_8b0f = Stage2_LastAccent(self);
         self->d2_acc = (uint8_t)(self->d2_cur->flags >> 5 & 1);
         self->d2_8b0c = (uint8_t)(self->d2_cur->flags >> 7 & 1);
+        if (tv_fr_ext_melody && self->mel_on)       /* OpenTV: whose lengths these are for */
+            self->d2_8b0c = self->d2_8b0d = 0;
         k = Stage2_WordVowels(self);
         self->d2_syl = k;
         self->d2_left = k;
@@ -731,6 +736,8 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
                                               : p * 10 / 100;
         }
     } else if (self->d2_val == ',') {
+        if (tv_fr_ext_melody)
+            fr_melody_mark(self);
         self->d2_8b10 = 0;
         self->d2_8b0d = Stage2_AccentEnds(self);
         if (self->d2_1ec8 == 0) {
@@ -738,7 +745,11 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
             self->d2_8af4 = k;
             self->d2_8af8 = k;
             self->d2_8b00 -= k;
+            if (tv_fr_ext_melody)
+                fr_melody_plan(self, Engine_StageNext(self, self->d2_cur), 0);
         }
+    } else if (tv_fr_ext_melody && self->d2_1f00 == 0) {
+        fr_melody_mark(self);
     }
 
     if (self->d2_1f00 == 0) {
@@ -755,6 +766,8 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
     }
     Stage2_Pitch(self);
     Stage2_Length(self);
+    if (tv_fr_ext_melody && self->mel_on)
+        fr_melody_length(self);
     if (F0(self->d2_val) & 1) {
         self->d2_left--;
         self->d2_8af8--;

@@ -41,6 +41,7 @@ enum { TV_EX_MORE, TV_EX_NO, TV_EX_YES };
 typedef struct {
     int32_t rem, after, letters;        /* of letters, how many so far are only those */
     int     found;
+    uint8_t mark;                       /* what the sentence ends in, once it is known */
 } TvAhead;
 
 /*
@@ -83,10 +84,10 @@ static int32_t tv_exclaim(int32_t *st, int32_t rem, int32_t after, int found, in
 /* A character of text that has not been turned into anything. */
 static int tv_ahead_char(TvAhead *a, uint8_t c)
 {
-    if (c == '!')
-        return TV_EX_YES;
-    if (c == '.' || c == '?')
-        return TV_EX_NO;
+    if (c == '!' || c == '.' || c == '?') {
+        a->mark = c;
+        return c == '!' ? TV_EX_YES : TV_EX_NO;
+    }
     if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c >= 0xc0)
         a->letters++;
     return TV_EX_MORE;
@@ -100,8 +101,10 @@ static int tv_ahead_node(TvAhead *a, const Node *p)
         return TV_EX_NO;
     if (NODE_TYPE(p) != 3)
         return TV_EX_MORE;
-    if (p->value == '.' || p->value == '!' || p->value == '?')
+    if (p->value == '.' || p->value == '!' || p->value == '?') {
+        a->mark = p->value;
         return TV_EX_SHOUT(p) ? TV_EX_YES : TV_EX_NO;
+    }
     if (TV_EX_SPEECH(p)) {
         a->rem++;
         a->after++;
@@ -113,22 +116,20 @@ static int tv_ahead_node(TvAhead *a, const Node *p)
     return TV_EX_MORE;
 }
 
-/* This phoneme's pitch, if its sentence is exclaimed. */
-static int32_t tv_exclaimed(Engine *self, Node *n, int32_t v, int32_t base)
+/* Does the sentence that this node is in end in an exclamation mark? */
+static int tv_ahead(Engine *self, Node *n, TvAhead *a)
 {
     StageCtx *st = &self->stage_ctx[2];
     const int32_t size = (int32_t)sizeof self->mid_ring;
-    TvAhead a;
     const Node *p;
     int how = TV_EX_MORE;
 
-    self->excl_st[TV_EX_POS]++;
-    memset(&a, 0, sizeof a);
+    memset(a, 0, sizeof *a);
     for (p = n; p != NULL && how == TV_EX_MORE; p = p == st->last ? NULL : p->next)
-        how = tv_ahead_node(&a, p);
+        how = tv_ahead_node(a, p);
     if (how == TV_EX_MORE && st->last != NULL)
         for (p = st->last->next; p != NULL && p != self->work_tail && how == TV_EX_MORE; p = p->next)
-            how = tv_ahead_node(&a, p);
+            how = tv_ahead_node(a, p);
     if (how == TV_EX_MORE) {
         /* e_9180 is the character that has been taken out of it and not looked at yet */
         int32_t i = self->mid_rd, c = self->e_9180;
@@ -162,10 +163,21 @@ static int32_t tv_exclaimed(Engine *self, Node *n, int32_t v, int32_t base)
             d = i != self->mid_wr ? self->mid_ring[i] : 0;
             if (!((c == '.' || c == '!' || c == '?') &&
                   ((d >= '0' && d <= '9') || (d >= 'a' && d <= 'z'))))
-                how = tv_ahead_char(&a, (uint8_t)c);
+                how = tv_ahead_char(a, (uint8_t)c);
             c = -1;
         }
     }
+    return how;
+}
+
+/* This phoneme's pitch, if its sentence is exclaimed. */
+static int32_t tv_exclaimed(Engine *self, Node *n, int32_t v, int32_t base)
+{
+    TvAhead a;
+    int how;
+
+    self->excl_st[TV_EX_POS]++;
+    how = tv_ahead(self, n, &a);
     if (how != TV_EX_YES || a.rem == 0)
         return v;
     if (a.letters > 0) {

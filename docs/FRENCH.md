@@ -132,6 +132,34 @@ The eleventh voice, Fabrice, is Frank: the same definition, over Didier.  The na
 
 Of OpenTV's extensions, the rate one uses the last of the twenty-six rows there are and then shortens what comes of it, least lengths and all, down to two frames, and the fine one fills in between (docs/LIBRARY.md).  The pitch one lifts the ceiling from 240 to 500, and the contour and floor ones are Spanish's.  Each is off in the comparisons above.
 
+## The melody
+
+`TVTTS_EXT_MELODY` replaces the engine's own contour, which is the one under "Stage 2" above.  The code is `lang/fra/engine/melody.c`, and docs/LIBRARY.md says what is heard.  With the flag off, and in the hook build, none of it runs.
+
+**What was wrong.**  Traced phoneme by phoneme, the engine puts an accented word's highest pitch on its first syllable and has no rise at the end of a group.  It ends a comma 2 to 4 semitones above the voice's pitch, which is where the middle of a sentence is.  A pause is drawn at 100 Hz, from `g_param_init`, whatever pitch stage 2 gave it, so that Didier, at 75, went up 3 semitones after a full stop and Madeleine, at 194, dropped 7.
+
+**The groups.**  French is accented by the group of words and not by the word, with a high tone on the last full syllable of the group and an optional one near its beginning (Jun and Fougeron).  The words are divided by the categories that stage 1 leaves on them.  An article, a pronoun, a preposition or an auxiliary belongs with what comes after, *pas* and the *vous* of *habitez-vous* with what comes before, and a group ends after a word of content if there are two or three syllables in it already.  The dictionary gives no category to *vers*, *entre*, *pendant* or the numbers, so `melody.c` has a list of those.  It also keeps the engine's own comma from landing inside *pendant que*, and a window that is too long is cut between two groups and not after whichever word is the fiftieth phoneme.
+
+**The tones.**  A phrase has a line for its low syllables and one for its high ones, and both come down a little across it (Beaugendre and Lacheret-Dujour).  The end of a group reaches 60 to 100 hundredths of the way up, by the word that follows.  A comma goes past the upper line, and a full stop below the lower one.  Delattre's names for these are the minor continuation, the major continuation and finality.  A yes-or-no question has a low syllable and then the largest rise of all on the last one, as Di Cristo and Hirst measured.  Where a question word is not at the end, a fall is as common as a rise, and *Où habitez-vous ?* takes the fall.
+
+| the end of | with the flag | without |
+| --- | --- | --- |
+| a statement | 2 semitones below the voice's pitch, and it stays there | from 5 above to 7 below, by the voice |
+| a phrase at a comma | 8 above | 2 to 4 above |
+| a group | 5 to 7 above | nothing of its own |
+| *Vous venez demain ?* | level with the pitch, then 10 above on the last syllable | a climb over the last word |
+| *Où habitez-vous ?* | 9 above on *où*, then down to 1 below | the same climb |
+
+**The lengths.**  A vowel at the end of a group is about one and a half times a plain one, and at a comma or a full stop a little over twice.  The engine has 1.3, 2.0 and 1.75.  The other vowels are 5 hundredths shorter than they were.  Beaugendre and Lacheret-Dujour have 1.4 to 1.9 for the ends of groups, by how strong the boundary is, and 2.1 at the end of a sentence.
+
+The sources are:
+
+  * F. Beaugendre and A. Lacheret-Dujour, "Automatic generation of French intonation based on a perceptual study and morpho-syntactic information", Eurospeech 1993: <https://www.isca-archive.org/eurospeech_1993/beaugendre93_eurospeech.html>
+  * S.-A. Jun and C. Fougeron, "Realizations of accentual phrase in French intonation", Probus 14, 2002: <https://sunahjun.humspace.ucla.edu/pdf/Probus-French.pdf>
+  * A. Di Cristo and D. Hirst, "Prosodic regularities in the surface structure of French questions", Lund 1993: <https://journals.lub.lu.se/LWPL/article/download/17208/15585/43766>
+  * "Pragmatic effects on the sentence-final intonation of answered wh-in-situ questions in French", Journal of French Language Studies, for the questions that a word asks: <https://www.cambridge.org/core/product/F61DD67C99B5E8F83907628F0E41093F/core-reader>
+  * P. Delattre, "Les dix intonations de base du français", The French Review 40, 1966, by way of the papers above
+
 ## Rerunning it
 
     python tools/extract_data.py TruVoice/CGRM_FR.DLL \

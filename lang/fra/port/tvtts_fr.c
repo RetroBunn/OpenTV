@@ -190,6 +190,7 @@ void fr_set_extensions(uint32_t mask)
     tv_fr_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
     tv_fr_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
     tv_fr_ext_long = (mask & TVTTS_EXT_LONG) != 0;
+    tv_fr_ext_melody = (mask & TVTTS_EXT_MELODY) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */
@@ -591,6 +592,7 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     memset(E->excl_st, 0, sizeof E->excl_st);
+    fr_melody_reset(E);                 /* engine/melody.c */
     E->out_count = 0;
     s->cb = cb;
     s->user = user;

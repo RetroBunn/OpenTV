@@ -596,7 +596,19 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_WORDS 0x4000u
 
-#define TVTTS_EXT_ALL   0x7f5fu
+/*
+ * TVTTS_EXT_MELODY gives French the melody of French.
+ *
+ * The engine of 1995 has English's: a line that falls, with a little more on each accented
+ * word.  French goes up at the end of a group of words, and lengthens the last syllable of
+ * it; most of all at a comma, where the engine comes down as if the sentence were over.
+ * And it sings every question the same, up to the end, where French does that to "Vous
+ * venez ?" and begins high and comes down in "Où habitez-vous ?".  With this on French has
+ * those.  The other languages do not depend on it.
+ */
+#define TVTTS_EXT_MELODY 0x8000u
+
+#define TVTTS_EXT_ALL   0xff5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

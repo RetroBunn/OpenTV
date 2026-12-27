@@ -334,6 +334,21 @@ British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900
 
 After a change to either list, run `python tools/gen_words.py` and build.
 
+### TVTTS_EXT_MELODY
+
+For French.  The engine of 1995 gives French a line that falls across the sentence with a little more on each accented word, which is how English goes.  French puts a few words together, such as *la maison* or *il a mangé*, and goes up on the last syllable of the group, which is also longer.  At a comma it is at its highest, where the engine comes down as if the sentence were over.  After a full stop the engine makes for 100 hertz, whoever is speaking, so a low voice turned up as it died away.  And it sings every question alike.
+
+With the flag on, a phrase is looked at whole before any of it is said:
+
+  * the words are put into groups, and each group rises on its last syllable, by more before a verb or an *et* than before a *de*;
+  * a comma is higher than any of them;
+  * a statement comes down on its last syllable and stays down;
+  * a question such as *Vous venez demain ?* is low just before its last syllable and rises on that one;
+  * a question such as *Où habitez-vous ?* is high on the word that asks it and comes down;
+  * the last syllable of a group is longer and the others are a little shorter, so a text takes as long as it did, to within a hundredth.
+
+The numbers are fractions of the voice's pitch, so the melody has the same shape in every voice, and `inton` in a voice's definition still scales it.  A sentence that is exclaimed keeps what `TVTTS_EXT_EXCLAIM` gives it, sample for sample.  In a monotone or a whisper only the lengths change.  See `lang/fra/engine/melody.c`, and docs/FRENCH.md for where the shapes come from.
+
 ### TVTTS_EXT_VOICE
 
 This one is for German.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in it, but is left out of the list SAPI is shown, and `Engine_SetVoice` ignores the number.  Only `ESC[9V` in the text reaches the voice.  The flag lets it be chosen; without it, choosing Marga changes nothing but the pitch.  See docs/GERMAN.md.

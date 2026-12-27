@@ -50,6 +50,14 @@ int tv_fr_ext_limit = 0;        /* TVTTS_EXT_LIMIT; see src/tv_limit.h */
 #define TV_EX_AFTER      0
 #include "tv_exclaim.h"
 
+/* The mark that the sentence this node is in ends in, or nought if it is not known yet. */
+uint8_t tv_fr_ends_in(Engine *self, Node *n)
+{
+    TvAhead a;
+
+    return tv_ahead(self, n, &a) == TV_EX_YES ? '!' : a.mark;
+}
+
 /* A pause's pitch, as so many 85ths of the voice's own. */
 static uint8_t pause_pitch(int32_t pitch, int32_t of)
 {
@@ -80,6 +88,8 @@ void TV_THISCALL Stage2_BeginLine(Engine *self, uint8_t ask)
     self->d2_9894 = 0;
     self->d2_9890 = 0;
     self->d2_8b00 = self->d2_8afc - n;
+    if (tv_fr_ext_melody)
+        fr_melody_plan(self, self->stage_ctx[2].ctl, 1);
 }
 
 /* A space: a pause of its own length, in nodes of 255 at most. */
@@ -228,6 +238,11 @@ void TV_THISCALL Stage2_Pitch(Engine *self)
         v = 0;
     } else if (self->cur_bac == 2) {
         v = fr_v_contour(st);
+    } else if (tv_fr_ext_melody && self->mel_on) {
+        v = contour_scale(fr_melody_pitch(self, fr_v_contour(st)), fr_v_contour(st));
+        st->ctl->tv_shout = 1;
+        if (tv_fr_ext_exclaim)
+            v = tv_exclaimed(self, st->ctl, v, fr_v_contour(st));
     } else {
         switch (self->d2_val) {
         case '@': case 'A': case 'E': case 'I': case 'O': case 'Q': case 'U':
@@ -266,6 +281,26 @@ void TV_THISCALL Stage2_Pitch(Engine *self)
     st->ctl->b15 = (uint8_t)(v >> 1);
 }
 
+/* OpenTV: the first of the pauses that have been put in after a sound is where the melody
+ * of the phrase was going. */
+static void melody_pause(Engine *self, Node *before)
+{
+    int32_t pitch = fr_v_contour(&self->stage_ctx[2]), v;
+    int32_t top = tv_fr_ext_pitch ? 0x1f4 : 0xf0;
+    Node *n;
+
+    if (!tv_fr_ext_melody || before == NULL || self->mel_pause == MEL_NONE ||
+        self->cur_bac != 0)
+        return;
+    n = before->next;
+    if (n == NULL || n->value != ' ' || (n->flags & 7) != 4)
+        return;
+    v = contour_scale(pitch + self->mel_pause, pitch);
+    v = v > top ? top : v < 0x32 ? 0x32 : v;
+    n->b15 = (uint8_t)(v >> 1);
+    n->tv_shout = 1;
+}
+
 /*
  * The pause at a mark of punctuation, in front of it.  How long it is does not
  * come out of the speed: the original looks the length it wants up in the
@@ -282,7 +317,7 @@ void TV_THISCALL Stage2_Pause(Engine *self)
     uint8_t v;
     int spoke = 0, full = 0;
     uint32_t k;
-    Node *n;
+    Node *n, *before;
 
     tv_exclaim_end(self, self->d2_val);         /* OpenTV */
     if (self->d2_val == ')' && st->rate_index >= 6)
@@ -290,6 +325,7 @@ void TV_THISCALL Stage2_Pause(Engine *self)
     v = st->ctl->prev->value;
     if (v != 0 && v != ' ' && (F0(v) & 0x80))
         spoke = 1;
+    before = spoke ? st->ctl->prev : NULL;      /* OpenTV */
 
     if (st->rate_index < 0x13 && self->s2_1d55 == 0) {
         if (self->d2_val == '.' || self->d2_val == '?') {
@@ -330,6 +366,7 @@ void TV_THISCALL Stage2_Pause(Engine *self)
             if (self->free_nodes < 3)
                 break;
         }
+        melody_pause(self, before);
         Stage2_Context(self);
         return;
     }
@@ -353,5 +390,6 @@ void TV_THISCALL Stage2_Pause(Engine *self)
         n->arg = 5;
     }
     n->b15 = pause_pitch(pitch, 129);
+    melody_pause(self, before);
     Stage2_Context(self);
 }

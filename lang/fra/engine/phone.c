@@ -63,6 +63,9 @@ void TV_THISCALL Phone_Targets(Engine *self)
     if (v == 'x')
         for (i = 9; i <= 16; i++)
             tgt[i] = (phone_target(self, i, NEXT) + 3 * self->s3_level[i]) / 4;
+    /* OpenTV: it begins on its own pitch, and not on that of every pause */
+    if (st->ctl->tv_shout && PREV == ' ')
+        self->s3_level[17] = tgt[17];
     self->s3_want[0] = tgt[9];
     self->s3_want[1] = tgt[10];
     self->s3_want[2] = tgt[11];
@@ -131,6 +134,10 @@ void TV_THISCALL Phone_Pause(Engine *self)
 
     for (i = 0; i < 22; i++)
         tgt[i] = Synth_ScaleParam(i, g_param_init[i]);
+    /* OpenTV: stage 2 has said where the voice is going as it dies away, and here the
+     * engine has it go to a hundred hertz, whoever's voice it is */
+    if (self->stage_ctx[3].ctl->tv_shout)
+        tgt[17] = 2 * self->stage_ctx[3].ctl->b15;
     self->s3_want[0] = tgt[9];
     self->s3_want[1] = tgt[10];
     t[17].mode = 1;
