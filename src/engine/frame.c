@@ -13,6 +13,8 @@
 
 /* Per-voice parameter adjustments: 15 int32s per voice. */
 /* @0x100b5068 */ extern const int32_t g_voice_adjust[];
+#include "tv_rate.h"
+#include <math.h>
 /* Jitter, shimmer and gain tables. */
 /* @0x100b5648 */ extern const int32_t g_tab_5648[];
 /* @0x100b56c8 */ extern const int32_t g_tab_56c8[];
@@ -29,6 +31,151 @@
 /* @0x101238ac */ extern const int32_t g_tab_1238ac[];
 /* Flag bits per parameter index (shared with stage 0). */
 /* @0x100f83a0 */ extern const uint32_t g_s0_flag_lo[16];
+
+/*
+ * OpenTV: the speed split's retiming, as SoftVoice does it.  The rate's time (src/tv_rate.h)
+ * is not made by longer or shorter frames, which put the amplitudes, changed every frame,
+ * out of step with the formants, taken once a pitch period, and step the pitch at slow
+ * rates; the parameter tracks are read at a fractional position instead, `span` 4096ths
+ * of a frame further on for each frame made, and every frame is a full hundredth of a
+ * second.  Formants and bandwidths are interpolated; F0 only between two frames that have
+ * one; voicing and the source bytes follow the nearer frame; when frames are passed over
+ * (faster) the amplitudes are averaged in power over the frames each new one covers, so a
+ * burst is kept; and a negative AF is written as 0.
+ */
+
+/* how far the tracks move for one frame, in 4096ths of a frame: 4096 is the original */
+static int32_t rs_span(Engine *self)
+{
+    int32_t q;
+
+    if (!tv_ext_fine)
+        return TV_RATE_ONE;
+    q = tv_rate_now(&tv_rate_curve, self->rate_st, self->stage_ctx[4].rate_index);
+    if (q <= 0)
+        return TV_RATE_ONE;
+    return (int32_t)(((int64_t)TV_RATE_ONE * TV_RATE_ONE + q / 2) / q);
+}
+
+/* may frame trk_04 + k be read: written, and not past the last of the utterance */
+static int rs_have(const Engine *self, int32_t k)
+{
+    int32_t at = self->trk_04 + k;
+
+    if (at >= self->trk_0c)
+        return 0;
+    return self->trk_08 == -1 || at <= self->trk_08;
+}
+
+static int32_t rs_track(const Engine *self, int i, int32_t k)
+{
+    int32_t v = self->trk_buf[i][(self->trk_04 + k) & 0xff];
+
+    if (i >= 13 && i <= 15 && v * 2 < 0x2d)  /* the floor Synth_Frame puts on these */
+        v = 0x16;
+    return v;
+}
+
+static void rs_resample(Engine *self, int32_t *p, int32_t span)
+{
+    int32_t f = self->rs_frac, k, i, last = 0;
+    int32_t ka, kb, fr;
+    int32_t a[22], b[22];
+    const int32_t *near;
+
+    while (last < 64 && rs_have(self, last + 1))
+        last++;
+    if (span < TV_RATE_ONE) {           /* slower: between this frame and the next */
+        ka = 0;
+        fr = f;
+    } else {                            /* faster: at the middle of what this frame covers */
+        int32_t c = f + span / 2;
+        ka = c >> 12;
+        fr = c & (TV_RATE_ONE - 1);
+    }
+    if (ka > last)
+        ka = last, fr = 0;
+    kb = ka + 1 > last ? ka : ka + 1;
+    for (i = 0; i < 22; i++) {
+        a[i] = rs_track(self, i, ka);
+        b[i] = rs_track(self, i, kb);
+    }
+    near = fr < TV_RATE_ONE / 2 ? a : b;
+    for (i = 9; i <= 16; i++)
+        p[i] = a[i] + (((b[i] - a[i]) * fr + TV_RATE_ONE / 2) >> 12);
+    p[17] = (a[17] > 0 && b[17] > 0) ? a[17] + (((b[17] - a[17]) * fr + TV_RATE_ONE / 2) >> 12)
+                                     : near[17];
+    for (i = 18; i < 22; i++)
+        p[i] = near[i];
+    if (span < TV_RATE_ONE) {
+        for (i = 0; i <= 8; i++) {
+            int32_t va = (int8_t)a[i], vb = (int8_t)b[i];
+
+            p[i] = (va > 0 && vb > 0) ? va + (((vb - va) * fr + TV_RATE_ONE / 2) >> 12) : near[i];
+        }
+    } else {
+        int32_t s1 = (f + span - 1) >> 12;
+
+        if (s1 > last)
+            s1 = last;
+        for (i = 0; i <= 8; i++) {
+            double sum = 0;
+            int any = 0;
+
+            for (k = 0; k <= s1; k++) {
+                int32_t v = (int8_t)rs_track(self, i, k);
+
+                if (i == 0 && near[0] == 0)
+                    v = 0;
+                if (v > 0) {
+                    sum += pow(10.0, v / 10.0);
+                    any = 1;
+                }
+            }
+            p[i] = any ? (int32_t)floor(10.0 * log10(sum / (s1 + 1)) + 0.5) : near[i];
+        }
+    }
+    if (p[1] >= 0x80)
+        p[1] = 0;
+}
+
+/* the segment mark of the frame at trk_04, counted as Synth_Frame counts it */
+static void rs_take_mark(Engine *self)
+{
+    int32_t pos = self->trk_04 & 0xff, k = pos >> 3, v = pos & 7;
+
+    if ((uint32_t)self->trk_14[k] & g_s0_flag_lo[v]) {
+        self->trk_34++;
+        self->trk_14[k] = (uint8_t)(self->trk_14[k] & (uint8_t)~(uint8_t)g_s0_flag_lo[v]);
+    }
+    self->s3_1fbd[k] = (uint8_t)(self->s3_1fbd[k] & (uint8_t)~(uint8_t)g_s0_flag_lo[v]);
+}
+
+/* move the tracks on by one frame's span; frames passed over have their marks counted */
+static void rs_advance(Engine *self, int32_t span)
+{
+    int32_t f = self->rs_frac + span, n = f >> 12, moved = 0;
+    int32_t full = self->o_rate_div100;
+
+    self->rs_frac = f & (TV_RATE_ONE - 1);
+    while (n-- > 0) {
+        if (!rs_have(self, 1) || self->trk_04 == self->trk_08) {
+            if (moved == 0 && rs_have(self, 0) && self->trk_04 != self->trk_08 &&
+                self->trk_04 < self->trk_0c) {
+                self->trk_04++;         /* the writer is behind: move on as the original would */
+                moved++;
+            }
+            self->rs_frac = 0;
+            break;
+        }
+        if (moved > 0)
+            rs_take_mark(self);
+        self->trk_04++;
+        moved++;
+    }
+    /* what has been voiced against frames of full length, for the positions of events */
+    self->rate_st[TV_RATE_DRIFT] += full - full * moved;
+}
 
 /* @0x10025150 */
 int32_t TV_STDCALL Synth_MulQ15(int32_t a, int32_t b)
@@ -408,6 +555,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
     int32_t f30, f31;                   /* OpenTV: the two jittered pitches */
     int32_t given = 0;                  /* OpenTV: a period tv_tap_period gave */
     int32_t breath = 0;                 /* OpenTV: and the noise in a breathy voice */
+    int32_t span;                       /* OpenTV: the speed split's step (rs_span) */
     int16_t w;
 
     if (self->s3_1fe0 + self->trk_04 >= self->trk_0c)
@@ -435,6 +583,22 @@ void TV_THISCALL Synth_Frame(Engine *self)
 
     for (i = 0; i < 22; i++)
         p[i] = self->trk_buf[i][pos];
+
+    /* OpenTV: the speed split (above) */
+    span = rs_span(self);
+    if (span != TV_RATE_ONE) {
+        if (self->rs_pos == self->trk_04 + 1)
+            flag = self->rs_flag;           /* the same frame again: its bit was taken already */
+        self->rs_pos = self->trk_04 + 1;
+        self->rs_flag = flag;
+        rs_resample(self, p, span);
+        self->rs_left = self->rs_frac;      /* for the last frame (generate.c) */
+        self->rs_step = span;
+    } else {
+        self->rs_frac = 0;
+        self->rs_pos = 0;
+        self->rs_step = 0;
+    }
 
     /* OpenTV: the frame as it was read, for tvtts_phonemes_to_frames. */
     if (tv_tap_frame != NULL)
@@ -645,7 +809,10 @@ void TV_THISCALL Synth_Frame(Engine *self)
     if (!own_friction(self, t1c, own, flag))
         friction_levels(self, p, flag, dc, self->filt_coef);
 
-    self->trk_04++;
+    if (span == TV_RATE_ONE)
+        self->trk_04++;
+    else
+        rs_advance(self, span);
     self->synth_19ad = 1;
     self->synth_19ae = 0;
 }

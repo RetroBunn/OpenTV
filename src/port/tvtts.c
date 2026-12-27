@@ -961,6 +961,7 @@ static void begin_utterance(struct en_synth *s)
     s->rebased = 0;
     E->rate_st[TV_RATE_DRIFT] = 0;
     E->rate_st[TV_RATE_ACC] = 0;
+    E->rs_frac = E->rs_pos = E->rs_left = E->rs_step = 0;   /* the speed split's retiming (frame.c) */
     s->first = E->trk_0c;
 }
 

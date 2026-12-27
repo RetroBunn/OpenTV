@@ -41,6 +41,14 @@
 #define TV_RATE_TOP       1786          /* the time taken there: 10000 / 5.6 */
 #define TV_RATE_ONE       4096          /* a frame as long as the original's */
 #define TV_RATE_SHORT     3072          /* and one short enough to slur in */
+/* Slower than row 9 the rows change the prosody: they stop dropping and running
+ * sounds together, and the small words take full vowels and pitch peaks of their own
+ * (the F0 contour drifts by about 19 Hz at row 5 against the voice's own rate). So a
+ * rate below row 9 is spoken at row 9, slower, and the time it takes is spread so that
+ * the words a minute asked for come out near as many: row 9's first rate measures
+ * TV_RATE_LOW_REAL / 10 on a test passage. */
+#define TV_RATE_LOW_ROW   9
+#define TV_RATE_LOW_REAL  1382
 
 /* An escape's node has the row and, in a byte, how far past the row's first word a
  * minute the rate is, which below row 0 is less than nought; and nought is for none. */
@@ -52,6 +60,10 @@ typedef struct TvRateCurve {
      * does; measured over half a dozen sentences with every frame of full length. */
     uint16_t dur[TV_RATE_TABLE + 1];
     uint8_t  shift14;                   /* 160 wpm is a voice's own, and is row 14 */
+    uint8_t  retime;                    /* the engine retimes its tracks (English's frame.c):
+                                           rows below TV_RATE_LOW_ROW are not used, frames
+                                           may be stretched 16 times, and the slow end is
+                                           spread to come out at its words a minute */
 } TvRateCurve;
 
 /* What an engine keeps: the row the rate below belongs to, and one, or nought for a
@@ -82,6 +94,14 @@ static __inline int32_t tv_rate_spoken(int32_t row, int32_t wpm, int32_t own_row
     return wpm > own_wpm ? own_row : row;
 }
 
+/* The same, for an engine that retimes: nothing slower than row TV_RATE_LOW_ROW. */
+static __inline int32_t tv_rate_spoken_retimed(int32_t row, int32_t wpm, int32_t own_row,
+                                               int32_t own_wpm)
+{
+    row = tv_rate_spoken(row, wpm, own_row, own_wpm);
+    return row < TV_RATE_LOW_ROW && own_row >= TV_RATE_LOW_ROW ? TV_RATE_LOW_ROW : row;
+}
+
 /* The rate at which a row is the original's. */
 static __inline int32_t tv_rate_anchor(const TvRateCurve *c, int32_t k)
 {
@@ -97,6 +117,13 @@ static __inline int32_t tv_rate_time(const TvRateCurve *c, int32_t wpm)
         wpm = TV_RATE_LOWEST;
     if (wpm > TV_RATE_HIGHEST)
         wpm = TV_RATE_HIGHEST;
+    if (c->retime && wpm < tv_rate_anchor(c, TV_RATE_LOW_ROW)) {
+        /* real words a minute, in tenths, from 10 at 10 to row 9's at its anchor */
+        int32_t a9 = tv_rate_anchor(c, TV_RATE_LOW_ROW);
+        int32_t real = 10 * TV_RATE_LOWEST + (wpm - TV_RATE_LOWEST) *
+                       (TV_RATE_LOW_REAL - 10 * TV_RATE_LOWEST) / (a9 - TV_RATE_LOWEST);
+        return (int32_t)((int64_t)c->dur[TV_RATE_LOW_ROW] * TV_RATE_LOW_REAL / real);
+    }
     if (wpm <= TV_RATE_BASE)
         return (int32_t)c->dur[0] * (2 * TV_RATE_BASE - TV_RATE_LOWEST - wpm) /
                (TV_RATE_BASE - TV_RATE_LOWEST);
@@ -126,6 +153,9 @@ static __inline int32_t tv_rate_frame(const TvRateCurve *c, int32_t row, int32_t
     q = tv_rate_time(c, wpm) * TV_RATE_ONE / c->dur[row];
     if (q < TV_RATE_ONE / 8)
         q = TV_RATE_ONE / 8;
+    /* an engine that retimes goes up to 16 times as long: row 9 slowed to 10 words a minute */
+    if (c->retime)
+        return q > TV_RATE_ONE * 16 ? TV_RATE_ONE * 16 : q;
     return q > TV_RATE_ONE * 3 ? TV_RATE_ONE * 3 : q;
 }
 
