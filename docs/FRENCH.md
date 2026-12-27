@@ -297,7 +297,7 @@ Sébastien, Michel, Jeannot, Margot, Timothée and Nadia keep their own numbers,
 
 ## The words
 
-`TVTTS_EXT_WORDS` puts right the words that the engine misreads.  It is in `lang/fra/engine/words.c`, with its lists in `lang/fra/data/`.  With the flag off everything is the original's.
+`TVTTS_EXT_WORDS` puts right the words that the engine misreads.  It is in `lang/fra/engine/words.c` and `lang/fra/port/symbols_fr.c`, with its lists in `lang/fra/data/`.  With the flag off everything is the original's.
 
 The faults were found by holding what stage 1 makes of the 60,000 commonest words against Lexique 3.83, and leaving out shades of a vowel, which speakers differ in.  The engine had 3,076 of them wrong and has 1,332 wrong with the flag.  Most of the rest are English words, foreign names and spellings that nobody expects an engine of 1995 to know.
 
@@ -310,6 +310,12 @@ The faults were found by holding what stage 1 makes of the 60,000 commonest word
 **Tous.**  Its S is sounded when it means all of them, as in *ils sont tous là* and *merci à tous*, and not before what it counts, as in *tous les jours*.  The words around it decide: it is sounded at the end of a phrase, after *nous*, *vous*, *eux*, *être*, *avoir* or a verb that has a pronoun in front, and never before an article or a number.  *Les gens veulent tous partir* has no pronoun and is still missed.
 
 **Smaller things.**  *Tel* and *app* are in the table of abbreviations, as *téléphone* and *appartement*, with no full stop asked for.  They are words now unless a number or a colon follows.  The letter œ was passed over, so that *cœur* was "cur", and is now o and e.  *Dix-huit* has a Z, *vingt-cinq* has a T and *quatre-vingt-cinq* has none, *vis-à-vis* has a Z, and *est* is the East after a hyphen, *à*, *de*, *dans* or *vers*.
+
+**Signs.**  The engine is older than the euro and left its sign out, so *12,50 €* was "douze virgule cinquante".  *n° 5* was "enne o cinq" and *M. Dupont* "emme Dupont".  `lang/fra/port/symbols_fr.c` writes them out before the engine has the text.  A sum may have its sign on either side, its thousands apart, and k, M or Md before the sign, and what follows a stroke is "par": *15 €/h* is "quinze euros par heure".
+
+*M.* can also be a letter at the end of a sentence.  It is *monsieur* before a name, before another initial, before *le* or *l'*, and before *et Mme*.  *C'est M. Il part.* keeps its letter, since *il* begins sentences, but *M. Le Pen* does not, since a second capital follows.  A sentence that ends in M before one that begins with a name is read wrong, and so is a middle initial, as in *John M. Smith*.  Without its point an M is always a letter, unless *et Mme* follows, because of *taille M*.
+
+French is typed with a no-break space before ? ! : and ; and inside a number such as *12 500*.  The engine does not take it for a space, so *vous venez* had an S in the middle and *12 500* was "douze cinq cents".  It gets a plain one.
 
 Lexique is by Boris New, Christophe Pallier and colleagues, <http://www.lexique.org>, under CC BY-SA 4.0.  The lists were written by checking against it, and the database itself is not in this repository.
 

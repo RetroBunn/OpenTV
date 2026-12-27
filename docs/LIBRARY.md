@@ -330,13 +330,15 @@ It also stops four abbreviations from being read where they are words.  "Log in.
 
 A word given with `tvtts_add_lexicon` comes before the list.  Mandarin says English words with the English engine and so has it too.
 
-In French it does five things:
+In French it does seven things:
 
 * A verb in *-ent* has a silent ending wherever it stands.  The engine knew that after *ils*, and gave *les gens peuvent* the ending of *vent*.
 * Words in *-ente* have their T, so *la vente* is no longer "la van".
 * Some 1,300 words and forms of verbs come from a list, `lang/fra/data/fr_words.txt`: *fatigué*, *secret*, *quelque*, *peut*, *vient*, *devrait*, *comprenez*, and computer words such as *login* and *Bluetooth*.
 * *Tous* has its S in *ils sont tous là* and not in *tous les jours*, and *tel* is a word unless a number or a colon follows, where it is still *téléphone*.
 * The ligature in *cœur* and *œuvre* is read as o and e.  It was passed over.
+* The euro sign is read, as French says it: 12,50 € is "douze euros cinquante", 0,50 € "cinquante centimes", 5 M€ "cinq millions d'euros" and 25 €/mois "vingt-cinq euros par mois".  *n° 5* is "numéro cinq", and *M. Dupont* and *M. et Mme Dupont* begin with "monsieur".
+* A no-break space is a space.  French is typed with one before a question mark and inside *12 500*, and the engine ran the words on either side of it together.
 
 docs/FRENCH.md has the rest.
 

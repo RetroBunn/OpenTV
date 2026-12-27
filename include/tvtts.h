@@ -596,7 +596,8 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  *
  * In French a verb in -ent has a silent ending, as in "les gens peuvent", "vente" has its T,
  * the letter in "c\x9cur" is o and e, and some 1,300 words and forms of verbs come from
- * lang/fra/data/fr_words.txt.
+ * lang/fra/data/fr_words.txt.  The euro sign, "n°" and "M." are said as words, and a space
+ * that does not break is a space (lang/fra/port/symbols_fr.c).
  */
 #define TVTTS_EXT_WORDS 0x4000u
 

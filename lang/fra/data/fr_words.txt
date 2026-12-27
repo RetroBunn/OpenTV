@@ -12,7 +12,7 @@
 eu U; eue U; eues U; eussent UST_; tél TELEFoN@; tous TuS; cetera SETERA; caetera SETERA
 peut PQT_; peux PQZ_; veut VQT_; veux VQZ_; pleut PLQT_; émeut EMQT_; meut MQT_
 voeu VQ; voeux VQZ_; noeud NQ; neutre NQTR@; feutre FQTR@; feutré FQTRE; meute MQT@; émeute EMQT@
-quelque KeLK@; quelques KeLK@Z_; dès DeZ_; tel TeL; tels TeL; app AP; apps AP
+qu'est KeT_; quelque KeLK@; quelques KeLK@Z_; dès DeZ_; tel TeL; tels TeL; app AP; apps AP
 longtemps LcTbZ_; secret S@KReT_; secrets S@KReZ_; secrète S@KReT@; secrètement S@KReT@Mb
 univers UNIVeR; divers DIVeRZ_; pervers PeRVeR; revers R@VeR; travers TRAVeR
 dessous D@SuZ_

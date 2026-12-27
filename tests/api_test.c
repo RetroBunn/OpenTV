@@ -2845,14 +2845,25 @@ static void test_fr_words(void)
         { "La vente est l\xe0.", "La vante est l\xe0." },
         { "Les prix augmentent.", "Les prix augmente." },
         { "Le c\x9cur bat.", "Le coeur bat." },
+        { "Il a 25 \x80 sur lui.", "Il a 25 euros sur lui." },
+        { "\x80" "25 ou 1 \x80.", "25 euros ou 1 euro." },
+        { "12,50 \x80 et 0,50 \x80.", "12 euros 50 et 50 centimes." },
+        { "1\xa0" "500,00\xa0\x80/mois", "1 500 euros par mois" },
+        { "5 M\x80, 2,5 k\x80.", "5 millions d'euros, 2500 euros." },
+        { "Chambre n\xb0 5, N\xb0" "6.", "Chambre num\xe9ro 5, num\xe9ro 6." },
+        { "M. Dupont et M. Le Goff.", "Monsieur Dupont et Monsieur Le Goff." },
+        { "M. et Mme Dupont, Mr Paul.", "Monsieur et Mme Dupont, Monsieur Paul." },
+        { "Vous\xa0venez\xa0?", "Vous venez ?" },
     };
     /* what is to stay as it was */
     static const char *const KEPT[] = {
         "Le moment.", "Un client content.", "Tous les jours.", "Tel : 01 23.", "Jean chante.",
+        "C'est M. Il part.", "Le pull M. noir.", "Taille M Noir.", "S. M. Dupont.", "25 $ et 20 \xb0" "C.",
     };
     static const char *const FIXED[] = {
         "Les gens peuvent rire.", "Un tel homme.", "Il est fatigu\xe9.", "Ils sont tous partis.",
         "Il a dix-huit ans.", "Vingt-cinq.", "\xc0 l'est.",
+        "Qu'est-ce que c'est ?",
     };
     const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
     int v = first_voice("fr"), i;

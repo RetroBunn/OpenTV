@@ -970,6 +970,7 @@ static const TvWord g_fr_words[] = {
     { "PUBIS", "PUBIS" },
     { "PUNCH", "PcC" },
     { "PUZZLE", "PqZL@" },
+    { "QU@EST", "KeT_" },
     { "QUADRILLA", "KADRIYA" },
     { "QUADRILLAI", "KADRIYE" },
     { "QUADRILLAIENT", "KADRIYeT_" },
