@@ -818,7 +818,9 @@ const TvGbSub *tv_gb_sub(const char *word);
  * the voice is British.  tv_words_try is asked wherever the dictionary is and before it;
  * tv_words_abbr is stage 0's, for the abbreviations that are also words; tv_words_gb_text
  * is what British English says for a number or an abbreviation stage 0 has written out, and
- * tv_gb_number has it read 105 as "one hundred and five".
+ * tv_gb_number has it read 105 as "one hundred and five".  tv_gb_sum_word knows what can
+ * come after a sum of money and tv_gb_money has the words for pounds and pence; tv_gb_sums
+ * looks through the caller's text for them first.
  */
 extern int tv_ext_words;
 #if defined(TV_HOOK_BUILD)
@@ -830,8 +832,14 @@ uint8_t tv_words_try(Engine *self);
 #endif
 #if defined(TV_HOOK_BUILD)
 #define tv_gb_number(self) 0
+#define tv_gb_sum_word(self) NULL
+#define tv_gb_money(self, said) (said)
+#define tv_gb_sums(text, len) ((void)0)
 #else
 int tv_gb_number(Engine *self);
+const char *tv_gb_sum_word(Engine *self);
+const char *tv_gb_money(Engine *self, const char *said);
+void tv_gb_sums(char *text, uint32_t len);
 #endif
 int tv_words_abbr(Engine *self, uint8_t list, const char *said);
 const char *tv_words_gb_text(const char *said);

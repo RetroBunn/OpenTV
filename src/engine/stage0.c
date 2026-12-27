@@ -107,8 +107,14 @@ uint8_t TV_THISCALL Stage0_MatchWord(Engine *self, uint8_t list, uint8_t fold_ca
 
     for (;;) {
         w = TV_REF(char, *words);
-        if (!TV_REF_OK(*words))
+        if (!TV_REF_OK(*words)) {
+            /* OpenTV: list 0 is "million" and the like, after a sum of money */
+            if (list == 0 && TV_GB(self) && (w = tv_gb_sum_word(self)) != NULL) {
+                self->s0_word_data = (const uint8_t *)w;
+                return 1;
+            }
             return 0;
+        }
         words++;
         n = st->d14;
         for (;;) {
@@ -133,7 +139,8 @@ uint8_t TV_THISCALL Stage0_MatchWord(Engine *self, uint8_t list, uint8_t fold_ca
                 return 0;
             self->s0_word_data = (const uint8_t *)(w + 1);
             if (TV_GB(self))
-                self->s0_word_data = (const uint8_t *)tv_words_gb_text(w + 1);
+                self->s0_word_data =
+                    (const uint8_t *)tv_gb_money(self, tv_words_gb_text(w + 1));
             if (list == 1 || list == 0xd || list == 0xe)
                 self->s0_1c1c = 1;
             return 1;
@@ -212,7 +219,7 @@ uint8_t TV_THISCALL Stage0_Run(Engine *self)
 
     for (;;) {
         if (self->s0_need_test) {
-            /* OpenTV: "one hundred and five"; see src/engine/words.c. */
+            /* OpenTV: "one hundred and five pounds"; see src/engine/words.c. */
             if (TV_GB(self) && tv_gb_number(self))
                 return Stage0_Finish(self, 0);
             matched = 0;
@@ -441,6 +448,8 @@ uint8_t TV_THISCALL Stage0_Run(Engine *self)
                         self->s0_ip = ip;
                         off |= ip[0];
                         p = g_stage0_strings + off;
+                        if (TV_GB(self))        /* OpenTV: pounds and pence */
+                            p = tv_gb_money(self, p);
                         while (*p != 0) {
                             Stage0_Emit(self, self->s0_ip[-2] == 1 ? 3 : 2, (uint8_t)*p);
                             p++;

@@ -106,6 +106,10 @@ void TV_THISCALL Preformat_Run(Engine *self)
         uint8_t second = c, base;
         if (self->skip_text)
             return;
+        if (c == 0xa3 && TV_GB(self)) { /* OpenTV: a pound sign, which stage 0 reads */
+            Engine_MidPut(self, c);
+            return;
+        }
         base = FoldAccent(&second);
         if (base == 0)
             return;

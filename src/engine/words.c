@@ -211,7 +211,11 @@ enum {
     RULE_WHOLE   = 0x0a4d,      /* the way $105 is read */
     RULE_HUNDRED = 0x091e,      /* "hundred" has been said, and two digits are left */
     RULE_AFTER_4 = 0x0a88,      /* "thousand" has been said in 1005, and three are left */
-    RULE_AFTER   = 0x06a0       /* and in 1,005, where the noughts in front have gone */
+    RULE_AFTER   = 0x06a0,      /* and in 1,005, where the noughts in front have gone */
+    RULE_TOKEN   = 0x0016,      /* something new is under the cursor */
+    RULE_SUM     = 0x03e9,      /* what comes after a $ */
+    RULE_UNIT    = 0x04cd,      /* the sum has been said and "dollars" has not */
+    RULE_CENTS   = 0x0513       /* so have the cents, and there is not just one of them */
 };
 enum { GB_AS_IT_WAS = 1, GB_GROUPS = 8 };
 
@@ -291,11 +295,183 @@ static void gb_and(Engine *self)
         Stage0_Emit(self, 3, (uint8_t)*p);
 }
 
+/*
+ * Pounds.
+ *
+ * The rule program knows about dollars, and TextIn made a word of the pound sign before it
+ * got there: "pound one point five zero".  In British English the sign comes through and
+ * goes the way of the $, with these words for dollars and cents.  Besides that a sum with
+ * no pounds in it is said in pence; a letter for thousands or millions right behind the
+ * figures is said, which British papers write for a dollar too; and "a £5 note" is a five
+ * pound note.
+ */
+enum { SUM_POUNDS = 1, SUM_ABUTS = 2, SUM_BEFORE_NOUN = 4, SUM_PENCE = 8 };
+
+const char *tv_gb_money(Engine *self, const char *said)
+{
+    int pounds = (self->gb_money & SUM_POUNDS) != 0;
+
+    if (tv_strcmp(said, "&Do1L3Z") == 0) {
+        if (self->gb_money & SUM_BEFORE_NOUN)
+            return pounds ? "&Pf1ND" : "&Do1L3";
+        return pounds ? "&Pf1NDZ" : said;
+    }
+    if (!pounds)
+        return said;
+    if (tv_strcmp(said, "&Do1L3") == 0)
+        return "&Pf1ND";
+    if (tv_strcmp(said, "&Se1NT") == 0)     /* "a £1.50 deal" has "cent" as well */
+        return self->gb_money & SUM_PENCE ? "&Pe1NS" : "&Pe1NE";
+    if (tv_strcmp(said, "&Se1NTS") == 0)
+        return "&Pe1NS";
+    return said;
+}
+
+static const char *const sum_scale[][2] = {
+    { "k",  "&Xf1Z@ND" }, { "m",  "&Mi1jY@N" },  { "mn", "&Mi1jY@N" },
+    { "b",  "&Bi1jY@N" }, { "bn", "&Bi1jY@N" },
+    { "t",  "&TRi1jY@N" }, { "tn", "&TRi1jY@N" },
+};
+
+/* "£5M" becomes "£5m" in the caller's text, before CamelCase is read as two words and
+ * the M is taken for the start of one. */
+void tv_gb_sums(char *text, uint32_t len)
+{
+    uint32_t i = 0, k, n;
+    int32_t j;
+    char word[3];
+
+    while (i < len) {
+        if ((uint8_t)text[i] != 0xa3 && text[i] != '$') {
+            i++;
+            continue;
+        }
+        k = ++i;
+        while (i < len && ((text[i] >= '0' && text[i] <= '9') ||
+                           (i > k && (text[i] == ',' || text[i] == '.'))))
+            i++;
+        if (i == k)
+            continue;
+        for (n = 0; i + n < len; n++) {
+            char c = text[i + n];
+
+            if (c >= 'A' && c <= 'Z')
+                c += 0x20;
+            if (c < 'a' || c > 'z')
+                break;
+            if (n < 2)
+                word[n] = c;
+        }
+        if (n == 0 || n > 2)
+            continue;
+        word[n] = '\0';
+        for (j = 0; j < TV_COUNT(sum_scale); j++)
+            if (tv_strcmp(word, sum_scale[j][0]) == 0)
+                for (k = 0; k < n; k++)
+                    text[i + k] = word[k];
+    }
+}
+
+/* The word between st->d14 and st->scan comes after a sum: how to say it if it is a letter
+ * or two for a big number.  With pence or tenths the figures are still there in front of it;
+ * without them they have gone, and SUM_ABUTS says whether there was a space. */
+const char *tv_gb_sum_word(Engine *self)
+{
+    static const char *const noun[] = { "note", "notes", "coin", "coins", "bill", "bills" };
+    StageCtx *st = &self->stage_ctx[0];
+    const Node *n = st->d14, *before = n->prev;
+    int figures = before != NULL && NODE_TYPE(before) == 1;
+    char word[8];
+    int32_t i, k = 0;
+
+    for (; ; n = n->next) {
+        if (n == NULL || k >= (int32_t)sizeof word - 1)
+            return NULL;
+        word[k++] = (char)(n->value >= 'A' && n->value <= 'Z' ? n->value + 0x20 : n->value);
+        if (n == st->scan)
+            break;
+    }
+    word[k] = '\0';
+    if (figures ? is_digit(before) : (self->gb_money & SUM_ABUTS) != 0)
+        for (i = 0; i < TV_COUNT(sum_scale); i++)
+            if (tv_strcmp(word, sum_scale[i][0]) == 0)
+                return sum_scale[i][1];
+    if (!figures)
+        for (i = 0; i < TV_COUNT(noun); i++)
+            if (tv_strcmp(word, noun[i]) == 0)
+                self->gb_money |= SUM_BEFORE_NOUN;
+    return NULL;
+}
+
+/* Whether "million" or the like follows n, over any spaces.  -1 when more text has to come
+ * before that can be told. */
+static int sum_word_follows(const Engine *self, const Node *n)
+{
+    static const char *const big[] = { "thousand", "million", "billion", "trillion" };
+    const Node *last = self->stage_ctx[0].last;
+    char word[10];
+    int32_t i, k = 0;
+
+    for (; ; n = n->next) {
+        uint8_t c = NODE_TYPE(n) == 1 ? n->value : 0;
+
+        if (c >= 'A' && c <= 'Z')
+            c += 0x20;
+        if (c >= 'a' && c <= 'z') {
+            word[k++] = (char)c;
+            if (k == (int32_t)sizeof word)
+                return 0;
+        } else if (c != ' ' || k != 0) {
+            break;
+        }
+        if (n == last)
+            return -1;
+    }
+    word[k] = '\0';
+    for (i = 0; i < TV_COUNT(big); i++)
+        if (tv_strcmp(word, big[i]) == 0)
+            return 1;
+    return 0;
+}
+
+/* £0.50 is fifty pence: take the nought away, and what is left is read as $.50 is.
+ * Returns 1 when more text has to come first. */
+static int gb_only_pence(Engine *self)
+{
+    StageCtx *st = &self->stage_ctx[0];
+    const Node *n = st->ctl;
+    uint8_t c[5];
+    int32_t i;
+
+    if (n->value != '0')
+        return 0;
+    for (i = 0; i < 5; i++) {
+        c[i] = NODE_TYPE(n) == 1 ? n->value : 0;
+        if (i == 4)
+            break;
+        if (i == 1 ? c[i] != '.' : !is_digit(n))
+            return 0;
+        if (n == st->last)
+            return 1;
+        n = n->next;
+    }
+    if ((c[2] == '0' && c[3] == '0') || (c[4] >= '0' && c[4] <= '9') ||
+        (c[4] >= 'A' && c[4] <= 'Z') || (c[4] >= 'a' && c[4] <= 'z'))
+        return 0;
+    i = sum_word_follows(self, n);
+    if (i != 0)
+        return i < 0;
+    st->d14 = Engine_StageNext(self, st->ctl);
+    st->ctl = st->d14;
+    st->scan = Engine_NodeFree(self, st->scan, 1);
+    return 0;
+}
+
 /* Before a condition of the rule program is tested, in a British voice.  Returns 1 when
  * stage 0 has to stop and wait for more text. */
 int tv_gb_number(Engine *self)
 {
-    const Node *n = self->stage_ctx[0].ctl;
+    Node *n = self->stage_ctx[0].ctl;
     int32_t v, i;
 
     switch ((int32_t)(self->s0_ip - g_stage0_rules)) {
@@ -320,6 +496,30 @@ int tv_gb_number(Engine *self)
     case RULE_AFTER:
         if (self->s0_vars[1] == 0 && !(is_digit(n->next) && is_digit(n->next->next)))
             gb_and(self);
+        break;
+    case RULE_TOKEN:
+        if (n->value == 0xa3) {
+            n->value = '$';
+            self->gb_money = SUM_POUNDS;
+        } else if (n->value == '$') {
+            self->gb_money = 0;
+        }
+        break;
+    case RULE_SUM:
+        if (self->gb_money & SUM_POUNDS)
+            return gb_only_pence(self);
+        break;
+    case RULE_UNIT:
+        n = self->stage_ctx[0].scan;
+        if (n == NULL)
+            return 1;
+        self->gb_money &= SUM_POUNDS;
+        if (NODE_TYPE(n) == 1 && ((n->value >= 'a' && n->value <= 'z') ||
+                                  (n->value >= 'A' && n->value <= 'Z')))
+            self->gb_money |= SUM_ABUTS;
+        break;
+    case RULE_CENTS:
+        self->gb_money |= SUM_PENCE;
         break;
     default:
         break;

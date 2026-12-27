@@ -874,10 +874,10 @@ int32_t TV_THISCALL TextIn_Flush(TextIn *self, int32_t final)
 
 /* Symbol -> spoken word for the cp1252 punctuation that survives as a
  * one-character token. */
-static const char *symbol_word(uint8_t c)
+static const char *symbol_word(uint8_t c, int gb)
 {
     switch (c) {
-    case 0xa3: return " pound ";
+    case 0xa3: return gb ? NULL : " pound ";    /* OpenTV: stage 0 reads it as it does $ */
     case 0xa2: return " cent ";
     case 0xa5: return " yen ";
     case 0xa7: return " section ";
@@ -948,6 +948,10 @@ int32_t TV_THISCALL TextIn_Expand(TextIn *self, Token *t, char *buf1, char *buf2
             if (t->trail != 0 && t->trail != '$')
                 break;
             p = t->next;
+            /* OpenTV: "-£5" as well as "-$5" */
+            if (p != NULL && p->text != NULL && strcmp(p->text, "\xa3") == 0 &&
+                TV_GB(self->engine))
+                p = p->next;
             if (p == NULL || p->is_number == 0)
                 break;
             q = t->prev;
@@ -989,7 +993,7 @@ int32_t TV_THISCALL TextIn_Expand(TextIn *self, Token *t, char *buf1, char *buf2
     *buf1 = 0;
 
     if (t->text != NULL && (uint8_t)t->text[0] > 0x7f && t->len == 1 &&
-        (word = symbol_word((uint8_t)t->text[0])) != NULL) {
+        (word = symbol_word((uint8_t)t->text[0], TV_GB(self->engine))) != NULL) {
         if (set_text2(self, t, word) == -1)
             return 1;
     }

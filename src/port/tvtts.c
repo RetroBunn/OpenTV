@@ -1024,6 +1024,8 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
         return -1;
     if (len != 0)
         memcpy(buf, text, len);
+    if (TV_GB(E))
+        tv_gb_sums(buf, len);
     /* `CamelCase` read as the words it is made of, which the engine has no
      * notion of; see src/port/camel.c. */
     if ((tvtts_get_extensions() & TVTTS_EXT_CAMEL) && len != 0) {
