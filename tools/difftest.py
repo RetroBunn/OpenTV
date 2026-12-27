@@ -68,14 +68,15 @@ SUBSETS = {
 #: asked whenever possible: OpenTV adds voices of its own (src/engine/voices.c)
 #: and every language listed after the one they join shifts along, so a table
 #: written here goes stale the moment a voice is added.  Kit did exactly that.
-VOICE_BASE_FALLBACK = {"en": 0, "de": 11, "fr": 22, "es": 33, "it": 44}
+VOICE_BASE_FALLBACK = {"en": 0, "de": 17, "fr": 34, "es": 51, "it": 68}
 
 
 def voice_base(lang):
     """The first voice of `lang` in the library's numbering."""
     try:
         import ctypes
-        lib = ctypes.CDLL(os.path.join(ROOT, "build", "bin", "tvtts64.dll"))
+        name = "tvtts64.dll" if ctypes.sizeof(ctypes.c_void_p) == 8 else "tvtts.dll"
+        lib = ctypes.CDLL(os.path.join(ROOT, "build", "bin", name))
         lib.tvtts_voice_language.restype = ctypes.c_char_p
         want = lang.encode()
         for i in range(lib.tvtts_voice_count()):
