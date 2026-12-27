@@ -158,7 +158,8 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
      * it was already using, so a custom voice that is not let through here
      * simply sounds like its predecessor and nothing says why.
      */
-    if (voice >= (uint32_t)(ES_STOCK_VOICES + es_extra_voice_count))
+    if (voice >= (uint32_t)(ES_STOCK_VOICES + es_extra_voice_count) &&
+        !es_v_defined((int32_t)voice))
         return;
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)

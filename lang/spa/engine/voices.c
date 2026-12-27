@@ -17,6 +17,7 @@
  * Past fifteen it goes on in the low one (TV_V_TRACK, src/tv_common.h).
  */
 #include "es_engine.h"
+#include "tv_custom.h"
 
 extern const int32_t g_voice_pitch[];
 extern const int32_t g_voice_rate_index[];
@@ -90,17 +91,32 @@ static const EsVoiceDef g_extra_voices[] = {
 const int32_t es_extra_voice_count =
     (int32_t)(sizeof g_extra_voices / sizeof g_extra_voices[0]);
 
+/* The voices a caller makes. */
+static struct {
+    EsVoiceDef def;
+    TvCustom   is;
+} g_custom[TV_CUSTOM_COUNT];
+
 /* The definition for a voice above the stock ten, or NULL for one of them. */
 static const EsVoiceDef *def_of(int32_t v)
 {
-    if (v < ES_STOCK_VOICES || v >= ES_STOCK_VOICES + es_extra_voice_count)
+    if (v >= TV_CUSTOM_FIRST && v < TV_CUSTOM_FIRST + TV_CUSTOM_COUNT &&
+        g_custom[v - TV_CUSTOM_FIRST].is.defined)
+        return &g_custom[v - TV_CUSTOM_FIRST].def;
+    if (v < ES_STOCK_VOICES)
         return NULL;
+    /* There is no such voice, and only a frame of a caller's can say there is. */
+    if (v >= ES_STOCK_VOICES + es_extra_voice_count)
+        return &g_extra_voices[0];
     return &g_extra_voices[v - ES_STOCK_VOICES];
 }
 
 const char *es_extra_voice_name(int32_t v)
 {
     const EsVoiceDef *d = def_of(v);
+
+    if (v >= ES_STOCK_VOICES + es_extra_voice_count)
+        return NULL;
     return d ? d->name : NULL;
 }
 
@@ -119,6 +135,8 @@ const int32_t *es_v_adjust(int32_t v)
 
     if (d == NULL)
         return &g_voice_adj[v * 15];
+    if (d->name == NULL)
+        return d->adjust;           /* which has the whole of its row */
     row = rows[d - g_extra_voices];
     for (i = 0; i < 15; i++)
         row[i] = d->adjust[i] == ES_V_INHERIT
@@ -182,8 +200,10 @@ int32_t es_v_pitched(int32_t v, int32_t set, int32_t track)
     const EsVoiceDef *d = def_of(v);
     int32_t of, hz;
 
-    if (d == NULL || d->inton == ES_V_INHERIT || track == 0 || set <= 0)
+    if (d == NULL || track == 0 || set <= 0)
         return track;
+    if (d->inton == ES_V_INHERIT)
+        return tv_custom_pitched(set, track, d->range);
     of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
     hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
     hz = tv_own_held(&d->own, d->pitch, set, hz);
@@ -221,3 +241,31 @@ int32_t es_v_rate_row(int32_t v, int32_t row, int32_t wpm)
 {
     return tv_rate_spoken(row, wpm, es_v_rate_index(v), es_v_speed(v));
 }
+
+/* ---- the ones a caller makes ----------------------------------------------- */
+
+/* A definition that changes nothing. */
+static void blank(EsVoiceDef *d)
+{
+    int i;
+
+    for (i = 0; i < 15; i++)
+        d->adjust[i] = ES_V_INHERIT;
+    d->pitch = d->speed = d->rate_index = d->c8a0 = d->p18 = d->p19 = d->p20 =
+        d->p21 = d->c7c0 = d->voice_c = d->gain = d->inton = d->aspir = ES_V_INHERIT;
+}
+
+#define TV_CUSTOM_FN(name)  es_v_##name
+#define TV_CUSTOM_DEF       EsVoiceDef
+#define TV_CUSTOM_INHERIT   ES_V_INHERIT
+#define TV_CUSTOM_NONE      0
+#define TV_CUSTOM_SILENT    -1
+#define TV_CUSTOM_BLANK(d)  blank(&(d))
+#define TV_CUSTOM_TILT(d)   ((d)->own.tilt)
+#define TV_CUSTOM_FRIC(d)   ((d)->own.fric)
+#define TV_CUSTOM_NOISE(d)  ((d)->own.noise)
+#define TV_CUSTOM_F0_MIN(d) ((d)->own.f0_min)
+#define TV_CUSTOM_F0_MAX(d) ((d)->own.f0_max)
+#define TV_CUSTOM_OWN_FIFTH
+#define TV_CUSTOM_PART
+#include "tv_custom.h"

@@ -27,6 +27,7 @@
 #include "crt.h"
 #include "tvtts.h"
 #include "tvtts_port.h"
+#include "tv_custom.h"
 #include "bytelist.h"
 
 #define TV_FEED_LINES 10
@@ -677,13 +678,22 @@ void en_destroy(void *vs)
 
 /* ---- settings ------------------------------------------------------------ */
 
+/* One of the voices there are, or one that a caller has made (src/tv_custom.h). */
+static int known(int voice)
+{
+    return (voice >= 0 && voice < TV_VOICES) || tv_v_defined(voice);
+}
+
 void en_set_voice(void *vs, int voice)
 {
     struct en_synth *s = (struct en_synth *)vs;
 
-    if (s != NULL && voice >= 0 && voice < TV_VOICES) {
+    if (s != NULL && known(voice)) {
         s->host.voice = voice;
         s->cfg.voice = voice;
+        /* it may have been made again since, as another */
+        if (voice >= TV_CUSTOM_FIRST)
+            s->eng->cur_voice = -1;
     }
 }
 
@@ -878,12 +888,19 @@ const char *en_voice_name(int voice)
 
 int en_voice_rate(int voice)
 {
-    return (voice >= 0 && voice < TV_VOICES) ? (int)tv_v_speed(voice) : -1;
+    return known(voice) ? (int)tv_v_speed(voice) : -1;
 }
 
 int en_voice_pitch(int voice)
 {
-    return (voice >= 0 && voice < TV_VOICES) ? (int)tv_v_pitch(voice) : -1;
+    return known(voice) ? (int)tv_v_pitch(voice) : -1;
+}
+
+int en_voice_tones(int voice)
+{
+    int32_t was = tv_v_value(tv_v_like(voice), TV_P_INTONATION);
+
+    return was > 0 ? (int)(tv_v_value(voice, TV_P_INTONATION) * 100 / was) : 100;
 }
 
 int TVTTS_CALL tvtts_add_lexicon(const char *word, const char *phonemes)

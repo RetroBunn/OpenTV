@@ -147,6 +147,7 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
     int32_t si, di, ax, bx, dx, i;
     int16_t w;
     const int16_t *fric = TV_FRIC(self);    /* OpenTV */
+    const int32_t own = tv_v_changed(self->cur_voice);
     int32_t fta, ft8, f20, f24, f34, f30, f2c, f28;
 
     /* ---- unpack the frame ------------------------------------------- */
@@ -369,13 +370,13 @@ have_source:
         dx = (int16_t)self->o_2088;
         ax = ((int32_t)a[14] * (int32_t)(int16_t)dx) >> 15;
         di = self->o_20ae[10];
-        ax = (int16_t)((int16_t)ax + (int16_t)si);
+        ax = tv_v_kept(own, (int32_t)(int16_t)ax + (int16_t)si);
         ax = (int32_t)(int16_t)ax * dac;
         si = (int32_t)(int16_t)di * da8;
         ax += si;
         si = (int32_t)self->o_20ae[11] * TVP(0, da4);
         self->o_20ae[11] = (int16_t)TVD(11, di);
-        ax = (si + ax * 2) >> 15;
+        ax = tv_v_sum(own, ax, si);
         ax = sat16(ax);
         self->o_20ae[10] = (int16_t)TVD(10, ax);
 
@@ -385,7 +386,7 @@ have_source:
             si += (int32_t)(int16_t)di * d20;
             ax = (int32_t)self->o_20ae[1] * TVP(1, d24);
             self->o_20ae[1] = (int16_t)TVD(1, di);
-            si = (ax + si * 2) >> 15;
+            si = tv_v_sum(own, si, ax);
             si = sat16(si);
             self->o_20ae[0] = (int16_t)TVD(0, si);
         } else {
@@ -396,7 +397,7 @@ have_source:
             self->o_20ac = (int16_t)di;
             si += bx;
             ax = ax * (int32_t)t8;
-            si = (ax + si * 2) >> 15;
+            si = tv_v_sum(own, si, ax);
             si = sat16(si);
             self->o_20aa = (int16_t)si;
 
@@ -405,7 +406,7 @@ have_source:
             di += (int32_t)(int16_t)bx * d20;
             ax = (int32_t)self->o_20ae[1] * TVP(1, d24);
             self->o_20ae[1] = (int16_t)TVD(1, bx);
-            di = (ax + di * 2) >> 15;
+            di = tv_v_sum(own, di, ax);
             di = sat16(di);
             self->o_20ae[0] = (int16_t)TVD(0, di);
         }
@@ -418,7 +419,7 @@ have_source:
         si += (int32_t)(int16_t)di * d34;
         ax = (int32_t)self->o_20ae[3] * TVP(2, d30);
         self->o_20ae[3] = (int16_t)TVD(3, di);
-        si = (ax + si * 2) >> 15;
+        si = tv_v_sum(own, si, ax);
         si = sat16(si);
 
         d2c = self->o_2092[3];
@@ -429,7 +430,7 @@ have_source:
         di += (int32_t)(int16_t)bx * d2c;
         ax = (int32_t)self->o_20ae[5] * d28;
         self->o_20ae[5] = (int16_t)TVD(5, bx);
-        di = (ax + di * 2) >> 15;
+        di = tv_v_sum(own, di, ax);
         di = sat16(di);
 
         si = self->o_20ae[6];
@@ -437,7 +438,7 @@ have_source:
         bx = (int32_t)self->o_2092[5] * (int32_t)(int16_t)di;
         ax = self->o_20ae[7];
         bx += si * d9c;
-        bx = (ax * TVP(3, d98) + bx * 2) >> 15;
+        bx = tv_v_sum(own, bx, ax * TVP(3, d98));
         di = self->o_20ae[6];
         self->o_20ae[7] = (int16_t)TVD(7, di);
         bx = sat16(bx);
@@ -447,14 +448,13 @@ have_source:
         ax = (int32_t)(int16_t)((int16_t)ax & (int16_t)0xfffe);
         si = self->o_20ae[8];
         self->o_20ae[6] = (int16_t)TVD(6, bx);
-        bx = (int16_t)((int16_t)bx + (int16_t)di);
-        bx = (int16_t)((int16_t)bx + (int16_t)ax);
+        bx = tv_v_kept(own, (int32_t)(int16_t)bx + (int16_t)di + (int16_t)ax);
         di = (int32_t)self->o_20a8 * (int32_t)(int16_t)bx;
         ax = (int32_t)self->o_2092[0] * (int32_t)(int16_t)si;
         di += ax;
         ax = (int32_t)self->o_20ae[9] * TVP(4, self->o_2092[1]);
         self->o_20ae[9] = (int16_t)TVD(9, si);
-        di = (ax + di * 2) >> 15;
+        di = tv_v_sum(own, di, ax);
         di = sat16(di);
 
         si = (int32_t)self->o_2092[2] * (int32_t)(int16_t)di;
@@ -481,10 +481,7 @@ have_source:
             t1a = (int16_t)ax;
             bx = (int32_t)(int16_t)ax * fta;
             ax = (int32_t)self->o_20ae[15] * TVP(5, ft8);
-            bx = ax + bx * 2;
-            ax = (int32_t)t12 * (int32_t)(int16_t)dx;
-            bx += ax;
-            bx >>= 15;
+            bx = tv_v_sum(own, bx, ax + (int32_t)t12 * (int32_t)(int16_t)dx);
             self->o_20ae[14] = (int16_t)TVD(14, bx);
             self->o_20ae[15] = t1a;
             bx = sat16(bx);
@@ -495,9 +492,7 @@ have_source:
         dx = (int32_t)(int16_t)di * f20;
         ax = (int32_t)self->o_20ae[17] * TVP(6, f24);
         self->o_20ae[17] = (int16_t)TVD(17, di);
-        dx = ax + dx * 2;
-        dx += d94 * d1c;
-        dx >>= 15;
+        dx = tv_v_sum(own, dx, ax + d94 * d1c);
         self->o_20ae[16] = (int16_t)TVD(16, dx);
         dx += (int32_t)(int16_t)bx;
         dx = sat16(dx);
@@ -507,9 +502,7 @@ have_source:
         dx = (int32_t)(int16_t)dx;
         ax = (int32_t)(int16_t)di * f34;
         self->o_20ae[19] = (int16_t)TVD(19, di);
-        ax = bx + ax * 2;
-        ax += d1c * d90;
-        ax >>= 15;
+        ax = tv_v_sum(own, ax, bx + d1c * d90);
         self->o_20ae[18] = (int16_t)TVD(18, ax);
         dx += ax;
         dx = sat16(dx);
@@ -519,23 +512,21 @@ have_source:
         dx = (int32_t)(int16_t)dx;
         ax = (int32_t)(int16_t)di * f2c;
         self->o_20ae[21] = (int16_t)TVD(21, di);
-        ax = bx + ax * 2;
-        ax += d1c * d38;
-        ax >>= 15;
+        ax = tv_v_sum(own, ax, bx + d1c * d38);
         self->o_20ae[20] = (int16_t)TVD(20, ax);
         dx += ax;
         dx = sat16(dx);
 
         /* ---- output: de-emphasis, breathiness, volume --------------- */
         ax = ((int32_t)a[26] * d1c) >> 15;
-        ax = (int16_t)TVO(1, (int32_t)(int16_t)ax + (int32_t)(int16_t)dx);
+        ax = tv_v_kept(own, TVO(1, (int32_t)(int16_t)ax + (int32_t)(int16_t)dx));
         ax = (int32_t)(int16_t)ax;
         ax = (int32_t)TVO(2, (ax * 6221) >> 15);
         di = (int16_t)TVO(3, (int32_t)(int16_t)ax - (int32_t)self->o_2086);
         self->o_2086 = (int16_t)ax;
         ax = ((int32_t)self->o_207c * 7537) >> 15;
-        di = (int16_t)((int16_t)di - (int16_t)ax);
-        di = (int16_t)TVO(4, (int32_t)(int16_t)di + (int32_t)(int16_t)si);
+        di = (int16_t)di - (int16_t)ax;
+        di = tv_v_kept(own, TVO(4, (own ? di : (int16_t)di) + (int32_t)(int16_t)si));
         self->o_207c = (int16_t)di;
         if (t10 != 0)
             di = 0;

@@ -22,7 +22,8 @@ typedef struct {
                                  * of the band is left out */
     int32_t tilt;               /* of the output, as the 1997 engine's `breath` */
     int32_t fric;               /* friction in the filters of the voice it is based on,
-                                 * at this many hundredths of that voice's */
+                                 * at this many hundredths of that voice's; below 0,
+                                 * none at all */
     int32_t noise;              /* hundredths of the voice that are noise */
     int32_t f0_min, f0_max;     /* hertz, when it is set to its own pitch */
 } TvOwn;
@@ -65,7 +66,7 @@ static inline int32_t tv_own_source(const TvOwn *o, int32_t level, int32_t rate,
     *breath = 0;
     if (o == NULL || o->noise == 0)
         return level;
-    *breath = level * (rate / 344) * o->noise / 250;
+    *breath = level * (rate / 344) * tv_v_noisy(o->noise) / 250;
     return level * (100 - o->noise) / 100;
 }
 
@@ -97,6 +98,12 @@ static int32_t own_pole(const Engine *self, int16_t *coef, int32_t width, int32_
     return c - hi + 0x2000;
 }
 
+/* How far apart two formants are, as an index into a table that ends at 117. */
+static int32_t own_gap(int32_t n)
+{
+    return g_form_b[n <= 2 ? 0 : n > 117 ? 117 : n];
+}
+
 static int32_t own_level(int32_t i, int32_t most)
 {
     return g_amp[i < 0 ? 0 : i > most ? most : i];
@@ -113,21 +120,27 @@ static void own_frame(Engine *self, const TvOwn *o, const int32_t *par, int32_t 
                       int32_t *base, const int32_t *adj, int32_t flag)
 {
     int32_t top = (int16_t)((int16_t)self->sample_rate / 2);
-    int32_t s1, s2, s3, f1, f2, f3, d1, d2, d3, n, i;
+    int32_t s1, s2, s3, f1, f2, f3, d1, d2, d3, n, i, fifth;
     int16_t coef[8];
 
     self->own_fric = 0;
     self->own_tilt = o != NULL ? o->tilt : 0;
     if (o == NULL)
         return;
+    fifth = o->fifth;
 
-    if (o->fifth > top) {
+    /* A fourth that is higher than it was takes the fifth up before it, as the engine of
+     * 1997 has it for all of them. */
+    if (shorter && par[12] * 16 + 400 > (fifth != 0 ? fifth : TV_CUSTOM_FIFTH))
+        fifth = par[12] * 16 + 400;
+    if (fifth > top) {
         self->filt_coef[4] = 0;
         self->filt_coef[5] = 0;
         self->filt_coef[21] = 0x2000;
-    } else if (o->fifth != 0) {
-        self->filt_coef[21] = (int16_t)own_pole(self, &self->filt_coef[4], o->fifth_bw,
-                                                o->fifth / 2);
+    } else if (fifth != 0) {
+        self->filt_coef[21] = (int16_t)own_pole(self, &self->filt_coef[4],
+                                                o->fifth_bw != 0 ? o->fifth_bw : TV_CUSTOM_FIFTH_BW,
+                                                fifth / 2);
     }
     if (shorter && par[12] * 16 >= top - top / (self->sample_rate == 8000 ? 8 : 16)) {
         self->filt_coef[6] = 0;
@@ -168,16 +181,17 @@ static void own_frame(Engine *self, const TvOwn *o, const int32_t *par, int32_t 
     n = (base[12] >> 1) - f3 - 5;
     f3 = f3 - f2 - 2;
     f2 = f2 - f1;
-    n = g_form_b[n <= 2 ? 0 : n];
-    f3 = g_form_b[f3 <= 2 ? 0 : f3];
-    f2 = g_form_b[f2 <= 2 ? 0 : f2];
+    n = own_gap(n);
+    f3 = own_gap(f3);
+    f2 = own_gap(f2);
     i = own_level(f2 * 2 + 0x1e + base[1] + base[3] + d2 + f3, 0x7fffffff);
     self->filt_coef[26] = (int16_t)Synth_MulShr11(i > 0xa0 ? 0xa0 : i, s3);
     self->filt_coef[24] = (int16_t)(-Synth_MulShr11(own_level(f3 * 2 + 0x16 + base[1] + base[4] + d3 + n, 0xa0), s2));
     self->filt_coef[22] = (int16_t)Synth_MulShr11(own_level(n * 2 + base[5] + base[1] + d3 + 0x11, 0xa0), s1);
     self->filt_coef[20] = (int16_t)(-Synth_MulShr11(own_level(base[1] + base[6] + d3 + 0x10, 0x7fffffff), TV_OWN_AT(5, 0)));
     self->filt_coef[18] = (int16_t)Synth_MulShr11(own_level(base[1] + base[7] + d3 + 0xf, 0x7fffffff), 0x6520);
+    n = o->fric < 0 ? 0 : o->fric;
     for (i = 18; i <= 28; i += 2)
-        self->filt_coef[i] = (int16_t)((self->filt_coef[i] * o->fric + (self->filt_coef[i] < 0 ? -50 : 50)) / 100);
+        self->filt_coef[i] = tv_v_held((self->filt_coef[i] * n + (self->filt_coef[i] < 0 ? -50 : 50)) / 100);
 }
 #endif

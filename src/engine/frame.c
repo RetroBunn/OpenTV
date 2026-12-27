@@ -9,6 +9,7 @@
  * Synth_Generate.
  */
 #include "engine.h"
+#include "tv_custom.h"
 
 /* Per-voice parameter adjustments: 15 int32s per voice. */
 /* @0x100b5068 */ extern const int32_t g_voice_adjust[];
@@ -310,6 +311,15 @@ static void friction_levels(const Engine *self, const int32_t *p, int32_t flag,
         e3 -= 5;
         if (e3 <= 2)
             e3 = 0;
+#if !defined(TV_HOOK_BUILD)
+        /* OpenTV: the table of these ends at 119.  Speech does not come near it, and
+         * frames of a caller's own can. */
+        if (self->fric_on) {
+            e1 = e1 > 119 ? 119 : e1;
+            e2 = e2 > 119 ? 119 : e2;
+            e3 = e3 > 119 ? 119 : e3;
+        }
+#endif
         lo = g_tab_123d58[e2];
         hi = g_tab_123d58[e3];
         t20 = g_tab_123d58[e1];
@@ -369,15 +379,14 @@ static int own_friction(Engine *self, int32_t voice, int32_t *own, int32_t flag)
     self->fric_on = level != TV_V_INHERIT;
     if (!self->fric_on)
         return 0;
-    adj = tv_v_adjust(tv_v_base(voice));
+    adj = tv_v_hiss(voice);
     formant_filters(self, own, adj, voice_formants(own, adj), flag, 0, dc, coef);
     friction_levels(self, own, flag, dc, coef);
     for (i = 0; i < 8; i++)
         self->fric[i] = coef[4 + i];
     /* to the nearest: a faint one is only ten or so to begin with */
     for (i = 20; i <= 28; i += 2)
-        self->filt_coef[i] =
-            (int16_t)((coef[i] * level + (coef[i] < 0 ? -50 : 50)) / 100);
+        self->filt_coef[i] = tv_v_held((coef[i] * level + (coef[i] < 0 ? -50 : 50)) / 100);
     return 1;
 #else
     (void)self;
@@ -438,8 +447,8 @@ void TV_THISCALL Synth_Frame(Engine *self)
     memcpy(own, p, sizeof own);
     adj = tv_v_adjust(t1c);
     t24 = voice_formants(p, adj);
-    if (t1c >= TV_STOCK_VOICES)
-        tv_v_within(p, (int32_t)self->sample_rate / 2);
+    if (tv_v_moved(t1c))
+        tv_v_within(p, (int32_t)self->sample_rate / 2, tv_v_changed(t1c));
     p[18] = adj[13];
     p[19] = adj[14];
     p[2] += adj[12];
@@ -544,11 +553,12 @@ void TV_THISCALL Synth_Frame(Engine *self)
          * the table has nothing -- 102940 over 3 is past 16 bits -- and a 0
          * there is a pulse that never opens, so the voicing all but stops.
          * The engine's own pitches never get there, at 22 samples to the
-         * period or more; a period given shorter does, and gets the fastest
+         * period or more; a period given shorter does, and so does a voice that
+         * a caller makes with a very short pulse, and they get the fastest
          * pulse there is, halves of 3.1 samples.  A frame with no pulse at
          * all, track 19 at 0, keeps none.
          */
-        if (given && v < 4 && p[19] > 0)
+        if ((given || tv_v_changed(t1c)) && v < 4 && p[19] > 0)
             self->filt_coef[1] = 0x7fff;
 
         self->filt_coef[34] = (int16_t)g_tab_123a48[p[0]];
@@ -565,22 +575,22 @@ void TV_THISCALL Synth_Frame(Engine *self)
          * that a level is meant for, whatever the pitch. */
         k = tv_v_noise(self->cur_voice);
         if (k != 0) {
-            breath = v * ((int32_t)self->sample_rate / 344) * k / 250;
+            breath = v * ((int32_t)self->sample_rate / 344) * tv_v_noisy(k) / 250;
             v = v * (100 - k) / 100;
         }
         self->filt_coef[34] = (int16_t)v;
-        w = (int16_t)((int16_t)(self->filt_coef[30] >> 2) * (int16_t)v);
+        w = tv_v_kept(tv_v_changed(t1c), (int16_t)(self->filt_coef[30] >> 2) * (int16_t)v);
         self->filt_coef[34] = w;
         self->filt_coef[35] = w;
 
         v = Synth_MulQ15((int32_t)w, g_tab_5688[adj[11]]);
         v = Synth_MulQ15(v, g_tab_56c8[jit]);
-        self->filt_coef[34] = (int16_t)(self->filt_coef[34] + (int16_t)(v << 3));
+        self->filt_coef[34] = tv_v_kept(tv_v_changed(t1c), self->filt_coef[34] + (int16_t)(v << 3));
 
         jit = jitter(self);
         v = Synth_MulQ15((int32_t)self->filt_coef[35], g_tab_5688[adj[11]]);
         v = Synth_MulQ15(v, g_tab_56c8[jit]);
-        self->filt_coef[35] = (int16_t)(self->filt_coef[35] + (int16_t)(v << 3));
+        self->filt_coef[35] = tv_v_kept(tv_v_changed(t1c), self->filt_coef[35] + (int16_t)(v << 3));
     }
 
     if (self->mute == 1)
@@ -604,7 +614,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
     self->filt_coef[39] = (int16_t)*(const int32_t *)self->syn_tab[1];
     self->filt_coef[37] = (int16_t)*(const int32_t *)self->syn_tab[2];
 
-    formant_filters(self, p, adj, t24, flag, t1c >= TV_STOCK_VOICES && adj[6] > 0, dc,
+    formant_filters(self, p, adj, t24, flag, tv_v_raised(t1c), dc,
                     self->filt_coef);
 
     /* ---- F4: from p[13] and p[9] ------------------------------------ */

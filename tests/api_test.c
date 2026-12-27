@@ -4003,8 +4003,141 @@ static void test_speak_frames_periods(void)
     tvtts_destroy(s);
 }
 
+/* What a voice says at its own pitch and rate, on a synth of its own. */
+static void say_as(int voice, const char *text, sink *out)
+{
+    tvtts_synth *s = tvtts_create(11025);
+
+    tvtts_set_voice(s, voice);
+    tvtts_set_pitch(s, tvtts_voice_pitch(voice));
+    tvtts_set_rate(s, tvtts_voice_rate(voice));
+    say(s, text, out);
+    tvtts_destroy(s);
+}
+
+#define PARAMS 64
+
+/* Voices made out of the library's own (tvtts_define_voice). */
+static void test_define_voice(void)
+{
+    static const char *const TXT = "Hello there. 1, 2, 3.";
+    int32_t v[PARAMS], w[PARAMS];
+    int n = tvtts_voice_param_count(), i, j, l, ok, langs = tvtts_language_count();
+    int pitch = -1, head = -1, made[16];
+    sink a, b, c;
+
+    check(n >= 20 && n <= PARAMS, "there are things to set of a voice");
+    for (i = 0, ok = 1; i < n; i++) {
+        const tvtts_voice_param_info *p = tvtts_voice_param(i);
+
+        ok &= p != NULL && p->key[0] && p->name[0] && p->group[0] &&
+              p->unit != NULL && p->min < p->max;
+        for (j = 0; ok && j < i; j++)
+            ok &= strcmp(p->key, tvtts_voice_param(j)->key) != 0;
+        if (ok && strcmp(p->key, "pitch") == 0)
+            pitch = i;
+        if (ok && strcmp(p->key, "head") == 0)
+            head = i;
+    }
+    check(ok, "each with a key of its own, a name, a group and a range");
+    check(pitch == 0 && head > 0, "the pitch and the size of the head among them");
+    check(tvtts_voice_param(-1) == NULL && tvtts_voice_param(n) == NULL,
+          "and there is no other");
+
+    for (i = 0, ok = 1; i < tvtts_voice_count(); i++) {
+        ok &= tvtts_get_voice_params(i, v, PARAMS) == n && v[pitch] == tvtts_voice_pitch(i);
+        for (j = 0; j < n; j++)
+            ok &= v[j] >= tvtts_voice_param(j)->min && v[j] <= tvtts_voice_param(j)->max;
+    }
+    check(ok, "every voice has a value for each that is within it");
+    check(tvtts_get_voice_params(-1, v, PARAMS) == -1 &&
+          tvtts_get_voice_params(tvtts_voice_count(), v, PARAMS) == -1 &&
+          tvtts_get_voice_params(1000, v, PARAMS) == -1, "and what is no voice has none");
+    v[1] = -12345;
+    check(tvtts_get_voice_params(0, v, 1) == n && v[1] == -12345,
+          "no more of them are written than there is room for");
+    check(tvtts_get_voice_params(0, NULL, 0) == n, "and they can be counted alone");
+
+    check(tvtts_define_voice(-1, 0, NULL, 0) == -1 &&
+          tvtts_define_voice(TVTTS_CUSTOM_VOICES, 0, NULL, 0) == -1 &&
+          tvtts_define_voice(0, -1, NULL, 0) == -1 &&
+          tvtts_define_voice(0, tvtts_voice_count(), NULL, 0) == -1,
+          "a voice is made in a slot there is, from a voice there is");
+
+    /* the same slot in every language, none of which is another's */
+    for (l = 0, ok = 1; l < langs; l++) {
+        const char *code = tvtts_language(l);
+
+        for (i = 0; strcmp(tvtts_voice_language(i), code) != 0; i++)
+            ;
+        tvtts_get_voice_params(i, v, PARAMS);
+        v[head] = 85;
+        made[l] = tvtts_define_voice(1, i, v, n);
+        ok &= made[l] >= tvtts_voice_count() && strcmp(tvtts_voice_language(made[l]), code) == 0;
+        for (j = 0; j < l; j++)
+            ok &= made[j] != made[l];
+        ok &= tvtts_define_voice(0, made[l], NULL, 0) == -1;
+    }
+    check(ok, "each language has slots, for voices of its own");
+    for (l = 0; l < langs; l++) {
+        char what[64];
+        int from;
+
+        for (from = 0; strcmp(tvtts_voice_language(from), tvtts_language(l)) != 0; from++)
+            ;
+        i = tvtts_define_voice(0, from, NULL, 0);
+        say_as(from, TXT, &a);
+        say_as(i, TXT, &b);
+        say_as(made[l], TXT, &c);
+        _snprintf(what, sizeof what, "%s: nothing changed is no change, and a head is",
+                  tvtts_language(l));
+        check(a.n > 0 && same(&a, &b) && c.n > 0 && !same(&a, &c) && peak(&c) > 1000, what);
+        sink_free(&a); sink_free(&b); sink_free(&c);
+    }
+
+    /* what is out of range, and what is left out */
+    for (i = 0; i < n; i++)
+        v[i] = 0x7fffffff;
+    i = tvtts_define_voice(2, 0, v, n);
+    ok = tvtts_get_voice_params(i, w, PARAMS) == n;
+    for (j = 0; j < n; j++)
+        ok &= w[j] == tvtts_voice_param(j)->max;
+    check(ok, "what is out of range is held in it");
+    v[0] = 140;
+    i = tvtts_define_voice(2, 9, v, 1);
+    tvtts_get_voice_params(9, v, PARAMS);
+    ok = tvtts_get_voice_params(i, w, PARAMS) == n && w[0] == 140 && tvtts_voice_pitch(i) == 140;
+    for (j = 1; j < n; j++)
+        ok &= w[j] == v[j];
+    check(ok, "and what is not given is the voice's it is made from");
+
+    /* one that is made again is spoken as it is now, by a synth that had it */
+    {
+        tvtts_synth *s = tvtts_create(11025);
+
+        tvtts_get_voice_params(0, v, PARAMS);
+        v[head] = 80;
+        i = tvtts_define_voice(3, 0, v, n);
+        tvtts_set_voice(s, i);
+        check(tvtts_get_voice(s) == i, "a synth says it has one");
+        say(s, TXT, &a);
+        v[head] = 125;
+        ok = tvtts_define_voice(3, 0, v, n) == i;
+        tvtts_set_voice(s, i);
+        say(s, TXT, &b);
+        tvtts_destroy(s);
+        s = tvtts_create(11025);
+        tvtts_set_voice(s, i);
+        say(s, TXT, &c);
+        tvtts_destroy(s);
+        check(ok && !same(&a, &b) && same(&b, &c), "and one made again is heard as it is now");
+        sink_free(&a); sink_free(&b); sink_free(&c);
+    }
+}
+
 int main(void)
 {
+    test_define_voice();
     test_reuse();
     test_abort();
     test_marks();

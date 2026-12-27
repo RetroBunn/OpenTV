@@ -165,7 +165,8 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
      * however many are defined.  Nothing below ten changes, and nothing
      * could reach a number above it before: the port clamped to the same ten,
      * which is why the corpus neither covers this nor is affected by it. */
-    if (voice >= (uint32_t)(TV_STOCK_VOICES + tv_extra_voice_count))
+    if (voice >= (uint32_t)(TV_STOCK_VOICES + tv_extra_voice_count) &&
+        !tv_v_defined((int32_t)voice))
         return;
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)

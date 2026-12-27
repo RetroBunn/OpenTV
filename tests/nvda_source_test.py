@@ -64,9 +64,11 @@ builtins.pgettext = lambda c, x: x
 module('logHandler', log=Log())
 module('config', conf=Conf(audio={'outputDevice': 'default'}, speech=speechConf), isAppX=False, pre_configSave=types.SimpleNamespace(register=lambda f: None, unregister=lambda f: None))
 module('winVersion', getWinVer=lambda: 10, WIN10=10)
-module('globalVars', appArgs=types.SimpleNamespace(language='en'), appDir=NVDA)
-module('synthSettingsRing', SynthSettingsRing=object)
-module('speechDictHandler')
+module('globalVars', appArgs=types.SimpleNamespace(
+    language='en', secure=False, configPath=tempfile.mkdtemp('-opentv-config')), appDir=NVDA, settingsRing=None)
+module('synthSettingsRing', SynthSettingsRing=type('SynthSettingsRing', (), {
+    '__init__': lambda self, synth: None, 'updateSupportedSettings': lambda self, synth: None}))
+module('speechDictHandler', loadVoiceDict=lambda synth: None)
 module('garbageHandler', TrackedObject=object, notifyObjectDeletion=lambda o: None)
 module('winKernel')
 module('nvwave', WavePlayer=T.FakePlayer)
@@ -160,6 +162,24 @@ synth.voice = 'en:0'
 speechConf['autoLanguageSwitching'] = False
 check(say([L('de'), 'Guten Tag.']) == [('en:0', 'Guten Tag.')], 'with switching off there is none')
 speechConf['autoLanguageSwitching'] = True
+
+# a voice that somebody has made, in NVDA's own keeping of the list
+store = importlib.import_module('synthDrivers._opentvVoices')
+before = list(synth.availableVoices)
+mine = store.save(None, 'Mine', 'de:4', dict(store.defaults('de:4'), pitch=130, head=90))
+check(list(synth.availableVoices) == before, 'NVDA keeps the list of voices it was first given')
+synth.refreshVoices()
+check(list(synth.availableVoices) == before + [mine], 'and has another once it is told to')
+H.changeVoice(synth, mine)
+check(synth.voice == mine and synth.language == 'de_DE', 'a custom voice is chosen as any other')
+sent.clear()
+synth.speak(through([L('de'), 'Guten Tag.', L('fr'), 'Bonjour.']))
+check([p.settings[0].like for p in sent[0][0]] == [synth._voiceIds['de:4'], synth._voiceIds['fr:4']],
+      'and is the same speaker in another language')
+store.delete(mine)
+synth.refreshVoices()
+check(synth.voice == 'de:4' and list(synth.availableVoices) == before, 'and is gone when it is deleted')
+synth.voice = 'en:0'
 
 # a capital, with the pitch NVDA's own command works out
 sent.clear()

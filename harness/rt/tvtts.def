@@ -3,6 +3,7 @@ EXPORTS
     tvtts_break_sequence
     tvtts_create
     tvtts_create_lang
+    tvtts_define_voice
     tvtts_destroy
     tvtts_get_extensions
     tvtts_get_language
@@ -10,6 +11,7 @@ EXPORTS
     tvtts_get_rate
     tvtts_get_sample_rate
     tvtts_get_voice
+    tvtts_get_voice_params
     tvtts_language
     tvtts_language_count
     tvtts_language_name
@@ -40,5 +42,7 @@ EXPORTS
     tvtts_voice_count
     tvtts_voice_language
     tvtts_voice_name
+    tvtts_voice_param
+    tvtts_voice_param_count
     tvtts_voice_pitch
     tvtts_voice_rate

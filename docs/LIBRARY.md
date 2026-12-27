@@ -141,6 +141,34 @@ In each language the first ten are Centigram's, in the engine's own order, and t
 
 `tvtts_voice_rate` and `tvtts_voice_pitch` give a voice's defaults, which is what to reset to after the user has been moving sliders.  docs/VOICES.md has both the ordering and what a voice actually is.
 
+### Making a voice
+
+A voice can be made out of any of the library's by changing some of its settings.  There are twenty-two of them, and the library says what they are:
+
+```c
+int n = tvtts_voice_param_count();
+const tvtts_voice_param_info *p = tvtts_voice_param(i);   /* key, name, group, unit, min, max */
+```
+
+`key` is what a file should know a setting by: it does not change, and a new setting goes on the end.  `name` and `group` are for a person to read, and `unit` is `"%"`, `"Hz"` or empty.  docs/VOICES.md has what each of them does ("Voices that a caller makes").
+
+`tvtts_get_voice_params` gives what a voice has for each, and `tvtts_define_voice` makes one out of a set of them:
+
+```c
+int32_t v[64];
+int n = tvtts_get_voice_params(0, v, 64);     /* Peter's */
+v[2] = 85;                                    /* "head": a smaller head */
+int mine = tvtts_define_voice(0, 0, v, n);    /* slot 0, made from voice 0 */
+tvtts_set_voice(s, mine);
+tvtts_set_pitch(s, tvtts_voice_pitch(mine));
+```
+
+* What comes back is a number for `tvtts_set_voice` and everything else that takes a voice.  It is not counted by `tvtts_voice_count`, and the voice has no name: what to call it is the caller's business.  The result is -1 for a slot or a voice that there is not.
+* Each language has `TVTTS_CUSTOM_VOICES` slots, four of them, and a voice is in the language of the one it is made from.  So slot 0 in English and slot 0 in German are two voices.  Defining a slot again replaces what was in it, under the same number.
+* Values past the end of the array are the voice's own, and one outside its range is held to it.  With nothing changed the result is the voice it was made from, sample for sample, and `api_test` checks that in every language.
+* It has to be made from one of the library's voices, and not from another that was made.
+* Definitions belong to the process and not to a synth.  Do not define a slot while any synth is speaking with it.  After one is defined again, call `tvtts_set_voice` on the synths that use it.
+
 ## Rules
 
 * A `tvtts_synth` is **not thread safe**.  Give each thread its own; they share nothing, and `tests/thread_test.py` has every voice speak from eight threads at once to see that they do not.  The 1997 engine did share, a dozen of stage 2's variables between all the engines of a process, and they are each engine's here.

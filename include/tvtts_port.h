@@ -79,10 +79,21 @@ typedef struct {
      * whole mask and picks out what means anything to it. */
     void        (*set_extensions)(uint32_t mask);
 
+    /* The voices a caller makes, src/tv_custom.h: whether there is one of this number,
+     * what any voice has for a setting, and making one.  They take the engine's own
+     * numbers, of which this language's are the ones from `custom` on. */
+    int32_t     (*voice_defined)(int32_t voice);
+    int32_t     (*voice_value)(int32_t voice, int32_t param);
+    void        (*voice_define)(int32_t voice, int32_t like, const int32_t *values);
+    int         custom;
+
     /* How speak_bytes wants its text: 0 for cp1252, which is what the decompiled
      * engines read, and 1 for UTF-8, which a language of another script has to. */
     int         utf8_text;
 } tvtts_lang;
+
+/* A value held to its setting's range, src/port/custom.c. */
+int32_t tv_custom_within(int param, int32_t v);
 
 /* Whether this synth's language reads UTF-8; src/port/api.c has the synth's structure. */
 int tv_lang_utf8(const tvtts_synth *s);
@@ -109,6 +120,15 @@ int         en_voice_pitch(int voice);
 int32_t     en_rate_time(int wpm);
 int         en_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
+
+int32_t     tv_v_defined(int32_t voice);
+int32_t     tv_v_value(int32_t voice, int32_t param);
+void        tv_v_define(int32_t voice, int32_t like, const int32_t *values);
+/* How wide the tones of a voice are in Mandarin, per cent of what they are.  Only one that
+ * a caller made with another intonation has them any different. */
+int         en_voice_tones(int voice);
+/* And the voice one of those was made from. */
+int32_t     tv_v_like(int32_t voice);
 
 /* Whether stage 3 aims at GB vowel targets (src/engine/gb.c). */
 void        en_set_british(void *s, int on);
@@ -188,6 +208,9 @@ int         es_voice_pitch(int voice);
 int32_t     es_rate_time(int wpm);
 int         es_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
+int32_t     es_v_defined(int32_t voice);
+int32_t     es_v_value(int32_t voice, int32_t param);
+void        es_v_define(int32_t voice, int32_t like, const int32_t *values);
 
 /* Italian, lang/ita/port/tvtts_it.c. */
 void       *it_create(uint32_t sample_rate);
@@ -211,6 +234,9 @@ int         it_voice_pitch(int voice);
 int32_t     it_rate_time(int wpm);
 int         it_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
+int32_t     it_v_defined(int32_t voice);
+int32_t     it_v_value(int32_t voice, int32_t param);
+void        it_v_define(int32_t voice, int32_t like, const int32_t *values);
 
 /* German, lang/deu/port/tvtts_de.c. */
 void       *de_create(uint32_t sample_rate);
@@ -234,6 +260,9 @@ int         de_voice_pitch(int voice);
 int32_t     de_rate_time(int wpm);
 int         de_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
+int32_t     de_v_defined(int32_t voice);
+int32_t     de_v_value(int32_t voice, int32_t param);
+void        de_v_define(int32_t voice, int32_t like, const int32_t *values);
 
 /* French, lang/fra/port/tvtts_fr.c. */
 void       *fr_create(uint32_t sample_rate);
@@ -257,5 +286,8 @@ int         fr_voice_pitch(int voice);
 int32_t     fr_rate_time(int wpm);
 int         fr_speak_bytes(void *s, const void *text, uint32_t len,
                            tvtts_callback cb, void *user);
+int32_t     fr_v_defined(int32_t voice);
+int32_t     fr_v_value(int32_t voice, int32_t param);
+void        fr_v_define(int32_t voice, int32_t like, const int32_t *values);
 
 #endif

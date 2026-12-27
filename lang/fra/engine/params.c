@@ -154,7 +154,8 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
 
     /* Ten voices and OpenTV's own, and a number past them is ignored without a
      * word. */
-    if (voice >= (uint32_t)(FR_STOCK_VOICES + fr_extra_voice_count))
+    if (voice >= (uint32_t)(FR_STOCK_VOICES + fr_extra_voice_count) &&
+        !fr_v_defined((int32_t)voice))
         return;
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)

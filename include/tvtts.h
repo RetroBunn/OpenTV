@@ -19,7 +19,9 @@
  *
  * Thread safety: a tvtts_synth is not thread safe; give each thread its
  * own.  tvtts_add_lexicon is process-global (the engine's user lexicon is
- * a single static table) and is not thread safe against anything.
+ * a single static table) and is not thread safe against anything.  A voice from
+ * tvtts_define_voice is every synth's too, and is not to be changed while one of
+ * them is speaking with it.
  */
 #ifndef TVTTS_H
 #define TVTTS_H
@@ -661,6 +663,48 @@ TVTTS_API int TVTTS_CALL tvtts_set_language(tvtts_synth *s, const char *lang);
 /* The engine's default rate and pitch for a voice, as SAPI reported them. */
 TVTTS_API int TVTTS_CALL tvtts_voice_rate(int voice);
 TVTTS_API int TVTTS_CALL tvtts_voice_pitch(int voice);
+
+/* ---- voices of your own --------------------------------------------------- */
+/*
+ * A voice can be made out of any that the library has, by changing some of its
+ * settings: how large the head is, how breathy it is, where its formants are.  What
+ * there is to set is a list, for a program to show or to go through, and
+ * docs/VOICES.md says what each one does.
+ */
+typedef struct {
+    const char *key;        /* "head": to keep a setting by, and it does not change */
+    const char *name;       /* "Head size", in English, for a person to read */
+    const char *group;      /* "Voice": the settings of a group are together */
+    const char *unit;       /* "%", "Hz" or "" */
+    int32_t     min, max;
+} tvtts_voice_param_info;
+
+TVTTS_API int TVTTS_CALL tvtts_voice_param_count(void);
+/* One of them, from 0; NULL past the last. */
+TVTTS_API const tvtts_voice_param_info *TVTTS_CALL tvtts_voice_param(int param);
+
+/*
+ * What a voice has for the first `n` of them, into `values`, which may be NULL.
+ * Returns how many there are, or -1 if there is no such voice.
+ */
+TVTTS_API int TVTTS_CALL tvtts_get_voice_params(int voice, int32_t *values, int n);
+
+/*
+ * Make a voice like `like`, one of the library's own, with these settings; whatever
+ * is past `n` is as that voice has it.  A value out of its range is taken to the end of
+ * it.  A voice with nothing changed is the one it was made from, sample for sample.
+ *
+ * Returns the number to give to tvtts_set_voice, or -1.  The number is not one that
+ * tvtts_voice_count counts, and the voice has no name, but everything else here that
+ * takes a voice takes it.  It speaks the language of `like`, and each language has room
+ * for TVTTS_CUSTOM_VOICES at a time, in slots from 0: to define a slot again replaces what
+ * was in it, for every synth.  A slot stays as it is until then.
+ *
+ * tvtts_set_voice does not move the pitch or the rate, for these as for any other
+ * voice: ask tvtts_voice_pitch and tvtts_voice_rate for the voice's own.
+ */
+#define TVTTS_CUSTOM_VOICES 4
+TVTTS_API int TVTTS_CALL tvtts_define_voice(int slot, int like, const int32_t *values, int n);
 
 /*
  * Add a word to the user lexicon, as ITTSDialogs' lexicon editor did.

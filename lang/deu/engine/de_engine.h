@@ -555,6 +555,9 @@ typedef struct {
                                  * then `pitch` is in hertz (src/engine.h) */
     int32_t     aspir;          /* OpenTV's own: breathiness floor */
     TvOwn       own;            /* and the rest of it: src/tv_own.h */
+    int32_t     range;          /* OpenTV's own, for one without `inton`: how far the
+                                 * contour moves about the pitch, per cent, or 0 for as
+                                 * the engine has it (src/tv_custom.h) */
 } DeVoiceDef;
 
 extern const int32_t de_extra_voice_count;
@@ -572,6 +575,16 @@ int32_t de_v_contour(const StageCtx *st);
 int32_t de_v_pitched(int32_t v, int32_t set, int32_t track);
 /* The row a voice speaks a rate at, which without TVTTS_EXT_FINE is the rate's. */
 int32_t de_v_rate_row(int32_t v, int32_t row, int32_t wpm);
+/* And the ones a caller makes, for which see src/tv_custom.h. */
+int32_t de_v_defined(int32_t v);
+int32_t de_v_like(int32_t v);
+int32_t de_v_changed(int32_t v);
+int32_t de_v_moved(int32_t v);
+int32_t de_v_raised(int32_t v);
+int32_t de_v_pulsed(int32_t v);
+const int32_t *de_v_hiss(int32_t v);
+int32_t de_v_value(int32_t v, int32_t param);
+void de_v_define(int32_t v, int32_t like, const int32_t *x);
 int32_t de_v_pitch(int32_t v);
 int32_t de_v_rate_index(int32_t v);
 int32_t de_v_speed(int32_t v);

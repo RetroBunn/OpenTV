@@ -86,11 +86,11 @@ extern const int16_t g_pulse_shape[256];
  * coefficients the engine really produces it never wraps, but a decompilation
  * that only matches on the inputs it happens to be given is not a
  * decompilation.  The unit suite feeds it pseudo-random taps for exactly this. */
-static int32_t reson(int32_t x, int32_t a, int32_t b, int32_t c,
+static int32_t reson(int32_t own, int32_t x, int32_t a, int32_t b, int32_t c,
                      int16_t *y1, int16_t *y2)
 {
     uint32_t p = (uint32_t)((int32_t)x * a) + (uint32_t)((int32_t)*y1 * b);
-    int32_t y = (int32_t)(p * 2u + (uint32_t)((int32_t)*y2 * c)) >> 15;
+    int32_t y = tv_v_sum(own, (int32_t)p, (int32_t)*y2 * c);     /* the same, unless `own` */
 
     *y2 = *y1;
     *y1 = (int16_t)SAT(y);
@@ -124,6 +124,7 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
     /* The noise generator's state lives in o_2088 between calls: the
      * epilogue writes it out and this reads it back. */
     int16_t noise = (int16_t)self->o_2088;
+    const int32_t own = de_v_changed(self->voice);      /* OpenTV */
     int16_t last_t = 0;   /* o_208e gets the last sample's shaped pulse */
     /* OpenTV: the filters of the friction, fifth formant to second, where a voice of our
      * own has some for it: src/tv_own.h */
@@ -274,26 +275,26 @@ have_exc:
             self->o_208a = noise;
             noise = (int16_t)(nx != 0 ? nx : 0xaaaa);
         }
-        exc = (int16_t)(((noise * coef[16]) >> 15) + t);
+        exc = tv_v_kept(own, ((noise * coef[16]) >> 15) + t);
 
         /* ---- the resonator chain */
-        acc = reson(exc, coef[37], coef[38], NEG16(coef[39]),
+        acc = reson(own, exc, coef[37], coef[38], NEG16(coef[39]),
                     &self->o_20ae[10], &self->o_20ae[11]);
         acc = (int32_t)coef[19] * acc;
         if (rate != 8000) {
-            acc = reson(acc, 1, coef[4], NEG16(coef[5]),
+            acc = reson(own, acc, 1, coef[4], NEG16(coef[5]),
                         &self->o_20aa, &self->o_20ac);
             acc = (int32_t)coef[21] * acc;
         }
-        acc = reson(acc, 1, coef[6], NEG16(coef[7]),
+        acc = reson(own, acc, 1, coef[6], NEG16(coef[7]),
                     &self->o_20ae[0], &self->o_20ae[1]);
-        acc = reson(acc, coef[23], self->o_2092[6], self->o_2092[7],
+        acc = reson(own, acc, coef[23], self->o_2092[6], self->o_2092[7],
                     &self->o_20ae[2], &self->o_20ae[3]);
-        acc = reson(acc, self->o_2092[8], self->o_2092[3], self->o_2092[4],
+        acc = reson(own, acc, self->o_2092[8], self->o_2092[3], self->o_2092[4],
                     &self->o_20ae[4], &self->o_20ae[5]);
         old6 = self->o_20ae[6];
         old7 = self->o_20ae[7];
-        acc = reson(acc, self->o_2092[5], coef[12], NEG16(coef[13]),
+        acc = reson(own, acc, self->o_2092[5], coef[12], NEG16(coef[13]),
                     &self->o_20ae[6], &self->o_20ae[7]);
 
         /* the aspiration tap, which reads the delay pair it has just moved */
@@ -304,8 +305,8 @@ have_exc:
             int16_t a6 = old6, a7 = old7;
             int32_t s = ((int32_t)coef[33] * a7) >> 15;
             int32_t p = (((int32_t)self->o_2092[9] * a6) >> 14) & ~1;
-            t = (int16_t)(s + self->o_20ae[6] + (int16_t)p);
-            acc = reson(t, self->o_20a8, self->o_2092[0], self->o_2092[1],
+            t = tv_v_kept(own, s + self->o_20ae[6] + (int16_t)p);
+            acc = reson(own, t, self->o_20a8, self->o_2092[0], self->o_2092[1],
                         &self->o_20ae[8], &self->o_20ae[9]);
             /* saturated like every other stage; it only shows up when the
              * output is muted, because then the sample is forced to zero and
@@ -328,46 +329,46 @@ have_exc:
             int16_t npar = (self->o_2076 != 0 && self->o_2078 < 0)
                            ? (int16_t)(noise >> 1) : noise;
             old = self->o_20ae[12];
-            t = (int32_t)((uint32_t)((int32_t)old * coef[2]) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[13] * NEG16(coef[3]))
-                 + (uint32_t)((int32_t)coef[18] * npar)) >> 15;
+            t = tv_v_sum(own, (int32_t)old * coef[2],
+                         (int32_t)self->o_20ae[13] * NEG16(coef[3])
+                         + (int32_t)coef[18] * npar);
             self->o_20ae[12] = (int16_t)t;
             self->o_20ae[13] = old;
             sum = SAT(t);
 
             old = self->o_20ae[14];
-            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[0] : coef[4])) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[15] * NEG16(fr ? fr[1] : coef[5]))
-                 + (uint32_t)((int32_t)npar * coef[20])) >> 15;
+            t = tv_v_sum(own, (int32_t)old * (fr ? fr[0] : coef[4]),
+                         (int32_t)self->o_20ae[15] * NEG16(fr ? fr[1] : coef[5])
+                         + (int32_t)npar * coef[20]);
             self->o_20ae[14] = (int16_t)t;
             self->o_20ae[15] = old;
             sum = SAT((int16_t)sum + t);
 
             old = self->o_20ae[16];
-            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[2] : coef[6])) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[17] * NEG16(fr ? fr[3] : coef[7]))
-                 + (uint32_t)((int32_t)npar * coef[22])) >> 15;
+            t = tv_v_sum(own, (int32_t)old * (fr ? fr[2] : coef[6]),
+                         (int32_t)self->o_20ae[17] * NEG16(fr ? fr[3] : coef[7])
+                         + (int32_t)npar * coef[22]);
             self->o_20ae[16] = (int16_t)t;
             self->o_20ae[17] = old;
             sum = SAT((int16_t)sum + t);
 
             old = self->o_20ae[18];
-            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[4] : self->o_2092[6])) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[19] * (fr ? NEG16(fr[5]) : self->o_2092[7]))
-                 + (uint32_t)((int32_t)npar * coef[24])) >> 15;
+            t = tv_v_sum(own, (int32_t)old * (fr ? fr[4] : self->o_2092[6]),
+                         (int32_t)self->o_20ae[19] * (fr ? NEG16(fr[5]) : self->o_2092[7])
+                         + (int32_t)npar * coef[24]);
             self->o_20ae[18] = (int16_t)t;
             self->o_20ae[19] = old;
             sum = SAT((int16_t)sum + t);
 
             old = self->o_20ae[20];
-            t = (int32_t)((uint32_t)((int32_t)old * (fr ? fr[6] : self->o_2092[3])) * 2u
-                 + (uint32_t)((int32_t)self->o_20ae[21] * (fr ? NEG16(fr[7]) : self->o_2092[4]))
-                 + (uint32_t)((int32_t)npar * coef[26])) >> 15;
+            t = tv_v_sum(own, (int32_t)old * (fr ? fr[6] : self->o_2092[3]),
+                         (int32_t)self->o_20ae[21] * (fr ? NEG16(fr[7]) : self->o_2092[4])
+                         + (int32_t)npar * coef[26]);
             self->o_20ae[20] = (int16_t)t;
             self->o_20ae[21] = old;
             sum = SAT((int16_t)sum + t);
 
-            acc = (int16_t)((((int32_t)coef[28] * npar) >> 15) + sum);
+            acc = tv_v_kept(own, (((int32_t)coef[28] * npar) >> 15) + sum);
         }
 
         /* ---- the output stage
@@ -382,8 +383,8 @@ have_exc:
             int32_t fb = ((int32_t)self->o_207c * 7537) >> 15;
 
             self->o_2086 = (int16_t)v;
-            d = (int16_t)(d - (int16_t)fb);
-            d = (int16_t)(d + (int16_t)ser);
+            d = d - (int16_t)fb;
+            d = tv_v_kept(own, (own ? d : (int16_t)d) + (int16_t)ser);
             self->o_207c = (int16_t)d;
             if (mutebit != 0)
                 d = 0;

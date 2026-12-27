@@ -26,6 +26,7 @@
 #include "es_engine.h"
 #include "tvtts.h"
 #include "tvtts_port.h"
+#include "tv_custom.h"
 
 #define TV_FEED_LINES 20
 #define TV_FEED_STOP  " ."
@@ -266,12 +267,22 @@ void es_destroy(void *p)
 
 /* ---- settings ------------------------------------------------------------ */
 
+/* One of the voices there are, or one that a caller has made (src/tv_custom.h). */
+static int known(int voice)
+{
+    return (voice >= 0 && voice < TV_VOICES) || es_v_defined(voice);
+}
+
 void es_set_voice(void *p, int voice)
 {
     struct es_synth *s = (struct es_synth *)p;
 
-    if (s != NULL && voice >= 0 && voice < TV_VOICES)
+    if (s != NULL && known(voice)) {
         s->host.voice = voice;
+        /* it may have been made again since, as another */
+        if (voice >= TV_CUSTOM_FIRST)
+            s->eng->cur_voice = -1;
+    }
 }
 
 void es_set_rate(void *p, int wpm)
@@ -442,12 +453,12 @@ const char *es_voice_name(int voice)
 
 int es_voice_rate(int voice)
 {
-    return (voice >= 0 && voice < TV_VOICES) ? (int)es_v_speed(voice) : -1;
+    return known(voice) ? (int)es_v_speed(voice) : -1;
 }
 
 int es_voice_pitch(int voice)
 {
-    return (voice >= 0 && voice < TV_VOICES) ? (int)es_v_pitch(voice) : -1;
+    return known(voice) ? (int)es_v_pitch(voice) : -1;
 }
 
 /* ---- synthesis ----------------------------------------------------------- */

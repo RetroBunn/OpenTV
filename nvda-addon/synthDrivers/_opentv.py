@@ -65,9 +65,22 @@ class TvttsEvent(Structure):
 	]
 
 
+class _ParamInfo(Structure):
+	_fields_ = [  # noqa: RUF012
+		("key", c_char_p),
+		("name", c_char_p),
+		("group", c_char_p),
+		("unit", c_char_p),
+		("min", c_int32),
+		("max", c_int32),
+	]
+
+
 callbackType = CFUNCTYPE(c_int, POINTER(TvttsEvent), c_void_p)
 
 dll = None
+#: The library, once it has been loaded, whether or not it is what is speaking.
+_loaded = None
 player = None
 bgThread = None
 bgQueue = None
@@ -173,6 +186,51 @@ def _execWhenDone(func, *args, mustBeAsync=False, **kwargs):
 		func(*args, **kwargs)
 
 
+class Param(NamedTuple):
+	"""Something that can be set of a voice, as the library has it."""
+	#: What a file knows it by.
+	key: str
+	name: str
+	group: str
+	#: "%", "Hz" or nothing.
+	unit: str
+	min: int
+	max: int
+
+
+class CustomVoice(NamedTuple):
+	"""A voice that somebody has made.  It can be given to anything here that takes a
+	voice, which is otherwise the index of one the library has."""
+	#: The voice of the library's it is made from, which is what language it speaks.
+	like: int
+	#: A value for each of params().
+	values: tuple
+
+
+#: What each language's slot for one of those has in it (tvtts_define_voice).
+_defined = {}
+
+
+def _number(voice) -> int:
+	"""The number the library has for a voice.
+
+	There is one slot in use for a language, and it is given the voice that is about to
+	speak: nothing is ever part way through speaking when this is called.
+	"""
+	if not isinstance(voice, CustomVoice):
+		return voice
+	code = voiceLanguage(voice.like)
+	known = _defined.get(code)
+	if known is None or known[0] != voice:
+		values = (c_int32 * len(voice.values))(*voice.values)
+		number = dll.tvtts_define_voice(0, voice.like, values, len(values))
+		if number < 0:
+			log.error("OpenTV: the library would not take a voice: %r" % (voice,))
+			return voice.like
+		known = _defined[code] = (voice, number)
+	return known[1]
+
+
 class Piece(NamedTuple):
 	"""Some text in one voice, or in whichever is set."""
 	text: str
@@ -186,7 +244,7 @@ def _setSettings(settings):
 	voice, pitch, rate = settings
 	if voice is not None:
 		# First: a voice of another language is another engine.
-		dll.tvtts_set_voice(synth, voice)
+		dll.tvtts_set_voice(synth, _number(voice))
 	dll.tvtts_set_pitch(synth, pitch)
 	dll.tvtts_set_rate(synth, rate)
 
@@ -254,22 +312,22 @@ DEFAULT_LANGUAGE = 'en'
 
 
 def languageCount() -> int:
-	return dll.tvtts_language_count()
+	return _library().tvtts_language_count()
 
 
 def language(index: int) -> str:
-	code = dll.tvtts_language(index)
+	code = _library().tvtts_language(index)
 	return code.decode('ascii') if code else ''
 
 
 def languageName(code: str) -> str:
 	"""A language as a person reads it: "American English"."""
-	name = dll.tvtts_language_name(code.encode('ascii'))
+	name = _library().tvtts_language_name(code.encode('ascii'))
 	return name.decode('mbcs') if name else code
 
 
 def voiceLanguage(index: int) -> str:
-	code = dll.tvtts_voice_language(index)
+	code = _library().tvtts_voice_language(index)
 	return code.decode('ascii') if code else DEFAULT_LANGUAGE
 
 
@@ -337,8 +395,12 @@ def setSampleRate(which: int) -> bool:
 	return True
 
 
-def setVoice(index: int):
-	_execWhenDone(dll.tvtts_set_voice, synth, index)
+def _setVoice(voice):
+	dll.tvtts_set_voice(synth, _number(voice))
+
+
+def setVoice(voice):
+	_execWhenDone(_setVoice, voice)
 
 
 def setRate(wpm: int):
@@ -354,27 +416,54 @@ def setVolume(value: int):
 
 
 def voiceCount() -> int:
-	return dll.tvtts_voice_count()
+	return _library().tvtts_voice_count()
 
 
 def voiceName(index: int) -> str:
-	name = dll.tvtts_voice_name(index)
+	name = _library().tvtts_voice_name(index)
 	return name.decode("utf-8") if name else str(index)
 
 
-def voiceRate(index: int) -> int:
-	return dll.tvtts_voice_rate(index)
+def params() -> tuple:
+	"""What there is to set of a voice, in the library's order."""
+	lib = _library()
+	out = []
+	for i in range(lib.tvtts_voice_param_count()):
+		p = lib.tvtts_voice_param(i).contents
+		out.append(Param(
+			p.key.decode("ascii"), p.name.decode("ascii"), p.group.decode("ascii"),
+			p.unit.decode("ascii"), p.min, p.max,
+		))
+	return tuple(out)
 
 
-def rateOfSpeed(index: int, permille: int) -> int:
+def voiceValues(voice) -> tuple:
+	"""What a voice has for each of params()."""
+	if isinstance(voice, CustomVoice):
+		return voice.values
+	lib = _library()
+	values = (c_int32 * lib.tvtts_voice_param_count())()
+	if lib.tvtts_get_voice_params(voice, values, len(values)) < 0:
+		raise ValueError("no voice %r" % (voice,))
+	return tuple(values)
+
+
+def voiceRate(voice) -> int:
+	return _library().tvtts_voice_rate(voice.like if isinstance(voice, CustomVoice) else voice)
+
+
+def rateOfSpeed(voice, permille: int) -> int:
 	"""Words a minute at which a voice is this many thousandths as fast as it
 	is of itself.  Words a minute are not an even scale, and not the same one
 	in any two languages; a speed is."""
-	return dll.tvtts_rate_of_speed(index, permille)
+	return _library().tvtts_rate_of_speed(
+		voice.like if isinstance(voice, CustomVoice) else voice, permille)
 
 
-def voicePitch(index: int) -> int:
-	return dll.tvtts_voice_pitch(index)
+def voicePitch(voice) -> int:
+	if isinstance(voice, CustomVoice):
+		return voice.values[[p.key for p in params()].index("pitch")]
+	return _library().tvtts_voice_pitch(voice)
 
 
 def markSequence(index: int) -> str:
@@ -453,11 +542,31 @@ def _bind(lib: CDLL):
 	for name in ("tvtts_mark_sequence", "tvtts_break_sequence"):
 		getattr(lib, name).restype = c_int
 		getattr(lib, name).argtypes = [c_char_p, c_uint32, c_uint32]
+	lib.tvtts_voice_param_count.restype = c_int
+	lib.tvtts_voice_param_count.argtypes = []
+	lib.tvtts_voice_param.restype = POINTER(_ParamInfo)
+	lib.tvtts_voice_param.argtypes = [c_int]
+	lib.tvtts_get_voice_params.restype = c_int
+	lib.tvtts_get_voice_params.argtypes = [c_int, POINTER(c_int32), c_int]
+	lib.tvtts_define_voice.restype = c_int
+	lib.tvtts_define_voice.argtypes = [c_int, c_int, POINTER(c_int32), c_int]
 	lib.tvtts_rate_of_speed.restype = c_int
 	lib.tvtts_rate_of_speed.argtypes = [c_int, c_int]
 	for name in ("tvtts_punctuation_sequence", "tvtts_pitch_sequence", "tvtts_rate_sequence"):
 		getattr(lib, name).restype = c_int
 		getattr(lib, name).argtypes = [c_char_p, c_uint32, c_int]
+
+
+def _library() -> CDLL:
+	"""The library, for what can be asked of it without anything to speak with: which
+	voices there are, and what they are like.  The voice manager asks when another
+	synthesizer is in use."""
+	global _loaded
+	if _loaded is None:
+		lib = CDLL(_dllPath())
+		_bind(lib)
+		_loaded = lib
+	return _loaded
 
 
 def initialize(indexCallback):
@@ -466,8 +575,8 @@ def initialize(indexCallback):
 	"""
 	global dll, player, bgThread, bgQueue, synth, onIndexReached
 
-	dll = CDLL(_dllPath())
-	_bind(dll)
+	dll = _library()
+	_defined.clear()
 	synth = dll.tvtts_create(SAMPLE_RATE)
 	if not synth:
 		raise RuntimeError("tvtts_create failed")

@@ -38,6 +38,7 @@
  * pitch takes the corpus from 205/205 to 12/205.
  */
 #include "es_engine.h"
+#include "tv_custom.h"
 
 int tv_es_ext_floor = 0;
 
@@ -149,11 +150,11 @@ void TV_THISCALL Prosody_Build(Engine *self)
     par[11] += adj[4] * par[11] / 100;
     par[15] += adj[5] * par[15] / 100;
     par[12] += adj[6] * par[12] / 100;
-    if (es_v_own(row) != NULL)           /* OpenTV */
-        tv_v_within(par, (int16_t)self->sample_rate / 2);
+    if (es_v_moved(row))                 /* OpenTV */
+        tv_v_within(par, (int16_t)self->sample_rate / 2, es_v_changed(row));
     if (par[12] < par[11] + 0x14)
         par[12] = par[11] + 0x14;
-    if (row != 0) {
+    if (es_v_pulsed(row)) {
         par[18] = adj[13];
         par[19] = adj[14];
     }
@@ -251,6 +252,10 @@ void TV_THISCALL Prosody_Build(Engine *self)
         if (t > 0x8b)
             t = 0x8b;
         self->filt_coef[1] = (int16_t)g_par18_b[t];
+        /* OpenTV: the table has nothing for a pulse of under four samples, and a voice that
+         * a caller makes can ask for one; it gets the shortest (src/engine/frame.c). */
+        if (es_v_changed(row) && t < 4 && par[19] > 0)
+            self->filt_coef[1] = 0x7fff;
 
         self->filt_coef[34] = g_par0_b[par[0] * 2];
         t = Synth_MulQ15(self->filt_coef[34], g_par18_c[par[18]]);
@@ -263,17 +268,17 @@ void TV_THISCALL Prosody_Build(Engine *self)
         self->filt_coef[34] = (int16_t)t;
         {
             int16_t m = (int16_t)(self->filt_coef[30] >> 2);
-            m = (int16_t)(m * (int16_t)t);
+            m = tv_v_kept(es_v_changed(row), m * (int16_t)t);
             self->filt_coef[34] = m;
             self->filt_coef[35] = m;
             t = Synth_MulQ15(m, g_pitch_b[adj[11]]);
         }
         t = Synth_MulQ15(t, g_jitter[jit]);
-        self->filt_coef[34] = (int16_t)(self->filt_coef[34] + (int16_t)(t << 3));
+        self->filt_coef[34] = tv_v_kept(es_v_changed(row), self->filt_coef[34] + (int16_t)(t << 3));
         jit = jitter_step(self);
         t = Synth_MulQ15(self->filt_coef[35], g_pitch_b[adj[11]]);
         t = Synth_MulQ15(t, g_jitter[jit]);
-        self->filt_coef[35] = (int16_t)(self->filt_coef[35] + (int16_t)(t << 3));
+        self->filt_coef[35] = tv_v_kept(es_v_changed(row), self->filt_coef[35] + (int16_t)(t << 3));
     }
 
     if (self->mute == 1)
@@ -438,7 +443,7 @@ void TV_THISCALL Prosody_Build(Engine *self)
     }
 
 #if !defined(TV_HOOK_BUILD)
-    own_frame(self, es_v_own(row), par, adj[6] > 0, own, es_v_adjust(es_v_base(row)),
+    own_frame(self, es_v_own(row), par, es_v_raised(row), own, es_v_hiss(row),
               bit_was_set);
 #endif
 

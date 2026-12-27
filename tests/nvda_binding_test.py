@@ -23,6 +23,7 @@ each.  Without an argument it is the sources here and the libraries in build/bin
 with a package it is what is in the package, unpacked.
 """
 
+import json
 import os
 import struct
 import sys
@@ -94,6 +95,9 @@ def install_stubs():
 		def error(self, *a, **k):
 			print("   log.error:", a[0] if a else "")
 
+		def warning(self, *a, **k):
+			print("   log.warning:", a[0] if a else "")
+
 		def debugWarning(self, *a, **k):
 			pass
 
@@ -108,6 +112,16 @@ def install_stubs():
 		"speech": {"autoLanguageSwitching": True, "outputDevice": "Speakers"},
 	}
 	sys.modules["config"] = config
+
+	# Custom voices are kept in NVDA's configuration folder.
+	globalVars = types.ModuleType("globalVars")
+	globalVars.appArgs = types.SimpleNamespace(
+		configPath=tempfile.mkdtemp("-opentv-config"), secure=False)
+	globalVars.settingsRing = None
+	sys.modules["globalVars"] = globalVars
+	speechDictHandler = types.ModuleType("speechDictHandler")
+	speechDictHandler.loadVoiceDict = lambda synth: None
+	sys.modules["speechDictHandler"] = speechDictHandler
 
 	buildVersion = types.ModuleType("buildVersion")
 	buildVersion.version_year, buildVersion.version_major = 2025, 1
@@ -196,7 +210,10 @@ def install_driver_stubs():
 		# and the property comes from here.  Custom settings get no such
 		# bridge, which is the trap this whole section exists for.
 		def _get_availableVoices(self):
-			return self._getAvailableVoices()
+			# Kept from the first time it is asked, as NVDA does.
+			if not hasattr(self, "_availableVoices"):
+				self._availableVoices = self._getAvailableVoices()
+			return self._availableVoices
 
 		def _get_availableVariants(self):
 			return self._getAvailableVariants()
@@ -952,6 +969,220 @@ def piece_tests(_opentv):
 		"stopping part way through leaves the voice as it was")
 
 
+def custom_tests(_opentv, commands):
+	"""Voices that somebody has made: the library's part, where they are kept, and the
+	driver's."""
+	import globalVars
+	from synthDrivers import _opentvVoices as store, opentv
+
+	player = _opentv.player
+	params = _opentv.params()
+	keys = [p.key for p in params]
+	check(len(params) >= 20 and len(set(keys)) == len(keys) and keys[0] == "pitch",
+		"the library says what there is to set of a voice")
+	check(all(p.name and p.group and p.min < p.max for p in params),
+		"each with a name, a group and a range")
+	voices = store.libraryVoices()
+	check(all(p.min <= v <= p.max for vid in voices
+		for p, v in zip(params, _opentv.voiceValues(voices[vid][0]))),
+		"and every voice of its own is within them")
+
+	def audio(settings, text="Hello there, how are you?"):
+		start = len(player.data)
+		_opentv.speakPieces([_opentv.Piece(text, (), settings)], settings)
+		_opentv.bgQueue.join()
+		return player.data[start:]
+
+	def of(voice):
+		return voice, _opentv.voicePitch(voice), _opentv.voiceRate(voice)
+
+	# One in each language, unchanged and changed, by turns: they share a slot.
+	for code in ("en", "de", "fr", "es", "it", "en-GB", "zh"):
+		base = code + ":3"
+		index = voices[base][0]
+		text = "\u4f60\u597d" if code == "zh" else "Hello there."
+		same = store.custom(base, store.defaults(base))
+		other = store.custom(base, dict(store.defaults(base), head=80, breathiness=40))
+		# The French engine's first utterance is not quite what it says after that.
+		audio(of(index), text)
+		was = audio(of(index), text)
+		check(audio(of(same), text) == was, "%s: a voice with nothing changed is that voice" % code)
+		changed = audio(of(other), text)
+		check(changed != was and len(changed) > 5000, "%s: and with something changed is not" % code)
+		check(audio(of(same), text) == was and audio(of(other), text) == changed,
+			"%s: one after the other is each as it was" % code)
+
+	# ---- where they are kept
+
+	path = os.path.join(globalVars.appArgs.configPath, store.FILE_NAME)
+	check(store.load() == {} and not os.path.exists(path), "there are none to begin with")
+	values = dict(store.defaults("en:0"), pitch=120, head=110)
+	first = store.save(None, "  My  voice ", "en:0", values)
+	check(first == "custom:1" and store.load()[first] == ("My voice", "en:0", {"pitch": 120, "head": 110}),
+		"one that is saved has what is different about it")
+	check(store.values(first) == values, "and all of its settings are to be had")
+
+	def again():
+		store._records = None
+		return store.load()
+
+	check(again()[first] == ("My voice", "en:0", {"pitch": 120, "head": 110}), "it is there after a restart")
+	check(store.save(first, "Ren\u00e9", "fr:2", store.defaults("fr:2")) == first
+		and again() == {first: ("Ren\u00e9", "fr:2", {})}, "it can be changed, name and all")
+	second = store.save(None, "Other", "de:1", dict(store.defaults("de:1"), pitch=9999))
+	check(second == "custom:2" and store.load()[second].changes == {"pitch": 500},
+		"what is out of range is held in it")
+	check(store.find("REN\u00c9") == first, "a name is found whatever its capitals")
+	check(store.save(second, "ren\u00e9", "de:1", store.defaults("de:1")) == second
+		and list(store.load()) == [second], "one with the name of another replaces it")
+	store.delete(second)
+	check(again() == {} and store.save(None, "Third", "en:0", values) == "custom:3",
+		"the number of one that has gone is not used again")
+
+	def refused(do, *args):
+		try:
+			do(*args)
+		except store.VoiceError as e:
+			return bool(str(e))
+		return False
+
+	check(refused(store.save, None, " \t ", "en:0", values), "a voice needs a name")
+	check(refused(store.save, None, "x", "xx:0", values), "and a voice there is to be made from")
+
+	# ---- in a file of its own
+
+	folder = tempfile.mkdtemp("-opentv-voices")
+	sent = os.path.join(folder, "Third" + store.EXTENSION)
+	store.exportVoice("custom:3", sent)
+	copy = store.importVoice(sent)
+	check(store.load()[copy] == ("Third (2)", "en:0", {"pitch": 120, "head": 110}),
+		"a voice that is exported and imported is another like it")
+	store.delete("custom:3")
+	store.delete(copy)
+	third = store.importVoice(sent)
+	check(store.load()[third].name == "Third", "under its own name if nothing has it")
+
+	good = {"format": "opentv-voice", "version": 1, "name": "N", "base": "en:0", "settings": {}}
+	bad = os.path.join(folder, "bad.otv")
+	kept = dict(store.load())
+	for what, data in (
+		("is not JSON", b"\xff\xfe\x00"),
+		("is a list", b"[]"),
+		("is nested without end", b"[" * 60000),
+		("is far too long", b" " * (store.MAX_FILE + 1)),
+		("is of something else", json.dumps(dict(good, format="dectalk-voice")).encode()),
+		("is of a later version", json.dumps(dict(good, version=2)).encode()),
+		("has no name", json.dumps(dict(good, name=None)).encode()),
+		("is made from no voice there is", json.dumps(dict(good, base="xx:1")).encode()),
+		("is made from a list", json.dumps(dict(good, base=["en:0"])).encode()),
+		("has no settings", json.dumps(dict(good, settings=3)).encode()),
+		("has a setting that is text", json.dumps(dict(good, settings={"head": "9"})).encode()),
+		("has one that is not a number", b'{"format":"opentv-voice","version":1,"name":"N","base":"en:0","settings":{"head":NaN}}'),
+	):
+		with open(bad, "wb") as f:
+			f.write(data)
+		check(refused(store.importVoice, bad) and store.load() == kept, "a file that %s is refused" % what)
+	check(refused(store.importVoice, os.path.join(folder, "none.otv")), "and one that is not there")
+	with open(bad, "w", encoding="utf-8") as f:
+		json.dump(dict(good, name="A\n\u0007B", settings={"head": 10 ** 30, "unheard of": 1}), f)
+	odd = store.importVoice(bad)
+	check(store.load()[odd] == ("A B", "en:0", {"head": params[keys.index("head")].max}),
+		"what is merely odd in one is put right")
+	store.delete(odd)
+
+	# What this version does not know what to do with is not lost by it.
+	with open(path, encoding="utf-8") as f:
+		data = json.load(f)
+	data["voices"]["50"] = {"name": "Later", "base": "pt:0", "settings": {}}
+	with open(path, "w", encoding="utf-8") as f:
+		json.dump(data, f)
+	check(list(again()) == [third], "a voice made from one there is not is left out")
+	store.save(None, "Next", "en:0", values)
+	with open(path, encoding="utf-8") as f:
+		data = json.load(f)
+	check(data["voices"]["50"]["name"] == "Later" and "51" in data["voices"], "and is still in the file")
+	with open(path, "w") as f:
+		f.write("{")
+	check(again() == {} and os.path.exists(path + ".unreadable"), "a file that is broken is put aside")
+	globalVars.appArgs.secure = True
+	check(refused(store.save, None, "x", "en:0", values) and not os.path.exists(path),
+		"nothing is written from the sign-in screen")
+	globalVars.appArgs.secure = False
+
+	# ---- in the driver
+
+	mine = store.save(None, "Mine", "en:0", dict(store.defaults("en:0"), pitch=120, breathiness=30))
+	real_init = _opentv.initialize
+	_opentv.initialize = lambda cb: None
+	try:
+		synth = opentv.SynthDriver()
+	finally:
+		_opentv.initialize = real_init
+	listed = synth.availableVoices
+	check(list(listed)[-1] == mine and listed[mine].displayName == "Mine (American English)"
+		and listed[mine].language == "en_US", "it is in the list of voices, with its language")
+	synth.voice = mine
+	check(synth.voice == mine and synth._enginePitch == 120 and
+		synth.pitch == opentv._pitchToPercent(120), "it can be chosen, and brings its own pitch")
+	check(synth._rateOf(50) == _opentv.voiceRate(0), "and the rate of the voice it is made from")
+
+	sent = []
+	real_speak = _opentv.speakPieces
+	_opentv.speakPieces = lambda pieces, home=None: sent.append((pieces, home))
+
+	def said(*sequence):
+		sent.clear()
+		synth.speak(list(sequence))
+		return sent[0]
+
+	Lang = commands.LangChangeCommand
+	pieces, home = said("One ", Lang("de"), "zwei", Lang("en"), "three", Lang("en_GB"), "four")
+	voice = store.voice(mine)
+	check(home[0] == voice and [p.settings[0] == voice for p in pieces] == [True, False, True, False],
+		"it speaks what is in its own language")
+	german = pieces[1].settings[0]
+	there = dict(zip(keys, _opentv.voiceValues(voices["de:0"][0])))
+	check(german.like == voices["de:0"][0] and
+		dict(zip(keys, german.values)) == dict(there, pitch=120, breathiness=30),
+		"in German it is Dieter, with the same things different")
+	check(pieces[1].settings[1] == 120, "at the pitch it is given")
+	check(pieces[3].settings[0].like == voices["en-GB:0"][0], "and in British English it is Nigel")
+	synth.pitch = 60
+	pieces, home = said("One ", Lang("de"), "zwei")
+	check(home[1] == pieces[1].settings[1] == synth._enginePitch, "the pitch slider moves both")
+
+	# A change while it is in use.
+	store.save(mine, "Mine", "en:0", dict(store.defaults("en:0"), pitch=120, breathiness=60))
+	synth.refreshVoices()
+	check(synth.voice == mine and dict(zip(keys, synth._custom.values))["breathiness"] == 60
+		and synth.pitch == 60, "a change to it is taken up, and the pitch slider stays")
+	store.save(mine, "Renamed", "en:0", dict(store.defaults("en:0"), pitch=140))
+	synth.refreshVoices()
+	check(synth.availableVoices[mine].displayName == "Renamed (American English)"
+		and synth._enginePitch == 140, "a change to its pitch moves the slider, and its name the list")
+	synth.previewVoice("de:1", dict(store.defaults("de:1"), pitch=90))
+	(piece,), home = sent[-1]
+	check(piece.settings[0].like == voices["de:1"][0] and piece.settings[1] == 90 and
+		home[0] == store.voice(mine), "a voice can be tried without keeping it")
+	synth.previewVoice("de:1", dict(store.defaults("de:1"), pitch=9999))
+	check(sent[-1][0][0].settings[1] == 500, "within the range of each setting")
+	check(set(opentv.PREVIEWS) == {_opentv.language(k) for k in range(_opentv.languageCount())},
+		"and there is something to say in every language")
+	store.delete(mine)
+	synth.refreshVoices()
+	check(synth.voice == "en:0" and mine not in synth.availableVoices and synth._custom is None,
+		"when it is deleted, the voice it was made from speaks")
+	synth.voice = "custom:77"
+	check(synth.voice == "en:0", "and one that is not there is the first")
+	_opentv.speakPieces = real_speak
+	start = len(player.data)
+	for code in opentv.PREVIEWS:
+		before = len(player.data)
+		synth.previewVoice(code + ":0", dict(store.defaults(code + ":0"), head=90))
+		_opentv.bgQueue.join()
+		check(len(player.data) - before > 60000, "a trial in %s is heard" % code)
+
+
 def main():
 	global failures
 	package = sys.argv[1] if len(sys.argv) > 1 else None
@@ -985,6 +1216,8 @@ def main():
 	driver_tests(_opentv, commands)
 	print()
 	piece_tests(_opentv)
+	print()
+	custom_tests(_opentv, commands)
 
 	_opentv.terminate()
 	check(_opentv.synth is None, "terminate tears the synth down")

@@ -2075,7 +2075,7 @@ void TV_THISCALL Stage3_Op15(Engine *self)
 
     if (back > pos)
         return;
-    if (st->voice == 8 && self->sample_rate == 0x1f40)
+    if (tv_v_base(st->voice) == 8 && self->sample_rate == 0x1f40)
         return;
 
     pos -= back;

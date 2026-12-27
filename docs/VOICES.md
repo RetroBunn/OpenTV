@@ -189,7 +189,7 @@ Nothing else exposes any of it.  `ENGLISH.INI` is COM registration and nothing m
 
 ## Voices of OpenTV's own
 
-The engine reads every per-voice table as `TABLE[voice]`, and carries the voice in four bits of track 21 (`stage3.c` ORs it in there and `frame.c` takes it back out), which is room for sixteen where ten are defined.  The other four bits of the track are 0 in every one of Centigram's voices, so from the sixteenth voice on they count further (`TV_V_TRACK`), and a number can go up to thirty.  Only two things stood in the way of using the rest: the tables stop at ten, and `Engine_SetVoice` refuses anything past them.
+The engine reads every per-voice table as `TABLE[voice]`, and carries the voice in four bits of track 21 (`stage3.c` ORs it in there and `frame.c` takes it back out), which is room for sixteen where ten are defined.  The other four bits of the track are 0 in every one of Centigram's voices, so from the sixteenth voice on they count further (`TV_V_TRACK`), and a number can go up to thirty.  The last twelve of those are for voices that a caller makes (below).  Only two things stood in the way of using the rest: the tables stop at ten, and `Engine_SetVoice` refuses anything past them.
 
 `src/engine/voices.c` fills the gap.  Every read site in the engine now goes through an accessor that answers from the DLL's tables below `TV_STOCK_VOICES` and from definitions in that file above it; for a stock voice an accessor is exactly the subscript it replaced, which is why the corpus is unaffected.  `Engine_SetVoice`'s bound moves out to however many are defined, and a number past *those* is still ignored, as it always was.
 
@@ -448,6 +448,43 @@ With the window, Frank and Peter come out at 362 and 545 parts per thousand abov
 The mechanism is mirrored, not shared: Spanish has its own `lang/spa/engine/voices.c`, because the 1995 engine keeps its per-voice data in differently named tables.  [SPANISH.md](SPANISH.md#a-voice-of-its-own-francisco) has what differed and where each of the three added fields had to be put.
 
 He is called Francisco rather than Frank so that he is a Spanish name among Spanish names.  `Franco`, the obvious form, is taken: it is what the Italian DLL calls its Alex.  Federico is the Italian one, in French he is Fabrice (François is one of the DLL's own), and in German he is Frank again, which is a German name already.
+
+## Voices that a caller makes
+
+`tvtts_define_voice` makes a voice out of one of the library's, and the voice manager in the NVDA add-on is made on it.  Such a voice is a definition like Frank's, filled in from twenty-two settings.  The code is `src/tv_custom.h`, which every engine's `voices.c` includes, so that a setting means the same in all five; the names and the ranges are in `src/port/custom.c`.
+
+The numbers go on from the library's own: 19 to 30 in track 21, four for each language, as the 1997 engine speaks for three.
+
+| key | range | what it does |
+| --- | --- | --- |
+| `pitch` | 50 to 500 Hz | the voice's own pitch, where a pitch slider starts |
+| `intonation` | 0 to 200% | how far the pitch moves about that; 0 is a monotone |
+| `head` | 60 to 150% | the size of the head: every formant and its width divided by it, the fifth formant included |
+| `breathiness` | 0 to 100% | how much of the voice is taken off it and given to noise (`noise`); past 25 the noise grows more slowly than the voice goes, so that a whisper is about as loud as the voice was |
+| `aspiration` | 0 to 30 | `adj[12]`, which makes an H and the breath after a P, a T or a K louder, and leaves vowels alone |
+| `brightness` | -90 to 90 | the tilt that is called breath: below 0 is darker and above it brighter |
+| `friction` | 0 to 200% | how loud the noise of an S or an F is (`fric`) |
+| `loudness` | 25 to 200% | the gain |
+| `pulse` | 1 to 24 | track 18, which of the engine's glottal pulses it has |
+| `open` | 1 to 16 | track 19, how many sixteenths of a period the pulse takes |
+| `jitter`, `shimmer` | 0 to 15 | how uneven the periods are in length and in strength, which together are a creak |
+| `f1` to `f4` | -50 to 50% | how far each formant is from where voice 0 has it |
+| `f5` | 2500 to 6000 Hz | where the fifth formant is |
+| `b1` to `b3` | -50 to 100% | how much wider each of the first three is than voice 0's |
+| `b4`, `b5` | 150 or 100 to 716 Hz | how wide the fourth and the fifth are |
+
+`head` is 100 for every voice in the library, whatever its formants, because it is a proportion of the head that the voice has already.
+
+The ranges take in every voice there is.  They stop short of what the numbers could hold where more only made a voice howl or tear.
+
+Four things are done for a voice that has been changed, and for no other:
+
+* Its friction stays in the formants of the voice it was made from.  "What a short vocal tract costs", above, has why.
+* The third formant is held to 25/32 of the band, the fourth is left out when it has been raised past the top of it, and the fifth is moved up out of the way of a raised fourth.
+* A pulse that comes out shorter than any the engine has a table for gets the shortest of them.
+* The source level and the sums in the filters are held to 16 bits where the original lets them turn over.  In a stock voice that is a click once in a long while, and in one with narrow formants near to each other it can feed itself and go on as a howl.
+
+A voice with nothing changed has none of that, so it is its original exactly, clicks included.  Three voices have a moment that the last two would alter: Mauro, whose source level turns over at 11 kHz, and François and OpenTV's own Umberto, whose pulse is too short at 8 kHz when they are high and fast.
 
 ## The other language DLLs
 

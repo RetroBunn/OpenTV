@@ -22,6 +22,7 @@
 
 #include "tvtts.h"
 #include "tvtts_port.h"
+#include "tv_custom.h"
 
 /*
  * What each language calls itself, for a person to read.  Centigram's own strings
@@ -34,13 +35,18 @@
  * French are called that and no more, because there is no other one here to tell
  * any of them from.
  */
+/* Where a language's own part of an engine's numbers for the voices a caller makes begins:
+ * three languages have the engine of 1997 between them. */
+#define CUSTOM_AT(n) (TV_CUSTOM_FIRST + (n) * TVTTS_CUSTOM_VOICES)
+
 #define EN_LANG                                                               \
     { "en", "American English", en_create, en_destroy,                    \
       en_set_voice, en_set_rate, en_set_pitch, en_set_volume,                 \
       en_get_voice, en_get_rate, en_get_pitch,                                \
       en_get_rate_hz, en_set_rate_hz, en_set_compat, en_set_textin_mode,      \
       en_voice_count, en_voice_name, en_voice_rate, en_voice_pitch,           \
-      en_rate_time, en_speak_bytes, en_set_extensions }
+      en_rate_time, en_speak_bytes, en_set_extensions,                        \
+      tv_v_defined, tv_v_value, tv_v_define, CUSTOM_AT(0) }
 
 #define DE_LANG                                                               \
     { "de", "German", de_create, de_destroy,                             \
@@ -48,7 +54,8 @@
       de_get_voice, de_get_rate, de_get_pitch,                                \
       de_get_rate_hz, de_set_rate_hz, de_set_compat, de_set_textin_mode,      \
       de_voice_count, de_voice_name, de_voice_rate, de_voice_pitch,           \
-      de_rate_time, de_speak_bytes, de_set_extensions }
+      de_rate_time, de_speak_bytes, de_set_extensions,                        \
+      de_v_defined, de_v_value, de_v_define, CUSTOM_AT(0) }
 
 #define FR_LANG                                                               \
     { "fr", "French", fr_create, fr_destroy,                             \
@@ -56,7 +63,8 @@
       fr_get_voice, fr_get_rate, fr_get_pitch,                                \
       fr_get_rate_hz, fr_set_rate_hz, fr_set_compat, fr_set_textin_mode,      \
       fr_voice_count, fr_voice_name, fr_voice_rate, fr_voice_pitch,           \
-      fr_rate_time, fr_speak_bytes, fr_set_extensions }
+      fr_rate_time, fr_speak_bytes, fr_set_extensions,                        \
+      fr_v_defined, fr_v_value, fr_v_define, CUSTOM_AT(0) }
 
 #define ES_LANG                                                               \
     { "es", "Latin American Spanish", es_create, es_destroy,              \
@@ -64,7 +72,8 @@
       es_get_voice, es_get_rate, es_get_pitch,                                \
       es_get_rate_hz, es_set_rate_hz, es_set_compat, es_set_textin_mode,      \
       es_voice_count, es_voice_name, es_voice_rate, es_voice_pitch,           \
-      es_rate_time, es_speak_bytes, es_set_extensions }
+      es_rate_time, es_speak_bytes, es_set_extensions,                        \
+      es_v_defined, es_v_value, es_v_define, CUSTOM_AT(0) }
 
 #define IT_LANG                                                               \
     { "it", "Italian", it_create, it_destroy,                             \
@@ -72,7 +81,8 @@
       it_get_voice, it_get_rate, it_get_pitch,                                \
       it_get_rate_hz, it_set_rate_hz, it_set_compat, it_set_textin_mode,      \
       it_voice_count, it_voice_name, it_voice_rate, it_voice_pitch,           \
-      it_rate_time, it_speak_bytes, it_set_extensions }
+      it_rate_time, it_speak_bytes, it_set_extensions,                        \
+      it_v_defined, it_v_value, it_v_define, CUSTOM_AT(0) }
 
 /*
  * General British.  Not a front end of its own: the American one, with stage
@@ -86,7 +96,8 @@
       en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
       en_set_textin_mode,                                                   \
       engb_voice_count, engb_voice_name, en_voice_rate, en_voice_pitch,   \
-      en_rate_time, en_speak_bytes, en_set_extensions }
+      en_rate_time, en_speak_bytes, en_set_extensions,                        \
+      tv_v_defined, tv_v_value, tv_v_define, CUSTOM_AT(1) }
 
 /*
  * Mandarin.  OpenTV's own, over the English engine's synthesiser, and an English synth
@@ -99,7 +110,8 @@
       en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
       en_set_textin_mode,                                                   \
       zh_voice_count, zh_voice_name, en_voice_rate, en_voice_pitch,     \
-      en_rate_time, zh_speak_bytes, en_set_extensions, 1 }
+      en_rate_time, zh_speak_bytes, en_set_extensions,                        \
+      tv_v_defined, tv_v_value, tv_v_define, CUSTOM_AT(2), 1 }
 
 /* In voice order, which is the order SAPI 4 lists Centigram's own in -- American
  * English, German, French, Spanish, Italian -- and then what is not Centigram's.  Of
@@ -205,6 +217,12 @@ const char *TVTTS_CALL tvtts_language(int index)
     return (index >= 0 && index < NLANGS) ? g_langs[index].code : NULL;
 }
 
+/*
+ * The voices a caller makes are numbered from here, a language's after another's, well
+ * past any that the library has.
+ */
+#define CUSTOM_VOICE 1000
+
 /* The language a voice belongs to, and its index within that language. */
 static const tvtts_lang *lang_of_voice(int voice, int *local)
 {
@@ -212,6 +230,16 @@ static const tvtts_lang *lang_of_voice(int voice, int *local)
 
     if (voice < 0)
         return NULL;
+    if (voice >= CUSTOM_VOICE) {
+        voice -= CUSTOM_VOICE;
+        i = voice / TVTTS_CUSTOM_VOICES;
+        voice = voice % TVTTS_CUSTOM_VOICES;
+        if (i >= NLANGS || !g_langs[i].voice_defined(g_langs[i].custom + voice))
+            return NULL;
+        if (local != NULL)
+            *local = g_langs[i].custom + voice;
+        return &g_langs[i];
+    }
     for (i = 0; i < NLANGS; i++) {
         if (voice < g_langs[i].voice_count()) {
             if (local != NULL)
@@ -276,7 +304,7 @@ const char *TVTTS_CALL tvtts_voice_name(int voice)
     int local = 0;
     const tvtts_lang *l = lang_of_voice(voice, &local);
 
-    return l != NULL ? l->voice_name(local) : NULL;
+    return l != NULL && voice < CUSTOM_VOICE ? l->voice_name(local) : NULL;
 }
 
 int TVTTS_CALL tvtts_voice_rate(int voice)
@@ -353,6 +381,35 @@ int TVTTS_CALL tvtts_voice_pitch(int voice)
     const tvtts_lang *l = lang_of_voice(voice, &local);
 
     return l != NULL ? l->voice_pitch(local) : -1;
+}
+
+/* ---- voices a caller makes ------------------------------------------------ */
+
+int TVTTS_CALL tvtts_get_voice_params(int voice, int32_t *values, int n)
+{
+    int local = 0, i;
+    const tvtts_lang *l = lang_of_voice(voice, &local);
+
+    if (l == NULL)
+        return -1;
+    for (i = 0; values != NULL && i < n && i < TV_P_COUNT; i++)
+        values[i] = l->voice_value(local, i);
+    return TV_P_COUNT;
+}
+
+int TVTTS_CALL tvtts_define_voice(int slot, int like, const int32_t *values, int n)
+{
+    int local = 0, i;
+    const tvtts_lang *l = lang_of_voice(like, &local);
+    int32_t x[TV_P_COUNT];
+
+    if (l == NULL || like >= CUSTOM_VOICE || slot < 0 || slot >= TVTTS_CUSTOM_VOICES)
+        return -1;
+    for (i = 0; i < TV_P_COUNT; i++)
+        x[i] = values != NULL && i < n ? tv_custom_within(i, values[i])
+                                       : l->voice_value(local, i);
+    l->voice_define(l->custom + slot, local, x);
+    return CUSTOM_VOICE + (int)(l - g_langs) * TVTTS_CUSTOM_VOICES + slot;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */
@@ -487,9 +544,14 @@ void TVTTS_CALL tvtts_set_volume(tvtts_synth *s, uint32_t volume)
 
 int TVTTS_CALL tvtts_get_voice(const tvtts_synth *s)
 {
+    int local;
+
     if (s == NULL)
         return -1;
-    return lang_base(s->lang) + s->lang->get_voice(s->impl);
+    local = s->lang->get_voice(s->impl);
+    if (local >= s->lang->custom)
+        return CUSTOM_VOICE + (int)(s->lang - g_langs) * TVTTS_CUSTOM_VOICES + local - s->lang->custom;
+    return lang_base(s->lang) + local;
 }
 
 int TVTTS_CALL tvtts_get_rate(const tvtts_synth *s)

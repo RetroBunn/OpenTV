@@ -17,8 +17,11 @@
  * binary is copied into this file: a voice here is a description of how it
  * differs from one of Centigram's, which is also how the voices it is ported
  * from were described.
+ *
+ * And after those come the ones that a caller makes, out of any of these.
  */
 #include "engine.h"
+#include "tv_custom.h"
 
 /* @0x100b5068 */ extern const int32_t  g_voice_adjust[];
 /* @0x100b52c0 */ extern const int32_t  g_synth_breath[];
@@ -308,17 +311,32 @@ static const TvVoiceDef g_extra_voices[] = {
 const int32_t tv_extra_voice_count =
     (int32_t)(sizeof g_extra_voices / sizeof g_extra_voices[0]);
 
+/* The voices a caller makes. */
+static struct {
+    TvVoiceDef def;
+    TvCustom   is;
+} g_custom[TV_CUSTOM_COUNT];
+
 /* The definition for a voice above the stock ten, or NULL for one of them. */
 static const TvVoiceDef *def_of(int32_t v)
 {
-    if (v < TV_STOCK_VOICES || v >= TV_STOCK_VOICES + tv_extra_voice_count)
+    if (v >= TV_CUSTOM_FIRST && v < TV_CUSTOM_FIRST + TV_CUSTOM_COUNT &&
+        g_custom[v - TV_CUSTOM_FIRST].is.defined)
+        return &g_custom[v - TV_CUSTOM_FIRST].def;
+    if (v < TV_STOCK_VOICES)
         return NULL;
+    /* There is no such voice, and only a frame of a caller's can say there is. */
+    if (v >= TV_STOCK_VOICES + tv_extra_voice_count)
+        return &g_extra_voices[0];
     return &g_extra_voices[v - TV_STOCK_VOICES];
 }
 
 const char *tv_extra_voice_name(int32_t v)
 {
     const TvVoiceDef *d = def_of(v);
+
+    if (v >= TV_STOCK_VOICES + tv_extra_voice_count)
+        return NULL;
     return d ? d->name : NULL;
 }
 
@@ -326,7 +344,8 @@ const char *tv_extra_voice_name(int32_t v)
  * The adjustment row.  A voice of our own is a copy of its base row with the
  * columns it overrides written over it, built here and handed back; the engine
  * reads it every frame and never writes to it.  Each voice has a row to itself, since
- * two of them can be speaking at once on two threads.
+ * two of them can be speaking at once on two threads.  One that a caller made has it all
+ * in its definition.
  */
 const int32_t *tv_v_adjust(int32_t v)
 {
@@ -337,6 +356,8 @@ const int32_t *tv_v_adjust(int32_t v)
 
     if (d == NULL)
         return &g_voice_adjust[v * 15];
+    if (d->name == NULL)
+        return d->adjust;
     row = rows[d - g_extra_voices];
     for (i = 0; i < 15; i++)
         row[i] = d->adjust[i] == TV_V_INHERIT
@@ -355,7 +376,7 @@ int32_t tv_v_gain(int32_t voice, int32_t v)
 
     if (d == NULL || d->gain == TV_V_INHERIT || d->gain == 100)
         return v;
-    return v * d->gain / 100;
+    return tv_v_held(v * d->gain / 100);
 }
 
 /* Breathiness: the level aspiration is held at while the voice sounds.  A
@@ -409,8 +430,10 @@ int32_t tv_v_pitched(int32_t v, int32_t set, int32_t track)
     const TvVoiceDef *d = def_of(v);
     int32_t of, hz;
 
-    if (d == NULL || d->inton == TV_V_INHERIT || track == 0 || set <= 0)
+    if (d == NULL || track == 0 || set <= 0)
         return track;
+    if (d->inton == TV_V_INHERIT)
+        return tv_custom_pitched(set, track, d->range);
     of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
     hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
     if (d->f0_max != TV_V_INHERIT && hz > set * d->f0_max / d->pitch)
@@ -461,3 +484,33 @@ TV_V_SCALAR(tv_v_p18,         p18,         g_voice_p18,         uint8_t)
 TV_V_SCALAR(tv_v_p19,         p19,         g_voice_p19,         uint8_t)
 TV_V_SCALAR(tv_v_p20,         p20,         g_voice_p20,         uint8_t)
 TV_V_SCALAR(tv_v_p21,         p21,         g_voice_p21,         uint8_t)
+
+/* ---- the ones a caller makes ----------------------------------------------- */
+
+/* A definition that changes nothing. */
+static void blank(TvVoiceDef *d)
+{
+    int i;
+
+    for (i = 0; i < 15; i++)
+        d->adjust[i] = TV_V_INHERIT;
+    d->pitch = d->speed = d->rate_index = d->breath = d->nasal_rate = TV_V_INHERIT;
+    d->f4 = d->f4max = d->pitch_scale = TV_V_INHERIT;
+    d->p18 = d->p19 = d->p20 = d->p21 = TV_V_INHERIT;
+    d->gain = d->inton = d->aspir = d->fric = d->noise = TV_V_INHERIT;
+    d->f0_min = d->f0_max = TV_V_INHERIT;
+}
+
+#define TV_CUSTOM_FN(name)  tv_v_##name
+#define TV_CUSTOM_DEF       TvVoiceDef
+#define TV_CUSTOM_INHERIT   TV_V_INHERIT
+#define TV_CUSTOM_NONE      TV_V_INHERIT
+#define TV_CUSTOM_SILENT    0
+#define TV_CUSTOM_BLANK(d)  blank(&(d))
+#define TV_CUSTOM_TILT(d)   ((d)->breath)
+#define TV_CUSTOM_FRIC(d)   ((d)->fric)
+#define TV_CUSTOM_NOISE(d)  ((d)->noise)
+#define TV_CUSTOM_F0_MIN(d) ((d)->f0_min)
+#define TV_CUSTOM_F0_MAX(d) ((d)->f0_max)
+#define TV_CUSTOM_PART
+#include "tv_custom.h"

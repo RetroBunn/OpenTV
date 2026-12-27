@@ -534,19 +534,31 @@ static size_t next_break(const text *t, size_t ev, size_t i)
 /*
  * A pitch that the engine can say.  A voice whose range goes out of what there is has it
  * made narrower, in proportion, so that every tone keeps its shape: cut off, the low ones
- * of a low voice would all be the one flat line.
+ * of a low voice would all be the one flat line.  `width` is how much of the range a voice
+ * that a caller has made has, about the middle of it: 1 for all, and 0 is a monotone.
  */
-static double within(double hz, double by)
+static double within(double hz, double by, double width)
 {
+    double middle = by * sqrt(LOWEST * HIGHEST), half = sqrt(HIGHEST / LOWEST);
     double lo = LOWEST * by, hi = HIGHEST * by;
-    double to_lo = lo < FLOOR ? FLOOR : lo, to_hi = hi > CEILING ? CEILING : hi;
+    double to_lo, to_hi;
 
+    if (width != 1) {
+        half = pow(half, width);
+        lo = middle / half;
+        hi = middle * half;
+        hz = middle * pow(hz / middle, width);
+    }
+    to_lo = lo < FLOOR ? FLOOR : lo;
+    to_hi = hi > CEILING ? CEILING : hi;
     if (to_lo > CEILING * 0.8)
         to_lo = CEILING * 0.8;
     if (to_hi < FLOOR * 1.25)
         to_hi = FLOOR * 1.25;
     if (to_lo == lo && to_hi == hi)
         return hz;
+    if (hi <= lo * 1.001)
+        return hz < FLOOR ? FLOOR : hz > CEILING ? CEILING : hz;
     return to_lo * pow(hz / lo, log(to_hi / to_lo) / log(hi / lo));
 }
 
@@ -556,7 +568,8 @@ static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
     cmn_list l;
     cmn_frames fr;
     size_t i, from = q->n, head = spaces(t, a), tail = b;
-    int rc = -1, how = 0, after = b < t->n, voice = en_get_voice(s);
+    int rc = -1, how = 0, after = b < t->n, voice = (int)tv_v_like(en_get_voice(s));
+    double width = en_voice_tones(en_get_voice(s)) / 100.0;
 
     memset(&l, 0, sizeof l);
     memset(&fr, 0, sizeof fr);
@@ -584,7 +597,7 @@ static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
     if (room(q, fr.n))
         for (i = 0; i < fr.n; i++) {
             uint8_t *f = fr.frame + i * CMN_TRACKS;
-            double hz = fr.hz[i] > 0 ? within(fr.hz[i], by) : 0;
+            double hz = fr.hz[i] > 0 ? within(fr.hz[i], by, width) : 0;
             int h = fr.hiss[i];
 
             if (h >= CMN_H_S && h <= CMN_H_ASP && voice >= 0 &&

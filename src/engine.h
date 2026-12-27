@@ -732,6 +732,10 @@ typedef struct {
      * they go with it.
      */
     int32_t     f0_min, f0_max;
+    /* OpenTV's own, for a voice without `inton`: how far its contour moves about the
+     * pitch it is set to, as a percentage, and 0 is as the engine has it.  Only a voice
+     * that a caller makes has it (src/tv_custom.h). */
+    int32_t     range;
 } TvVoiceDef;
 
 extern const int32_t tv_extra_voice_count;
@@ -758,6 +762,16 @@ int32_t tv_v_pitched(int32_t v, int32_t set, int32_t track);
 int32_t tv_v_level(int32_t v);
 /* The row a voice speaks a rate at, which without TVTTS_EXT_FINE is the rate's. */
 int32_t tv_v_rate_row(int32_t v, int32_t row, int32_t wpm);
+/* And the ones a caller makes, for which see src/tv_custom.h. */
+int32_t tv_v_defined(int32_t v);
+int32_t tv_v_like(int32_t v);
+int32_t tv_v_changed(int32_t v);
+int32_t tv_v_moved(int32_t v);
+int32_t tv_v_raised(int32_t v);
+int32_t tv_v_pulsed(int32_t v);
+const int32_t *tv_v_hiss(int32_t v);
+int32_t tv_v_value(int32_t v, int32_t param);
+void tv_v_define(int32_t v, int32_t like, const int32_t *x);
 /* The voice's breathiness as a track-2 floor; 0 for a stock one. */
 int32_t tv_v_aspir(int32_t voice);
 /* The level of a voice's friction when it has filters of its own, which are those of

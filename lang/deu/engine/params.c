@@ -159,7 +159,8 @@ void TV_THISCALL Engine_SetVoice(Engine *self, uint32_t voice)
      * voice after it. */
     if (voice == 9 && !tv_de_ext_voice)
         return;
-    if (voice >= (uint32_t)(DE_STOCK_VOICES + de_extra_voice_count))
+    if (voice >= (uint32_t)(DE_STOCK_VOICES + de_extra_voice_count) &&
+        !de_v_defined((int32_t)voice))
         return;
     self->voice = (int32_t)voice;
     for (i = 0; i < 5; i++)

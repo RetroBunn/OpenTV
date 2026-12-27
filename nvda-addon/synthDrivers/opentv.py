@@ -14,7 +14,9 @@ voices across every language.  A voice is listed as its name and the language
 it speaks, "Peter (American English)", because names with no language between
 them would say nothing about which is which.  The id stays "<language>:<index
 within that language>", so adding a language does not renumber anybody's saved
-voice.
+voice.  After them come the voices that somebody has made in the voice manager, each
+a voice of the library's with something different about it, whose ids are
+"custom:<number>" (_opentvVoices).
 
 Rate, pitch and volume are the percentages NVDA hands every driver; the
 engine wants words per minute and its own pitch scale, so they are mapped
@@ -39,6 +41,8 @@ import math
 from collections import OrderedDict
 
 import config
+import globalVars
+import speechDictHandler
 from autoSettingsUtils.driverSetting import DriverSetting
 from autoSettingsUtils.utils import StringParameterInfo
 from logHandler import log
@@ -58,7 +62,7 @@ from synthDriverHandler import (
 	synthIndexReached,
 )
 
-from . import _opentv
+from . import _opentv, _opentvVoices
 
 #: How fast speech is at 0% and at 100%, against the voice's own speed, which
 #: is 50%.  In between each step is the same ratio, about 2% below the middle
@@ -94,6 +98,18 @@ LOCALES = {
 	"it": "it_IT",
 	"en-GB": "en_GB",
 	"zh": "zh_CN",
+}
+
+
+#: What a voice says to be heard, in each of them.
+PREVIEWS = {
+	"en": "This is how your voice sounds. The quick brown fox jumps over the lazy dog.",
+	"de": "So klingt Ihre Stimme. Zwölf Boxkämpfer jagen Viktor quer über den Sylter Deich.",
+	"fr": "Voici votre voix. Portez ce vieux whisky au juge blond qui fume.",
+	"es": "Así suena su voz. El veloz murciélago hindú comía feliz cardillo y kiwi.",
+	"it": "Ecco la sua voce. Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluia!",
+	"en-GB": "This is how your voice sounds. The quick brown fox jumps over the lazy dog.",
+	"zh": "这是您的声音。今天天气很好，我们一起去公园散步吧。",
 }
 
 
@@ -178,6 +194,9 @@ class SynthDriver(SynthDriver):
 			self._voiceOrder.append(vid)
 			self._languageVoices.setdefault(code, []).append(index)
 		self._voice = self._voiceOrder[0]
+		#: The voice, if it is a custom one, and the id of the one it is made from.
+		self._custom = None
+		self._customBase = None
 		self._rate = 50
 		self._volume = 100
 		# The engine's own units, kept so a PitchCommand or RateCommand can
@@ -194,6 +213,40 @@ class SynthDriver(SynthDriver):
 
 	def terminate(self):
 		_opentv.terminate()
+
+	# ---- the voice manager ------------------------------------------------
+
+	def refreshVoices(self):
+		"""Take up a change to the custom voices.
+
+		If the one in use is among what changed it is heard at once, at the pitch the
+		slider is at unless its own has moved; and if it is there no longer, the voice
+		it was made from is.
+		"""
+		vars(self).pop("_availableVoices", None)
+		if self._custom is not None:
+			was, base = self._custom, self._customBase
+			pitch, engine = self._pitch, self._enginePitch
+			if self._voice in self.availableVoices:
+				self.voice = self._voice
+				if _opentv.voicePitch(self._custom) == _opentv.voicePitch(was):
+					self._pitch, self._enginePitch = pitch, engine
+					_opentv.setPitch(engine)
+			else:
+				self.voice = base
+		# NVDA has the list in its settings ring, too, and a dictionary by a voice's name.
+		if globalVars.settingsRing:
+			globalVars.settingsRing.updateSupportedSettings(self)
+		speechDictHandler.loadVoiceDict(self)
+
+	def previewVoice(self, base: str, settings: dict):
+		"""Say something in a voice that has not been kept, at its own pitch."""
+		voice = _opentvVoices.custom(base, settings)
+		self.cancel()
+		_opentv.speakPieces([_opentv.Piece(
+			PREVIEWS[base.partition(":")[0]], (),
+			(voice, _opentv.voicePitch(voice), self._rateOf(self._rate, voice=voice)),
+		)], self._settingsOf(self._voiceIndex(self._voice)))
 
 	# ---- speaking ---------------------------------------------------------
 
@@ -281,7 +334,7 @@ class SynthDriver(SynthDriver):
 					self._onIndexReached(x.index)
 			self._onIndexReached(None)
 
-	def _escapeOf(self, item, voice: int) -> str:
+	def _escapeOf(self, item, voice) -> str:
 		"""A held command as the engine's escape for it, in some voice."""
 		if isinstance(item, IndexCommand):
 			return _opentv.markSequence(item.index)
@@ -346,6 +399,10 @@ class SynthDriver(SynthDriver):
 			vid = "%s:%d" % (code, local)
 			voices[vid] = VoiceInfo(
 				vid, "%s (%s)" % (name, langName), self._locale(code))
+		for vid, record in _opentvVoices.load().items():
+			code = record.base.partition(":")[0]
+			voices[vid] = VoiceInfo(
+				vid, "%s (%s)" % (record.name, _opentv.languageName(code)), self._locale(code))
 		return voices
 
 	@staticmethod
@@ -360,13 +417,19 @@ class SynthDriver(SynthDriver):
 		return value if ":" in value else "%s:%s" % (
 			_opentv.DEFAULT_LANGUAGE, value)
 
-	def _voiceIndex(self, value: str) -> int:
-		"""The index the library wants for one of our ids.
+	def _voiceIndex(self, value: str) -> int | _opentv.CustomVoice:
+		"""The index the library wants for one of our ids, or the custom voice in use.
 
 		Not the number in the id: that one counts within a language and the
 		library counts across all of them, so they part company at the second.
 		"""
+		if self._custom is not None and value == self._voice:
+			return self._custom
 		return self._voiceIds.get(self._voiceId(value), 0)
+
+	def _ownLanguage(self) -> str:
+		"""The library's code for the language of the voice in use."""
+		return (self._customBase or self._voice).partition(":")[0]
 
 	# ---- automatic language switching -------------------------------------
 
@@ -375,7 +438,7 @@ class SynthDriver(SynthDriver):
 		"""What NVDA calls one of the library's languages."""
 		return LOCALES.get(code) or _normalizeLanguage(code)
 
-	def _voiceForLanguage(self, lang: str | None) -> int:
+	def _voiceForLanguage(self, lang: str | None) -> int | _opentv.CustomVoice:
 		"""The voice to say something in a language with.
 
 		It is the one that has been chosen if it speaks it, or if there is nothing
@@ -385,7 +448,7 @@ class SynthDriver(SynthDriver):
 		the language is what counts, "de_AT" German and "es_ES" Spanish.
 		"""
 		home = self._voiceIndex(self._voice)
-		own = self._voice.partition(":")[0]
+		own = self._ownLanguage()
 		# NVDA sends this to name a language too, whether it is to switch or not.
 		if not lang or not config.conf["speech"]["autoLanguageSwitching"]:
 			return home
@@ -399,7 +462,7 @@ class SynthDriver(SynthDriver):
 		lang = _normalizeLanguage(lang)
 		root = lang.partition("_")[0]
 		# The chosen voice's own first, so that it is kept where it will do.
-		own = self._voice.partition(":")[0]
+		own = self._ownLanguage()
 		codes = [own] + [c for c in self._languageVoices if c != own]
 		return next((c for c in codes if self._locale(c) == lang), None) or next(
 			(c for c in codes if self._locale(c).partition("_")[0] == root), None)
@@ -412,8 +475,11 @@ class SynthDriver(SynthDriver):
 		"""
 		return lang is None or self._codeForLanguage(lang) is not None
 
-	def _sameSpeaker(self, voice: int, own: str, code: str) -> int:
-		"""The voice in another language that is the same speaker as this one."""
+	def _sameSpeaker(self, voice, own: str, code: str) -> int | _opentv.CustomVoice:
+		"""The voice in another language that is the same speaker as this one.  A custom
+		voice is the speaker it is made from, with the same things different."""
+		if isinstance(voice, _opentv.CustomVoice):
+			return _opentvVoices.alike(voice, self._sameSpeaker(voice.like, own, code))
 		ours, theirs = self._languageVoices[own], self._languageVoices[code]
 		local = min(ours.index(voice), len(theirs) - 1)
 		# The two women are not in the same order everywhere: in German the higher
@@ -424,7 +490,7 @@ class SynthDriver(SynthDriver):
 			local = min(women, key=lambda i: abs(_opentv.voicePitch(theirs[i]) - pitch))
 		return theirs[local]
 
-	def _pitchOf(self, voice: int) -> int:
+	def _pitchOf(self, voice) -> int:
 		"""The pitch for a voice: the slider's for the one that has been chosen, and
 		for another as far from its own as that is."""
 		home = self._voiceIndex(self._voice)
@@ -433,7 +499,7 @@ class SynthDriver(SynthDriver):
 		pitch = _opentv.voicePitch(voice) * self._enginePitch / _opentv.voicePitch(home)
 		return max(MIN_PITCH, min(MAX_PITCH, int(round(pitch))))
 
-	def _settingsOf(self, voice: int) -> tuple[int, int, int]:
+	def _settingsOf(self, voice) -> tuple:
 		"""A voice, and the pitch and rate to speak in it at."""
 		return voice, self._pitchOf(voice), self._rateOf(self._rate, voice=voice)
 
@@ -444,6 +510,9 @@ class SynthDriver(SynthDriver):
 		value = self._voiceId(value)
 		if value not in self.availableVoices:
 			value = self._voiceOrder[0]
+		record = _opentvVoices.load().get(value)
+		self._custom = None if record is None else _opentvVoices.voice(value)
+		self._customBase = None if record is None else record.base
 		self._voice = value
 		_opentv.setVoice(self._voiceIndex(value))
 		# Rate is relative to the voice's own default, so re-apply the
@@ -458,7 +527,7 @@ class SynthDriver(SynthDriver):
 		_opentv.setPitch(self._enginePitch)
 
 	def _rateOf(
-		self, percent: int, multiplier: float = 1.0, voice: int | None = None,
+		self, percent: int, multiplier: float = 1.0, voice=None,
 	) -> int:
 		"""Words a minute for a slider position, which is a speed and so is even,
 		and not the same in two languages; or for some multiple of it."""

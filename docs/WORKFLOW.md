@@ -36,7 +36,8 @@ The reference binary is `TruVoice/CGRM_EN.DLL` (Centigram TruVoice American Engl
 | `build/check/voicediag.exe [voice]` | how hard a voice drives the filter bank, and whether any state leaves 16 bits |
 | `makensis sapi5/installer.nsi` | builds the SAPI 5 installer (see docs/SAPI5.md) |
 | `python tools/make_addon.py` | packages the NVDA add-on, with the 32-bit and the 64-bit library both in it (see docs/NVDA.md) |
-| `python tests/nvda_binding_test.py` | drives the add-on's binding layer with NVDA's modules stubbed |
+| `python tests/nvda_binding_test.py` | drives the add-on's binding, its driver and its store of custom voices, with NVDA's modules stubbed |
+| `python tests/nvda_manager_test.py nvda-release-2025.1` | makes the voice manager's dialogs with NVDA's own helpers and works them without showing them; needs a Python with wx |
 
 `work/`, `build/` and `ref/` are gitignored: they contain material derived from the copyrighted binaries.
 
