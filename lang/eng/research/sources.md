@@ -599,6 +599,8 @@ Before it, 1,207 of the words that Britfone has were said another way than Britf
 
 **Numbers.**  They are written out in phonemes before any rule for a word can see them, taps and all, so 30 was "thirdy" and 20 "twunny" in every accent.  `tv_words_gb_text` gives British English a /t/ in 20, 30, 40, 50, 70, 80 and 90.
 
+They are also put together the American way: 105 is "one oh five", 2450 "twenty-four fifty" and 1,005 "one thousand five".  `tv_gb_number` reads them as "one hundred and five", "two thousand four hundred and fifty" and "one thousand and five".  The engine's rules already had a way to read a number whole, for money and for 105th, so a British number is sent there and the "and" is put in as it goes by.  What keeps its pairs is 1010 to 1999 and 2010 to 2099, which are mostly years, and a number with a letter in front of it, such as the road A105.  Telephone and card numbers are read as they were.  Nothing in the text says whether 105 is a quantity or a room, so "room 105" has a hundred in it as well.
+
 **The small words.**  *What, of, from, was* and *everybody* have LOT and *can't* has BATH, as swaps in `gb_lexicon.h` because a whole entry would cost them their word class.  Their weak forms are in `gimson8.md`.
 
 **The vowels** were aimed again, at measurements that are fifteen years younger.  See `gimson8.md`, "And why the pure vowels no longer come from it".

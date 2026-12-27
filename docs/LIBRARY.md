@@ -330,7 +330,7 @@ It also stops four abbreviations from being read where they are words.  "Log in.
 
 A word given with `tvtts_add_lexicon` comes before the list.  The other languages do not use it, except that Mandarin says English words with the English engine and so has it too.
 
-British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.
+British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.  So is the way it reads numbers: 105 is "one hundred and five" and 2,450 "two thousand four hundred and fifty", where American English says "one oh five" and leaves the "and" out.
 
 After a change to either list, run `python tools/gen_words.py` and build.
 

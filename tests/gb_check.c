@@ -407,6 +407,20 @@ static int word_rules(void)
         { "40 20 50",    "&Fg1TE&TWe1NTE&Fi1FTE.", "a /t/, not a tap" },
         { "1980",        "&NI2NTE1N&A1TE.", "a /t/, not a tap" },
         { "30th",        "&X31TEY|X.",      "a /t/, not a tap" },
+        /* quantities are read whole and with an "and" */
+        { "105",         "&Wv1N&dv1NJzR|D%@ND&FI1V.", "one hundred and five" },
+        { "120 people",  "&Wv1N&dv1NJzR|D%@ND&TWe1NTE&PE1Pl.", "...and twenty" },
+        { "1,005",       "&Wv1N&Xf1Z@ND%@ND&FI1V.", "one thousand and five" },
+        { "2005",        "&Tb1&Xf1Z@ND%@ND&FI1V.", "two thousand and five" },
+        { "2450",        "&Tb1&Xf1Z@ND&Fg1&dv1NJzR|D%@ND&Fi1FTE.", "not twenty-four fifty" },
+        { "105th",       "&Wv1N&dv1NJzR|D%@ND&Fi1FX.", "one hundred and fifth" },
+        /* and years, times, telephone numbers and roads are not */
+        { "1905",        "&NI2NTE1N&O1&FI1V.", "nineteen oh five" },
+        { "10:05",       "&Te1N&O1&FI1V.",  "ten oh five" },
+        { "555-1234",    "&FI1V&Fi1FTE&FI1V&TWe1jV&X31TE&Fg1.", "a telephone number" },
+        { "(020) 7946 0105", "&Z41RO&TWe1NTE&Se1V|NTE&NI1N&Fg1TE&Si1KS&Z41RO&Wv1N&O1&FI1V.",
+          "a telephone number" },
+        { "A105",        "&A1&Wv1N&O1&FI1V.", "a road" },
         /* the small words, which keep their class and change their vowel */
         { "can't",       "%Kr1NTp.",        "BATH" },
         { "everybody",   "%e1VREBoDE.",     "LOT" },

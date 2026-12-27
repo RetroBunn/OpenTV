@@ -189,6 +189,144 @@ const char *tv_words_gb_text(const char *said)
     return said;
 }
 
+/*
+ * British numbers.
+ *
+ * The rule program (stage0.c) has two ways to read three or four digits.  105 and 2450 it
+ * reads in pairs, "one oh five" and "twenty-four fifty", which is how a year is read in both
+ * countries and a quantity only in one; and $105 and 105th it reads whole, without the "and"
+ * that British English has after a hundred, and after a thousand with no hundreds behind it.
+ * So here a number that is not a year goes the second way, and gets its "and".
+ *
+ * Years are what is from 1010 to 1999 and from 2010 to 2099.  2005 is "two thousand and
+ * five" as a year too.  What stays as it was besides is a number with a letter in front of
+ * it (A105), one that begins with a nought, and a telephone number.
+ *
+ * These are places in the rule program, where it is about to test the condition there.
+ */
+extern const uint8_t g_stage0_rules[];
+enum {
+    RULE_DIGITS  = 0x0957,      /* a number with no comma, s0_vars[0] digits long */
+    RULE_PAIRS   = 0x097c,      /* it has three or four, and nothing has said how to read it */
+    RULE_WHOLE   = 0x0a4d,      /* the way $105 is read */
+    RULE_HUNDRED = 0x091e,      /* "hundred" has been said, and two digits are left */
+    RULE_AFTER_4 = 0x0a88,      /* "thousand" has been said in 1005, and three are left */
+    RULE_AFTER   = 0x06a0       /* and in 1,005, where the noughts in front have gone */
+};
+enum { GB_AS_IT_WAS = 1, GB_GROUPS = 8 };
+
+static int is_digit(const Node *n)
+{
+    return NODE_TYPE(n) == 1 && n->value >= '0' && n->value <= '9';
+}
+
+static int between_digits(const Node *n)
+{
+    return NODE_TYPE(n) == 1 &&
+           (n->value == ' ' || n->value == '-' || n->value == '(' || n->value == ')');
+}
+
+/*
+ * Look at the number under the cursor and what other numbers follow it, and mark the digits
+ * that are to be read the way they were.  Returns 1 when more text has to come first; it has
+ * changed nothing then, and is asked again.
+ *
+ * A telephone number is seven digits or more, in groups of which two have three or more, and
+ * it has a nought at the front of one, or a plus before it, or ends in three and four; or it
+ * is three fours and up, which is a card.  "2400-2500" and "in 2005 105 people" are not.
+ */
+static int gb_mark_digits(Engine *self)
+{
+    StageCtx *st = &self->stage_ctx[0];
+    Node *n = st->ctl, *own = NULL, *end = NULL;
+    int32_t len[GB_GROUPS], groups = 0, big = 0, fours = 0, total = 0, nought = 0, gap, k;
+
+    if (n == NULL || !is_digit(n) || n->b19 == GB_AS_IT_WAS)
+        return 0;
+    while (groups < GB_GROUPS && is_digit(n)) {
+        if (n->value == '0')
+            nought = 1;
+        for (k = 0; is_digit(n); k++) {
+            end = n;
+            if (n == st->last)
+                return 1;
+            n = n->next;
+        }
+        if (own == NULL)
+            own = end;
+        len[groups++] = k;
+        total += k;
+        big += k >= 3;
+        fours += k == 4;
+        for (gap = 0; gap < 3 && between_digits(n); gap++) {
+            if (n == st->last)
+                return 1;
+            n = n->next;
+        }
+        if (gap == 0)
+            break;
+    }
+    if (!(big >= 2 && total >= 7 &&
+          (nought || self->s0_vars[6] == 7 || (fours == groups && groups >= 3) ||
+           (len[groups - 2] == 3 && len[groups - 1] == 4)))) {
+        /* by itself, then: s0_vars[6] is 2 when what it follows, with no space, is a word */
+        if (self->s0_vars[6] != 2 && (st->ctl->value != '0' || len[0] == 1))
+            return 0;
+        end = own;
+    }
+    for (n = st->ctl; ; n = n->next) {
+        if (is_digit(n))
+            n->b19 = GB_AS_IT_WAS;
+        if (n == end)
+            break;
+    }
+    return 0;
+}
+
+static void gb_and(Engine *self)
+{
+    const char *p;
+
+    for (p = "%@ND"; *p != '\0'; p++)
+        Stage0_Emit(self, 3, (uint8_t)*p);
+}
+
+/* Before a condition of the rule program is tested, in a British voice.  Returns 1 when
+ * stage 0 has to stop and wait for more text. */
+int tv_gb_number(Engine *self)
+{
+    const Node *n = self->stage_ctx[0].ctl;
+    int32_t v, i;
+
+    switch ((int32_t)(self->s0_ip - g_stage0_rules)) {
+    case RULE_DIGITS:
+        return gb_mark_digits(self);
+    case RULE_PAIRS:
+        if (n->b19 == GB_AS_IT_WAS)
+            break;
+        for (v = 0, i = 0; i < self->s0_vars[0]; i++, n = n->next)
+            v = v * 10 + n->value - '0';
+        if (v < 1010 || (v >= 2000 && v < 2010) || v >= 2100)
+            self->s0_ip = g_stage0_rules + RULE_WHOLE;
+        break;
+    case RULE_HUNDRED:
+        if (n->value != '0' || n->next->value != '0')
+            gb_and(self);
+        break;
+    case RULE_AFTER_4:
+        if (n->value == '0')
+            gb_and(self);
+        break;
+    case RULE_AFTER:
+        if (self->s0_vars[1] == 0 && !(is_digit(n->next) && is_digit(n->next->next)))
+            gb_and(self);
+        break;
+    default:
+        break;
+    }
+    return 0;
+}
+
 #else
 
 /* The original's own code, patched over it a function at a time, does as it did. */

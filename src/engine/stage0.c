@@ -212,6 +212,9 @@ uint8_t TV_THISCALL Stage0_Run(Engine *self)
 
     for (;;) {
         if (self->s0_need_test) {
+            /* OpenTV: "one hundred and five"; see src/engine/words.c. */
+            if (TV_GB(self) && tv_gb_number(self))
+                return Stage0_Finish(self, 0);
             matched = 0;
             ip = self->s0_ip;
             switch (ip[0]) {

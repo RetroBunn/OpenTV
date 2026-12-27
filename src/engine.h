@@ -817,7 +817,8 @@ const TvGbSub *tv_gb_sub(const char *word);
  * wrong, with TVTTS_EXT_WORDS on, and the ones British English says its own way, whenever
  * the voice is British.  tv_words_try is asked wherever the dictionary is and before it;
  * tv_words_abbr is stage 0's, for the abbreviations that are also words; tv_words_gb_text
- * is what British English says for a number or an abbreviation stage 0 has written out.
+ * is what British English says for a number or an abbreviation stage 0 has written out, and
+ * tv_gb_number has it read 105 as "one hundred and five".
  */
 extern int tv_ext_words;
 #if defined(TV_HOOK_BUILD)
@@ -826,6 +827,11 @@ extern int tv_ext_words;
 #else
 uint8_t tv_words_try(Engine *self);
 #define TV_GB_WORD(self)   ((self)->gb_word)
+#endif
+#if defined(TV_HOOK_BUILD)
+#define tv_gb_number(self) 0
+#else
+int tv_gb_number(Engine *self);
 #endif
 int tv_words_abbr(Engine *self, uint8_t list, const char *said);
 const char *tv_words_gb_text(const char *said);
