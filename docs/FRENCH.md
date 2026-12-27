@@ -134,26 +134,49 @@ Of OpenTV's extensions, the rate one uses the last of the twenty-six rows there 
 
 ## The melody
 
-`TVTTS_EXT_MELODY` replaces the engine's own contour, which is the one under "Stage 2" above.  The code is `lang/fra/engine/melody.c`, and docs/LIBRARY.md says what is heard.  With the flag off, and in the hook build, none of it runs.
+`TVTTS_EXT_MELODY` replaces the engine's own contour, which is the one under "Stage 2" above.  The code is `lang/fra/engine/melody.c` and `tune.c`, and docs/LIBRARY.md says what is heard.  With the flag off, and in the hook build, none of it runs.
 
 **What was wrong.**  Traced phoneme by phoneme, the engine puts an accented word's highest pitch on its first syllable and has no rise at the end of a group.  It ends a comma 2 to 4 semitones above the voice's pitch, which is where the middle of a sentence is.  A pause is drawn at 100 Hz, from `g_param_init`, whatever pitch stage 2 gave it, so that Didier, at 75, went up 3 semitones after a full stop and Madeleine, at 194, dropped 7.
 
-**The groups.**  French is accented by the group of words and not by the word, with a high tone on the last full syllable of the group and an optional one near its beginning (Jun and Fougeron).  The words are divided by the categories that stage 1 leaves on them.  An article, a pronoun, a preposition or an auxiliary belongs with what comes after, *pas* and the *vous* of *habitez-vous* with what comes before, and a group ends after a word of content if there are two or three syllables in it already.  The dictionary gives no category to *vers*, *entre*, *pendant* or the numbers, so `melody.c` has a list of those.  It also keeps the engine's own comma from landing inside *pendant que*, and a window that is too long is cut between two groups and not after whichever word is the fiftieth phoneme.
+**The groups.**  French is accented by the group of words and not by the word, with an accent on the last full syllable of the group and an optional one near its beginning (Jun and Fougeron).  The words are divided by the categories that stage 1 leaves on them.  An article, a pronoun, a preposition or an auxiliary belongs with what comes after, *pas* and the *vous* of *habitez-vous* with what comes before, and a group ends after a word of content if there are two or three syllables in it already.  The dictionary gives no category to *vers*, *entre*, *pendant* or the numbers, so `melody.c` has a list of those.  It also keeps the engine's own comma from landing inside *pendant que*, and a window that is too long is cut between two groups and not after whichever word is the fiftieth phoneme.
 
-**The tones.**  A phrase has a line for its low syllables and one for its high ones, and both come down a little across it (Beaugendre and Lacheret-Dujour).  The end of a group reaches 60 to 100 hundredths of the way up, by the word that follows.  A comma goes past the upper line, and a full stop below the lower one.  Delattre's names for these are the minor continuation, the major continuation and finality.  A yes-or-no question has a low syllable and then the largest rise of all on the last one, as Di Cristo and Hirst measured.  Where a question word is not at the end, a fall is as common as a rise, and *Où habitez-vous ?* takes the fall.
+**The tunes.**  Rules give every group of a kind the same tune, and give each vowel one pitch that it stays on.  That is what made the engine sound mechanical, and a first version of this flag still did both, with better notes.  So the tunes are now a reader's.
+
+They come from the SIWIS French Speech Synthesis Database, in which a professional reader says sentences from parliament and from novels.  For 3,337 of them the engine said the same sentence, the two were matched in time, and the reader's pitch was read off near the beginning, in the middle and near the end of every vowel.  2,147 were matched well enough to use.  `lang/fra/data/fr_tunes.txt` has the 2,561 groups that turned out to be of use, and no sound or text.  `tune.c` looks for groups that were in a place like the one wanted: as many syllables, the same kind of end, the same place in the phrase and in the sentence, words that begin at the same syllables.  From the sixteen nearest for each group it takes the ones that follow on from one another best over the whole phrase.  Nothing is left to chance, so a text is said the same way each time.
+
+`track.c` then draws the pitch as a curve through those points, where the engine has a level for each sound and a short slope between two.  B, D and G pull the pitch down by a semitone and a half or so as they are said, and V, J and Z by one, which are also the reader's.  Where a word begins with the vowel that the last one ended in, as in *a appelé*, the engine drops the pitch by thirty hertz for a moment, and that is now a dip of two semitones.
+
+A few things are still by rule.  The reader does not make much of a question, so a yes-or-no question has a low syllable and then a rise of its own on the last one, as Di Cristo and Hirst measured, and a question with a question word begins high and comes down: where the word is not at the end a fall is as common as a rise, and *Où habitez-vous ?* takes the fall.  A single syllable has a tune of its own, and a word by itself is said with a little less range.
 
 | the end of | with the flag | without |
 | --- | --- | --- |
-| a statement | 2 semitones below the voice's pitch, and it stays there | from 5 above to 7 below, by the voice |
-| a phrase at a comma | 8 above | 2 to 4 above |
-| a group | 5 to 7 above | nothing of its own |
-| *Vous venez demain ?* | level with the pitch, then 10 above on the last syllable | a climb over the last word |
-| *Où habitez-vous ?* | 9 above on *où*, then down to 1 below | the same climb |
+| a statement | falls by 3 semitones within the last vowel, to 2 to 5 below the voice's pitch, and stays there | from 5 above to 7 below, by the voice |
+| a phrase at a comma | 2 to 7 above, and most often going up | 2 to 4 above |
+| a group | as the reader had it, up or down | nothing of its own |
+| *Vous venez demain ?* | level with the pitch, then up to 10 above within the last syllable | a climb over the last word |
+| *Où habitez-vous ?* | 9 above on *où*, then down to 2 below | the same climb |
+
+**The loudness.**  The reader's voice sinks as a sentence ends, and the last vowel is 4 dB under the others, where the engine's is 1.  Before a comma it is 1 under, where the engine's is 1 over.  With the flag the last phrase loses 2 dB on the way and its last vowel 3 more, and a last vowel before a comma loses 3.  A question that rises keeps its level.
+
+**How near it is.**  The engines said 420 sentences of the reader's that had been left out of the table for this, and the last group of each sentence is not counted.  "Before" is the first version of this flag, which went by rule.
+
+| | the reader | with the flag | before | without |
+| --- | --- | --- | --- | --- |
+| groups that end a semitone or more above how they began | 44% | 46% | 99% | 27% |
+| groups that end a semitone or more below it | 33% | 26% | 0% | 12% |
+| how much one vowel differs from the last, in semitones | 3.1 | 2.8 | 2.8 | 1.2 |
+
+The first two lines are what was wrong with the rules.  French is said to go up at the end of a group, and the reader does so less than half the time.  Doing it every time is a tune that repeats.
+
+Measured on the sound, with the voice made as fast as the reader, the pitch is still 13% of the time in the recordings, 18% with the flag and 26% without.  It moves at 20, 15 and 11 semitones a second.  What is missing is mostly tremor inside single sounds: the reader's own pitch drawn through three points a vowel moves at 14.
+
+The table cannot say which tune the reader would have taken for a given group, because that goes by what the sentence means.  Vowel by vowel, the changes in pitch follow the reader's with a correlation of 0.13, against 0.06 before and 0.08 without the flag.  What is chosen is something the reader did somewhere like it.
 
 **The lengths.**  A vowel at the end of a group is about one and a half times a plain one, and at a comma or a full stop a little over twice.  The engine has 1.3, 2.0 and 1.75.  The other vowels are 5 hundredths shorter than they were.  Beaugendre and Lacheret-Dujour have 1.4 to 1.9 for the ends of groups, by how strong the boundary is, and 2.1 at the end of a sentence.  With `TVTTS_EXT_RHYTHM` on, the lengths are the ones under "The timing" below, and the melody gives only the pitch.
 
 The sources are:
 
+  * P.-E. Honnet, A. Lazaridis, P. N. Garner and J. Yamagishi, "The SIWIS French Speech Synthesis Database: design and recording of a high quality French database for speech synthesis", Idiap, 2017, under CC BY 4.0: <https://datashare.ed.ac.uk/handle/10283/2353>
   * F. Beaugendre and A. Lacheret-Dujour, "Automatic generation of French intonation based on a perceptual study and morpho-syntactic information", Eurospeech 1993: <https://www.isca-archive.org/eurospeech_1993/beaugendre93_eurospeech.html>
   * S.-A. Jun and C. Fougeron, "Realizations of accentual phrase in French intonation", Probus 14, 2002: <https://sunahjun.humspace.ucla.edu/pdf/Probus-French.pdf>
   * A. Di Cristo and D. Hirst, "Prosodic regularities in the surface structure of French questions", Lund 1993: <https://journals.lub.lu.se/LWPL/article/download/17208/15585/43766>
@@ -171,22 +194,24 @@ The sources are:
 | sound | mid-group, with the flag | without | beginning a group's last syllable, with the flag | without |
 | --- | --- | --- | --- | --- |
 | vowels | 105 | 98 | | |
-| nasal vowels | 129 | 104 | | |
+| nasal vowels | 132 | 104 | | |
 | S, F, CH | 130 | 147 | 129 | 174 |
 | P, T, K | 103 | 95 | 119 | 129 |
 | V, Z, J | 87 | 98 | 102 | 123 |
 | M, N | 89 | 90 | 98 | 114 |
 | L, R | 79 | 85 | 85 | 119 |
 
-  * The last vowel of a group is 1.4 to 1.7 times a plain one, by how strong the end is, 1.8 at a comma and 1.9 at a full stop.
+  * The last vowel of a group is 1.2 to 1.6 times a plain one, by how strong the end is, twice one at a comma and 1.8 times at a full stop.  These are the reader's of "The tunes" above.  Most groups end only a little longer than they go on, and it is the ends that are not all alike that keep the speech from beating time.
   * It is longer again before a last R, Z, J or V, as in *rouge* and *livre*, and so are the nasal vowels, *eau* and *eu* before any last consonant.
-  * The vowels of small words are 8 hundredths shorter than others.
+  * The vowels of small words are 2 hundredths shorter than others.
   * A consonant that is lent to the next word, as in *les enfants*, has 70 hundredths of its length.  Tzoukermann and Soumoy measured 61 ms against 89.
   * What is less than a frame is carried to the next sound, so that the total is right at every speed.
 
 The forty sentences take 0.6% less time than they did, and at no speed from 46 to 250 words a minute are they more than 3% off.  Without `TVTTS_EXT_FINE`, some speeds above that are up to 12% slower or 5% faster, because the engine's own shortening there goes in jumps.
 
-Two numbers that are used to tell French from English say that the engine was not as far off as it sounds.  Neighbouring vowels differed by 40 hundredths, and still do; White and Mattys have 50 for French and 73 for English.  Vowels were 43% of the time and are 48%, where French has 45 and English 38.  What has changed is which sounds are long.
+Two numbers that are used to tell French from English say that the engine was not as far off as it sounds.  Neighbouring vowels differed by 40 hundredths and now do by 32; White and Mattys have 50 for French and 73 for English.  Vowels were 43% of the time and are 48%, where French has 45 and English 38.  What has changed most is which sounds are long.
+
+Against 22,888 vowels of the reader's, the lengths are in proportion wherever the vowel is: at the end of a group, at a comma, at a full stop or in the middle, the reader's are 0.73 to 0.79 of these, which is the reader's faster pace.  Consonants are 0.72 to 0.75.  What is left over goes by nothing that was looked for: the sounds beside the vowel, how many consonants follow, how far it is from either end of its group and which vowel it is explain 5% of it together.
 
 **The silent e.**  An *e* inside a word goes if one consonant is before it: *samedi*, *maintenant*, *développement*, *acheter*.  It stays in the first syllable (*petit*), after two consonants (*vendredi*, *appartement*), before L, R or N and a Y (*atelier*), and between two R's (*il adorera*).  Where two in a row could go, the second does (*devenir*).  *Parce que*, and *ce* and *je* after a hyphen (*est-ce que*, *puis-je*), lose theirs too.  An *e* that is written in phonemes is always spoken.
 

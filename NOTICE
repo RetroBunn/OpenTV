@@ -161,6 +161,23 @@ Both are MIT licensed:
 `lang/eng/data/en_words.txt` is this project's own.  The CMU Pronouncing Dictionary and
 Wiktionary were used to check both lists, and no text of theirs is in either.
 
+The tunes of French
+-------------------
+
+**`lang/fra/data/fr_tunes.txt`, and `fr_tunes.h` which is made from it, are not MIT
+licensed.**  They are built into the library, and they are measurements of the recordings in
+
+    The SIWIS French Speech Synthesis Database, by Pierre-Edouard Honnet, Alexandros
+    Lazaridis, Philip N. Garner and Junichi Yamagishi, Idiap Research Institute and the
+    University of Edinburgh
+    https://datashare.ed.ac.uk/handle/10283/2353
+
+which is licensed under the Creative Commons Attribution 4.0 International License,
+https://creativecommons.org/licenses/by/4.0/.  The two files are under the same.  What was
+changed: no sound and no text of the database is here, only how high the reader's voice is in
+the vowels of 2,561 groups of words, rounded to an eighth of a semitone.  The authors do not
+endorse OpenTV.  docs/FRENCH.md says how it was measured.
+
 Borrowed from Panthera Speech
 -----------------------------
 

@@ -238,6 +238,54 @@ void TV_THISCALL Track_Trill(Engine *self, int32_t track, int32_t pos, int32_t n
 }
 
 /*
+ * OpenTV: the pitch of a phoneme that has a curve (contour.c), from where the last one left
+ * off, through its middle, to where the next one begins, with the corners taken off.  What
+ * is before it has gone the right way by itself and is not bent.
+ */
+#define FADES 3                         /* frames */
+
+static int32_t curve_at(const uint16_t *p, int32_t k, int32_t dur)
+{
+    int32_t at = 2 * k + 1;
+
+    return at < dur ? p[0] + (p[1] - p[0]) * at / dur
+                    : p[1] + (p[2] - p[1]) * (at - dur) / dur;
+}
+
+static int draw_curve(Engine *self, int32_t dur)
+{
+    const StageCtx *st = &self->stage_ctx[3];
+    const uint16_t *p = &self->mel_curve[3 * (st->ctl - self->node_pool)];
+    uint8_t *buf = self->trk_buf[17];
+    int32_t pos = self->t_0f4, over = dur, a, b, c, k;
+
+    if (p[0] == 0 || dur <= 0 || self->track[17].mode != 0)     /* 1 has no voice */
+        return 0;
+    /* the voice is dying away before a pause begins, and the curve is to be over by then */
+    if (st->d14 != NULL && st->d14->value == ' ')
+        over -= dur / 3 < FADES ? dur / 3 : FADES;
+    /* the frame before it, which is done again now that this one is known, and the one
+     * before that */
+    a = self->mel_drawn ? self->mel_was[0] : 0;
+    b = self->mel_drawn ? self->mel_was[1] : 0;
+    for (k = 0; k <= dur; k++) {
+        c = curve_at(p, k < over ? k : over - 1, over);
+        if (b != 0)
+            buf[(pos + k - 1) & 0xff] = (uint8_t)(((a != 0 ? a : b) + 2 * b + c + 64) >> 7);
+        if (k == dur)
+            break;
+        a = b;
+        b = c;
+    }
+    self->mel_was[0] = a != 0 ? a : b;
+    self->mel_was[1] = b;
+    self->mel_drawn = 1;
+    self->trk_rd[17] = pos;
+    self->s3_level[17] = Synth_ScaleParam(17, buf[(pos + dur - 1) & 0xff]);
+    return 1;
+}
+
+/*
  * Draw a phoneme of so many frames.
  */
 /* @0x1000e6a0 */
@@ -260,6 +308,13 @@ void TV_THISCALL Tracks_Draw(Engine *self, int32_t dur)
         if (room > self->t_0ec)
             room = self->t_0ec;
 
+        if (i == 17 && tv_fr_ext_melody) {      /* OpenTV */
+            if (draw_curve(self, dur))
+                continue;
+            if (self->mel_drawn)
+                back = 0;
+            self->mel_drawn = 0;
+        }
         switch (t->mode) {
         case 1:                 /* silent */
             if (t->shape == 1) {

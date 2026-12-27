@@ -608,7 +608,9 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * it; most of all at a comma, where the engine comes down as if the sentence were over.
  * And it sings every question the same, up to the end, where French does that to "Vous
  * venez ?" and begins high and comes down in "Où habitez-vous ?".  With this on French has
- * those.  The other languages do not depend on it.
+ * those, and the tune of each group of words is one that a French reader gave to a group like
+ * it, with the pitch going up and down inside each vowel (lang/fra/engine/tune.c; NOTICE has
+ * the credit for the recordings).  The other languages do not depend on it.
  */
 #define TVTTS_EXT_MELODY 0x8000u
 
@@ -663,8 +665,8 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * before R, Z, J and V.  And an e that is silent inside a word is silent: "samedi" and
  * "maintenant" have two syllables, and "vendredi" and "petit" keep theirs.
  *
- * A text takes as long as it did, to within a hundredth at the voices' own speeds.  See
- * lang/fra/engine/rhythm.c.
+ * A text takes as long as it did, to within about two hundredths at the speed most voices
+ * have for their own.  See lang/fra/engine/rhythm.c.
  */
 #define TVTTS_EXT_RHYTHM 0x80000u
 

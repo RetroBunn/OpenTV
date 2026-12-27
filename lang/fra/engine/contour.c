@@ -36,6 +36,17 @@ static int32_t contour_scale(int32_t v, int32_t pitch)
     return v;
 }
 
+/* The same for a tone of melody.c's, in 16ths, above a pitch: 16ths of a hertz. */
+static int32_t tone_scale(int32_t t, int32_t pitch)
+{
+    int32_t top = tv_fr_ext_pitch ? 0x1f4 : 0xf0, v;
+
+    if (tv_fr_ext_contour && pitch > 0)
+        t = t * pitch / TV_CONTOUR_REF;
+    v = 16 * pitch + t;
+    return v > 16 * top ? 16 * top : v < 16 * 0x32 ? 16 * 0x32 : v;
+}
+
 /*
  * OpenTV: TVTTS_EXT_EXCLAIM; see src/tv_exclaim.h.  The last accent is the
  * last vowel of the sentence, which is where French has it.
@@ -241,10 +252,19 @@ void TV_THISCALL Stage2_Pitch(Engine *self)
     } else if (self->cur_bac == 2) {
         v = fr_v_contour(st);
     } else if (tv_fr_ext_melody && self->mel_on) {
-        v = contour_scale(fr_melody_pitch(self, fr_v_contour(st)), fr_v_contour(st));
+        uint16_t *curve = &self->mel_curve[3 * (st->ctl - self->node_pool)];
+        int32_t tone[3], k, plain;
+
+        self->mel_hush[st->ctl - self->node_pool] = fr_melody_soft(self);
+        fr_melody_pitch(self, tone);
+        for (k = 0; k < 3; k++)
+            curve[k] = (uint16_t)tone_scale(tone[k], fr_v_contour(st));
+        v = plain = (curve[1] + 8) >> 4;
         st->ctl->tv_shout = 1;
         if (tv_fr_ext_exclaim)
             v = tv_exclaimed(self, st->ctl, v, fr_v_contour(st));
+        if (v != plain)
+            curve[0] = 0;               /* an exclamation has its own way */
     } else {
         switch (self->d2_val) {
         case '@': case 'A': case 'E': case 'I': case 'O': case 'Q': case 'U':

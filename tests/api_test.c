@@ -2552,6 +2552,33 @@ static void test_fr_melody(void)
     sink_free(&a);
     sink_free(&b);
 
+    /* a vowel is not on one note: the last of a statement comes down as it is said */
+    {
+        int in_all = 1, few = 1;
+
+        for (k = v; k < v + 10; k++) {
+            int hz[2][2], i;
+
+            for (i = 0; i < 2; i++) {
+                sink s = {0};
+
+                say_at("fr", k, tvtts_voice_pitch(k),
+                       (i ? OFF : TVTTS_EXT_ALL) & ~TVTTS_EXT_GLIDE, "Il voit la mer et les bateaux.", &s);
+                hz[i][1] = end_hz(&s);
+                while (s.n > 0 && s.pcm[s.n - 1] < 1500 && s.pcm[s.n - 1] > -1500)
+                    s.n--;
+                s.n = s.n > 1100 ? s.n - 1100 : 0;
+                hz[i][0] = end_hz(&s);
+                sink_free(&s);
+            }
+            printf("    [%s, Hz in the last vowel: %d and then %d, without the extension %d and %d]\n",
+                   tvtts_voice_name(k), hz[0][0], hz[0][1], hz[1][0], hz[1][1]);
+            in_all &= hz[0][1] == 0 || hz[0][0] > hz[0][1] || tvtts_voice_pitch(k) < 60;
+            few += hz[0][0] * 100 > hz[0][1] * 106;
+        }
+        check(in_all && few >= 7, "fr: the pitch falls within the last vowel of a statement");
+    }
+
     /* stopped in the middle of a question, and then something else */
     {
         tvtts_synth *s = tvtts_create_lang(11025, "fr");

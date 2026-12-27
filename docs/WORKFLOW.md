@@ -28,6 +28,7 @@ The reference binary is `TruVoice/CGRM_EN.DLL` (Centigram TruVoice American Engl
 | `python tools/port_sibling.py work/a_b SRC DST --from es --to it [--add NAME \| --prune \| --rebind]` | starts one sibling engine's tree from another's, then brings single functions across, drops what nothing uses, and binds declarations the maps have become sure of |
 | `python tools/fuzz.py --lang it -n 5000` | Italian, or German or French with `--lang de` or `fr`, against its DLL on made-up inputs; `--hook build/check/tv64.exe` tests the library instead |
 | `python tools/gen_words.py [--check]` | makes the word tables of English, British English and French from `lang/eng/data/en_words.txt`, `gb_words.txt` and `lang/fra/data/fr_words.txt` and `fr_ent.txt`, or says whether they are up to date |
+| `python tools/gen_tunes.py [--check]` | makes the table of French tunes from `lang/fra/data/fr_tunes.txt`, or says whether it is up to date |
 | `build/check/gb_check.exe` | the British accent: its /r/, its /t/, its words, numbers and weak forms |
 | `python tools/reftest.py` | reproduces the recordings of the real Italian, German and French engines, with and without the decompiled C hooked in |
 | `build/check/tvh_hook_it.exe -H none -U all TruVoice/CGRM_IT.DLL x x` | Italian's unit suite: the original and the C on the same state (`tvh_hook_es.exe` for Spanish's, `tvh_hook_de.exe` and `tvh_hook_fr.exe` for German's and French's) |

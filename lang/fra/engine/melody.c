@@ -15,8 +15,10 @@
  * said (fr_melody_plan).  Its words are put into groups, by the categories the dictionary has
  * for the small ones: an article, a preposition or a pronoun begins a group, and a word
  * with something to say ends one if there is enough in it already.  Then every vowel is
- * given a tone, and how much longer it is to be, and what is between two vowels goes from
- * the one to the other.  docs/FRENCH.md has the papers the shapes are out of.
+ * given a tone by rule, and how much longer it is to be.  The rules put the same rise at the
+ * end of every group, which a person does not, so where they are not needed for a question
+ * the tones are a reader's instead (tune.c): three for a vowel, and track.c draws a curve
+ * through them.  docs/FRENCH.md has where all of it is from.
  *
  * Tones are above the voice's own pitch, in 85ths of it, as the numbers in contour.c are;
  * 10 is about two semitones, 40 about seven.
@@ -64,6 +66,8 @@ typedef struct {
     MelWord w[MEL_WORDS];
     int32_t words, vowels;
     uint8_t mute[MEL_VOWELS];           /* the vowel is a schwa */
+    uint8_t kind[MEL_VOWELS];           /* what it is, as fr_tunes.txt has it, in part */
+    uint8_t gap[MEL_VOWELS + 1];        /* the consonants in front of it */
     uint8_t mark;                       /* what it ends at, or nought */
 } MelPhrase;
 
@@ -175,13 +179,28 @@ int32_t TV_THISCALL fr_melody_comma(Engine *self, Node *const *marks, int32_t i)
     return among(&w, BEFORE_QUE) ? i - 1 : i;
 }
 
+static int one_of(uint8_t c, const char *s)
+{
+    return c != 0 && strchr(s, c) != NULL;
+}
+
+/* What fr_tunes.txt has for the sound a vowel comes after. */
+static uint8_t onset(uint8_t c)
+{
+    if (c == 0 || (F0(c) & 1))
+        return 0;
+    return one_of(c, "PTKFSCr") ? 8 : one_of(c, "BDGVZJ") ? 16 : 24;
+}
+
 /* The words from one node to a mark of punctuation, or to the end of the window. */
 static Node *gather(Engine *self, Node *n, const Node *end, MelPhrase *p)
 {
     MelWord *w = NULL;
+    uint8_t before = 0, begins = 1;
 
     p->words = p->vowels = 0;
     p->mark = 0;
+    p->gap[0] = 0;
     for (; n != NULL; n = Engine_StageNext(self, n)) {
         uint8_t c = n->value;
 
@@ -200,14 +219,22 @@ static Node *gather(Engine *self, Node *n, const Node *end, MelPhrase *p)
                 w->cat = n->b15;
                 w->hyphen = (n->flags & HYPHEN) != 0;
                 w->first = p->vowels;
+                begins = 1;
             } else if (w != NULL && (F0(c) & 0x80) && c != ' ') {
                 if (w->n < MEL_SOUNDS)
                     w->sounds[w->n] = c;
                 w->n++;
                 if ((F0(c) & 1) && p->vowels < MEL_VOWELS) {
-                    p->mute[p->vowels++] = c == '@';
+                    p->mute[p->vowels] = c == '@';
+                    p->kind[p->vowels] = (uint8_t)(begins | onset(before) | (c == '@' ? 32 : 0));
+                    p->gap[++p->vowels] = 0;
                     w->vowels++;
+                    begins = 0;
+                } else if (!(F0(c) & 1) && !one_of(c, "xw|") && p->gap[p->vowels] < 255) {
+                    p->gap[p->vowels]++;
                 }
+                if (!one_of(c, "xw|"))
+                    before = c;
             }
         }
         if (n == end)
@@ -455,10 +482,6 @@ static void falling(Engine *self, const MelPhrase *p, int32_t a, int32_t b, int3
         tone[i] = (int16_t)along(h, 3, i - s, e - s);
     tone[e] = END;
     self->mel_len[e] = 110;
-    if (p->vowels == 1) {               /* "Non." has the whole of its fall to itself */
-        self->mel_start = 30;
-        tone[e] = 2;
-    }
     for (i = e + 1; i <= b; i++)
         tone[i] = END - 2;
     self->mel_edge = END - 4;
@@ -502,21 +525,159 @@ static void asking(Engine *self, const MelPhrase *p, int32_t at)
             tone[i] = END + 3;
     if (e <= h)
         tone[h] = 36;
-    if (h == 0)
-        self->mel_start = tone[0] - 6;
     self->mel_edge = p->mark == '?' ? END - 2 : 0;
     if (p->mark == 0 && e > h)
         tone[e] = 6;                    /* there is more of it to come */
 }
 
+/* One vowel's tones: a reader's, or what the rules gave it, coming from the vowel before and
+ * going to the one after. */
+static void sing(Engine *self, int32_t i, int32_t from, int32_t mid, int32_t to)
+{
+    self->mel_tune[3 * i] = (int16_t)fr_tune_tone(from);
+    self->mel_tune[3 * i + 1] = (int16_t)fr_tune_tone(mid);
+    self->mel_tune[3 * i + 2] = (int16_t)fr_tune_tone(to);
+}
+
+static void lead(Engine *self, int32_t i)
+{
+    int32_t v = self->mel_tone[i];
+
+    self->mel_tune[3 * i] = (int16_t)(16 * v + 4 * (i > 0 ? self->mel_tone[i - 1] - v : 0));
+    self->mel_tune[3 * i + 1] = (int16_t)(16 * v);
+    self->mel_tune[3 * i + 2] = (int16_t)(
+        16 * v + 4 * (i + 1 < self->mel_vowels ? self->mel_tone[i + 1] - v : 0));
+}
+
+/* What fr_tunes.txt has for how much is made of the end of a group. */
+static int32_t end_of(uint8_t place)
+{
+    return place <= 65 ? 0 : place <= 85 ? 1 : place <= 100 ? 2 : place <= 120 ? 3 : 4;
+}
+
 /*
- * Look a phrase over, from this node to the next mark of punctuation.  At the beginning
- * of a window, `line` is 1, and 0 at a comma in it.
+ * How much quieter each vowel is, in decibels.  A reader's voice sinks as a sentence goes on,
+ * and is some four down on the last vowel of it, and a little on the last before a comma,
+ * where the engine is louder.  A question that rises does not sink.
+ */
+#define SINKS   2                       /* across the sentence's last phrase, if it is not */
+#define SHORT   5                       /* shorter than so many vowels */
+#define LAST    3                       /* and its last vowel, under that */
+#define PAUSES  3                       /* the last vowel before a comma */
+
+static void soften(Engine *self, const MelPhrase *p, int ends)
+{
+    int32_t last = p->vowels - 1, e = accent_of(p, 0, last), i;
+    int rises = p->mark == '?' && self->mel_ask == RISES;
+
+    for (i = 0; i <= last; i++) {
+        int32_t soft = 0;
+
+        if (ends && !rises)
+            soft = (last >= SHORT ? (SINKS * i + last / 2) / last : 0) +
+                   (i >= e && last > 0 ? LAST : 0);
+        else if (self->mel_comma && i >= e)
+            soft = PAUSES;
+        self->mel_soft[i] = (uint8_t)soft;
+    }
+}
+
+/*
+ * The tune of the phrase, vowel by vowel: a reader's (tune.c), for the groups there are.
+ * A question keeps to the rules above where it asks, because the reader does not make much
+ * of one, and so does the whole phrase if a word asks it.
+ */
+static void tunes(Engine *self, const MelPhrase *p, Node *n, int ruled)
+{
+    uint8_t place[MEL_VOWELS], kind[MEL_VOWELS];
+    FrTuneGroup g[FR_TUNE_GROUPS];
+    int32_t groups = 0, was = self->mel_unit - 1, i, a, last = p->vowels - 1;
+    int more = p->mark == 0 && !ending(self);
+
+    for (i = 0; i <= last; i++)
+        lead(self, i);
+    memcpy(self->mel_gap, p->gap, (size_t)p->vowels + 1);
+    self->mel_gone = 0;
+    self->mel_unit = 0;
+    soften(self, p, !more && !self->mel_comma);
+    if (ruled) {
+        i = accent_of(p, 0, last);
+        if (self->mel_tone[i] < 0)
+            self->mel_tune[3 * i + 2] = 16 * (END - 4);
+        self->mel_edge = self->mel_tune[3 * last + 2] / 16;
+        return;
+    }
+    fr_melody_groups(self, n, place);
+    for (i = 0; i <= last; i++)
+        kind[i] = (uint8_t)(p->kind[i] | (place[i] >= RHY_ENDS ? 6 : place[i] << 1));
+    for (i = a = 0; i <= last && groups < FR_TUNE_GROUPS; i++) {
+        FrTuneGroup *t = &g[groups];
+
+        if (place[i] < RHY_ENDS)
+            continue;
+        t->from = a;
+        t->last = i;
+        t->end = end_of(place[i]);
+        t->first = groups == 0 && was < 0;
+        t->before = groups > 0 ? t[-1].end : was >= 0 ? self->mel_before : 0;
+        t->opens = self->mel_said == 1;
+        groups++;
+        /* the schwa of the word is the end of it */
+        while (i < last && p->mute[i + 1] && !(p->kind[i + 1] & 1) && place[i + 1] < RHY_ENDS)
+            i++;
+        a = i + 1;
+    }
+    for (i = 0; i < groups; i++)
+        g[i].left = more || groups - 1 - i > 2 ? 2 : groups - 1 - i;
+    if (groups == 0)
+        return;
+    a = g[groups - 1].last;
+    if (p->mark == '?' && self->mel_ask == RISES) {
+        fr_tune_pick(g, groups - 1, kind, was, self->mel_tune);
+        self->mel_tune[3 * a] = 16 * (BASE_FROM - 4);
+        self->mel_tune[3 * a + 1] = 16 * 38;
+        self->mel_tune[3 * a + 2] = 16 * 66;
+    } else if (p->vowels == 1 && !more) {   /* "Oui." has a tune to itself */
+        if (g[0].end == 4)
+            sing(self, 0, 16, 2, -42);
+        else
+            sing(self, 0, -4, 8, 12);
+    } else {
+        was = fr_tune_pick(g, groups, kind, was, self->mel_tune);
+        if (more)
+            self->mel_unit = was + 1;
+        self->mel_before = g[groups - 1].end;
+    }
+    /* a schwa after an accent goes on from it, a little lower */
+    for (i = 0; i < groups; i++) {
+        int32_t to = i + 1 < groups ? g[i + 1].from : last + 1;
+
+        for (a = g[i].last + 1; a < to; a++) {
+            int32_t v = self->mel_tune[3 * a - 1];
+
+            self->mel_tune[3 * a] = (int16_t)v;
+            self->mel_tune[3 * a + 1] = (int16_t)(v - 32);
+            self->mel_tune[3 * a + 2] = (int16_t)(v - 56);
+        }
+    }
+    /* two vowels with nothing between them meet half way */
+    for (i = 1; i <= last; i++)
+        if (p->gap[i] == 0) {
+            int16_t *t = &self->mel_tune[3 * i];
+
+            t[-1] = t[0] = (int16_t)((t[-1] + t[0]) / 2);
+        }
+    self->mel_edge = self->mel_tune[3 * last + 2] / 16 - 1;
+}
+
+/*
+ * Look a phrase over, from this node to the next mark of punctuation: the rules' tones and
+ * lengths for it.  At the beginning of a window, `line` is 1, and 0 at a comma in it.
  */
 void TV_THISCALL fr_melody_plan(Engine *self, Node *n, int32_t line)
 {
     MelPhrase p;
-    Node *end = self->stage_ctx[2].scan;
+    Node *end = self->stage_ctx[2].scan, *from = n;
     int32_t i, j, k, a, at, comma = self->mel_comma;
 
     self->mel_on = 0;
@@ -545,10 +706,10 @@ void TV_THISCALL fr_melody_plan(Engine *self, Node *n, int32_t line)
         self->mel_tone[i] = (int16_t)base_at(self, &p, i);
         self->mel_len[i] = 95;
     }
-    self->mel_start = BASE_FROM - 3;
 
     if (self->mel_ask == ASKS && self->mel_wh == self->mel_nth) {
         asking(self, &p, asked_with(&p));
+        tunes(self, &p, from, 1);
         return;
     }
     for (i = a = 0; i < p.words; i = k, a = j) {
@@ -585,6 +746,7 @@ void TV_THISCALL fr_melody_plan(Engine *self, Node *n, int32_t line)
             self->mel_edge = peak;
         }
     }
+    tunes(self, &p, from, p.mark == '?' && self->mel_ask != RISES && comma);
 }
 
 /*
@@ -636,6 +798,7 @@ int32_t TV_THISCALL fr_melody_groups(Engine *self, Node *n, uint8_t *place)
 void TV_THISCALL fr_melody_reset(Engine *self)
 {
     self->mel_on = self->mel_said = self->mel_comma = self->mel_ask = 0;
+    self->mel_unit = self->mel_before = self->mel_drawn = 0;
     self->mel_pause = MEL_NONE;
 }
 
@@ -647,40 +810,70 @@ void TV_THISCALL fr_melody_mark(Engine *self)
 
     self->mel_pause = self->mel_on ? self->mel_edge : MEL_NONE;
     if (c == '.' || c == '?' || c == '!' || c == ']')
-        self->mel_said = self->mel_comma = 0;
+        self->mel_said = self->mel_comma = self->mel_unit = 0;
 }
 
-/* The pitch of the phoneme that has been got to. */
-int32_t TV_THISCALL fr_melody_pitch(Engine *self, int32_t pitch)
+/* How far a consonant that has a voice pulls the pitch down in its middle, and the break the
+ * engine makes between two vowels that are the same. */
+static int32_t dip(uint8_t c)
 {
-    int32_t k = self->mel_at, last = self->mel_vowels - 1, v, from;
-    const int16_t *tone = self->mel_tone;
+    switch (c) {
+    case '|':
+        return 160;
+    case 'B': case 'G':
+        return 134;
+    case 'D':
+        return 105;
+    case 'V': case 'J':
+        return 85;
+    case 'Z':
+        return 50;
+    default:
+        return 0;
+    }
+}
+
+/* How much quieter the phoneme that has been got to is: as its syllable.  This is before its
+ * pitch, so that a vowel has not been counted. */
+uint8_t TV_THISCALL fr_melody_soft(const Engine *self)
+{
+    int32_t k = self->mel_at, last = self->mel_vowels - 1;
+
+    return last < 0 ? 0 : self->mel_soft[k > last ? last : k];
+}
+
+/* The pitch of the phoneme that has been got to, where it begins, in its middle and where it
+ * ends: over the voice's own, in 16ths of what the tones are in. */
+void TV_THISCALL fr_melody_pitch(Engine *self, int32_t *tone)
+{
+    int32_t k = self->mel_at, last = self->mel_vowels - 1, from, to, of, at;
+    const int16_t *tune = self->mel_tune;
     uint8_t c = self->d2_val;
 
     if (k > last)
         k = last + 1;
     if (F0(c) & 1) {
-        v = tone[k > last ? last : k];
+        if (k > last)
+            k = last;
+        tone[0] = tune[3 * k];
+        tone[1] = tune[3 * k + 1];
+        tone[2] = tune[3 * k + 2];
         self->mel_at++;
-        return pitch + v;
+        self->mel_gone = 0;
+        return;
     }
-    from = k > 0 ? tone[k - 1] : self->mel_start;
-    if (k > last) {
-        v = from + (self->mel_edge - from) / 3;
-    } else if (self->d2_left == 0) {
-        v = from;                       /* after the last vowel of its word */
-    } else if (k == 0) {
-        v = from;
-    } else if (tone[k] > from) {
-        v = from + (tone[k] - from) / 4;
-    } else {
-        v = from + (tone[k] - from) / 2;
+    /* the consonants between two vowels share the way from the one to the other */
+    from = k > 0 ? tune[3 * k - 1] : tune[0];
+    to = k > last ? from - 16 : tune[3 * k];
+    of = self->mel_gap[k] > 0 ? self->mel_gap[k] : 1;
+    at = self->mel_gone < of ? self->mel_gone : of;
+    tone[0] = from + (to - from) * at / of;
+    if (!one_of(c, "xw|") && at < of) {
+        at++;
+        self->mel_gone++;
     }
-    if (c != 0 && strchr("BDGJVZ", c) != NULL)
-        v -= 5;
-    else if (c != 0 && strchr("LMNRWYhn~", c) != NULL)
-        v -= 2;
-    return pitch + v;
+    tone[2] = from + (to - from) * at / of;
+    tone[1] = (tone[0] + tone[2]) / 2 - dip(c);
 }
 
 /* How long the phoneme is to be.  This is after its pitch, so that a vowel has been

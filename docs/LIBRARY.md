@@ -350,25 +350,26 @@ For French.  The engine of 1995 gives French a line that falls across the senten
 
 With the flag on, a phrase is looked at whole before any of it is said:
 
-  * the words are put into groups, and each group rises on its last syllable, by more before a verb or an *et* than before a *de*;
-  * a comma is higher than any of them;
-  * a statement comes down on its last syllable and stays down;
+  * the words are put into groups, and each group has a tune that a French reader gave to one like it, taken from a table of 2,561;
+  * the pitch is drawn as a curve, so that a vowel goes up or down as it is said, where the engine keeps each sound on one note;
+  * a comma goes up more often than not, and a statement comes down within its last syllable and stays down;
+  * the voice sinks a little at the end of a sentence, as well as falling;
   * a question such as *Vous venez demain ?* is low just before its last syllable and rises on that one;
   * a question such as *Où habitez-vous ?* is high on the word that asks it and comes down;
   * the last syllable of a group is longer and the others are a little shorter, so a text takes as long as it did, to within a hundredth.
 
-The numbers are fractions of the voice's pitch, so the melody has the same shape in every voice, and `inton` in a voice's definition still scales it.  A sentence that is exclaimed keeps what `TVTTS_EXT_EXCLAIM` gives it, sample for sample.  In a monotone or a whisper only the lengths change.  See `lang/fra/engine/melody.c`, and docs/FRENCH.md for where the shapes come from.
+The numbers are fractions of the voice's pitch, so the melody has the same shape in every voice, and `inton` in a voice's definition still scales it.  The same text always gets the same tune.  A sentence that is exclaimed keeps what `TVTTS_EXT_EXCLAIM` gives it, sample for sample.  In a monotone or a whisper only the lengths change.  See `lang/fra/engine/melody.c` and `tune.c`, and docs/FRENCH.md for where the tunes come from.  They are measurements of the SIWIS French Speech Synthesis Database, which is under CC BY 4.0, and NOTICE has the credit that a copy of the library has to carry.
 
 ### TVTTS_EXT_RHYTHM
 
 For French.  The engine times French by the accent of each word, as English is timed.  In French the syllables of a group are much alike, and the last one is longer.  With the flag on:
 
   * a consonant that begins an accented syllable is hardly longer than any other, and S, F and CH are shorter than they were;
-  * the last syllable of a group is longer, and its vowel has most of that;
+  * the last syllable of a group is longer, and its vowel has most of that: a little longer for most groups, and twice as long at a comma;
   * a last vowel is long before R, Z, J and V, as in *rouge*, and a consonant lent to the next word is short, as in *les enfants*;
   * a silent *e* inside a word is silent, so *samedi* and *maintenant* have two syllables, and *est-ce que* has two.  *Vendredi* and *petit* keep theirs.
 
-A text takes as long as it did, to within a hundredth at the voices' own speeds.  It does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for the lengths and where they come from.
+A text takes as long as it did, to within about two hundredths at the speed most voices have for their own.  It does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for the lengths and where they come from.
 
 ### TVTTS_EXT_VOWELS
 

@@ -630,9 +630,21 @@ int32_t TV_THISCALL fr_melody_comma(Engine *self, Node *const *marks, int32_t i)
 Node *TV_THISCALL fr_melody_cut(Engine *self, Node *n, Node *end);
 void TV_THISCALL fr_melody_mark(Engine *self);
 void TV_THISCALL fr_melody_reset(Engine *self);
-int32_t TV_THISCALL fr_melody_pitch(Engine *self, int32_t pitch);
+void TV_THISCALL fr_melody_pitch(Engine *self, int32_t *tone);
+uint8_t TV_THISCALL fr_melody_soft(const Engine *self);
 void TV_THISCALL fr_melody_length(Engine *self);
 int32_t TV_THISCALL fr_melody_groups(Engine *self, Node *n, uint8_t *place);
+
+/* OpenTV: a group of words, for its tune (tune.c): its vowels, and where it is in the phrase
+ * as fr_tunes.txt counts it. */
+#define FR_TUNE_GROUPS 140
+typedef struct {
+    int32_t from, last;                 /* its first vowel, and the one with the accent */
+    int32_t end, before, first, left, opens;
+} FrTuneGroup;
+int32_t fr_tune_tone(int32_t t);
+int32_t fr_tune_pick(const FrTuneGroup *g, int32_t groups, const uint8_t *kind,
+                     int32_t was, int16_t *tune);
 
 /* OpenTV: the timing of French (rhythm.c); see tvtts.h.  Where a vowel is: in the middle of
  * its group, in a small word, in the first syllable of a word that the group is about, or at

@@ -730,10 +730,14 @@ void TV_THISCALL Phone_Draw(Engine *self)
         tgt[0] = 0;
     }
     if (!(F80(v) & 4)) {
+        int32_t by = st->volume_atten;
+
+        if (tv_fr_ext_melody)           /* OpenTV: the voice sinks as a sentence ends */
+            by += self->mel_hush[st->ctl - self->node_pool];
         for (i = 0; i <= 2; i++) {
-            tgt[i] = quieter(tgt[i], st->volume_atten);
-            t[i].to = quieter(t[i].to, st->volume_atten);
-            t[i].from = quieter(t[i].from, st->volume_atten);
+            tgt[i] = quieter(tgt[i], by);
+            t[i].to = quieter(t[i].to, by);
+            t[i].from = quieter(t[i].from, by);
         }
     }
     tgt[21] |= TV_V_TRACK(st->voice);

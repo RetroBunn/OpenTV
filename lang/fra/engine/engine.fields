@@ -164,7 +164,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0x9d88
+struct Engine 0xb688
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -478,7 +478,6 @@ struct Engine 0x9d88
 0x9c4c int32_t  mel_nth           # the phrase's number in the window
 0x9c50 int32_t  mel_ask           # whether the sentence is a question, and which sort
 0x9c54 int32_t  mel_wh            # the phrase of the window with the word that asks
-0x9c58 int32_t  mel_start         # where the phrase comes from
 0x9c5c int32_t  mel_comma         # it ends at a comma
 # Smooth pitch glides (src/tv_glide.h): what is left of the periods past their samples.
 0x9c60 int32_t  gl_sum            # leftovers so far, in 256ths of a sample
@@ -492,4 +491,15 @@ struct Engine 0x9d88
 0x9d78 int32_t  rhy_at            # the vowel that is next
 0x9d7c int32_t  rhy_vowels
 0x9d80 int32_t  rhy_rest          # milliseconds that are left over from the last one
+# The phrase's tune (melody.c, tune.c), and what is drawn of it (track.c).
+0x9d84 int16_t  mel_tune[768]     # three pitches for each vowel, in 16ths of mel_tone's
+0xa384 uint8_t  mel_gap[260]      # the consonants in front of each, and after the last
+0xa488 int32_t  mel_gone          # how many have gone by since the last vowel
+0xa48c int32_t  mel_unit          # the group of the table that was taken last, and one
+0xa490 int32_t  mel_before        # how much was made of the end of that
+0xa494 int32_t  mel_drawn         # the last phoneme was drawn as a curve
+0xa498 int32_t  mel_was[2]        # and its last two frames, in 16ths of a hertz
+0xa4a0 uint16_t mel_curve[1854]   # each node's three pitches, in the same, or noughts
+0xb31c uint8_t  mel_soft[256]     # how much quieter each vowel is, in decibels
+0xb41c uint8_t  mel_hush[620]     # and each node
 end

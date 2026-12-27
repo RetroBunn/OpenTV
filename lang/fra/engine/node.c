@@ -32,6 +32,10 @@ Node *TV_THISCALL Engine_NodeAlloc(Engine *self, Node *ref, int32_t after, int32
     n->arg = 0;
     n->b15 = 0;
     n->tv_shout = 0;
+    if (tv_fr_ext_melody) {
+        self->mel_curve[3 * (n - self->node_pool)] = 0;
+        self->mel_hush[n - self->node_pool] = 0;
+    }
     n->flags &= ~0xf8u;
 
     st = self->stage;

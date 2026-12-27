@@ -151,6 +151,15 @@ static int32_t closed(uint8_t v, uint8_t b, uint8_t c)
     return lengthens ? 125 : 105;
 }
 
+/* How long the vowel with the accent is, in hundredths of one in the middle of a group, by
+ * how much is made of the group's end.  They are a reader's (docs/FRENCH.md): most groups
+ * end a little longer and only a real break ends much longer, so that they do not all land
+ * alike. */
+static int32_t end_length(int32_t place)
+{
+    return place <= 65 ? 122 : place <= 85 ? 137 : place <= 100 ? 161 : place <= 120 ? 200 : 176;
+}
+
 void TV_THISCALL fr_rhythm_plan(Engine *self, Node *n)
 {
     self->rhy_at = self->rhy_rest = 0;
@@ -197,11 +206,11 @@ void TV_THISCALL fr_rhythm_length(Engine *self)
 
     if (vowel(v)) {
         if (last) {
-            d = d * (100 + place * 2 / 3) / 100;
+            d = d * end_length(place) / 100;
             if (self->d2_left == 1 && consonant(b))
                 d = d * closed(v, b, c) / 100;
         } else if (place == RHY_SMALL) {
-            d = d * 92 / 100;
+            d = d * 98 / 100;
         } else if (place == RHY_FIRST) {
             d = d * 108 / 100;
         }
