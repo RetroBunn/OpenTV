@@ -432,8 +432,10 @@ static void tap_rebase(Engine *E)
 
 /* ---- text ---------------------------------------------------------------- */
 
-/* The 27 places cp1252 differs from Latin-1.  Anything with no cp1252 byte
- * becomes '?', which is what WideCharToMultiByte substituted. */
+/* The 27 places cp1252 differs from Latin-1.  A character with no cp1252 byte
+ * becomes what WideCharToMultiByte put in its place: something like it if there
+ * is one -- a letter without its accent, a space, a hyphen -- and '?' if not.
+ * This has the ones that text is written with. */
 static int cp1252_from_unicode(uint32_t u)
 {
     static const uint16_t high[32] = {
@@ -442,6 +444,11 @@ static int cp1252_from_unicode(uint32_t u)
         0x0090, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,
         0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x009d, 0x017e, 0x0178
     };
+    static const char latin[] =         /* U+0100 to U+017F */
+        "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGg"
+        "GgGgHhHhIiIiIiIiIi?\?JjKk?LlLlLl?"
+        "?LlNnNnNn?\??OoOoOo?\?RrRrRrSsSsSs"
+        "?\?TtTtTtUuUuUuUuUuUuWwYy?ZzZz?\??";
     int i;
 
     if (u < 0x80 || (u >= 0xa0 && u <= 0xff))
@@ -449,7 +456,23 @@ static int cp1252_from_unicode(uint32_t u)
     for (i = 0; i < 32; i++)
         if (high[i] == u)
             return 0x80 + i;
-    return '?';
+    if (u >= 0x100 && u <= 0x17f)
+        return latin[u - 0x100];
+    switch (u) {
+    case 0x2007: case 0x202f:           /* the one French has before a ? */
+        return 0xa0;
+    case 0x2000: case 0x2001: case 0x2002: case 0x2003: case 0x2004: case 0x2005:
+    case 0x2006: case 0x2008: case 0x2009: case 0x200a: case 0x3000:
+        return ' ';
+    case 0x2010: case 0x2011: case 0x2012: case 0x2015: case 0x2212:
+        return '-';
+    case 0x2032:
+        return '\'';
+    case 0x2044: case 0x2215:
+        return '/';
+    default:
+        return '?';
+    }
 }
 
 static char *to_cp1252_utf16(const uint16_t *w, uint32_t *out_len)

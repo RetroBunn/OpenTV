@@ -61,7 +61,7 @@ A mark is then held until the stream reaches it, so when one arrives every sampl
 
 ## Text
 
-The engine reads cp1252, because that is what SAPI's `WideCharToMultiByte` handed it.  `tvtts_speak_utf8` and `tvtts_speak_utf16` do the same conversion, so a character with no cp1252 byte becomes `?` exactly as it did then, and the 27 places cp1252 differs from Latin-1 (curly quotes, dashes, the euro sign) survive rather than being mangled.  `tvtts_speak_bytes` takes cp1252 directly.
+The engine reads cp1252, because that is what SAPI's `WideCharToMultiByte` handed it.  `tvtts_speak_utf8` and `tvtts_speak_utf16` do the same conversion, so a character with no cp1252 byte becomes what Windows made of it: a letter without its accent for *ř* or *ł*, a space or a hyphen for the ones of other widths, and `?` where there is nothing like it.  The 27 places cp1252 differs from Latin-1 (curly quotes, dashes, the euro sign) keep their own bytes.  `tvtts_speak_bytes` takes cp1252 directly.
 
 ## Phonemes
 

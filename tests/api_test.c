@@ -2630,6 +2630,37 @@ static void test_fr_vowels(void)
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
+/* Characters that cp1252 does not have become what Windows makes them. */
+static void test_best_fit(void)
+{
+    static const struct { const char *is, *as; } T[] = {
+        { "Vous venez demain\xe2\x80\xaf?", "Vous venez demain\xc2\xa0?" },       /* U+202F */
+        { "Vous venez,\xe2\x80\x89oui.", "Vous venez, oui." },                       /* U+2009 */
+        { "Porte\xe2\x80\x91monnaie.", "Porte-monnaie." },                           /* U+2011 */
+        { "Dvo\xc5\x99\xc3\xa1k.", "Dvor\xc3\xa1k." },                              /* U+0159 */
+        { "Un \xe2\x98\x83 ici.", "Un ? ici." },                                     /* U+2603 */
+    };
+    int i;
+
+    for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
+        /* one each, since the first thing an engine says has noise of its own */
+        tvtts_synth *s = tvtts_create_lang(11025, "fr"), *u = tvtts_create_lang(11025, "fr");
+        sink a = {0}, b = {0};
+        char what[64];
+
+        if (s == NULL || u == NULL)
+            return;
+        tvtts_speak_utf8(s, T[i].is, on_event, &a);
+        tvtts_speak_utf8(u, T[i].as, on_event, &b);
+        tvtts_destroy(s);
+        tvtts_destroy(u);
+        sprintf(what, "a character with no byte, %d, is what Windows makes it", i);
+        check(a.n > 0 && same(&a, &b), what);
+        sink_free(&a);
+        sink_free(&b);
+    }
+}
+
 /*
  * TVTTS_EXT_NOISE: the noise of a Spanish sentence is where its voice is, however many
  * there have been.
@@ -4448,6 +4479,7 @@ int main(void)
     test_exclaim();
     test_fr_melody();
     test_fr_vowels();
+    test_best_fit();
     test_es_noise();
     test_long();
     test_camel_case();
