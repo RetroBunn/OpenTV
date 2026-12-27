@@ -45,8 +45,10 @@ extern const int32_t g_voice_c[10];
  * Frank is a deep male voice of MindMaker's TextAssist, which spoke English; see
  * src/engine/voices.c and docs/VOICES.md for what he is there and how he was put on
  * the English engine.  This one takes the same fifteen columns, and Didier, its voice
- * 0, is the one he is based on, as there on Peter.  It has no tilt to its output
- * (there is no o_20e8), so the pulse does all of what can be done.
+ * 0, is the one he is based on, as there on Peter.  The engine has no tilt to its output
+ * (there is no o_20e8), so here the pulse does all of what can be done.  With
+ * TVTTS_EXT_SPEAKERS he has Frank's tilt as well, and all of Frank's other numbers: he is
+ * the last of g_american, below.
  *
  * Francois, the French for Francis and the nearest thing to Frank, is one of
  * the DLL's own.
@@ -96,7 +98,8 @@ const int32_t fr_extra_voice_count =
     (int32_t)(sizeof g_extra_voices / sizeof g_extra_voices[0]);
 
 /*
- * OpenTV: TVTTS_EXT_SPEAKERS, the ten of the DLL with the numbers of the American ones.
+ * OpenTV: TVTTS_EXT_SPEAKERS, the ten of the DLL with the numbers of the American ones,
+ * and Fabrice with Frank's, which are in src/engine/voices.c.
  *
  * The 1995 engines all have the block of voice tables that the 1997 engine has, in the same
  * order, and in German, Italian and Spanish what is in it is the American voices but for a
@@ -112,7 +115,7 @@ const int32_t fr_extra_voice_count =
     { NULL, v, { __VA_ARGS__ }, pitch, speed, rate, X, X, X, X, X, X, X, X,               \
       { fifth, width, tilt, 0, 0, 0, 0 }, 0 }
 
-static const FrVoiceDef g_american[FR_STOCK_VOICES] = {
+static const FrVoiceDef g_american[FR_STOCK_VOICES + 1] = {
     /*      pitch  wpm row tilt  fifth formant    F1%  B1%  F2%  B2%  F3%  B3%  F4%  and the rest */
     AMERICAN(0,  85, 150, 13,   0, 3970, 200,    0,   0,   0,   0,   0,   0,   0, 300, 3970, 200,   0,   0,   0,  17,   8), /* Peter */
     AMERICAN(1,  50, 150, 13,   2, 5970, 200,   20,   9,   7,  10,  -4,  -4,   0, 400, 5970, 200,   1,   2,  15,  17,  10), /* Sidney */
@@ -123,7 +126,9 @@ static const FrVoiceDef g_american[FR_STOCK_VOICES] = {
     AMERICAN(6, 117, 150, 13,  26, 5970, 200,   24, -14,  12,   0,  10,   0,   0, 437, 5970, 200,   2,   2,   0,   4,   8), /* Melvin */
     AMERICAN(7, 203, 150, 13, -85, 3970, 200,   -8,   8,  -9,  10,  -8,  12,   0, 300, 3970, 200,   2,   2,  12,   5,  11), /* Alex */
     AMERICAN(8, 208, 150, 13, -85, 6000, 400,   32,  37,  36,  37,  25,  38,   8, 600, 6000, 400,   1,   1,  15,   4,  15), /* Wanda */
-    AMERICAN(9, 152, 150, 13, -36, 4900, 500,   19,  19,  27,  14,  21,  18,   8, 586, 4900, 500,   1,   2,  13,   1,  14)  /* Julia */
+    AMERICAN(9, 152, 150, 13, -36, 4900, 500,   19,  19,  27,  14,  21,  18,   8, 586, 4900, 500,   1,   2,  13,   1,  14), /* Julia */
+    { NULL, 0, { -9, -9, -9, -9, -9, -9, -9, 500, 3970, 350, 0, 0, 0, 13, 6 },
+      72, X, X, X, X, X, X, X, X, 70, X, { 3970, 350, -40, 0, 0, 0, 0 }, 0 }         /* Frank */
 };
 
 /* On from the start in the library, whose voices can be asked about before there is an
@@ -147,8 +152,10 @@ static const FrVoiceDef *def_of(int32_t v)
     if (v >= TV_CUSTOM_FIRST && v < TV_CUSTOM_FIRST + TV_CUSTOM_COUNT &&
         g_custom[v - TV_CUSTOM_FIRST].is.defined)
         return &g_custom[v - TV_CUSTOM_FIRST].def;
+    if (tv_fr_ext_speakers && v >= 0 && v <= FR_STOCK_VOICES)
+        return &g_american[v];
     if (v < FR_STOCK_VOICES)
-        return tv_fr_ext_speakers && v >= 0 ? &g_american[v] : NULL;
+        return NULL;
     /* There is no such voice, and only a frame of a caller's can say there is. */
     if (v >= FR_STOCK_VOICES + fr_extra_voice_count)
         return &g_extra_voices[0];
@@ -157,11 +164,9 @@ static const FrVoiceDef *def_of(int32_t v)
 
 const char *fr_extra_voice_name(int32_t v)
 {
-    const FrVoiceDef *d = def_of(v);
-
     if (v < FR_STOCK_VOICES || v >= FR_STOCK_VOICES + fr_extra_voice_count)
         return NULL;
-    return d ? d->name : NULL;
+    return g_extra_voices[v - FR_STOCK_VOICES].name;
 }
 
 /*
@@ -256,12 +261,12 @@ int32_t fr_v_pitched(int32_t v, int32_t set, int32_t track)
     return (hz + 1) >> 1;
 }
 
-/* Is it one of the ten with American numbers, or made from one of those?  Its fifth formant
+/* Is it one of those with American numbers, or made from one of them?  Its fifth formant
  * then keeps ahead of its fourth as it does in the engine of 1997, whatever its size. */
 int32_t fr_v_american(int32_t v)
 {
     v = fr_v_like(v);
-    return tv_fr_ext_speakers && v >= 0 && v < FR_STOCK_VOICES;
+    return tv_fr_ext_speakers && v >= 0 && v <= FR_STOCK_VOICES;
 }
 
 /* One scalar table each, so a read site stays as readable as the subscript it

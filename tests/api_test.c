@@ -2631,18 +2631,19 @@ static void test_fr_vowels(void)
 }
 
 /*
- * TVTTS_EXT_SPEAKERS: the ten French voices of the DLL have every setting that the American
- * voice of the same number has, and without it they have their own.
+ * TVTTS_EXT_SPEAKERS: the ten French voices of the DLL, and Fabrice, have every setting that
+ * the American voice of the same number has, and without it they have their own.
  */
 static void test_fr_speakers(void)
 {
-    static const int HZ[10] = { 75, 65, 85, 88, 100, 85, 75, 96, 194, 175 };   /* the DLL's */
+    /* the DLL's, and Fabrice's */
+    static const int HZ[11] = { 75, 65, 85, 88, 100, 85, 75, 96, 194, 175, 72 };
     const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_SPEAKERS;
     int fr = first_voice("fr"), en = first_voice("en"), n = tvtts_voice_param_count(), i, k;
 
     if (fr < 0 || en < 0 || n > 64)
         return;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < 11; i++) {
         int32_t a[64], b[64];
         sink off = {0}, on = {0};
         char what[96];
@@ -2660,7 +2661,7 @@ static void test_fr_speakers(void)
               tvtts_voice_rate(fr + i) == tvtts_voice_rate(en + i), what);
         say_at("fr", fr + i, 100, OFF, "Bonjour.", &off);
         say_at("fr", fr + i, 100, TVTTS_EXT_ALL, "Bonjour.", &on);
-        sprintf(what, "and at one pitch %s is not what the DLL has", tvtts_voice_name(fr + i));
+        sprintf(what, "and at one pitch %s is not the voice it was", tvtts_voice_name(fr + i));
         check(on.n > 0 && !same(&on, &off), what);
         sink_free(&off);
         sink_free(&on);

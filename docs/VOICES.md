@@ -388,7 +388,7 @@ The name of `g_synth_breath[voice]` misleads, and this document previously descr
 
     out = si - breath / 100 * previous_out
 
-That is a one-tap filter on the output, so it is a spectral tilt and nothing to do with aspiration.  Negative darkens, positive brightens; the ten span -85 to +26 and Peter is 0.  `Frank.tav`'s `Breath` of 0.1 is aspiration mixed into the source in a different synthesiser, so there is no conversion between the two.  The tilt is what there is of TextAssist's shelves here, and Frank's is -40.  The 1995 engines have the column and nothing that reads it.
+That is a one-tap filter on the output, so it is a spectral tilt and nothing to do with aspiration.  Negative darkens, positive brightens; the ten span -85 to +26 and Peter is 0.  `Frank.tav`'s `Breath` of 0.1 is aspiration mixed into the source in a different synthesiser, so there is no conversion between the two.  The tilt is what there is of TextAssist's shelves here, and Frank's is -40.  The 1995 engines have the column and nothing that reads it, so OpenTV applies it itself, to its own voices and, in French, to all that `TVTTS_EXT_SPEAKERS` covers.
 
 ### What a short vocal tract costs
 
@@ -447,7 +447,7 @@ With the window, Frank and Peter come out at 362 and 545 parts per thousand abov
 
 The mechanism is mirrored, not shared: Spanish has its own `lang/spa/engine/voices.c`, because the 1995 engine keeps its per-voice data in differently named tables.  [SPANISH.md](SPANISH.md#a-voice-of-its-own-francisco) has what differed and where each of the three added fields had to be put.
 
-He is called Francisco rather than Frank so that he is a Spanish name among Spanish names.  `Franco`, the obvious form, is taken: it is what the Italian DLL calls its Alex.  Federico is the Italian one, in French he is Fabrice (François is one of the DLL's own), and in German he is Frank again, which is a German name already.
+He is called Francisco rather than Frank so that he is a Spanish name among Spanish names.  `Franco`, the obvious form, is taken: it is what the Italian DLL calls its Alex.  Federico is the Italian one, in French he is Fabrice (François is one of the DLL's own), who with `TVTTS_EXT_SPEAKERS` has Frank's tilt and both bandwidths too, and in German he is Frank again, which is a German name already.
 
 ## Voices that a caller makes
 

@@ -365,7 +365,7 @@ For French.  Some of the engine's vowels are not where French speakers have them
 
 ### TVTTS_EXT_SPEAKERS
 
-For French.  German, Italian and Spanish have the American voices under other names, all but a column or two of them, and French was tuned apart.  The flag gives its ten voices every setting of the American voice of the same number, so that Didier is Peter, Madeleine is Wanda and François is Alex.  That covers the formants, the pulse, the pitch and the speed, and also the tilt and the fifth formant, which the engine of 1995 has numbers for and does not read.
+For French.  German, Italian and Spanish have the American voices under other names, all but a column or two of them, and French was tuned apart.  The flag gives its ten voices every setting of the American voice of the same number, so that Didier is Peter, Madeleine is Wanda and François is Alex.  That covers the formants, the pulse, the pitch and the speed, and also the tilt and the fifth formant, which the engine of 1995 has numbers for and does not read.  Fabrice has every setting of Frank's in the same way.
 
 `tvtts_voice_pitch`, `tvtts_voice_rate` and `tvtts_get_voice_params` answer with the American numbers when it is on.  A synth keeps the pitch and the rate that it was set to, so set them again after changing the flag.  See docs/FRENCH.md for the table.
 

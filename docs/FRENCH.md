@@ -225,7 +225,9 @@ The French DLL also has three American numbers for each voice that its engine ne
 
 Over ten minutes of text each voice is as loud as the American one to within 2.5 dB.  Guillaume, Gaston, François and Madeleine would go past 16 bits now and then, as Alex does in English, and `TVTTS_EXT_LIMIT` holds them.
 
-Fabrice, Sébastien, Michel, Jeannot, Margot, Timothée and Nadia keep their own numbers, which were fitted to this engine from TextAssist's, and speak at 150 words a minute as they do in English.
+Fabrice has all of Frank's numbers with the flag.  Without it he has no tilt, where Frank's is -40, and his fourth and fifth formants are as the engine has them, where Frank's are 500 and 350 Hz wide and the fifth is at 3970 Hz.
+
+Sébastien, Michel, Jeannot, Margot, Timothée and Nadia keep their own numbers, which were fitted to this engine from TextAssist's, and speak at 150 words a minute as they do in English.
 
 ## The words
 

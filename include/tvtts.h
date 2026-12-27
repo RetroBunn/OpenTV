@@ -630,7 +630,8 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * formants.  With this on Didier is Peter, Gustave Sidney, Guillaume Eager Eddie, Jérôme
  * Deep Douglas, Nicolas Biff, Gaston Grandpa Amos, Henri Melvin, François Alex, Madeleine
  * Wanda and Jacqueline Julia, in formants, pulse, pitch and speed, and with the tilt and the
- * fifth formant that the engine of 1995 has numbers for and does not read.
+ * fifth formant that the engine of 1995 has numbers for and does not read.  Fabrice has
+ * every number of Frank's.
  *
  * tvtts_voice_pitch and tvtts_voice_rate answer with these numbers when it is on.  A synth
  * keeps the pitch and the rate it was set to, so set them again after changing the flag.
