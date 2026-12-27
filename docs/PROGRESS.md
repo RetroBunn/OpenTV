@@ -113,6 +113,8 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_SPEAKERS`: the ten French voices have the settings of the American ones, as German, Italian and Spanish nearly do, and Fabrice has Frank's.  See `lang/fra/engine/voices.c` and docs/FRENCH.md.
 
+* `TVTTS_EXT_GLIDE`: in every engine, the pitch slides where it moved in steps, and periods are given in 256ths of a sample.  See `src/tv_glide.h` and docs/LIBRARY.md.
+
 * `TVTTS_EXT_LONG`: in every language, a text of any length is said, all of it, where the originals lose what does not fit a ring of 4096 characters and in the engines of 1995 can hang.  One that fits is the same, sample for sample.  See `src/tv_feed.h`, `src/tv_room.h` and docs/LIBRARY.md.
 
 * `TVTTS_EXT_LIMIT`: in Spanish, French, Italian and German, the last shift turns over a sample that is too loud for sixteen bits, and this turns the level down instead.  See `src/tv_limit.h`.

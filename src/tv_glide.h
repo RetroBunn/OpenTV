@@ -9,7 +9,8 @@
  * Here the pitch each frame asks for goes through two smoothings of 12 ms one after the
  * other, taken twice a frame, one for each of its two periods -- which is a tone
  * generator's glide: a step comes out as a slide that starts and ends gently and is over
- * in about 40 ms, a staircase as a slope, and a pitch held as that pitch exactly.  And
+ * in about 40 ms, a staircase as a slope, and a pitch held as that pitch exactly.  When
+ * speech is played faster than the voice's own rate the slide is shorter by as much.  And
  * the periods are given in 256ths of a sample, what is left over adding a sample to a
  * period whenever it makes one, so that nothing is rounded to a whole sample either.
  *
@@ -35,9 +36,26 @@
 #define TV_GLIDE_H
 
 #include <stdint.h>
+#include <math.h>
+#include "tv_rate.h"
 
 /* one step of a smoothing of 12 ms taken every 5 ms: 1 - e^(-5/12), in 65536ths */
 #define TV_GL_STEP 22362
+
+/*
+ * The same for this frame.  Speech that is played faster (src/tv_retime.h) moves its pitch
+ * faster, and a slide that still took 40 ms would be longer than a syllable: at 600 words a
+ * minute half of the melody was lost, and a question did not get up to where it ends.  So
+ * the slide is as long in the tracks as it is at the voice's own rate, and shorter in the
+ * ear by as much as the speech is.  Slower speech has the slide as it is.
+ */
+static int32_t tv_gl_step(const Engine *self)
+{
+    if (self->rs_step <= TV_RATE_ONE)
+        return TV_GL_STEP;
+    return (int32_t)(65536.5 - 65536.0 * pow(1.0 - TV_GL_STEP / 65536.0,
+                                             (double)self->rs_step / TV_RATE_ONE));
+}
 
 /* one slot's period, in 256ths of a sample: the jittered pitch `j`, moved as the glide at
    `glide` (in 256ths) is from the frame's own `plain` */
@@ -57,15 +75,15 @@ static int32_t tv_gl_one(int32_t sr, int32_t j, int32_t plain, int32_t glide)
     return (int32_t)q;
 }
 
-/* the glide moves half a frame towards `target`, in 256ths */
-static int32_t tv_gl_toward(Engine *self, int32_t target)
+/* the glide moves half a frame towards `target`, in 256ths, by `step` */
+static int32_t tv_gl_toward(Engine *self, int32_t target, int32_t step)
 {
     if (self->gl_f2 <= 0) {
         self->gl_f1 = self->gl_f2 = target;
         return target;
     }
-    self->gl_f1 += (int32_t)(((int64_t)(target - self->gl_f1) * TV_GL_STEP + 32768) >> 16);
-    self->gl_f2 += (int32_t)(((int64_t)(self->gl_f1 - self->gl_f2) * TV_GL_STEP + 32768) >> 16);
+    self->gl_f1 += (int32_t)(((int64_t)(target - self->gl_f1) * step + 32768) >> 16);
+    self->gl_f2 += (int32_t)(((int64_t)(self->gl_f1 - self->gl_f2) * step + 32768) >> 16);
     return self->gl_f2;
 }
 
@@ -78,15 +96,15 @@ static int32_t tv_gl_toward(Engine *self, int32_t target)
 static int tv_gl_periods(Engine *self, int32_t plain, int32_t quirked, int32_t sr,
                          int32_t j30, int32_t j31, int16_t *s30, int16_t *s31)
 {
-    int32_t g30, g31, q30, q31;
+    int32_t g30, g31, q30, q31, step = tv_gl_step(self);
 
     self->gl_next = -1;
     if (plain <= 0 || quirked <= 0) {
         self->gl_f1 = self->gl_f2 = 0;
         return 0;
     }
-    g30 = tv_gl_toward(self, plain * 256);
-    g31 = tv_gl_toward(self, plain * 256);
+    g30 = tv_gl_toward(self, plain * 256, step);
+    g31 = tv_gl_toward(self, plain * 256, step);
     q30 = tv_gl_one(sr, (int32_t)((int64_t)j30 * plain / quirked), plain, g30);
     q31 = tv_gl_one(sr, (int32_t)((int64_t)j31 * plain / quirked), plain, g31);
     if (q30 == 0 || q31 == 0)

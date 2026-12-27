@@ -3083,6 +3083,8 @@ static void test_long(void)
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
+static int end_hz(const sink *s);
+
 /*
  * TVTTS_EXT_GLIDE: the pitch slides, and nothing else changes.
  */
@@ -3132,6 +3134,23 @@ static void test_glide(void)
             say_rate(L[l].lang, voice, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, L[l].text, &a);
             say_rate(L[l].lang, voice, 150, OFF & ~TVTTS_EXT_FINE, L[l].text, &b);
             ok_old = same(&a, &b);
+            sink_free(&a);
+            sink_free(&b);
+        }
+        {
+            /* played faster it slides faster, so that a sentence still ends where it did */
+            static const char *const TELLS[] = { "I am home.", "Ich bin da.", "Je suis l\xc3\xa0.",
+                                                 "Estoy en casa.", "Sono a casa.", "I am home." };
+            sink a = {0}, b = {0};
+            int was, is;
+
+            say_rate(L[l].lang, voice, 450, OFF, TELLS[l], &a);
+            say_rate(L[l].lang, voice, 450, TVTTS_EXT_ALL, TELLS[l], &b);
+            was = end_hz(&a);
+            is = end_hz(&b);
+            printf("    [%s at 450 wpm ends at %d Hz, and with the glides at %d]\n", L[l].lang, was, is);
+            sprintf(what, "%s: fast speech ends as low as it did", L[l].lang);
+            check(was > 0 && is <= was + was / 20, what);
             sink_free(&a);
             sink_free(&b);
         }

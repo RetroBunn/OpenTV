@@ -646,8 +646,9 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * So a pitch that falls slowly fell in stairs, and one that moves quickly a step a frame.
  * With this on the pitch each frame asks for is smoothed twice over 12 ms, twice a frame,
  * and the periods are given in 256ths of a sample (src/tv_glide.h): a staircase is a
- * slope, a step a slide of about 40 ms, and a pitch held is held exactly.  Nothing is read
- * ahead, so the timing is as it was.  It needs TVTTS_EXT_FINE to be on as well.
+ * slope, a step a slide of about 40 ms, and a pitch held is held exactly.  Speech that is
+ * faster than the voice's own rate has shorter slides, by as much as it is faster.  Nothing
+ * is read ahead, so the timing is as it was.  It needs TVTTS_EXT_FINE to be on as well.
  */
 #define TVTTS_EXT_GLIDE 0x40000u
 
