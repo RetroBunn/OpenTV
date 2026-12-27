@@ -65,6 +65,11 @@
  * decide whether a constant of 0x4000 is used.
  */
 #include "de_engine.h"
+extern const uint32_t g_bit_mask[8];
+#define TV_RT_WRITTEN(self) ((self)->trk_0c - (self)->s3_1fe0)
+#define TV_RT_MASK g_bit_mask
+#define TV_RT_FLOOR 0
+#include "tv_retime.h"
 #include "tv_limit.h"
 
 
@@ -104,10 +109,9 @@ int tv_de_ext_clarity = 0;
  * makes of it.  Stage 4 keeps step with the synthesiser, so its rate is the one. */
 static int16_t frame_samples(Engine *self)
 {
-    if (!tv_de_ext_fine)
-        return self->o_rate_div100;
-    return tv_rate_samples(&tv_de_rate_curve, self->rate_st,
-                           self->stage_ctx[4].rate_index, self->o_rate_div100);
+    /* OpenTV: the rate no longer makes frames longer or shorter; the tracks are
+       retimed instead (src/tv_retime.h), and only an utterance's last frame is cut */
+    return tv_rt_last_len(self, tv_de_ext_fine);
 }
 
 /* @0x10009e30 */

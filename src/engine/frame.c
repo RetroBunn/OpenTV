@@ -13,6 +13,7 @@
 
 /* Per-voice parameter adjustments: 15 int32s per voice. */
 /* @0x100b5068 */ extern const int32_t g_voice_adjust[];
+
 /* Jitter, shimmer and gain tables. */
 /* @0x100b5648 */ extern const int32_t g_tab_5648[];
 /* @0x100b56c8 */ extern const int32_t g_tab_56c8[];
@@ -29,6 +30,12 @@
 /* @0x101238ac */ extern const int32_t g_tab_1238ac[];
 /* Flag bits per parameter index (shared with stage 0). */
 /* @0x100f83a0 */ extern const uint32_t g_s0_flag_lo[16];
+
+/* OpenTV: the speed split's retiming (src/tv_retime.h) */
+#define TV_RT_WRITTEN(self) ((self)->trk_0c - (self)->s3_1fe0)
+#define TV_RT_MASK g_s0_flag_lo
+#define TV_RT_FLOOR 1
+#include "tv_retime.h"
 
 /* @0x10025150 */
 int32_t TV_STDCALL Synth_MulQ15(int32_t a, int32_t b)
@@ -408,8 +415,11 @@ void TV_THISCALL Synth_Frame(Engine *self)
     int32_t f30, f31;                   /* OpenTV: the two jittered pitches */
     int32_t given = 0;                  /* OpenTV: a period tv_tap_period gave */
     int32_t breath = 0;                 /* OpenTV: and the noise in a breathy voice */
+    int32_t span;                       /* OpenTV: the speed split's step (rs_span) */
     int16_t w;
 
+    if (tv_ext_fine && !tv_rt_catch_up(self))   /* OpenTV: src/tv_retime.h */
+        return;
     if (self->s3_1fe0 + self->trk_04 >= self->trk_0c)
         return;
     if (!Synth_Gate(self, 3))
@@ -435,6 +445,13 @@ void TV_THISCALL Synth_Frame(Engine *self)
 
     for (i = 0; i < 22; i++)
         p[i] = self->trk_buf[i][pos];
+
+    /* OpenTV: the speed split (src/tv_retime.h) */
+    span = tv_rt_span(self, &tv_rate_curve, tv_ext_fine);
+    if (span != TV_RATE_ONE)
+        flag = tv_rt_frame(self, p, span, flag);
+    else if (tv_ext_fine)
+        tv_rt_off(self);
 
     /* OpenTV: the frame as it was read, for tvtts_phonemes_to_frames. */
     if (tv_tap_frame != NULL)
@@ -645,7 +662,10 @@ void TV_THISCALL Synth_Frame(Engine *self)
     if (!own_friction(self, t1c, own, flag))
         friction_levels(self, p, flag, dc, self->filt_coef);
 
-    self->trk_04++;
+    if (span == TV_RATE_ONE)
+        self->trk_04++;
+    else
+        tv_rt_advance(self, span);
     self->synth_19ad = 1;
     self->synth_19ae = 0;
 }

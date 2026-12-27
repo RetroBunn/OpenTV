@@ -501,6 +501,7 @@ int it_speak_bytes(void *p, const void *text, uint32_t len,
     tv_feed_forget(E);
     s->started = 1;
     E->rate_st[TV_RATE_ACC] = 0;
+    E->rs_frac = E->rs_pos = E->rs_left = E->rs_step = 0;   /* src/tv_retime.h */
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     memset(E->excl_st, 0, sizeof E->excl_st);

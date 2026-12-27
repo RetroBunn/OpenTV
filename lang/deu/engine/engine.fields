@@ -162,7 +162,7 @@ struct Cell 0x4
                                # the dictionary says of its stress
 end
 
-struct Engine 0x8998
+struct Engine 0x89ac
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007730, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -673,4 +673,10 @@ struct Engine 0x8998
 0x898c int32_t  own_fric
 0x8990 int32_t  own_tilt
 0x8994 int32_t  tilt_prev
+# The speed split's retiming of the parameter tracks (src/tv_retime.h).
+0x8998 int32_t  rs_frac
+0x899c int32_t  rs_pos
+0x89a0 int32_t  rs_flag
+0x89a4 int32_t  rs_left
+0x89a8 int32_t  rs_step
 end

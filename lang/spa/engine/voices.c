@@ -239,7 +239,7 @@ ES_V_SCALAR(es_v_voice_c,    voice_c,    g_voice_c,          int32_t)
 /* The row to speak at, of the rate's (src/tv_rate.h). */
 int32_t es_v_rate_row(int32_t v, int32_t row, int32_t wpm)
 {
-    return tv_rate_spoken(row, wpm, es_v_rate_index(v), es_v_speed(v));
+    return tv_rate_spoken_retimed(row, wpm, es_v_rate_index(v), es_v_speed(v));
 }
 
 /* ---- the ones a caller makes ----------------------------------------------- */

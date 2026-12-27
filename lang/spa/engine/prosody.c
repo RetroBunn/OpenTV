@@ -44,6 +44,12 @@ int tv_es_ext_floor = 0;
 
 /* @0x10049910 */
 extern const uint32_t g_bit_mask[8];
+/* OpenTV: the speed split's retiming */
+#define TV_RT_WRITTEN(self) ((self)->trk_0c - (self)->s3_1fe0)
+#define TV_RT_MASK g_bit_mask
+#define TV_RT_FLOOR 1
+#include "tv_retime.h"
+
 /* @0x1004c540 */
 extern const int32_t g_voice_adj[];
 /* @0x1004bfcc */
@@ -102,7 +108,10 @@ void TV_THISCALL Prosody_Build(Engine *self)
     int32_t hi, row, jit, i;
     const int32_t *adj;
     uint8_t bit_was_set;
+    int32_t span;                       /* OpenTV: the speed split's step */
 
+    if (tv_es_ext_fine && !tv_rt_catch_up(self))   /* OpenTV: src/tv_retime.h */
+        return;
     if (!Tracks_Op(self, 3, -1))
         return;
     if (!Synth_Gate(self, 3))
@@ -137,6 +146,13 @@ void TV_THISCALL Prosody_Build(Engine *self)
 
     for (i = 0; i < 22; i++)
         par[i] = self->trk_buf[i][self->trk_04 & 0xff];
+
+    /* OpenTV: the speed split (src/tv_retime.h) */
+    span = tv_rt_span(self, &tv_es_rate_curve, tv_es_ext_fine);
+    if (span != TV_RATE_ONE)
+        bit_was_set = (uint8_t)tv_rt_frame(self, par, span, bit_was_set);
+    else if (tv_es_ext_fine)
+        tv_rt_off(self);
 
     row = TV_V_OF(par[21]);
     /* OpenTV: where a voice of our own puts its pitch */
@@ -447,6 +463,9 @@ void TV_THISCALL Prosody_Build(Engine *self)
               bit_was_set);
 #endif
 
-    Tracks_Op(self, 4, -1);
+    if (span == TV_RATE_ONE)
+        Tracks_Op(self, 4, -1);
+    else
+        tv_rt_advance(self, span);
     Synth_Gate(self, 4);
 }

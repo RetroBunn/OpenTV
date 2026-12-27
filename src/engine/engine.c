@@ -104,7 +104,9 @@ const TvRateCurve tv_rate_curve = {
         12123, 11276, 10610,  9960, 10000,  8929,  8122,  7889,  7215,
          7047,  5622,  5417,  5297,  5229,  5181,  5181,  5181
     },
-    0
+    0,
+    1,      /* retimed: src/tv_retime.h */
+    1382    /* row 9 measures 138.2 wpm */
 };
 
 /* @0x1002c840 */
@@ -216,8 +218,13 @@ static uint32_t out_limit(const Engine *self)
 {
     if (!tv_ext_fine)
         return 12000;
-    return 12000u * (uint32_t)tv_rate_now(&tv_rate_curve, self->rate_st,
-                                          self->stage_ctx[4].rate_index) / TV_RATE_ONE;
+    {
+        /* OpenTV: held under the output buffer (0x34bc * 3 bytes) less a frame, now that
+           a slow rate can make a frame of the tracks into many frames of audio */
+        uint32_t n = 12000u * (uint32_t)tv_rate_now(&tv_rate_curve, self->rate_st,
+                                                    self->stage_ctx[4].rate_index) / TV_RATE_ONE;
+        return n > 36000u ? 36000u : n;
+    }
 }
 
 /* @0x1002c5a0 */

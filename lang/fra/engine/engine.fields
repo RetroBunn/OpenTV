@@ -163,7 +163,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0x991c
+struct Engine 0x9930
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -458,4 +458,10 @@ struct Engine 0x991c
 0x9910 int32_t  own_fric
 0x9914 int32_t  own_tilt
 0x9918 int32_t  tilt_prev
+# The speed split's retiming of the parameter tracks (src/tv_retime.h).
+0x991c int32_t  rs_frac
+0x9920 int32_t  rs_pos
+0x9924 int32_t  rs_flag
+0x9928 int32_t  rs_left
+0x992c int32_t  rs_step
 end

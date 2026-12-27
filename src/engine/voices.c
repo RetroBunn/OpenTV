@@ -450,7 +450,7 @@ int32_t tv_v_pitched(int32_t v, int32_t set, int32_t track)
 /* The row to speak at, of the rate's (src/tv_rate.h). */
 int32_t tv_v_rate_row(int32_t v, int32_t row, int32_t wpm)
 {
-    return tv_rate_spoken(row, wpm, tv_v_rate_index(v), tv_v_speed(v));
+    return tv_rate_spoken_retimed(row, wpm, tv_v_rate_index(v), tv_v_speed(v));
 }
 
 /* What the voiced source is multiplied by. */

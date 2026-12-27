@@ -74,7 +74,7 @@ struct S3Param 0x1c
 0x18 int32_t  target           # and where it settles
 end
 
-struct Engine 0x9250
+struct Engine 0x9268
 0x0000 uint8_t  synth_busy
 0x0004 int32_t  trk_04
 0x0008 int32_t  trk_08
@@ -359,6 +359,12 @@ struct Engine 0x9250
 # A voice of OpenTV's own can give its friction filters of its own (frame.c, generate.c).
 0x923c int16_t  fric[8]
 0x924c int32_t  fric_on
+# The speed split's retiming of the parameter tracks (frame.c, src/tv_rate.h).
+0x9250 int32_t  rs_frac           # where in the frame at trk_04 the next frame starts, in 4096ths
+0x9254 int32_t  rs_pos            # trk_04 + 1 of the frame rs_flag is of, or 0
+0x9258 int32_t  rs_flag           # that frame's formant-coding bit, taken once
+0x925c int32_t  rs_left           # where in its frame the last frame built started, in 4096ths
+0x9260 int32_t  rs_step           # and its span, or 0 when it was not retimed
 end
 
 # A token of the TextIn front end (malloc'd, 0x3c bytes).  `bits` is a
