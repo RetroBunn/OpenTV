@@ -48,6 +48,7 @@
  */
 #include "engine.h"
 
+/* @0x100eece0 */ extern const tv_ref g_phone_class;
 /* @0x100eece8 */ extern const uint8_t g_pt_f1[64];
 /* @0x100eed28 */ extern const uint8_t g_pt_f2[64];
 /* @0x100eed68 */ extern const uint8_t g_pt_f3[64];
@@ -67,6 +68,7 @@ typedef struct {
 
 #include "gb_vowels.h"
 
+#define GB_TRAP_F1 196                  /* 784 Hz */
 #define TV_GB_VOWELS ((int)(sizeof g_gb_vowel / sizeof g_gb_vowel[0]))
 
 /*
@@ -298,8 +300,121 @@ void tv_gb_track_shift(uint8_t *f1, uint8_t *f2, uint8_t *f3,
     gb_apply(f2, from, n, a2, b2, r->pt[1], r->at[1]);
     gb_apply(f3, from, n, a3, b3, r->pt[2], r->at[2]);
 
+    /* TRAP is aimed past where it should be, because it mostly falls short (F1_REACH in
+     * the generator).  Where it does not -- *black*, *cat* -- it is not to go past. */
+    if (r->sym == 'a')
+        for (a1 = 0; a1 < n; a1++) {
+            b1 = f1[(from + a1) & 255];
+            if (b1 > GB_TRAP_F1)
+                f1[(from + a1) & 255] = (uint8_t)(GB_TRAP_F1 + (b1 - GB_TRAP_F1) / 3);
+        }
+
     if (tv_gb_frame_trace != NULL)
         tv_gb_frame_trace(from, from + n, r->sym);
+}
+
+/*
+ * THE CLEAR /l/.
+ *
+ * Cruttenden 9.7.1: /l/ is clear in front of a vowel and dark elsewhere, where General
+ * American is dark throughout.  vowel.c gets the phoneme right -- `L` in front of a vowel,
+ * `j` elsewhere -- but the engine's `L` is an American one: aimed at an F2 of 1044 Hz, and
+ * drawn below even that by a front vowel after it.  *leaf* went down to 788, which is a dark
+ * /l/ by anybody's figures, and it is one of the plainest marks of the accent there is.
+ *
+ * What makes a clear /l/ clear is that F2, high and following the vowel, since the front of
+ * the tongue is where the vowel is going to be.  So the /l/ gets a place of its own, 1400 Hz
+ * and three eighths of the way from there to the vowel after it, which makes it some 1720 in
+ * *leaf*, 1440 in *lad* and 1180 in *law*.  The published figures are for vowels only and
+ * these three numbers are ours.
+ *
+ * Laid in once when the /l/ is written, over the end of the phoneme in front of it, and
+ * once more when the vowel is, because the vowel draws its own approach from the American
+ * /l/ over the last frames of this one.
+ */
+#define GB_L_F2 113                     /* 1400 Hz, in the track's units */
+#define GB_L_US 68                      /* 1044 Hz, the American one */
+
+static void gb_glide(uint8_t *t, int32_t from, int32_t n, int32_t a, int32_t b)
+{
+    int32_t i;
+
+    for (i = 1; i <= n; i++)
+        t[(from + i) & 255] = (uint8_t)(a + (b - a) * i / (n + 1));
+}
+
+void tv_gb_clear_l(Engine *self)
+{
+    StageCtx *st = &self->stage_ctx[3];
+    uint8_t *f2 = self->trk_buf[10];
+    int32_t from = self->trk_wr[10], n = self->s3_param[10].len;
+    int32_t i, k, f, cls;
+    const tv_gb_vowel *r;
+
+    if (self->gb_l_f2 != 0) {
+        if (self->gb_l_from > from)     /* the tracks were moved back since (Tracks_Op 2) */
+            self->gb_l_from -= 0x800;
+        for (i = self->gb_l_from + 2; i < from; i++)
+            f2[i & 255] = (uint8_t)self->gb_l_f2;
+        r = gb_row((int32_t)(int8_t)TV_REF(uint8_t, g_phone_class)[st->ctl->value & 0x7f]);
+        if (r != NULL && r->pt[1] == r->at[1] && r->pt[1] > GB_L_US) {
+            /* A pure vowel that is in front of the dark /l/ is held back by it, well into
+             * the vowel: *black* was at 1212 Hz five frames in.  A clear one does not. */
+            k = n * 2 / 3;
+            for (i = 0; i < k; i++) {
+                f = r->pt[1] - (int32_t)f2[(from + i) & 255];
+                if (f > 0)
+                    f2[(from + i) & 255] =
+                        (uint8_t)(r->pt[1] - f * (2 * k + 3 * i) / (5 * k));
+            }
+        } else {
+            /* Any other keeps the way it was going, and starts from here instead: what is
+             * added at the first frame is gone by the fifth. */
+            f = self->gb_l_f2 - (int32_t)f2[from & 255];
+            for (i = 0; i < 4 && i < n; i++)
+                f2[(from + i) & 255] = (uint8_t)(f2[(from + i) & 255] + f * (4 - i) / 5);
+        }
+        self->gb_l_f2 = 0;
+    }
+    if (st->ctl->value != 'L' || n <= 0 || n > 64)
+        return;
+
+    cls = (int32_t)(int8_t)TV_REF(uint8_t, g_phone_class)[st->scan->value & 0x7f];
+    r = gb_row(cls);
+    f = (r != NULL) ? r->pt[1] : GB_L_F2;
+    f = GB_L_F2 + (f - GB_L_F2) * 3 / 8;
+    k = 4;
+    if (from - k < 0)
+        k = from;
+    i = f2[(from - k) & 255];
+    if (st->cur->value == '@' || st->cur->value == '|')
+        i = gb_row((int32_t)(int8_t)TV_REF(uint8_t, g_phone_class)[st->cur->value])->pt[1];
+    gb_glide(f2, from - k, k + 1, i, f);
+    for (i = from + 2; i < from + n; i++)
+        f2[i & 255] = (uint8_t)f;
+    self->gb_l_from = from;
+    self->gb_l_f2 = f;
+}
+
+/*
+ * THE /r/, which is not the American one either.
+ *
+ * Both are approximants, and what tells them apart is how far down F3 comes.  The American
+ * /r/ is curled back or bunched, and Centigram's goes to 1300 or 1400 Hz with it; the
+ * British one is only a tongue tip raised behind the ridge, and stays well above.  There is
+ * nothing else in the accent under 2100 Hz -- the vowels that were are not r-coloured any
+ * more -- so what is under it is the /r/ and the way in and out of it, and that goes half
+ * as far.
+ *
+ * It is done to what the synthesiser has read, and not to the tracks, because the way into
+ * an /r/ and out of it is drawn by three phonemes, some of it twice, and because a slow rate
+ * reads a frame many times over.
+ */
+#define GB_R_F3 131                     /* 2096 Hz */
+
+uint8_t tv_gb_f3(uint8_t f3)
+{
+    return (f3 < GB_R_F3) ? (uint8_t)(GB_R_F3 - (GB_R_F3 - f3) / 2) : f3;
 }
 
 /*

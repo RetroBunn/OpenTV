@@ -111,6 +111,8 @@ void TV_THISCALL Stage3_ResetParams(Engine *self)
     }
     self->s3_1fed = 0x20;
     self->trk_10 = self->trk_0c;
+    if (TV_GB(self))                    /* OpenTV: stopped with an /l/ in front of its vowel */
+        self->gb_l_f2 = 0;
 }
 
 /* @0x1002bc00 */

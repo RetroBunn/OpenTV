@@ -66,9 +66,11 @@ void __wrap_Synth_Frame(Engine *s)
     int pos = s->trk_04, i;
     unsigned char p[22];
 
+    __real_Synth_Frame(s);
     for (i = 0; i < 22; i++)
         p[i] = s->trk_buf[i][pos & 255];
-    __real_Synth_Frame(s);
+    if (s->gb)                          /* as Synth_Frame does to what it has read */
+        p[11] = (unsigned char)tv_gb_f3(p[11]);
     if (g_log && s->trk_04 != pos) {
         unsigned char ph = owner(pos);
 

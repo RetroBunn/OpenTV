@@ -352,6 +352,9 @@ static int set_rules(void)
         { "mirror",     "&Mi1R3.",        "<irr>: KIT" },
         { "irritate",   "&i1R|TATp.",     "<irr>, first vowel only" },
         { "hurry",      "&Hv1RE.",        "<urr>: STRUT" },
+        /* only the vowel the /r/ belongs to: these were "a rast" and "ko rokt" */
+        { "arrest",     "&@Re1STp.",      "<arr>, the schwa is not it" },
+        { "correct",    "&K|Re1KTp.",     "<orr>, the schwa is not it" },
         { "worry",      "&Wv1RE.",        "list: <orr> after w is STRUT" },
         /* the `5` vowel the GB table has no row for: PRICE plus schwa
          * instead, which is what the dictionary holds before the merge */
@@ -383,8 +386,8 @@ static int set_rules(void)
 }
 
 /*
- * The words British English says its own way (lang/eng/data/gb_words.txt), and its
- * numbers.
+ * The words British English says its own way (lang/eng/data/gb_words.txt), its numbers, and
+ * the weak forms of the small words, Cruttenden 13.3.2.
  */
 static int word_rules(void)
 {
@@ -404,6 +407,16 @@ static int word_rules(void)
         { "40 20 50",    "&Fg1TE&TWe1NTE&Fi1FTE.", "a /t/, not a tap" },
         { "1980",        "&NI2NTE1N&A1TE.", "a /t/, not a tap" },
         { "30th",        "&X31TEY|X.",      "a /t/, not a tap" },
+        /* the small words, which keep their class and change their vowel */
+        { "can't",       "%Kr1NTp.",        "BATH" },
+        { "everybody",   "%e1VREBoDE.",     "LOT" },
+        { "What was it for?", "%Woq%W@Z%i1q%Fg?.", "strong at the end" },
+        { "for us",      "%F@R%vS.",        "weak, and it links" },
+        { "at home",     "%@T&HO1M.",       "weak" },
+        { "go to bed",   "&GO1%T@&Be1Dp.",  "weak before a consonant" },
+        { "go to America", "&GO1%Tb&@Me1R|K3.", "and not before a vowel" },
+        { "He is bigger than me.", "%HE%iZ&Bi1G3%x@N%ME.", "weak, and no accent" },
+        { "How are you?", "%Hf%r1%Yb?.",    "a verb with an accent is not" },
     };
     tvtts_synth *gb = tvtts_create_lang(11025, "en-GB");
     char got[512];

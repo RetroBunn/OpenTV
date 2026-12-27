@@ -191,6 +191,30 @@ That leaves two documented gaps, to be labelled as such wherever they are used:
    a sex.
 3. **/ə/** has no values at all; the book says to take /ɜː/'s.
 
+### And why the pure vowels no longer come from it
+
+With Table 6 for a goal the vowels landed where the table put them and the accent still sounded partly American.  Tables 4 and 6 are Deterding's, of 1990 and 1997 (footnote 3), and most of what §7.10 describes happened after them: TRAP has opened, DRESS has followed it, and GOOSE and FOOT have come forward.  General American has not made those changes, so the older the figures, the closer they are to it.
+
+The eleven pure vowels now come from Hawkins and Midgley (2005), "Formant frequencies of RP monophthongs in four age groups of speakers", *Journal of the International Phonetic Association* 35, 183–199: the youngest group, five men of 20 to 25.  **The paper itself could not be opened.**  The figures were taken from the table another project quotes from it, https://github.com/Claptar/pronunciation-map, so they are second hand and want checking against the paper by whoever has it.
+
+| | F1 | F2 | in connected speech |
+|---|---|---|---|
+| iː | 276 | 2338 | 281, 2366 |
+| ɪ | 393 | 2174 | 378, 1973 |
+| e | 600 | 1926 | 534, 1779 |
+| a | 916 | 1473 | 874, 1496 |
+| ʌ | 658 | 1208 | 607, 1243 |
+| ɑː | 604 | 1040 | 563, 1118 |
+| ɒ | 483 | 865 | 448, 1046 |
+| ɔː | 392 | 630 | 354, 816 |
+| ʊ | 413 | 1287 | 378, 1409 |
+| uː | 289 | 1616 | 303, 1676 |
+| ɜː | 494 | 1372 | 459, 1431 |
+
+They are words read singly, so the last column adds what connected speech does to each vowel, which is the difference between Deterding's own two tables.  TRAP is then set half way back to Table 6, at 782 and 1523, because the most open vowel the American engine has is 740 and the full figure took the voice out of its range.  That half is our choice and not a measurement.
+
+/ɛː/ still comes from Table 4 and the diphthongs from Table 5.  GOAT is the one diphthong that moved: its first part is now 520, 1400 where Table 5 has 537, 1266, since §7.10.1(4) calls the central start almost complete and 1266 is 30 Hz from the American one.
+
 ## BATH is a rule with a list of exceptions (§8.9.7, pp.123–125)
 
 The worry was that BATH is purely lexical and needs a hand-built word list.
@@ -371,6 +395,8 @@ missing.
 transitions matter more than the steady state — so the target matters less than
 the slew into the following vowel.
 
+The American engine's /r/ goes further than this: F3 falls to about 1350 Hz, which is a tongue curled back.  `tv_gb_f3` in `src/engine/gb.c` halves whatever part of a dip goes below 2096 Hz, so the British one bottoms out near 1700 and is still the lowest F3 in the language.
+
 ## Which changes to implement: the book grades them (§7.10, pp.83–85)
 
 §7.10 sorts recent changes into three tiers by how far they have spread, and
@@ -418,48 +444,9 @@ direction what §7.7 implied: coalescence is near-universal GB, and keeping
    [pjʊə] while *poor* is [pɔː]. **So this one is a word list, not a rule.**
 9. A 'checking' high rise on declaratives in conversational narrative.
 
-**Item 2 looked as though it contradicted the book's own formant tables.**
-Table 6 gives /uː/ F2 1191 Hz (male), barely in front of /ʊ/ at 1173 — a back
-vowel, not the fronted [ʉː] the prose describes. That held the item back for
-most of the work, on the principle that the numbers are what we can act on.
+**Item 2 looked as though it contradicted the book's own formant tables.**  Table 6 gives /uː/ F2 1191 Hz (male), barely in front of /ʊ/ at 1173, which is a back vowel.  Footnote 3 explains it: the measurements are older than the change.  Roach 2004 agrees with the prose, putting /uː/ among the symbols whose RP position is "quite far removed from the Cardinal (or IPA) value".
 
-**Footnote 3 dissolves it, and item 2 is now implemented.** The tables are
-Deterding (1990, 1997); the prose is Cruttenden's own, in 2014. So this was
-never the book disagreeing with itself — it is older measurements against a
-later description of a change, and for a vowel the book says has moved, the
-later evidence wins. Narrowly: **only the three vowels §7.10.2(2) names are
-taken out of Table 6's hands.** Every other vowel still comes from it.
-
-Roach 2004 agrees from the other side, and ambiguously. His prose names /uː/
-among the symbols whose RP position is "quite far removed from the Cardinal
-(or IPA) value of those symbols", alongside /æ, ɔː, ʌ, e/ — cardinal [u] is
-fully back, so that is a claim of fronting. But his own Figure 1 still plots
-/uː/ at the back-close corner, and his allophonic transcription of the North
-Wind passage marks every /uː/ token with a quality diacritic the phonemic line
-does not carry (the Kiel font's encoding does not tell us which diacritic).
-2004 again predates 2014, so a back chart there is consistent with the change
-being later.
-
-**How far forward, given no published figure for [ʉː].** The landmark is the
-central vowel of the same table, same speakers, same condition: /ɜː/ F2 1436,
-which §8.6's note also makes the value for /ə/. Fronting has to land between
-the measured back value and that. Measured with `tools/gb_vowel_audit.py`:
-
-| | Table 6 F2 | measured before | after |
-|---|---|---|---|
-| GOOSE | 1191 | 1364 | 1364 (unchanged) |
-| FOOT | 1173 | 1172 | 1348 |
-
-GOOSE already overshot its target by 173 Hz — an engine miss like the three
-F1 misses, but in the direction the book asks for and still 72 Hz short of
-central, so it is kept rather than corrected. FOOT tracked its target exactly
-and so was not fronted at all. In Table 6 the two sit 18 Hz apart in F2; in
-our output they were 192 apart, which was the real defect. FOOT moves by the
-same +173 and the pairing is restored at 16 Hz. CURE's first element is /ʊ/
-and takes the same offset, 1028 → 1201 — but its base is Table 5, so that
-transfers an offset between studies, which is why the result is still behind
-Table 6's unfronted /ʊ/. Not applied: the clause that fronting "may also"
-reach the [ʊ] of /əʊ/. "May" is not "does", and GOAT is signed off by ear.
+While Table 6 was the goal, FOOT had 173 Hz added to it by hand.  The figures of 2005 have the fronting in them (GOOSE 1676 and FOOT 1409 in connected speech), so nothing is added now.  CURE still has the 173, because its row is Table 5.  Not applied: the clause that fronting "may also" reach the [ʊ] of /əʊ/.
 
 ### 7.10.3 Recent trends — "not yet typical of a majority". **Do not implement.**
 
@@ -488,6 +475,8 @@ offers to a specification for an imitation.
 > seriously different from that of native speaker GB**" — and it adds that this
 > holds for almost all other varieties too, UK, Ireland, North America,
 > Australia and New Zealand.
+
+**Built** as `Stage1_GbWeak` in `src/engine/stage1.c`: *at, as, than, and, of, for, from, but, to, can, was, does, must, us* and *are* have a schwa when another word follows and keep their full vowel at the end.  *To* has one only before a consonant.  *Have, that* and *some* were left out, because whether they are weak depends on what they mean.
 
 So *and, but, at, of* are /ən, bət, ət, əv/, and the book notes native speakers
 deny this about their own speech. With monosyllables "more than 80 per cent of

@@ -29,6 +29,7 @@ static const tv_gb_sub_entry g_gb_lex[] = {
     { "ANSWERED", "a", "r" },                /* BATH 8.9.7                 aNS3D -> rNS3D */
     { "ANSWERING", "a", "r" },               /* BATH 8.9.7                 aNS3R[i~ -> rNS3R[i~ */
     { "ANSWERS", "a", "r" },                 /* BATH 8.9.7                 aNS3Z -> rNS3Z */
+    { "ANYBODY", "BvD", "BoD" },             /* small words, LOT           eNEBvDE -> eNEBoDE */
     { "ASK", "a", "r" },                     /* BATH 8.9.7                 aSK -> rSK */
     { "ASKED", "a", "r" },                   /* BATH 8.9.7                 aSKT -> rSKT */
     { "ASKING", "a", "r" },                  /* BATH 8.9.7                 aSK[i~ -> rSK[i~ */
@@ -46,6 +47,7 @@ static const tv_gb_sub_entry g_gb_lex[] = {
     { "BATHROOM", "a", "r" },                /* BATH 8.9.7                 BaX[RbM -> BrX[RbM */
     { "BATHS", "a", "r" },                   /* BATH 8.9.7                 BaXS -> BrXS */
     { "BECAUSE", "v", "o" },                 /* CLOTH 8.9.8                B|KvZ -> B|KoZ */
+    { "BEEN", "i", "E" },                    /* small words, FLEECE        BiN -> BEN */
     { "BEHALF", "a", "r" },                  /* BATH 8.9.7                 B|[HaF -> B|[HrF */
     { "BLAST", "a", "r" },                   /* BATH 8.9.7                 BLaST -> BLrST */
     { "BLASTED", "a", "r" },                 /* BATH 8.9.7                 BLaST|D -> BLrST|D */
@@ -59,6 +61,7 @@ static const tv_gb_sub_entry g_gb_lex[] = {
     { "CALF", "a", "r" },                    /* BATH 8.9.7                 KaF -> KrF */
     { "CALM", "o", "r" },                    /* PALM 8.9.7                 KoM -> KrM */
     { "CALVES", "a", "r" },                  /* BATH 8.9.7                 KaVZ -> KrVZ */
+    { "CAN@T", "a", "r" },                   /* small words, BATH          KaNT -> KrNT */
     { "CAST", "a", "r" },                    /* BATH 8.9.7                 KaST -> KrST */
     { "CASTING", "a", "r" },                 /* BATH 8.9.7                 KaST[|~ -> KrST[|~ */
     { "CASTS", "a", "r" },                   /* BATH 8.9.7                 KaSTS -> KrSTS */
@@ -105,13 +108,16 @@ static const tv_gb_sub_entry g_gb_lex[] = {
     { "DURING", "Dc", "Jzc" },               /* yod coalescence 7.10.1(5)  DcRi~ -> JzcRi~ */
     { "DUTIFUL", "Db", "Jzb" },              /* yod coalescence 7.10.1(5)  DbT|F@L -> JzbT|F@L */
     { "DUTY", "Db", "Jzb" },                 /* yod coalescence 7.10.1(5)  DbTE -> JzbTE */
+    { "EITHER", "E", "I" },                  /* small words, PRICE         Ex3R -> Ix3R */
     { "ENDURE", "Db", "Jzb" },               /* yod coalescence 7.10.1(5)  |N[DbR -> |N[JzbR */
+    { "EVERYBODY", "BvD", "BoD" },           /* small words, LOT           eVREBvDE -> eVREBoDE */
     { "EXAMPLE", "a", "r" },                 /* BATH 8.9.7                 eGZ[aMP@L -> eGZ[rMP@L */
     { "EXAMPLES", "a", "r" },                /* BATH 8.9.7                 eGZ[aMP@LZ -> eGZ[rMP@LZ */
     { "EXHUME", "Yb", "b" },                 /* yod dropping 7.10.1(2)     eGZ[YbM -> eGZ[bM */
     { "FAST", "a", "r" },                    /* BATH 8.9.7                 FaST -> FrST */
     { "FATHER", "o", "r" },                  /* PALM 8.9.7                 Fox3R -> Frx3R */
     { "FLASK", "a", "r" },                   /* BATH 8.9.7                 FLaSK -> FLrSK */
+    { "FROM", "v", "o" },                    /* small words, LOT           FRvM -> FRoM */
     { "GHASTLY", "a", "r" },                 /* BATH 8.9.7                 GaST[LE -> GrST[LE */
     { "GLASS", "a", "r" },                   /* BATH 8.9.7                 GLaS -> GLrS */
     { "GLASSES", "a", "r" },                 /* BATH 8.9.7                 GLaS|Z -> GLrS|Z */
@@ -145,7 +151,10 @@ static const tv_gb_sub_entry g_gb_lex[] = {
     { "MASTER", "a", "r" },                  /* BATH 8.9.7                 MaST[@R -> MrST[@R */
     { "MOOR", "cR", "wR" },                  /* CURE to NORTH 7.10.2(8)    McR -> MwR */
     { "NASTY", "a", "r" },                   /* BATH 8.9.7                 NaSTE -> NrSTE */
+    { "NEITHER", "E", "I" },                 /* small words, PRICE         NEx3R -> NIx3R */
+    { "NOBODY", "BvD", "BoD" },              /* small words, LOT           NOBvDE -> NOBoDE */
     { "OBTUSE", "Tb", "Csb" },               /* yod coalescence 7.10.1(5)  @BTbS -> @BCsbS */
+    { "OF", "v", "o" },                      /* small words, LOT           vV -> oV */
     { "OFF", "w", "o" },                     /* CLOTH 8.9.8                wF -> oF */
     { "OFFICE", "w", "o" },                  /* CLOTH 8.9.8                wF@S -> oF@S */
     { "OFTEN", "w", "o" },                   /* CLOTH 8.9.8                wFn -> oFn */
@@ -183,8 +192,10 @@ static const tv_gb_sub_entry g_gb_lex[] = {
     { "SAMPLE", "a", "r" },                  /* BATH 8.9.7                 SaMP@L -> SrMP@L */
     { "SAUSAGE", "w", "o" },                 /* CLOTH 8.9.8                SwS|J -> SoS|J */
     { "SHAFT", "a", "r" },                   /* BATH 8.9.7                 saFT -> srFT */
+    { "SHAN@T", "o", "r" },                  /* small words, BATH          soNT -> srNT */
     { "SLANT", "a", "r" },                   /* BATH 8.9.7                 SLaNT -> SLrNT */
     { "SOFT", "w", "o" },                    /* CLOTH 8.9.8                SwFT -> SoFT */
+    { "SOMEBODY", "BvD", "BoD" },            /* small words, LOT           SvMBvDE -> SvMBoDE */
     { "SONATA", "o", "r" },                  /* PALM 8.9.7                 S@NoT@R -> S@NrT@R */
     { "SPA", "o", "r" },                     /* PALM 8.9.7                 SPo -> SPr */
     { "STAFF", "a", "r" },                   /* BATH 8.9.7                 STaF -> STrF */
@@ -212,5 +223,12 @@ static const tv_gb_sub_entry g_gb_lex[] = {
     { "TUNIC", "Tb", "Csb" },                /* yod coalescence 7.10.1(5)  TbN|K -> CsbN|K */
     { "TUTOR", "Tb", "Csb" },                /* yod coalescence 7.10.1(5)  TbT[@R -> CsbT[@R */
     { "VAST", "a", "r" },                    /* BATH 8.9.7                 VaST -> VrST */
+    { "WAS", "v", "o" },                     /* small words, LOT           WvZ -> WoZ */
+    { "WASN@T", "v", "o" },                  /* small words, LOT           WvZ|NT -> WoZ|NT */
+    { "WHAT", "v", "o" },                    /* small words, LOT           WvT -> WoT */
+    { "WHAT@LL", "v", "o" },                 /* small words, LOT           WvT[@L -> WoT[@L */
+    { "WHAT@S", "v", "o" },                  /* small words, LOT           WvTS -> WoTS */
+    { "WHATEVER", "v", "o" },                /* small words, LOT           WvTeV3R -> WoTeV3R */
+    { "WHATSOEVER", "v", "o" },              /* small words, LOT           WvqSOeV3R -> WoqSOeV3R */
     { "WRONG", "w", "o" },                   /* CLOTH 8.9.8                Rw~ -> Ro~ */
 };

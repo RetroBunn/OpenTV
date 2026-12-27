@@ -800,6 +800,9 @@ int32_t tv_v_noise(int32_t voice);
 #else
 #define TV_FRIC(self) ((self)->fric_on ? (self)->fric : (const int16_t *)NULL)
 #endif
+/* The /l/ in front of a vowel, which is clear, and the F3 of an /r/ that is not curled. */
+void tv_gb_clear_l(Engine *self);
+uint8_t tv_gb_f3(uint8_t f3);
 void tv_gb_track_shift(uint8_t *f1, uint8_t *f2, uint8_t *f3,
                        int32_t from, int32_t to, int cls);
 /* A phoneme run General British spells differently; src/engine/gb.c. */

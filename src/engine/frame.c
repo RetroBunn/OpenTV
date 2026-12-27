@@ -453,6 +453,11 @@ void TV_THISCALL Synth_Frame(Engine *self)
     else if (tv_ext_fine)
         tv_rt_off(self);
 
+    /* OpenTV: a British /r/.  Not in the tracks, where a frame can be read many times at a
+     * slow rate, and would have it done again each time. */
+    if (TV_GB(self))
+        p[11] = tv_gb_f3((uint8_t)p[11]);
+
     /* OpenTV: the frame as it was read, for tvtts_phonemes_to_frames. */
     if (tv_tap_frame != NULL)
         tv_tap_frame(self);

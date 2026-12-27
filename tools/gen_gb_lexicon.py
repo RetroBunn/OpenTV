@@ -102,6 +102,19 @@ CLOTH = """
     Austria cauliflower cough trough knowledge
 """.split()
 
+# The small words.  They have to be here and not in gb_words.txt, because a substitution
+# keeps the word class and an entry there would make each of them a word with an accent.
+#
+# American has STRUT in *what* and its like, where GB has LOT, and *everybody* with them.
+SMALL_LOT = """
+    what what's what'll whatever whatsoever was wasn't of from
+""".split()
+SMALL_BODY = "everybody somebody nobody anybody".split()
+SMALL_CANT = "can't".split()            # ...and *shan't*, which it has with LOT
+SMALL_SHANT = "shan't".split()
+SMALL_BEEN = "been".split()             # /bi:n/, where American has *bin*
+SMALL_EITHER = "either neither".split()
+
 # CURE -> NORTH, Cruttenden 7.10.2(8), among the changes the book calls WELL
 # ESTABLISHED: /O:/ may replace /U@/.  It says the change is lexically
 # conditioned rather than general, rules it out in *dour, gourd, lure, Ruhr,
@@ -155,6 +168,12 @@ RULES = [
     (PALM_FROM_LOT,  [('o', 'r')], 'PALM 8.9.7'),
     (PALM_FROM_TRAP, [('a', 'r')], 'PALM 8.9.7'),
     (CLOTH,          [('w', 'o'), ('v', 'o')], 'CLOTH 8.9.8'),
+    (SMALL_LOT,      [('v', 'o')], 'small words, LOT'),
+    (SMALL_BODY,     [('BvD', 'BoD')], 'small words, LOT'),
+    (SMALL_CANT,     [('a', 'r')], 'small words, BATH'),
+    (SMALL_SHANT,    [('o', 'r')], 'small words, BATH'),
+    (SMALL_BEEN,     [('i', 'E')], 'small words, FLEECE'),
+    (SMALL_EITHER,   [('E', 'I')], 'small words, PRICE'),
     (CURE_TO_NORTH,   [('bR', 'wR')], 'CURE to NORTH 7.10.2(8)'),
     (CURE_TO_NORTH_C, [('cR', 'wR')], 'CURE to NORTH 7.10.2(8)'),
     (YOD_T,          [('Tb', 'Csb')], 'yod coalescence 7.10.1(5)'),
@@ -207,7 +226,7 @@ def build():
     misses = []
     for words, subs, why in RULES:
         for w in words:
-            key = w.upper()
+            key = w.upper().replace("'", '@')   # as stage 1 has it
             sp = span.get(key)
             if sp is None:
                 misses.append((w, why, 'stage 1 gave no span'))

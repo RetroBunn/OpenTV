@@ -7,35 +7,38 @@
 The American engine aims each vowel at a formant target held in g_pt_f1..f4
 (and, for the classes below 0x13, a second target in g_at_f1..f4 that the
 vowel glides to).  A General British accent is those targets moved, which is
-why this file exists: it holds Cruttenden's measured values, reads the
+why this file exists: it holds the measured values, reads the
 engine's own, and prints one against the other so a change is never a guess.
 
-PROVENANCE.  Cruttenden, *Gimson's Pronunciation of English*, 8th ed. (2014),
-section 8.6, pages 104-105.  Three tables, each with its own speakers and
-condition, and the male column is used throughout because the engine's voice 0
-is a male tract and the stock targets were written for it:
+PROVENANCE.  The male column of every table is used, because the engine's voice
+0 is a male tract and the stock targets were written for it.
 
-  Table 6  pure vowels, CONNECTED SPEECH, 10 male + 10 female.  The default.
-           Cruttenden: connected-speech values are "considerably less
-           peripheral (more centralised)" than citation forms, and a reader
-           produces connected text.  Same choice, for the same reason, as the
-           Japanese work's preference for embedded over isolated tokens.
-  Table 4  pure vowels, CITATION, 8 male + 8 female.  Used for /E:/ alone,
-           which Table 6 does not carry.
-  Table 5  diphthongs, CITATION, 3 male + 3 female, both components.  The only
-           diphthong data the book gives; three speakers a sex is a small
-           sample and that is a known weakness of these seven rows.
+  Hawkins & Midgley (2005), "Formant frequencies of RP monophthongs in four age
+           groups of speakers", JIPA 35, 183-199: the youngest five men, h_d
+           words.  THE PURE VOWELS, moved to connected speech by what Deterding's
+           two tables say that does to each one.  See HAWKINS_MIDGLEY below, and
+           what it says there about where the figures were taken from.
+  Cruttenden, *Gimson's Pronunciation of English*, 8th ed. (2014), section 8.6,
+           pages 104-105, which is Deterding's work (footnote 3):
+     Table 6  pure vowels, CONNECTED SPEECH, 10 male + 10 female.  They were the
+              pure vowels here until the ones above took their place, and are now
+              one end of that conversion.
+     Table 4  the same, CITATION, 8 male + 8 female.  The other end of it, and
+              /E:/, which nothing else has.
+     Table 5  diphthongs, CITATION, 3 male + 3 female, both components.  Three
+              speakers a sex is a small sample and that is a known weakness of
+              these seven rows.
 
   /@/ has no figures at all.  Cruttenden: "average values may be taken to be
   equivalent to those for /3:/", and that is what is done here.
 
-WHAT IS NOT CRUTTENDEN'S.  He publishes F1 and F2 only.  F3, F4 and the
+WHAT IS NOT MEASURED.  All of them publish F1 and F2 only.  F3, F4 and the
 bandwidths therefore keep the engine's own values -- with one exception that
 is the whole point of the exercise, marked PRIMARY_F3_DONOR and
 GLIDE_F3_DONOR below.
 
-See lang/eng/research/gimson8.md.  Nothing here is copied from the book but
-the measured figures, which are facts rather than expression.
+See lang/eng/research/gimson8.md.  Nothing here is copied from the book or the
+paper but the measured figures, which are facts rather than expression.
 """
 import struct
 import sys
@@ -54,28 +57,73 @@ AT = dict(f1=0x100eefd8, f2=0x100eeff0, f3=0x100ef008, f4=0x100ef020)
 # Gimson's male F1/F2, in Hz.  (engine symbol, lexical set, source, F1, F2,
 # glide F1, glide F2).  A glide of None means a steady vowel.
 T6, T4, T5 = 'Table 6 connected', 'Table 4 citation', 'Table 5 citation'
+HM = 'Hawkins & Midgley'
+
+# THE PURE VOWELS ARE NOT GIMSON'S ANY MORE.  They were, and to the ear the accent still had
+# America in it.  His Tables 4 and 6 are Deterding's, of 1990 and 1997, and between those
+# and the vowels in his own prose lies what 7.10 describes: TRAP has opened, DRESS after it,
+# and GOOSE and FOOT have come forward -- the very places where General American has not
+# gone, so the older figures are the nearer to it.
+#
+# Hawkins & Midgley (2005), JIPA 35, 183-199, measured RP in four age groups; these are the
+# five men of 20 to 25, in h_d words.  (Taken from another project that quotes the paper's
+# table, github.com/Claptar/pronunciation-map; the paper itself was not to be had.)
+HAWKINS_MIDGLEY = {
+    'E': (276, 2338), 'i': (393, 2174), 'e': (600, 1926), 'a': (916, 1473),
+    'v': (658, 1208), 'r': (604, 1040), 'o': (483,  865), 'w': (392,  630),
+    'u': (413, 1287), 'b': (289, 1616), '3': (494, 1372),
+}
+# Those are words read one at a time, and a reader reads sentences.  What that does to a
+# vowel is the difference between Deterding's two tables, the same vowels both ways, so
+# that is added: (Table 4 citation, Table 6 connected).
+DETERDING = {
+    'E': ((275, 2221), (280, 2249)), 'i': ((382, 1958), (367, 1757)),
+    'e': ((560, 1797), (494, 1650)), 'a': ((732, 1527), (690, 1550)),
+    'v': ((695, 1224), (644, 1259)), 'r': ((687, 1077), (646, 1155)),
+    'o': ((593,  866), (558, 1047)), 'w': ((453,  642), (415,  828)),
+    'u': ((414, 1051), (379, 1173)), 'b': ((302, 1131), (316, 1191)),
+    '3': ((513, 1377), (478, 1436)),
+}
+
+
+def connected(sym):
+    hm, (cit, con) = HAWKINS_MIDGLEY[sym], DETERDING[sym]
+    return tuple(h + b - a for h, a, b in zip(hm, cit, con))
+
+
+# TRAP is the one that is not taken at its word.  It would be 874 Hz, and the most open
+# vowel this synthesizer has of its own is 740; half way there from Table 6 is as British
+# and does not leave the voice.  OUR CHOICE, not a measurement.
+TRAP = tuple((a + b) // 2 for a, b in zip(connected('a'), DETERDING['a'][1]))
+
 GB = [
-    ('E', 'FLEECE',  T6, 280,  2249, None, None),
-    ('i', 'KIT',     T6, 367,  1757, None, None),
-    ('e', 'DRESS',   T6, 494,  1650, None, None),
-    ('a', 'TRAP',    T6, 690,  1550, None, None),
-    ('v', 'STRUT',   T6, 644,  1259, None, None),
-    ('o', 'LOT',     T6, 558,  1047, None, None),
-    ('u', 'FOOT',    T6, 379,  1173, None, None),
-    ('b', 'GOOSE',   T6, 316,  1191, None, None),
-    ('w', 'THOUGHT', T6, 415,   828, None, None),
-    ('r', 'START',   T6, 646,  1155, None, None),
-    ('3', 'NURSE',   T6, 478,  1436, None, None),
-    ('@', 'comma',   T6, 478,  1436, None, None),   # = NURSE, on 8.6's note
+    ('E', 'FLEECE',  HM, *connected('E'), None, None),
+    ('i', 'KIT',     HM, *connected('i'), None, None),
+    ('|', 'KIT weak', HM, *connected('i'), None, None),   # the weak one: *roses*, *begin*
+    ('e', 'DRESS',   HM, *connected('e'), None, None),
+    ('a', 'TRAP',    HM, *TRAP, None, None),
+    ('v', 'STRUT',   HM, *connected('v'), None, None),
+    ('o', 'LOT',     HM, *connected('o'), None, None),
+    ('u', 'FOOT',    HM, *connected('u'), None, None),
+    ('b', 'GOOSE',   HM, *connected('b'), None, None),
+    ('w', 'THOUGHT', HM, *connected('w'), None, None),
+    ('r', 'START',   HM, *connected('r'), None, None),
+    ('3', 'NURSE',   HM, *connected('3'), None, None),
+    ('@', 'comma',   HM, *connected('3'), None, None),   # = NURSE, on 8.6's note
     ('k', 'SQUARE',  T4, 538,  1864, None, None),   # 8.9.4: a pure long vowel
-    ('g', 'NORTH',   T6, 415,   828, None, None),   # 7.10.1(1): merged
+    ('g', 'NORTH',   HM, *connected('w'), None, None),   # 7.10.1(1): merged
     ('A', 'FACE',    T5, 587,  1945,  413, 2130),
     ('I', 'PRICE',   T5, 734,  1117,  439, 2058),
     ('y', 'CHOICE',  T5, 477,   824,  443, 1924),
-    ('O', 'GOAT',    T5, 537,  1266,  379, 1024),
+    # GOAT begins where schwa is, which is what its symbol says and 7.10.1(4) calls almost
+    # complete.  Table 5 starts it at 1266, thirty Hz from the American one.
+    ('O', 'GOAT',    T5, 520,  1400,  379, 1150),
     ('f', 'MOUTH',   T5, 780,  1368,  372, 1074),
     ('4', 'NEAR',    T5, 382,  2096,  578, 1643),
     ('c', 'CURE',    T5, 426,  1028,  587, 1250),
+    # /ju:/ as one phoneme, which is what the engine has in *few* and *music*: the glide it
+    # starts from is its own, and it goes to GOOSE.
+    ('U', 'GOOSE /j/', HM, 280, 2100, *connected('b')),
 ]
 
 # WHERE THE AMERICAN r-COLOURING ACTUALLY LIVES.  Measured, not assumed, and
@@ -102,15 +150,23 @@ GB = [
 # own F3 conventions.  OUR CHOICE, not a measurement.
 PRIMARY_F3_DONOR = {
     '3': ('@', 'NURSE is the one r-coloured in the primary; comma matches it'),
+    'k': ('e', 'half way to an r already; it is a long DRESS'),
+    'c': ('u', 'the same, and it starts from FOOT'),
+    'b': ('@', 'F2 has come up to it, and the two close together are an r'),
 }
 #: NEAR and CURE still glide in GB, to schwa -- so their glide takes schwa's.
 GLIDE_F3_DONOR = {
+    'U': ('@', 'as GOOSE'),
     '4': ('@', 'glides to schwa'),
     'c': ('@', 'glides to schwa'),
 }
 
 
 # WHERE THE ENGINE WILL NOT GO, AND WHAT TO DO ABOUT IT.
+#
+# (This was worked out while Table 6 was the goal, and the figures in it are of then.  The
+# corrections it came to were measured again with the new goals.  TRAP's and DRESS's hold;
+# STRUT's is less than half of the 96 it was, since *was* and *of* no longer have one.)
 #
 # Cruttenden's Table 6 is the right goal for the OUTPUT -- a reader reads
 # connected text -- but it is not automatically the right TARGET, because the
@@ -167,65 +223,25 @@ GLIDE_F3_DONOR = {
 #: engine symbol -> (F1 correction in Hz, median miss, quartile band)
 F1_REACH = {
     'a': (+118, 'TRAP  measured 572 against 690, quartiles -182..-62'),
-    'v': (+96,  'STRUT measured 548 against 644, quartiles -156..-74'),
+    'v': (+40,  'STRUT measured 674 against 607 with 96 added'),
     'e': (+74,  'DRESS measured 420 against 494, quartiles -90..-62'),
 }
 
-# 7.10.2(2): /U, u:, U@/ ARE FRONTED, AND THE TABLE CANNOT SHOW IT.
+# 7.10.2(2): /U, u:, U@/ ARE FRONTED.
 #
-# This was the last open item, held back because the book looked as though it
-# contradicted itself: 7.10.2(2) describes GB fronting /U, u:, U@/ to
-# [}, }:, }@] -- "well established", the tier the notes commit to implementing
-# -- while Table 6 gives /u:/ F2 1191, barely in front of /U/ at 1173, which
-# is a back vowel.  Footnote 3 to 8.6 settles it (p.159, chapter 8's end
-# notes, found this session):
+# Cruttenden's prose has GB fronting all three, "well established", and his tables do not
+# show it, because they are Deterding's of 1990 and 1997.  While those were the goals, FOOT
+# had 173 Hz added to it here.  The figures of 2005 have the change in them, FOOT 236 Hz
+# further forward and GOOSE 485, so neither needs it now.
 #
-#   Tables 4 and 6, and Figures 10 and 11, are Deterding (1990, 1997); the
-#   /E:/ row of Table 4 is the first element of the diphthong [e@].  Table 5
-#   was computed in the Phonetics Laboratory at Manchester.
+# CURE does.  Its row is Table 5, and its first element is /U/, which 7.10.2(2) names; it
+# keeps the 173, which is an offset taken from one study and put on another.
 #
-# So the numbers are not Cruttenden's own and they are older than his prose.
-# A change the 8th edition (2014) reports as already typical of the majority
-# cannot appear in measurements it cites from an earlier study, and the
-# tension was never the book disagreeing with itself -- it is older
-# measurements against a later description of a change.  For these three
-# vowels the prose is the later evidence and wins.  EVERY OTHER VOWEL KEEPS
-# TABLE 6: this is not licence to prefer prose generally, it is one named
-# change the measurements predate.
-#
-# Roach 2004 agrees in prose from the other side -- /u:/ is in his list of
-# symbols whose RP position is "quite far removed from the Cardinal (or IPA)
-# value" -- though his own Figure 1 still charts it back.  2004 again
-# predates 2014.
-#
-# How far forward.  Cruttenden gives no figure for [}:], so the landmark is
-# the central vowel of the same table, same speakers, same condition: /3:/
-# F2 1436, which 8.6's note also makes the value for /@/.  Fronting must land
-# between the measured back value and that, and the engine already does:
-#
-#   GOOSE  target 1191, measured 1364 -- 173 Hz in front, 72 short of central
-#   FOOT   target 1173, measured 1172 -- not fronted at all
-#
-# GOOSE's +173 is an engine miss like the three F1 misses above, but it is a
-# miss in the direction the book asks for and it stops short of central, so
-# it is kept rather than corrected -- the output is the claim.  FOOT tracks
-# its target exactly and so is still back.  In Table 6 the two are 18 Hz
-# apart in F2; in our output they were 192 apart, which is the real defect.
-# Moving FOOT by the same +173 restores the pairing at 1346, putting its
-# output 18 Hz behind GOOSE's, as Deterding measured them.
-#
-# CURE's first element is /U/ and 7.10.2(2) names /U@/, so it takes the same
-# +173.  Its base is Table 5 (Manchester, citation, three males), not
-# Deterding, so this transfers an offset measured on one study to another;
-# that is why 1028+173 is still behind Table 6's unfronted /U/.  Only the
-# published change is applied, the vowel is not re-sourced.
-#
-# NOT applied: 7.10.2(2) adds that fronting "may also" reach the [U] of /@U/.
-# "May" is not "does", GOAT is signed off by ear, and it is left alone.
+# NOT applied: 7.10.2(2) adds that fronting "may also" reach the [U] of /@U/.  "May" is not
+# "does".  What GOAT has had moved is where it begins, which is 7.10.1(4).
 #
 #: engine symbol -> (F2 correction in Hz, why)
 F2_FRONT = {
-    'u': (+173, 'FOOT  1173->1346, the fronting GOOSE already shows'),
     'c': (+173, 'CURE  onset 1028->1201, same offset, Table 5 base'),
 }
 
@@ -262,8 +278,8 @@ def table():
             f3 = us[2]
         if sym in F1_REACH:
             add, why = F1_REACH[sym]
-            notes.append('F1 %d->%d, aimed past Cruttenden so the OUTPUT '
-                         'reaches him: %s' % (f1, f1 + add, why))
+            notes.append('F1 %d->%d, aimed past the goal so the OUTPUT '
+                         'reaches it: %s' % (f1, f1 + add, why))
             f1 = f1 + add
         if sym in F2_FRONT:
             add, why = F2_FRONT[sym]

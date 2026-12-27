@@ -887,6 +887,7 @@ void TV_THISCALL Stage3_Phone(Engine *self)
         tv_gb_track_shift(self->trk_buf[9], self->trk_buf[10],
                           self->trk_buf[11], self->trk_wr[9],
                           self->trk_wr[9] + self->s3_param[9].len, gcls);
+        tv_gb_clear_l(self);
     }
 }
 

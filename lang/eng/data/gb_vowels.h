@@ -2,25 +2,27 @@
  * General British vowel targets; provenance is in that file and
  * in lang/eng/research/gimson8.md. */
 static const tv_gb_vowel g_gb_vowel[] = {
-    { 'E', 0x03, {  70, 219, 180 }, {  70, 219, 180 } },  /* FLEECE  Table 6 connected */
-    { 'i', 0x0d, {  92, 157, 155 }, {  92, 157, 155 } },  /* KIT     Table 6 connected */
-    { 'e', 0x0a, { 142, 144, 154 }, { 142, 144, 154 } },  /* DRESS   Table 6 connected */
-    { 'a', 0x07, { 202, 131, 147 }, { 202, 131, 147 } },  /* TRAP    Table 6 connected */
-    { 'v', 0x16, { 185,  95, 148 }, { 185,  95, 148 } },  /* STRUT   Table 6 connected */
-    { 'o', 0x15, { 140,  68, 165 }, { 140,  68, 165 } },  /* LOT     Table 6 connected */
-    { 'u', 0x10, {  95, 106, 138 }, {  95, 106, 138 } },  /* FOOT    Table 6 connected */
-    { 'b', 0x08, {  79,  86, 132 }, {  79,  86, 132 } },  /* GOOSE   Table 6 connected */
-    { 'w', 0x11, { 104,  41, 163 }, { 104,  41, 163 } },  /* THOUGHT Table 6 connected */
-    { 'r', 0x0f, { 162,  82, 157 }, { 162,  82, 157 } },  /* START   Table 6 connected */
-    { '3', 0x13, { 120, 117, 147 }, { 120, 117, 147 } },  /* NURSE   Table 6 connected */
-    { '@', 0x14, { 120, 117, 147 }, { 120, 117, 147 } },  /* comma   Table 6 connected */
-    { 'k', 0x0e, { 135, 171, 130 }, { 135, 171, 130 } },  /* SQUARE  Table 4 citation */
-    { 'g', 0x0c, { 104,  41, 165 }, { 104,  41, 165 } },  /* NORTH   Table 6 connected */
+    { 'E', 0x03, {  70, 233, 180 }, {  70, 233, 180 } },  /* FLEECE  Hawkins & Midgley */
+    { 'i', 0x0d, {  95, 184, 155 }, {  95, 184, 155 } },  /* KIT     Hawkins & Midgley */
+    { '|', 0x17, {  95, 184, 143 }, {  95, 184, 143 } },  /* KIT weak Hawkins & Midgley */
+    { 'e', 0x0a, { 152, 160, 154 }, { 152, 160, 154 } },  /* DRESS   Hawkins & Midgley */
+    { 'a', 0x07, { 225, 128, 147 }, { 225, 128, 147 } },  /* TRAP    Hawkins & Midgley */
+    { 'v', 0x16, { 162,  93, 148 }, { 162,  93, 148 } },  /* STRUT   Hawkins & Midgley */
+    { 'o', 0x15, { 112,  68, 165 }, { 112,  68, 165 } },  /* LOT     Hawkins & Midgley */
+    { 'u', 0x10, {  95, 114, 138 }, {  95, 114, 138 } },  /* FOOT    Hawkins & Midgley */
+    { 'b', 0x08, {  76, 147, 147 }, {  76, 147, 147 } },  /* GOOSE   Hawkins & Midgley */
+    { 'w', 0x11, {  89,  40, 163 }, {  89,  40, 163 } },  /* THOUGHT Hawkins & Midgley */
+    { 'r', 0x0f, { 141,  77, 157 }, { 141,  77, 157 } },  /* START   Hawkins & Midgley */
+    { '3', 0x13, { 115, 116, 147 }, { 115, 116, 147 } },  /* NURSE   Hawkins & Midgley */
+    { '@', 0x14, { 115, 116, 147 }, { 115, 116, 147 } },  /* comma   Hawkins & Midgley */
+    { 'k', 0x0e, { 135, 171, 154 }, { 135, 171, 154 } },  /* SQUARE  Table 4 citation */
+    { 'g', 0x0c, {  89,  40, 165 }, {  89,  40, 165 } },  /* NORTH   Hawkins & Midgley */
     { 'A', 0x02, { 147, 181, 158 }, { 103, 204, 158 } },  /* FACE    Table 5 citation */
     { 'I', 0x04, { 184,  77, 168 }, { 110, 195, 152 } },  /* PRICE   Table 5 citation */
     { 'y', 0x12, { 119,  41, 158 }, { 111, 178, 142 } },  /* CHOICE  Table 5 citation */
-    { 'O', 0x05, { 134,  96, 144 }, {  95,  66, 149 } },  /* GOAT    Table 5 citation */
+    { 'O', 0x05, { 130, 113, 144 }, {  95,  81, 149 } },  /* GOAT    Table 5 citation */
     { 'f', 0x0b, { 195, 109, 146 }, {  93,  72, 162 } },  /* MOUTH   Table 5 citation */
     { '4', 0x00, {  96, 200, 165 }, { 145, 143, 147 } },  /* NEAR    Table 5 citation */
-    { 'c', 0x09, { 107,  88, 131 }, { 147,  94, 147 } },  /* CURE    Table 5 citation */
+    { 'c', 0x09, { 107,  88, 138 }, { 147,  94, 147 } },  /* CURE    Table 5 citation */
+    { 'U', 0x06, {  70, 200, 148 }, {  76, 147, 147 } },  /* GOOSE /j/ Hawkins & Midgley */
 };

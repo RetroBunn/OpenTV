@@ -253,7 +253,8 @@ lexicon, same letter-to-sound rules, same prosody, same consonants.
 
 1. **The vowel system** (`src/engine/gb.c`, table from
    `tools/gen_gb_vowels.py`). All 21 vowels re-aimed at Cruttenden's measured
-   values. Applied **to the track buffer** at the end of `Stage3_Phone`, over
+   values.  (The figures in this layer and in layer 5 are from when Table 6 was
+   the goal.  The method is the same now and the goals are newer; see below.) Applied **to the track buffer** at the end of `Stage3_Phone`, over
    the frames the phoneme just wrote.
 
    Not to stage 3's *targets*, which was the first attempt and is nearly a
@@ -302,8 +303,7 @@ lexicon, same letter-to-sound rules, same prosody, same consonants.
    sat inside it at 1364 and keeps its target; FOOT sat at 1172, exactly on
    Table 6, and its target moves +173 Hz so that it lands at 1348 — 16 Hz
    behind GOOSE, where Deterding measured the pair 18 Hz apart. CURE's onset
-   takes the same offset. `tools/gb_vowel_audit.py` prints the band and says
-   whether each of the two is inside it, so this cannot quietly rot.
+   takes the same offset.
 2. **The lexicon** (`lang/eng/data/gb_lexicon.h`, from
    `tools/gen_gb_lexicon.py`): 191 words where the two accents choose a
    *different* vowel, which no re-aiming can reach — BATH, PALM, CLOTH and yod
@@ -587,7 +587,7 @@ lexicon, same letter-to-sound rules, same prosody, same consonants.
    where GB wants schwa, as in *private* `PRI1V@q`. §8.13 is confirmatory
    reading rather than work.
 
-### The words and the numbers
+### The words, the numbers, and the sounds that were still American
 
 **A word list.**  `gb_lexicon.h` swaps a vowel in words that Cruttenden names.  It cannot hold *schedule*, *lieutenant* or *leisure*, or a word whose stress is somewhere else, and it had 191 words where the two accents differ in thousands.  `lang/eng/data/gb_words.txt` holds whole pronunciations for some 3,900 more, and `src/engine/words.c` looks there before the dictionary.  How they were found, over the 50,000 commonest English words:
 
@@ -598,6 +598,12 @@ lexicon, same letter-to-sound rules, same prosody, same consonants.
 Before it, 1,207 of the words that Britfone has were said another way than Britfone says them, and after it 42.  Those that are left are mostly words with two good pronunciations.
 
 **Numbers.**  They are written out in phonemes before any rule for a word can see them, taps and all, so 30 was "thirdy" and 20 "twunny" in every accent.  `tv_words_gb_text` gives British English a /t/ in 20, 30, 40, 50, 70, 80 and 90.
+
+**The small words.**  *What, of, from, was* and *everybody* have LOT and *can't* has BATH, as swaps in `gb_lexicon.h` because a whole entry would cost them their word class.  Their weak forms are in `gimson8.md`.
+
+**The vowels** were aimed again, at measurements that are fifteen years younger.  See `gimson8.md`, "And why the pure vowels no longer come from it".
+
+**/l/ and /r/.**  The clear /l/ of layer 6 was clear in the phoneme string and hardly in the sound: in *a leaf* its F2 went down to 788 Hz, which is a dark one.  `tv_gb_clear_l` puts it at 1400 Hz, and higher before a front vowel, over the frames of the /l/ and into the ones on each side of it.  Our figures, since the book gives none.  `tv_gb_f3` takes half of the American /r/'s curl away; `gimson8.md` has that one beside the book's description.
 
 **What the American list does for British English.**  With `TVTTS_EXT_WORDS` a word that is not in the British list is looked for in the American one, so *closet* and *inbox* are right in both.  `en_words.txt` was found the same way, against the **CMU Pronouncing Dictionary**, which was used to find the words and to check them.
 

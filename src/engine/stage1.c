@@ -11,6 +11,7 @@
  * driver has handed the produced nodes to stage 2.
  */
 #include "engine.h"
+#include "crt.h"
 
 /* @0x100c8aa0, indexed as the original does (-128..255); see stage0.c */
 uint8_t Phone_Attr(int32_t idx);
@@ -535,7 +536,16 @@ static void TV_THISCALL Stage1_GbRr(Engine *self, const char *word)
     while (n != NULL && ++guard < 200) {
         cur = n;
         n = (n == self->s1_next_end) ? NULL : Engine_StageNext(self, n);
-        if (!gb_rr_vowel(cur->value, want))
+        if (cur->value != want && !gb_rr_vowel(cur->value, want))
+            continue;
+        /*
+         * Only the vowel that has the /r/ after it, or in it.  *arrest* and *correct*
+         * have a schwa in front of theirs, which is not in the set, and the search
+         * went on to the next vowel that was: "a rast", "ko rokt".
+         */
+        nv = gb_next_phone(self, cur, self->s1_next_end);
+        if (nv == NULL ||
+            (nv->value != 'R' && !(tv_gb_r_colored(cur->value) && gb_vowel(nv->value))))
             continue;
         nx = (cur == self->s1_next_end) ? NULL : Engine_StageNext(self, cur);
         cur->value = want;
@@ -606,6 +616,64 @@ static void TV_THISCALL Stage1_GbRhotic(Engine *self)
     r = Engine_NodeAlloc(self, last, 1, 3, 'R');
     if (last == self->s1_next_end)
         self->s1_next_end = r;
+}
+
+/*
+ * OpenTV: the weak forms.
+ *
+ * Cruttenden 13.3.2 puts these before anything else in the accent: the weak forms of the
+ * function words "should be considered the usual pronunciation", and a full vowel in them
+ * gives "a rhythm which is seriously different from that of native speaker GB".  The engine
+ * has some of its own (*of*, *them*, *shall*, and *and* when it speaks fast), but the words
+ * here keep the vowel they have alone.
+ *
+ * Called for a word of the small class once the word after it is known, and only when there
+ * is one: *what was it from?* has its /Q/.  The engine gives the first of two small words an
+ * accent (*bigger THAN me*, *FOR them*), which a preposition or a conjunction loses here
+ * and a verb keeps, since *how are you* has it.  *to* is only weak before a consonant.
+ * *have*, *that* and *some* are not here: *I have a dog* is not weak, and nothing says which
+ * one it is.
+ */
+static void TV_THISCALL Stage1_GbWeak(Engine *self)
+{
+    static const char *const weak[] = {
+        "aT", "aq", "aZ", "xaN", "aND", "oV", "Fg", "FgR", "FRoM", "BvT", "Bvq", "Tb", "Tu",
+        "KaN", "WoZ", "DvZ", "MvST", "vS", "r", "rR", NULL
+    };
+    enum { GB_WEAK_TO = 11, GB_WEAK_VERB = 13 };
+    char said[8];
+    Node *n, *v = NULL;
+    int32_t i, k = 0;
+
+    for (n = self->s1_word_start; n != NULL; n = Engine_StageNext(self, n)) {
+        if (gb_phone(n->value)) {
+            if (k >= 7)
+                return;
+            said[k++] = (char)n->value;
+            if (gb_vowel(n->value))
+                v = n;
+        } else if (k > 0 && (n->value == '&' || n->value == '%')) {
+            break;                      /* the /r/ at the end went, and the end with it */
+        }
+        if (n == self->s1_word_end)
+            break;
+    }
+    said[k] = '\0';
+    if (v == NULL)
+        return;
+    for (i = 0; weak[i] != NULL && tv_strcmp(said, weak[i]) != 0; i++)
+        ;
+    if (weak[i] == NULL || (i >= GB_WEAK_VERB && (v->flags & 0x18)))
+        return;
+    if (i >= GB_WEAK_TO && i < GB_WEAK_VERB) {
+        n = self->s1_next_start;
+        if (n != NULL && !gb_phone(n->value))
+            n = Engine_StageNext(self, n);
+        if (n == NULL || !gb_phone(n->value) || gb_vowel(n->value))
+            return;
+    }
+    v->value = '@';
+    v->flags &= ~0x18u;
 }
 
 /* Gather the run of nodes starting at the read cursor into the "next" span.
@@ -1703,6 +1771,8 @@ void TV_THISCALL Stage1_PhraseEnd(Engine *self)
             n->value = '@';
         n = Engine_StageNext(self, n);
     }
+    if (TV_GB(self) && !is_phrase)
+        Stage1_GbWeak(self);
 }
 
 /* Phrase-level prosody, run before a '%' phrase marker is pronounced.  It
