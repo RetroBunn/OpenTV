@@ -652,7 +652,23 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_GLIDE 0x40000u
 
-#define TVTTS_EXT_ALL   0x7ff5fu
+/*
+ * TVTTS_EXT_RHYTHM gives French the timing of French.
+ *
+ * The engine times French as English is timed, by the accent of each word: a consonant that
+ * begins an accented syllable is a third longer than it is elsewhere, and S and F are half
+ * as long again as the vowels beside them.  With this on the syllables of a group of words
+ * are much alike, and the last one is longer, the vowel more than what it begins with.  A
+ * consonant lent to the next word is short, as in "les enfants", and a last vowel is long
+ * before R, Z, J and V.  And an e that is silent inside a word is silent: "samedi" and
+ * "maintenant" have two syllables, and "vendredi" and "petit" keep theirs.
+ *
+ * A text takes as long as it did, to within a hundredth at the voices' own speeds.  See
+ * lang/fra/engine/rhythm.c.
+ */
+#define TVTTS_EXT_RHYTHM 0x80000u
+
+#define TVTTS_EXT_ALL   0xfff5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

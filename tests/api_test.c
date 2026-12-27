@@ -2694,6 +2694,89 @@ static void test_fr_speakers(void)
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
+/* How many samples a voice takes to say a text, up to the last that is heard. */
+static uint32_t spoken_for(int v, int wpm, unsigned ext, const char *text)
+{
+    sink s = {0};
+    uint32_t n;
+
+    say_rate("fr", v, wpm, ext, text, &s);
+    for (n = (uint32_t)s.n; n > 0 && s.pcm[n - 1] > -200 && s.pcm[n - 1] < 200; n--)
+        ;
+    sink_free(&s);
+    return n;
+}
+
+/*
+ * TVTTS_EXT_RHYTHM: the silent e inside a word, next to a spelling that has none, the time
+ * that a text takes, and that an e written in phonemes is meant.
+ */
+static void test_fr_rhythm(void)
+{
+    static const struct { const char *is, *as; int silent; } T[] = {
+        { "Le m\xe9""decin.", "Le m\xe9""dcin.", 1 },
+        { "Il est seulement l\xe0.", "Il est seulment l\xe0.", 1 },
+        { "Rapidement.", "Rapidment.", 1 },
+        { "Un souvenir.", "Un souvnir.", 1 },
+        { "Au boulevard.", "Au boulvard.", 1 },
+        { "Le d\xe9veloppement.", "Le d\xe9vlopment.", 1 },
+        /* after two consonants, in the first syllable, and before a consonant and a glide */
+        { "Il est vendredi.", "Il est vendrdi.", 0 },
+        { "Un petit.", "Un ptit.", 0 },
+        { "Un atelier.", "Un atlier.", 0 },
+        /* in phonemes */
+        { "\x1b[1ISAM@DI.\x1b[0I", "\x1b[1ISAMDI.\x1b[0I", 0 },
+    };
+    static const char TEXT[] =
+        "Les enfants jouent dans le jardin de la maison. Le train de Paris arrive \xe0 la gare "
+        "avec dix minutes de retard. Nous avons visit\xe9 le mus\xe9""e, et le gouvernement a "
+        "annonc\xe9 une r\xe9""forme des retraites.";
+    static const int WPM[] = { 80, 120, 150, 200, 300, 400 };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    int v = first_voice("fr"), i;
+    char what[120];
+
+    if (v < 0)
+        return;
+    check((tvtts_get_extensions() & TVTTS_EXT_RHYTHM) != 0, "the French timing is on by default");
+    for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
+        sink a = {0}, b = {0}, c = {0}, d = {0};
+
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, T[i].is, &a);
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, T[i].as, &b);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].is, &c);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].as, &d);
+        sprintf(what, "fr: the e of text %d is %s", i,
+                T[i].silent ? "silent, and was not" : "spoken, as it was");
+        check(c.n > 0 && !same(&a, &b) && same(&c, &d) == T[i].silent, what);
+        sink_free(&a);
+        sink_free(&b);
+        sink_free(&c);
+        sink_free(&d);
+    }
+    for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
+        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT);
+        uint32_t on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+
+        sprintf(what, "fr: %d words a minute is as fast as it was", WPM[i]);
+        check(on > 0 && on * 100 > off * 96 && on * 100 < off * 104, what);
+        if (!(on * 100 > off * 96 && on * 100 < off * 104))
+            printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
+    }
+    for (i = 0; i < 2; i++) {           /* and it does not need the melody */
+        const unsigned less = i ? TVTTS_EXT_MELODY : 0;
+        sink off = {0}, on = {0};
+
+        say_at("fr", v, tvtts_voice_pitch(v), OFF & ~less, TEXT, &off);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL & ~less, TEXT, &on);
+        check(on.n > 0 && !same(&on, &off),
+              i ? "fr: and so it is without the melody" : "fr: the lengths are other ones");
+        sink_free(&off);
+        sink_free(&on);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
 /* Characters that cp1252 does not have become what Windows makes them. */
 static void test_best_fit(void)
 {
@@ -4687,6 +4770,7 @@ int main(void)
     test_exclaim();
     test_fr_melody();
     test_fr_vowels();
+    test_fr_rhythm();
     test_fr_words();
     test_best_fit();
     test_fr_speakers();

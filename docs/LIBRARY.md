@@ -359,6 +359,17 @@ With the flag on, a phrase is looked at whole before any of it is said:
 
 The numbers are fractions of the voice's pitch, so the melody has the same shape in every voice, and `inton` in a voice's definition still scales it.  A sentence that is exclaimed keeps what `TVTTS_EXT_EXCLAIM` gives it, sample for sample.  In a monotone or a whisper only the lengths change.  See `lang/fra/engine/melody.c`, and docs/FRENCH.md for where the shapes come from.
 
+### TVTTS_EXT_RHYTHM
+
+For French.  The engine times French by the accent of each word, as English is timed.  In French the syllables of a group are much alike, and the last one is longer.  With the flag on:
+
+  * a consonant that begins an accented syllable is hardly longer than any other, and S, F and CH are shorter than they were;
+  * the last syllable of a group is longer, and its vowel has most of that;
+  * a last vowel is long before R, Z, J and V, as in *rouge*, and a consonant lent to the next word is short, as in *les enfants*;
+  * a silent *e* inside a word is silent, so *samedi* and *maintenant* have two syllables, and *est-ce que* has two.  *Vendredi* and *petit* keep theirs.
+
+A text takes as long as it did, to within a hundredth at the voices' own speeds.  It does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for the lengths and where they come from.
+
 ### TVTTS_EXT_VOWELS
 
 For French.  Some of the engine's vowels are not where French speakers have them.  *Deux* is nearly as open as *neuf*, *tu* leans towards English "too", *si* is an English vowel, and *dans* is too far forward.  The flag gives thirteen vowels, and the sounds that begin *hier* and *huit*, formants from between the published measurements.  The consonants, the lengths and the pitch are as they were, and so is how loud each vowel is, to within about a decibel.  The numbers are for a man's voice, and each voice scales them as it scaled the engine's.  See `fr_vowel_formant` in `lang/fra/engine/vowel.c`, and docs/FRENCH.md for the numbers.

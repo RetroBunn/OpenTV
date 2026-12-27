@@ -480,6 +480,7 @@ extern int tv_fr_ext_melody;
 extern int tv_fr_ext_vowels;
 extern int tv_fr_ext_words;
 extern int tv_fr_ext_speakers;
+extern int tv_fr_ext_rhythm;
 
 /* OpenTV: the words the engine gets wrong (words.c); see tvtts.h. */
 const char *TV_THISCALL tv_fr_own(Engine *self);
@@ -631,6 +632,17 @@ void TV_THISCALL fr_melody_mark(Engine *self);
 void TV_THISCALL fr_melody_reset(Engine *self);
 int32_t TV_THISCALL fr_melody_pitch(Engine *self, int32_t pitch);
 void TV_THISCALL fr_melody_length(Engine *self);
+int32_t TV_THISCALL fr_melody_groups(Engine *self, Node *n, uint8_t *place);
+
+/* OpenTV: the timing of French (rhythm.c); see tvtts.h.  Where a vowel is: in the middle of
+ * its group, in a small word, in the first syllable of a word that the group is about, or at
+ * the group's end, and then how much is made of it in hundredths. */
+enum { RHY_MIDDLE, RHY_SMALL, RHY_FIRST, RHY_ENDS };
+#define RHY_LENT 0x100u                 /* of a node: a consonant that is lent to a word */
+void TV_THISCALL fr_rhythm_elide(Engine *self);
+void TV_THISCALL fr_rhythm_plan(Engine *self, Node *n);
+void TV_THISCALL fr_rhythm_length(Engine *self);
+int32_t TV_THISCALL fr_length_at_speed(Engine *self, int32_t ms, int32_t least);
 /* @0x100131a0 */
 int32_t TV_THISCALL Cluster_Index(Engine *self, int32_t n, uint8_t a, uint8_t b,
                                   uint8_t c, uint8_t d);

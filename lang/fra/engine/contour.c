@@ -90,6 +90,8 @@ void TV_THISCALL Stage2_BeginLine(Engine *self, uint8_t ask)
     self->d2_8b00 = self->d2_8afc - n;
     if (tv_fr_ext_melody)
         fr_melody_plan(self, self->stage_ctx[2].ctl, 1);
+    if (tv_fr_ext_rhythm)
+        fr_rhythm_plan(self, self->stage_ctx[2].ctl);
 }
 
 /* A space: a pause of its own length, in nodes of 255 at most. */

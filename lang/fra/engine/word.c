@@ -272,6 +272,7 @@ uint8_t TV_THISCALL Stage1_Word(Engine *self)
     if (self->s1_334->b15 == 0)
         self->s1_334->b15 = self->s1_324;
     Stage1_Marks(self);
+    fr_rhythm_elide(self);              /* OpenTV */
     return 1;
 }
 

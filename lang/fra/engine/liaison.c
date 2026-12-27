@@ -145,6 +145,8 @@ Node *TV_THISCALL Stage1_Phoneme(Engine *self, Node *node)
                 if (n2 != NULL)
                     lent->flags = (lent->flags & ~0x20u) | (n2->flags & 0x20u);
                 n1->flags |= 0x40u;
+                if (tv_fr_ext_rhythm)           /* OpenTV */
+                    lent->flags |= RHY_LENT;
             }
             if (((F100(after) & 2) || (F80(self->s1_334->value) & 0x40)) &&
                 n->value == '@')

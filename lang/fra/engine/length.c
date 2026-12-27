@@ -43,15 +43,50 @@ static uint32_t rate_pct(int32_t i)
     return g_rate_pct[tv_fr_ext_rate && i >= FR_RATE_ROWS ? FR_RATE_ROWS - 1 : i];
 }
 
+/* what of it, in hundredths */
+static int32_t past_last_row(int32_t i)
+{
+    if (!tv_fr_ext_rate || i < FR_RATE_ROWS)
+        return 100;
+    if (i > FR_RATE_ROW_MAX)
+        i = FR_RATE_ROW_MAX;
+    return 100 - (i - (FR_RATE_ROWS - 1)) * 60 / (FR_RATE_ROW_MAX - (FR_RATE_ROWS - 1));
+}
+
 static uint32_t rate_scale(int32_t i, uint32_t frames)
 {
     if (!tv_fr_ext_rate || i < FR_RATE_ROWS)
         return frames;
-    if (i > FR_RATE_ROW_MAX)
-        i = FR_RATE_ROW_MAX;
-    frames = frames * (uint32_t)(100 - (i - (FR_RATE_ROWS - 1)) * 60 /
-                                 (FR_RATE_ROW_MAX - (FR_RATE_ROWS - 1))) / 100u;
+    frames = frames * (uint32_t)past_last_row(i) / 100u;
     return frames < 2 ? 2 : frames;
+}
+
+/* OpenTV: milliseconds to frames, at the voice's speed, and longer in a very short phrase, as
+ * Length_Phrase has it.  What is less than a frame is left for the next sound.  The engine's
+ * least lengths, and its rounding up, keep fast speech slower than the table says, and that is
+ * added here, so that a speed is as fast as it was. */
+int32_t TV_THISCALL fr_length_at_speed(Engine *self, int32_t ms, int32_t least)
+{
+    int32_t row = self->stage_ctx[2].rate_index, past = past_last_row(row), n;
+    int32_t pct = (int32_t)rate_pct(row < FR_RATE_ROWS ? row : FR_RATE_ROWS - 1);
+
+    ms = pct * ms / 100 + (110 - pct) / (pct < 110 ? 10 : 20);
+    if (ms < least)
+        ms = least;
+    if (self->d2_8b06 != 0)
+        ms = PCT(self->d2_8b08 + 0x40, ms);
+    least = 3;
+    if (past < 100) {
+        ms = (ms - 5) * past / 100;     /* rate_scale rounds down */
+        least = 2;
+    }
+    ms += self->rhy_rest;
+    n = (ms + 5) / 10;
+    n = n < least ? least : n;
+    self->rhy_rest = ms - 10 * n;
+    if (self->rhy_rest < -5)
+        self->rhy_rest = -5;
+    return n;
 }
 
 /* The clusters that can begin a syllable. */

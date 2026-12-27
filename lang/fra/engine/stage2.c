@@ -747,6 +747,8 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
             self->d2_8b00 -= k;
             if (tv_fr_ext_melody)
                 fr_melody_plan(self, Engine_StageNext(self, self->d2_cur), 0);
+            if (tv_fr_ext_rhythm)
+                fr_rhythm_plan(self, Engine_StageNext(self, self->d2_cur));
         }
     } else if (tv_fr_ext_melody && self->d2_1f00 == 0) {
         fr_melody_mark(self);
@@ -766,7 +768,9 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
     }
     Stage2_Pitch(self);
     Stage2_Length(self);
-    if (tv_fr_ext_melody && self->mel_on)
+    if (tv_fr_ext_rhythm)
+        fr_rhythm_length(self);
+    else if (tv_fr_ext_melody && self->mel_on)
         fr_melody_length(self);
     if (F0(self->d2_val) & 1) {
         self->d2_left--;

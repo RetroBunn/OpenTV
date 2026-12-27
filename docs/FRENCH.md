@@ -150,7 +150,7 @@ Of OpenTV's extensions, the rate one uses the last of the twenty-six rows there 
 | *Vous venez demain ?* | level with the pitch, then 10 above on the last syllable | a climb over the last word |
 | *Où habitez-vous ?* | 9 above on *où*, then down to 1 below | the same climb |
 
-**The lengths.**  A vowel at the end of a group is about one and a half times a plain one, and at a comma or a full stop a little over twice.  The engine has 1.3, 2.0 and 1.75.  The other vowels are 5 hundredths shorter than they were.  Beaugendre and Lacheret-Dujour have 1.4 to 1.9 for the ends of groups, by how strong the boundary is, and 2.1 at the end of a sentence.
+**The lengths.**  A vowel at the end of a group is about one and a half times a plain one, and at a comma or a full stop a little over twice.  The engine has 1.3, 2.0 and 1.75.  The other vowels are 5 hundredths shorter than they were.  Beaugendre and Lacheret-Dujour have 1.4 to 1.9 for the ends of groups, by how strong the boundary is, and 2.1 at the end of a sentence.  With `TVTTS_EXT_RHYTHM` on, the lengths are the ones under "The timing" below, and the melody gives only the pitch.
 
 The sources are:
 
@@ -159,6 +159,47 @@ The sources are:
   * A. Di Cristo and D. Hirst, "Prosodic regularities in the surface structure of French questions", Lund 1993: <https://journals.lub.lu.se/LWPL/article/download/17208/15585/43766>
   * "Pragmatic effects on the sentence-final intonation of answered wh-in-situ questions in French", Journal of French Language Studies, for the questions that a word asks: <https://www.cambridge.org/core/product/F61DD67C99B5E8F83907628F0E41093F/core-reader>
   * P. Delattre, "Les dix intonations de base du français", The French Review 40, 1966, by way of the papers above
+
+## The timing
+
+`TVTTS_EXT_RHYTHM` replaces the lengths that `length.c` gives.  It is in `lang/fra/engine/rhythm.c`, and uses the same groups of words as the melody, whether or not the melody is on.  An exclamation is timed by it as well, though its pitch is its own.  With the flag off, and in the hook build, none of it runs.
+
+**What was wrong.**  The engine works from the accent of each word, as English does.  A consonant that begins an accented syllable was about a third longer than the same one elsewhere, where in French speech the difference is 12 ms (Tzoukermann and Soumoy).  S, F and CH lasted half as long again as the vowels beside them.  The moment of silence after a T, a K or an S was taken out of the vowel that follows, so that vowel was the shorter for it.  And every silent *e* inside a word was spoken, so that *maintenant* and *samedi* had three syllables.
+
+**The lengths.**  Each sound has one of its own, and that is changed by its place in the group and by its neighbours.  These are milliseconds, averaged over forty sentences at 150 words a minute:
+
+| sound | mid-group, with the flag | without | beginning a group's last syllable, with the flag | without |
+| --- | --- | --- | --- | --- |
+| vowels | 105 | 98 | | |
+| nasal vowels | 129 | 104 | | |
+| S, F, CH | 130 | 147 | 129 | 174 |
+| P, T, K | 103 | 95 | 119 | 129 |
+| V, Z, J | 87 | 98 | 102 | 123 |
+| M, N | 89 | 90 | 98 | 114 |
+| L, R | 79 | 85 | 85 | 119 |
+
+  * The last vowel of a group is 1.4 to 1.7 times a plain one, by how strong the end is, 1.8 at a comma and 1.9 at a full stop.
+  * It is longer again before a last R, Z, J or V, as in *rouge* and *livre*, and so are the nasal vowels, *eau* and *eu* before any last consonant.
+  * The vowels of small words are 8 hundredths shorter than others.
+  * A consonant that is lent to the next word, as in *les enfants*, has 70 hundredths of its length.  Tzoukermann and Soumoy measured 61 ms against 89.
+  * What is less than a frame is carried to the next sound, so that the total is right at every speed.
+
+The forty sentences take 0.6% less time than they did, and at no speed from 46 to 250 words a minute are they more than 3% off.  Without `TVTTS_EXT_FINE`, some speeds above that are up to 12% slower or 5% faster, because the engine's own shortening there goes in jumps.
+
+Two numbers that are used to tell French from English say that the engine was not as far off as it sounds.  Neighbouring vowels differed by 40 hundredths, and still do; White and Mattys have 50 for French and 73 for English.  Vowels were 43% of the time and are 48%, where French has 45 and English 38.  What has changed is which sounds are long.
+
+**The silent e.**  An *e* inside a word goes if one consonant is before it: *samedi*, *maintenant*, *développement*, *acheter*.  It stays in the first syllable (*petit*), after two consonants (*vendredi*, *appartement*), before L, R or N and a Y (*atelier*), and between two R's (*il adorera*).  Where two in a row could go, the second does (*devenir*).  *Parce que*, and *ce* and *je* after a hyphen (*est-ce que*, *puis-je*), lose theirs too.  An *e* that is written in phonemes is always spoken.
+
+It was checked against the pronunciations in the French Wiktionary, by way of WikiPron, for the 2,851 words that have such an *e* and are in both lists.  1,374 of the ones that go are never spoken there and 101 may be either way; 13 are always spoken, *enregistrement* and *placebo* among them.  1,414 of the ones that stay are always spoken there, and 11 never.
+
+The sources are:
+
+  * E. Tzoukermann and O. Soumoy, "Segmental duration in French text-to-speech synthesis", Eurospeech 1995: <https://www.isca-archive.org/eurospeech_1995/tzoukermann95_eurospeech.html>
+  * E. Keller and B. Zellner, "A timing model for fast French", York Papers in Linguistics 17, 1996: <https://web-archive.southampton.ac.uk/cogprints.org/885/3/KellerZellnerTimingModel.pdf>
+  * B. Zellner, "Temporal structures for fast and slow speech rate", 1998: <https://web-archive.southampton.ac.uk/cogprints.org/894/3/ZellnerTemporalStr.pdf>
+  * F. Beaugendre and A. Lacheret-Dujour, as for the melody
+  * L. White and S. Mattys, "Calibrating rhythm: first language and second language studies", Journal of Phonetics 35, 2007: <https://psychoprosody.com/wp-content/uploads/2014/07/white-mattys-2007.pdf>
+  * WikiPron, French, broad transcription: <https://github.com/CUNY-CL/wikipron>
 
 ## The vowels
 

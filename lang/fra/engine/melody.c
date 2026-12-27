@@ -587,6 +587,51 @@ void TV_THISCALL fr_melody_plan(Engine *self, Node *n, int32_t line)
     }
 }
 
+/*
+ * The same groups for the timing (rhythm.c), and how much is made of the end of each, for
+ * every vowel from this node to the next mark of punctuation.  How many there are.
+ */
+int32_t TV_THISCALL fr_melody_groups(Engine *self, Node *n, uint8_t *place)
+{
+    MelPhrase p;
+    Node *end = self->stage_ctx[2].scan;
+    int32_t i, j, k, a, at, e, s;
+
+    if (n == NULL)
+        return 0;
+    gather(self, n, end, &p);
+    kinds(&p);
+    memset(place, RHY_MIDDLE, (size_t)p.vowels);
+    for (i = 0; i < p.words; i++)
+        if (p.w[i].kind == SMALL)
+            for (k = p.w[i].first; k < p.w[i].first + p.w[i].vowels && k < p.vowels; k++)
+                place[k] = RHY_SMALL;
+    for (i = a = 0; i < p.words; i = k, a = j) {
+        k = group_end(&p, i);
+        j = k < p.words ? p.w[k].first : p.vowels;
+        if (j == a)
+            continue;
+        e = accent_of(&p, a, j - 1);
+        for (at = i, s = -1; at < k && s < 0; at++)
+            if ((p.w[at].kind == WORD || p.w[at].kind == AHEAD) && p.w[at].vowels > 0)
+                s = p.w[at].first;
+        if (s >= a && s < e && p.mute[s])
+            s++;
+        if (s >= a && e - s >= 3)
+            place[s] = RHY_FIRST;
+        if (k < p.words)
+            at = strength(p.w[k].kind, p.w[k].cat);
+        else if (p.mark == ',' || p.mark == ')')
+            at = 120;
+        else if (p.mark != 0 || ending(self))
+            at = 140;
+        else
+            at = after(self, end);
+        place[e] = (uint8_t)at;
+    }
+    return p.vowels;
+}
+
 /* Something new is to be said, whatever was being said. */
 void TV_THISCALL fr_melody_reset(Engine *self)
 {
