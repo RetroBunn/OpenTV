@@ -172,6 +172,7 @@ uint8_t TV_THISCALL Stage1_Word(Engine *self)
     StageCtx *st = &self->stage_ctx[1];
     Node *n, *nx;
     uint8_t v;
+    int silent;
 
     if (st->scan == NULL)
         return 0;
@@ -253,6 +254,7 @@ uint8_t TV_THISCALL Stage1_Word(Engine *self)
     }
     self->s1_321 = 0;
     self->s1_324 = 0;
+    silent = tv_fr_silent_ent(self);    /* OpenTV */
     if (!Stage1_Lookup(self) || self->s1_321 != 0) {
         Node *was = self->s1_328;
 
@@ -260,6 +262,8 @@ uint8_t TV_THISCALL Stage1_Word(Engine *self)
         if (was != NULL &&
             (was->b15 == 3 || was->b15 == 6 || was->b15 == 0x10 ||
              (was->b15 == 0xf && was->next->value == 'N')))
+            self->s1_334->b15 = 0xd;
+        if (silent)
             self->s1_334->b15 = 0xd;
         Stage1_Letters(self);
     }
@@ -345,6 +349,21 @@ static const tv_ref *affixes(const tv_ref *table, uint8_t v)
     return TV_REF(tv_ref, table[v - '1']);
 }
 
+/* The letters between the cursors, in the lexicon or the dictionary, or in OpenTV's own list
+ * (words.c), which has the last word. */
+static int known(Engine *self)
+{
+    const char *own = tv_fr_own(self);
+    int got = Stage1_Lexicon(self) == 1;
+
+    if (got)
+        return 1;
+    got = Stage1_Dict(self) == 1;
+    if (own != NULL)
+        tv_fr_put(self, own);
+    return got || own != NULL;
+}
+
 /*
  * Look the word up, and if it is not there whole, without what may be put on the
  * front of it -- an elided word, mostly -- and then without what may be put on its
@@ -364,7 +383,7 @@ uint8_t TV_THISCALL Stage1_Lookup(Engine *self)
         return 0;
     st->d14 = self->s1_338;
     st->d18 = self->s1_33c;
-    if (Stage1_Lexicon(self) == 1 || Stage1_Dict(self) == 1)
+    if (known(self))
         return 1;
 
     n = st->d18;
@@ -396,7 +415,7 @@ uint8_t TV_THISCALL Stage1_Lookup(Engine *self)
         default:
             break;
         }
-        if (r->b08 == 1 && (Stage1_Lexicon(self) == 1 || Stage1_Dict(self) == 1))
+        if (r->b08 == 1 && known(self))
             return 0;
         set = TV_REF_OK(r->next) ? TV_REF(tv_ref, r->next) : NULL;
     }
@@ -415,7 +434,7 @@ uint8_t TV_THISCALL Stage1_Lookup(Engine *self)
     set = affixes(g_lts_suffix, st->d18->value);
     while (set != NULL) {
         const LtsRule *r;
-        int is_s, is_e;
+        int is_s, is_e, ente;
 
         ref = Lts_MatchAffix(self, n, st->d18, set, 0);
         self->s1_rule = ref;
@@ -431,7 +450,10 @@ uint8_t TV_THISCALL Stage1_Lookup(Engine *self)
         if (st->d18->value == 'U' && st->d18->next->value == '[' &&
             st->d18->next->next->value == 'X' && st->d18->prev->value == 'A')
             self->s1_334->flags |= 0x20u;
+        ente = tv_fr_ente(self);
         if (r->b08 == 1 && Stage1_Dict(self) == 1) {
+            if (ente && st->d18->value == 'b')      /* OpenTV: vente, lentement */
+                st->d18 = Engine_NodeAlloc(self, st->d18, 1, 3, 'T');
             if (is_s && st->d18->value == '_') {
                 st->d18 = Engine_NodeFree(self, st->d18, 0);
                 st->d18 = Engine_NodeFree(self, st->d18, 0);

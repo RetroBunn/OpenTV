@@ -322,17 +322,27 @@ With the flag the sound after the K has that much more noise, at its end, and ev
 
 ### TVTTS_EXT_WORDS
 
-For English.  The engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
+For English and French.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
 
 With the flag the engine looks in a list of its own first, `lang/eng/data/en_words.txt`, which has some 1,300 entries: everyday words, computer words, initials, names, and British spellings such as *organise* and *paediatric*, which are said as the American ones are.  An ending comes off before the word is looked up, so *closet* does for *closets*.  Fourteen of the words are the ones that Lernout & Hauspie added to the dictionary after they bought the engine.
 
 It also stops four abbreviations from being read where they are words.  "Log in." was "log inches", and "I ate a fig." was "I ate a figure"; *in.* and *gal* now need a number in front of them, and *fig.* and *prop.* are words after an article.
 
-A word given with `tvtts_add_lexicon` comes before the list.  The other languages do not use it, except that Mandarin says English words with the English engine and so has it too.
+A word given with `tvtts_add_lexicon` comes before the list.  Mandarin says English words with the English engine and so has it too.
+
+In French it does five things:
+
+* A verb in *-ent* has a silent ending wherever it stands.  The engine knew that after *ils*, and gave *les gens peuvent* the ending of *vent*.
+* Words in *-ente* have their T, so *la vente* is no longer "la van".
+* Some 1,300 words and forms of verbs come from a list, `lang/fra/data/fr_words.txt`: *fatigué*, *secret*, *quelque*, *peut*, *vient*, *devrait*, *comprenez*, and computer words such as *login* and *Bluetooth*.
+* *Tous* has its S in *ils sont tous là* and not in *tous les jours*, and *tel* is a word unless a number or a colon follows, where it is still *téléphone*.
+* The ligature in *cœur* and *œuvre* is read as o and e.  It was passed over.
+
+docs/FRENCH.md has the rest.
 
 British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.  So is the way it reads numbers: 105 is "one hundred and five" and 2,450 "two thousand four hundred and fifty", where American English says "one oh five" and leaves the "and" out.  Pounds are read as money, so £105.50 is "one hundred and five pounds and fifty pence" and £5m "five million pounds".
 
-After a change to either list, run `python tools/gen_words.py` and build.
+After a change to any of the lists, run `python tools/gen_words.py` and build.
 
 ### TVTTS_EXT_MELODY
 

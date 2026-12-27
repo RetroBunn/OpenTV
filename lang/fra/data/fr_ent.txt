@@ -1,0 +1,49 @@
+# Which words in -ent sound the ending (TVTTS_EXT_WORDS).  lang/fra/engine/words.c says why.
+#
+# Under "an" are the words in -ent, other than those in -ment, that end like "vent".  Any
+# other word in -ent is taken for a verb, "ils chantent", with nothing at the end.
+# Under "silent" are the verbs in -ment.  Any other word in -ment ends like "vent".
+# A word that is both, as "couvent" and "président" are, is left to the engine, which goes by
+# the word before: it is under "an", or not under "silent".
+
+[an]
+absent accent accident adent adhérent adjacent adolescent afférent affluent agent ambivalent
+antécédent apparent arborescent ardent argent arpent astringent auvent avent cent
+chiendent client coefficient cohérent coïncident compétent concupiscent concurrent confident
+confluent conscient consent conséquent content continent contingent contrevent convalescent
+convent convergent corpulent couvent covalent crescent dent décadent décent déférent déficient
+déliquescent désobligent détergent différent diffluent diligent dissident divergent dolent
+effervescent efficient effluent engoulevent entregent escient excellent excédent excipient
+expédient éloquent émergent éminent émollient équipollent équivalent évanescent évent évident
+fervent féculent flatulent fluent fluorescent fréquent gent gradient grandiloquent immanent
+imminent impatient impertinent impénitent impotent imprudent impudent inapparent incandescent
+incident incohérent incompétent inconscient inconséquent incontinent inconvénient indécent
+indifférent indigent indolent indulgent inefficient influent ingrédient inhérent inintelligent
+innocent insolent intelligent interférent intermittent iridescent jacent lactescent latent lent
+luminescent malcontent mécontent moment négligent occident omnipotent omniprésent
+omniscient onguent opalescent opulent orient paravent parent patent patient permanent pertinent
+pénitent phosphorescent polyvalent prescient pressent précédent présent président proéminent
+prudent pubescent pulvérulent purulent putrescent quotient relent repent ressent récent
+récipient récurrent référent régent rémanent résident résilient résurgent réticent sanguinolent
+sent sergent serpent somnolent souvent strident subconscient subséquent succulent
+talent tangent torrent transcendent transparent trident truculent tumescent turbulent turgescent
+urgent vent ventripotent violent virulent
+
+# names, and English words that turn up in French
+agrigent brent current event extent florent kent laurent maxent millicent nogent percent recent
+silent student tarent trent vincent
+
+[silent]
+abîment acclament accoutument affament affirment aiment allument animent arment
+arriment assomment assument blasphèment blâment brament briment brument calment cament charment
+chaument chloroforment chôment clament compriment confirment conforment consomment consument
+crament dament déchaument déciment déforment dégomment dénomment déplument dépriment désarment
+désenveniment diffament dorment embaument embrument empaument endorment enferment enflamment
+enfument enrhument entament enveniment envenimment escriment essaiment estiment exclament
+exhument expriment écument étament fantasment ferment filment forment friment fument germent
+gomment griment hument impriment infirment informent inhument légitiment liment mésestiment
+nomment oppriment parfument parsèment paument pâment périment plument préforment prénomment
+priment proclament programment rallument rament raniment reconfirment referment refilment
+reforment rendorment renferment reprogramment ressèment réaffirment réaniment réclament
+réimpriment résument riment rythment sèment somment subliment suppriment
+surconsomment surestiment surnomment sursèment télescoment trament transforment triment zooment

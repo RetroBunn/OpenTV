@@ -1,0 +1,145 @@
+# The words the French engine gets wrong (TVTTS_EXT_WORDS).  lang/fra/engine/words.c says why.
+#
+# The phonemes are those of the engine's stage 1.  Vowels: A patte, a pâte, E thé, e père,
+# I si, O eau, o port, U tu, u fou, Q peu, q peur, @ le; b an, c on, i in, d un.  Glides: Y yeux,
+# W oui, h huit.  Consonants: B D F G K L M N P R S T V Z, C chat, J je, ~ agneau, n parking.
+# A _ after a last consonant keeps it silent unless a vowel follows, as in "petit ami".
+# A plural in -s is found without being here.
+#
+# "amen*er AM@N" is the verb with its endings; tools/gen_words.py has them.
+
+# eu, and other everyday words
+eu U; eue U; eues U; eussent UST_; tél TELEFoN@; tous TuS; cetera SETERA; caetera SETERA
+peut PQT_; peux PQZ_; veut VQT_; veux VQZ_; pleut PLQT_; émeut EMQT_; meut MQT_
+voeu VQ; voeux VQZ_; noeud NQ; neutre NQTR@; feutre FQTR@; feutré FQTRE; meute MQT@; émeute EMQT@
+quelque KeLK@; quelques KeLK@Z_; dès DeZ_; tel TeL; tels TeL; app AP; apps AP
+longtemps LcTbZ_; secret S@KReT_; secrets S@KReZ_; secrète S@KReT@; secrètement S@KReT@Mb
+univers UNIVeR; divers DIVeRZ_; pervers PeRVeR; revers R@VeR; travers TRAVeR
+dessous D@SuZ_
+pardessus PARD@SU; intime iTIM@; intimement iTIM@Mb; intimité iTIMITE
+lesquels LEKeL; lesquelles LEKeL; desquels DEKeL; desquelles DEKeL; auxquels OKeL; auxquelles OKeL
+août uT; mauvais MOVeZ_; mauvaise MOVeZ@; néanmoins NEbMWi; écho EKO; échos EKO
+agenda AJiDA; cuiller KhIYeR; cuillers KhIYeR; cuillère KhIYeR@; cuillerée KhIYeRE
+dixième DIZYeM@; sixième SIZYeM@; aigu eGU; aigus eGU; ambigu bBIGU; ambigus bBIGU; exigu eGZIGU
+cygne SI~@; cygnes SI~@; signet SI~e; centre SbTR@; centres SbTR@; paon Pb; paons Pb
+gageure GAJUR@; gageures GAJUR@; secondaire S@GcDeR@; seconder S@GcDE
+ennemie eN@MI; ennemies eN@MI; eczéma eGZEMA; dilemme DILeM@; henné ENE; référendum REFERiDoM
+
+# -tie and -tion, where the T stays a T
+entièrement bTYeR@Mb; partiez PARTYE; partions PARTYc; sortiez SoRTYE; sortions SoRTYc
+portiez PoRTYE; portions PoRSYc; sentiez SbTYE; sentions SbTYc; montions McTYc; doutions DuTYc
+chantions CbTYc; écoutiez EKuTYE; écoutions EKuTYc; habitiez ABITYE; habitions ABITYc
+acceptiez AKSePTYE; discutions DISKUTYc; comptiez KcTYE; comptions KcTYc; souhaitiez SWeTYE
+racontiez RAKcTYE; racontions RAKcTYc; restiez ReSTYE; restions ReSTYc; mettiez MeTYE; mettions MeTYc
+aplatie APLATI; engloutie bGLuTI; abrutie ABRUTI; châtié CATYE
+appartiennent APARTYeN@; soutiennent SuTYeN@; contiennent KcTYeN@; maintiennent MiTYeN@
+obtiennent oPTYeN@; détiennent DETYeN@; retiennent R@TYeN@; entretiennent bTR@TYeN@
+patience PASYbS@; impatience iPASYbS@; patiemment PASYAMb; impatiemment iPASYAMb
+patient PASYbT_; patiente PASYbT@; impatient iPASYbT_; impatiente iPASYbT@
+patient*er PASYbT; impatient*er iPASYbT; quotient KoSYb; balbutie BALBUSI; balbuties BALBUSI; balbutient BALBUSIT_; exempts eGZbZ_; balbuti*er BALBUSY
+inconsciemment iKcSYAMb; consciemment KcSYAMb; sciemment SYAMb
+
+# venir and tenir
+vient VYiT_; revient R@VYiT_; devient D@VYiT_; convient KcVYiT_; souvient SuVYiT_; parvient PARVYiT_
+intervient iTeRVYiT_; provient PRoVYiT_; prévient PREVYiT_; redevient R@D@VYiT_; survient SURVYiT_
+advient ADVYiT_; contrevient KcTR@VYiT_; subvient SUBVYiT_; tient TYiT_; retient R@TYiT_
+contient KcTYiT_; appartient APARTYiT_; soutient SuTYiT_; obtient oPTYiT_; maintient MiTYiT_
+détient DETYiT_; entretient bTR@TYiT_; abstient APSTYiT_
+deviendr*fut D@VYiDR; reviendr*fut R@VYiDR; souviendr*fut SuVYiDR; conviendr*fut KcVYiDR
+parviendr*fut PARVYiDR; interviendr*fut iTeRVYiDR; préviendr*fut PREVYiDR; adviendr*fut ADVYiDR
+redeviendr*fut R@D@VYiDR; proviendr*fut PRoVYiDR; surviendr*fut SURVYiDR
+comprenez KcPR@NEZ_; apprenez APR@NEZ_; surprenez SURPR@NEZ_; reprenez R@PR@NEZ_; entreprenez bTR@PR@NEZ_
+méprenez MEPR@NEZ_; souvenez SuV@NEZ_; devenez D@V@NEZ_; revenez R@V@NEZ_; prévenez PREV@NEZ_
+convenez KcV@NEZ_; parvenez PARV@NEZ_; intervenez iTeRV@NEZ_; obtenez oPT@NEZ_; soutenez SuT@NEZ_
+maintenez MiT@NEZ_; retenez R@T@NEZ_; contenez KcT@NEZ_; appartenez APART@NEZ_; entretenez bTR@T@NEZ_
+amen*er AM@N; emmen*er bM@N; ramen*er RAM@N; promen*er PRoM@N; surmen*er SURM@N; remmen*er RbM@N
+
+# futures
+devr*fut D@VR; recevr*fut R@S@VR; apercevr*fut APeRS@VR; décevr*fut DES@VR; concevr*fut KcS@VR
+percevr*fut PeRS@VR; paier*fut PeR; essaier*fut ESeR; effraier*fut EFReR; balaier*fut BALeR
+
+# gu, qu, ill
+fatigu*er FATIG; fatigue FATIG@; fatigues FATIG@Z_; distingu*er DISTiG; distingue DISTiG@
+flingu*er FLiG; déglingu*er DEGLiG; fringu*er FRiG; intrigu*er iTRIG; risqu*er RISK
+inguérissable iGERISABL@; coquille KoKIY@; coquillage KoKIYAJ@; maquill*er MAKIY; maquille MAKIY@
+maquillage MAKIYAJ@; béquille BEKIY@; jonquille JcKIY@; recroquevill*er R@KRoK@VIY
+recroqueville R@KRoK@VIY@; écarquill*er EKARKIY; écarquille EKARKIY@; imbécillité iBESILITE
+antillais bTIYeZ_; antillaise bTIYeZ@; vermillon VeRMIYc; oscill*er oSIL; oscille oSIL@; aiguillage EGhIYAJ@
+quadrill*er KADRIY; disqualifi*er DISKALIFY; aquarium AKWARYoM; aquariums AKWARYoM
+aquarelle AKWAReL@; aquatique AKWATIK@; ubiquité UBIKhITE; quantique KbTIK@; exiguïté eGZIGhITE
+
+# other words
+solennel SoLANeL; solennelle SoLANeL@; solennels SoLANeL; solennellement SoLANeL@Mb; solennité SoLANITE
+encens bSb; régler REGLE; réglez REGLEZ_; réglé REGLE; réglée REGLE; réglés REGLE; chevreuil C@VRqY
+chevreau C@VRO; chevreaux C@VRO; chevron C@VRc; sevrage S@VRAJ@; levrette L@VReT@; pénalty PENALTI
+suspect SUSPeT_; suspects SUSPeZ_; suspens SUSPb; circonspect SIRKcSPeT_; dépens DEPbZ_; instinct iSTi
+instincts iSTi; arts AR; arcs ARK; cul KU; culs KU; prompt PRcT_; prompts PRcZ_
+interrompt iTeRcT_; rompt RcT_; corrompt KoRcT_; exempt eGZbT_; dompt*er DcT; dompteur DcTqR
+ressuscit*er RESUSIT; ressuscite RESUSIT@; subsist*er SUBZIST; subsiste SUBZIST@
+archéologue ARKEoLoG@; archéologie ARKEoLoJI; schizophrène SKIZoFReN@; schizophrénie SKIZoFRENI
+machiavélique MAKYAVELIK@; psyché PSICE; tachycardie TAKIKARDI; chorus KoRUS; chianti KYbTI; orchidée oRKIDE
+inexorable INeGZoRABL@; inexistant INeGZISTb; inexistante INeGZISTbT@; inexact INeGZAKT
+immanquable iMbKABL@; immanquablement iMbKABL@Mb; immangeable iMbJABL@; mainmise MiMIZ@
+papeterie PAPeTRI; marqueterie MARKeTRI; appendice APiDIS@; appendicite APiDISIT@; asthmatique ASMATIK@
+moyenâge MWAYeNAJ@; mayonnaise MAYoNeZ@; moellon MWALc; oedème EDeM@; oesophage EZoFAJ@
+foetus FETUS; magnat MAGNA; stagn*er STAGN; magnum MAGNoM; gnome GNOM@; diagnostiqu*er DYAGNoSTIK
+diagnostique DYAGNoSTIK@; diagnostic DYAGNoSTIK; châtaigne CATe~@; châtaignier CATE~E; encoignure bKo~UR@
+outremer uTR@MeR; secondé S@GcDE; interallié iTeRALYE; hyperespace IPeReSPAS@; hyper IPeR; couenne KWAN@
+paiement PeMb; paiements PeMb; statu STATU; dudit DUDIT_
+ès eS
+soixantaine SWASbTeN@; etc eTSETERA
+
+# where a last consonant is sounded
+minus MINUS; humus UMUS; pénis PENIS; pastis PASTIS; oasis oAZIS; gus GUS; bonus BoNUS; blocus BLoKUS
+utérus UTERUS; virus VIRUS; rétrovirus RETROVIRUS; corpus KoRPUS; phallus FALUS; plexus PLeKSUS; campus KbPUS
+cactus KAKTUS; terminus TeRMINUS; lapsus LAPSUS; motus MoTUS; hibiscus IBISKUS; angélus bJELUS; laïus LAYUS
+minibus MINIBUS; autobus OToBUS; omnibus oMNIBUS; lupus LUPUS; papyrus PAPIRUS; stimulus STIMULUS
+tétanos TETANoS; pancréas PbKREAS; ananas ANANAS; biceps BISePS; triceps TRISePS; tennis TeNIS; iris IRIS
+cannabis KANABIS; clitoris KLIToRIS; pubis PUBIS; amaryllis AMARILIS; volubilis VoLUBILIS; axis AKSIS; paros PAROS
+matos MAToS; gratos GRAToS; pesos PEZOS; calmos KALMoS; craignos KRe~oS; nounours NuNuRS; moeurs MqRS
+tribus TRIBU; couscous KuSKuS; hiatus YATUS; consensus KcSbSUS; processus PRoSeSUS; prospectus PRoSPeKTUS
+yaourt YAuRT; dot DoT; internet iTeRNeT; basket BASKeT; cricket KRIKeT; gadget GADJeT; ticket TIKe; rocket RoKeT
+scout SKuT; squat SKWAT; transat TRbZAT; déficit DEFISIT; audimat ODIMAT
+brut BRUT; uppercut UPeRKUT; instit iSTIT; mazout MAZuT; éther ETeR; revolver REVoLVeR; bunker BuNKeR; master MASTeR
+bulldozer BULDoZeR; gangster GbGSTeR; blazer BLAZeR; scanner SKANeR; charter CARTeR; hamburger bBuRGqR
+gang GbG; gangs GbG; gong GcG; bang BbG; yang YbG; caïd KAID; kid KID
+land LbD; hard ARD; gold GoLD; soft SoFT; loft LoFT; kraft KRAFT; western WeSTeRN; hammam AMAM
+imam IMAM; ramdam RAMDAM; islam ISLAM; macadam MAKADAM; talisman TALISMb; miam MYAM; requiem REKhIYeM; item ITeM
+tandem TbDeM; totem ToTeM; idem IDeM; harem AReM; summum SoMoM; capharnaüm KAFARNAoM; album ALBoM
+
+# borrowed words
+gym JIM; chevrotant C@VRoTb; pressens PReSbZ_; succion SUKSYc; osciller oSILE; challenge CALbJ@; mentor MiToR
+job DJoB; jeans DJINS; jeep DJIP; jogging DJoGIn; gin DJIN
+jazz DJAZ; manager MANADJqR; dealer DILqR; deal DIL; team TIM; clean KLIN; speed SPID
+leader LIDqR; leaders LIDqR
+baseball BeZBoL; football FuTBoL; footballeur FuTBoLqR; volley VoLe; hockey oKe
+cookie KuKI; cookies KuKI; ketchup KeTCqP
+barbecue BARB@KYU; coach KOTC; punch PcC; ranch RbTC; chips CIPS
+interview iTeRVYu; pub PqB; club KLqB; vidéoclub VIDEOKLqB; bluff BLqF; bluff*er BLqF; surf SqRF
+surfer SqRFE; surfeur SqRFqR; flirt FLqRT; flirt*er FLqRT; puzzle PqZL@; squaw SKWO; saloon SALuN; yacht YoT; yachts YoT
+steward STIWARD; skate SKeT; gentleman DJbTL@MAN; gentlemen DJbTL@MeN; barman BARMAN; barmaid BARMeD; cameraman KAMERAMAN
+walkman WoKMAN; iceberg AYSBeRG; freezer FRIZqR; container KcTeNeR; bowling BuLIn; dancing DbSIn; bingo BInGO; whisky WISKI
+whiskey WISKI; design DIZAYN; slogan SLoGb; email IMeL; emails IMeL; mail MeL; mails MeL
+kit KIT; bit BIT; hit IT; hyène YeN@; poney PoNe; poneys PoNe; jersey JeRZe; canyon KANYoN; boots BuTS; round RAWND; must MqST
+mister MISTqR; pizza PIDZA; piazza PYADZA; mafia MAFYA; cappuccino KAPuTCINO; gestapo GeSTAPO
+imbroglio iBRoGLIYO; vendetta VbDeTA; geisha GeCA; sushi SuCI; yin YIN; tequila TEKILA; paella PAELA; macho MATCO; marijuana MARIRWANA
+veto VETO; media MEDYA; médias MEDYA; favela FAVELA; cafétéria KAFETERYA; cafeteria KAFETERYA; chorizo CoRIZO; gaspacho GASPATCO
+rumba RuMBA; kawa KAWA; bazooka BAZuKA; country KuNTRI; polaroïd PoLARoID; daya DAYA
+cobaye KoBAY@; coyote KoYoT@; antillaises bTIYeZ@; loukoum LuKuM; médius MEDYUS; motel MoTeL; bacon BEKoN
+
+# the parts of words with a hyphen: week-end, cow-boy, t-shirt, best-seller
+end eND; week WIK; cow KO; boy BoY; boys BoY; shirt CqRT; shirts CqRT; tee TI; strip STRIP; tease TIZ@; tam TAM
+ball BoL; baby BeBI; best BeST; seller SeLqR; sellers SeLqR; van VAN; up qP; hot oT
+
+# at the computer
+git GIT; hub qB; power PAWqR; whats WATS; office oFIS; plug PLqG
+login LoGIN; software SoFTWeR; windows WINDoZ; google GuGL@; youtube YuTUB; facebook FeYSBuK; twitter TWITqR
+microsoft MIKRoSoFT; firefox FAYRFoKS; smartphone SMARTFoN@; bluetooth BLuTuS; wifi WIFI; podcast PoDKAST
+newsletter NYuZLeTqR; download DAWNLoD; update qPDeT; online oNLAYN; desktop DeSKToP; router RuTqR; browser BRAWZqR
+excel eKSeL; outlook AWTLuK; powerpoint PAWqRPoYNT; skype SKAYP; zoom ZuM; apple APqL; iphone AYFoN; ipad AYPAD
+android bDRoID; netflix NeTFLIKS; amazon AMAZoN; spotify SPoTIFAY; linux LINUKS; ubuntu uBuNTu; github GITqB
+plugin PLqGIN; playlist PLeLIST; script SKRIPT; onglet cGLe; web WeB; blog BLoG; tweet TWIT; streaming STRIMIn
+edge eDJ; whatsapp WATSAP; bug BqG; bugs BqG; laptop LAPToP; spam SPAM; fichier FICYE; clic KLIK
+
+# names
+vincent ViSb; jack DJAK; john DJoN; tom ToM; gilles JIL@; magister MAJISTeR

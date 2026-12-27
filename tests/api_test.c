@@ -2662,6 +2662,60 @@ static void test_best_fit(void)
 }
 
 /*
+ * TVTTS_EXT_WORDS in French: the verbs in -ent, the words in -ente, the ones in the list,
+ * the ligature, and "tous".  Each is spoken next to a spelling that says how it should sound.
+ */
+static void test_fr_words(void)
+{
+    static const struct { const char *is, *as; } SAME[] = {
+        { "La vente est l\xe0.", "La vante est l\xe0." },
+        { "Les prix augmentent.", "Les prix augmente." },
+        { "Le c\x9cur bat.", "Le coeur bat." },
+    };
+    /* what is to stay as it was */
+    static const char *const KEPT[] = {
+        "Le moment.", "Un client content.", "Tous les jours.", "Tel : 01 23.", "Jean chante.",
+    };
+    static const char *const FIXED[] = {
+        "Les gens peuvent rire.", "Un tel homme.", "Il est fatigu\xe9.", "Ils sont tous partis.",
+        "Il a dix-huit ans.", "Vingt-cinq.", "\xc0 l'est.",
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    int v = first_voice("fr"), i;
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
+        sink a = {0}, b = {0}, c = {0}, d = {0};
+
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, SAME[i].is, &a);
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, SAME[i].as, &b);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, SAME[i].is, &c);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, SAME[i].as, &d);
+        sprintf(what, "fr: %d is said the way it should be, and was not", i);
+        check(c.n > 0 && same(&c, &d) && !same(&a, &b), what);
+        sink_free(&a);
+        sink_free(&b);
+        sink_free(&c);
+        sink_free(&d);
+    }
+    for (i = 0; i < (int)(sizeof KEPT / sizeof KEPT[0] + sizeof FIXED / sizeof FIXED[0]); i++) {
+        int kept = i < (int)(sizeof KEPT / sizeof KEPT[0]);
+        const char *text = kept ? KEPT[i] : FIXED[i - (int)(sizeof KEPT / sizeof KEPT[0])];
+        sink off = {0}, on = {0};
+
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, text, &off);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        sprintf(what, "fr: text %d %s", i, kept ? "is as it was" : "has changed");
+        check(on.n > 0 && same(&on, &off) == kept, what);
+        sink_free(&off);
+        sink_free(&on);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_NOISE: the noise of a Spanish sentence is where its voice is, however many
  * there have been.
  */
@@ -4479,6 +4533,7 @@ int main(void)
     test_exclaim();
     test_fr_melody();
     test_fr_vowels();
+    test_fr_words();
     test_best_fit();
     test_es_noise();
     test_long();

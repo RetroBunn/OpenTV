@@ -45,6 +45,9 @@ static void numeral(Engine *self, Node *n)
                 n->value = 'Z';
             Engine_NodeAlloc(self, self->s1_32c, 1, 3, '_');
             self->s1_liaison = 1;
+        } else if (tv_fr_ext_words && n->value == 'S' && w->next->value == 'H' &&
+                   w->next->next->value == 'h' && self->s1_328->next->value == 'D') {
+            n->value = 'Z';             /* OpenTV: dix-huit */
         } else if (n->value == 'S' && w->b15 == 0x11 && w->next->value == 'N' &&
                    self->s1_328->next->value == 'D') {
             n->value = 'Z';
@@ -57,6 +60,24 @@ static void numeral(Engine *self, Node *n)
         break;
     }
     self->s1_328->b15 = 0xe;
+}
+
+/* OpenTV: the s of "tous", which the word list has.  It is heard in "ils sont tous là" and
+ * not in "tous les jours", nor in "tous publics"; "tous azimuts" lends it. */
+static void tous(Engine *self, Node *n)
+{
+    Node *w = self->s1_334;
+
+    if (n->value != 'S' || !tv_fr_is_tous(self) || tv_fr_all_of_them(self, F80(w->value) & 1))
+        return;
+    if (opens(w->next->value)) {
+        n->value = 'Z';
+        Engine_NodeAlloc(self, n, 1, 3, '_');
+        self->s1_32c = n->next;
+        self->s1_liaison = 1;
+    } else {
+        self->s1_32c = Engine_NodeFree(self, n, 0);
+    }
 }
 
 /*
@@ -106,6 +127,8 @@ Node *TV_THISCALL Stage1_Phoneme(Engine *self, Node *node)
 
     if (self->s1_328->b15 == 0x11 && node == self->s1_32c)
         numeral(self, node);
+    else if (tv_fr_ext_words && node == self->s1_32c)
+        tous(self, node);
 
     if (v == '_') {
         if (F100(p1v) & 1) {

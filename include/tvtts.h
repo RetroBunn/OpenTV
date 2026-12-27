@@ -584,15 +584,19 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 #define TVTTS_EXT_NOISE 0x2000u
 
 /*
- * TVTTS_EXT_WORDS has the English engine say right the words it gets wrong.
+ * TVTTS_EXT_WORDS has the English and French engines say right the words they get wrong.
  *
- * Its dictionary is of 1997, and what it does not have it reads by letter rules, which start
+ * The English dictionary is of 1997, and what it does not have it reads by letter rules, which start
  * "closet" with "close", say "dev" as "deaf", and have never met a login or an inbox.
  * With this on it has a list of its own for them, lang/eng/data/en_words.txt, and "Log in."
  * is no longer read as a length in inches.  Words from tvtts_add_lexicon come first, as
  * they do before the dictionary.  Mandarin says English words with the same engine and has
  * these too; what British English says its own way is part of the language and does not
  * depend on this.
+ *
+ * In French a verb in -ent has a silent ending, as in "les gens peuvent", "vente" has its T,
+ * the letter in "c\x9cur" is o and e, and some 1,300 words and forms of verbs come from
+ * lang/fra/data/fr_words.txt.
  */
 #define TVTTS_EXT_WORDS 0x4000u
 

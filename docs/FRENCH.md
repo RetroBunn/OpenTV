@@ -126,7 +126,7 @@ Over all 292 functions, 103,125 bytes, the corpus runs 5,909 of 7,324 blocks, an
 
 ## In the library
 
-French is code `fr`, voices 22 to 32, SAPI LCID 40c.  `lang/fra/data/engine.tvdata` is its data, `lang/fra/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `fr_`.  The names of the voices are the first that are not ASCII, and `tvtts_voice_name` answers in UTF-8.
+French is code `fr`, voices 34 to 50, SAPI LCID 40c.  `lang/fra/data/engine.tvdata` is its data, `lang/fra/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `fr_`.  The names of the voices are the first that are not ASCII, and `tvtts_voice_name` answers in UTF-8.
 
 The eleventh voice, Fabrice, is Frank: the same definition, over Didier.  The name would have been François, but that is one of the DLL's own.  Sébastien, Michel, Jeannot, Margot, Timothée and Nadia come after him, the rest of TextAssist's voices; docs/VOICES.md has who they are.
 
@@ -201,6 +201,26 @@ The sources are:
   * C. Gendrot and M. Adda-Decker, "Impact of duration on F1/F2 formant values of oral vowels", Interspeech 2005
   * V. Delvaux, "Timbre et nasalité vocalique : le cas du français", 2007, for the nasal vowels: <https://orbi.umons.ac.be/bitstream/20.500.12907/11641/1/DelvauxSubmission_11_2007.pdf>
   * "Formant" in the French Wikipedia, for its table of vowels, the schwa and the glides among them
+
+## The words
+
+`TVTTS_EXT_WORDS` puts right the words that the engine misreads.  It is in `lang/fra/engine/words.c`, with its lists in `lang/fra/data/`.  With the flag off everything is the original's.
+
+The faults were found by holding what stage 1 makes of the 60,000 commonest words against Lexique 3.83, and leaving out shades of a vowel, which speakers differ in.  The engine had 3,076 of them wrong and has 1,332 wrong with the flag.  Most of the rest are English words, foreign names and spellings that nobody expects an engine of 1995 to know.
+
+**Verbs in *-ent*.**  The letter rules leave the ending silent after a pronoun, or after a word that lost an S to the liaison, and say it like *vent* otherwise.  *Les gens peuvent*, *les prix augmentent* and *ceux qui pensent* were all wrong.  A word in *-ent* is now a verb unless it is one of the two hundred in `fr_ent.txt`, and one in *-ment* is a noun or an adverb unless it is one of the hundred verbs there.  *Couvent*, *président* and some twenty more can be either, and are left to what the engine does.
+
+**Words in *-ente*.**  An ending comes off before a word is looked up, and the dictionary has *vent*, *lent* and *différent* with no T, since it is silent.  So *vente*, *lente* and *différente* had none either, and *la vente est lente* was "la van est lan".  The T is put back when an E follows it.
+
+**Single words.**  `fr_words.txt` has some 1,300 words and forms of verbs.  They include all of *venir* and *tenir* in *-ient*, the futures of *devoir* and *recevoir*, *fatigué* with a G, *secret* and *dessous* with a schwa, *quelque* with an open vowel, *peut* and *veut* with a close one, and the *-tions* and *-tiez* that are verbs.  A word there comes before the dictionary, and keeps the category that the dictionary gives it.  Computer words are there too, as French speakers say them.
+
+**Tous.**  Its S is sounded when it means all of them, as in *ils sont tous là* and *merci à tous*, and not before what it counts, as in *tous les jours*.  The words around it decide: it is sounded at the end of a phrase, after *nous*, *vous*, *eux*, *être*, *avoir* or a verb that has a pronoun in front, and never before an article or a number.  *Les gens veulent tous partir* has no pronoun and is still missed.
+
+**Smaller things.**  *Tel* and *app* are in the table of abbreviations, as *téléphone* and *appartement*, with no full stop asked for.  They are words now unless a number or a colon follows.  The letter œ was passed over, so that *cœur* was "cur", and is now o and e.  *Dix-huit* has a Z, *vingt-cinq* has a T and *quatre-vingt-cinq* has none, *vis-à-vis* has a Z, and *est* is the East after a hyphen, *à*, *de*, *dans* or *vers*.
+
+Lexique is by Boris New, Christophe Pallier and colleagues, <http://www.lexique.org>, under CC BY-SA 4.0.  The lists were written by checking against it, and the database itself is not in this repository.
+
+After a change to a list, run `python tools/gen_words.py` and build.
 
 ## Rerunning it
 

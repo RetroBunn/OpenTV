@@ -477,6 +477,16 @@ extern int tv_fr_ext_long;
 extern int tv_fr_ext_clarity;
 extern int tv_fr_ext_melody;
 extern int tv_fr_ext_vowels;
+extern int tv_fr_ext_words;
+
+/* OpenTV: the words the engine gets wrong (words.c); see tvtts.h. */
+const char *TV_THISCALL tv_fr_own(Engine *self);
+void TV_THISCALL tv_fr_put(Engine *self, const char *pron);
+int TV_THISCALL tv_fr_silent_ent(Engine *self);
+int TV_THISCALL tv_fr_ente(const Engine *self);
+int tv_fr_not_abbrev(const Token *t);
+int TV_THISCALL tv_fr_is_tous(const Engine *self);
+int TV_THISCALL tv_fr_all_of_them(const Engine *self, int ends);
 extern const TvRateCurve tv_fr_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define FR_RATE_ROW_MAX 44

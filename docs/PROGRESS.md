@@ -105,7 +105,7 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_NOISE`: in Spanish, a K after a pause leaves the noise of every later sound a frame early, and the end of a long paragraph cut.  The sound after it makes it up.  See docs/LIBRARY.md.
 
-* `TVTTS_EXT_WORDS`: in English, words that the 1997 dictionary does not have and the letter rules get wrong are said from a list, `lang/eng/data/en_words.txt`, and "Log in." is no longer "log inches".  See `src/engine/words.c` and docs/LIBRARY.md.
+* `TVTTS_EXT_WORDS`: in English, words that the 1997 dictionary does not have and the letter rules get wrong are said from a list, `lang/eng/data/en_words.txt`, and "Log in." is no longer "log inches".  In French, verbs in *-ent* have a silent ending, words in *-ente* have their T, and `lang/fra/data/fr_words.txt` has the single words.  See `src/engine/words.c`, `lang/fra/engine/words.c` and docs/LIBRARY.md.
 
 * `TVTTS_EXT_MELODY`: French has the melody of French, with a rise at the end of each group of words, a high comma, an end that stays down, and questions by what asks them.  See `lang/fra/engine/melody.c`, docs/FRENCH.md and docs/LIBRARY.md.
 

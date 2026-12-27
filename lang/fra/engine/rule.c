@@ -674,6 +674,7 @@ int32_t TV_THISCALL Rule_SayRecord(TextIn *self, Token *t, uint32_t key,
     const RuleRec *rec;
     const char *src;
     size_t len;
+    int word;
 
     if (t == NULL)
         return TextIn_Error(self, 0);
@@ -682,13 +683,14 @@ int32_t TV_THISCALL Rule_SayRecord(TextIn *self, Token *t, uint32_t key,
         return 0;
     if (rec->key != key)
         return 0;
-    src = rec->text + rec->text_off;
+    word = tv_fr_not_abbrev(t);         /* OpenTV: un tel homme */
+    src = word ? t->text : rec->text + rec->text_off;
     len = strlen(src);
     if (AllocString(&t->text2, (int32_t)len + 5) == -1)
         return TextIn_Error(self, 0);
     memcpy(t->text2, src, len + 1);
     t->d1c = key;
-    if (t->trail == '.' && !Bits_Test(0x4b, t->bits))
+    if (t->trail == '.' && !Bits_Test(0x4b, t->bits) && !word)
         t->trail = ' ';
     if (t->prev != NULL && t->prev->trail == 0)
         t->prev->trail = ' ';

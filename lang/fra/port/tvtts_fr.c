@@ -192,6 +192,7 @@ void fr_set_extensions(uint32_t mask)
     tv_fr_ext_long = (mask & TVTTS_EXT_LONG) != 0;
     tv_fr_ext_melody = (mask & TVTTS_EXT_MELODY) != 0;
     tv_fr_ext_vowels = (mask & TVTTS_EXT_VOWELS) != 0;
+    tv_fr_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */
@@ -539,6 +540,36 @@ static uint32_t join_ordinals(char *t, uint32_t len)
     return n;
 }
 
+/* OpenTV: the engine passes over the oe ligature, 0x9c, so that "coeur" written with it was
+ * "cur"; TVTTS_EXT_WORDS has it as the two letters it stands for.  Returns the new text,
+ * which is the caller's to free, or the old one. */
+static char *open_ligatures(char *buf, uint32_t *len, uint32_t spare)
+{
+    uint32_t i, n = 0, add = 0;
+    char *wide;
+
+    for (i = 0; i < *len; i++)
+        add += (uint8_t)buf[i] == 0x9c || (uint8_t)buf[i] == 0x8c;
+    if (add == 0 || (wide = (char *)malloc(*len + add + spare)) == NULL)
+        return buf;
+    for (i = 0; i < *len; i++) {
+        uint8_t c = (uint8_t)buf[i];
+
+        if (c == 0x9c) {
+            wide[n++] = 'o';
+            wide[n++] = 'e';
+        } else if (c == 0x8c) {
+            wide[n++] = 'O';
+            wide[n++] = i + 1 < *len && buf[i + 1] >= 'A' && buf[i + 1] <= 'Z' ? 'E' : 'e';
+        } else {
+            wide[n++] = (char)c;
+        }
+    }
+    free(buf);
+    *len = n;
+    return wide;
+}
+
 int fr_speak_bytes(void *p, const void *text, uint32_t len,
                    tvtts_callback cb, void *user)
 {
@@ -562,6 +593,8 @@ int fr_speak_bytes(void *p, const void *text, uint32_t len,
         return -1;
     if (len != 0)
         memcpy(buf, text, len);
+    if (tv_fr_ext_words)
+        buf = open_ligatures(buf, &len, (uint32_t)s->nuls + 1);
     /* OpenTV: `CamelCase` read as the words it is made of; see tv_camel_split. */
     if ((tvtts_get_extensions() & TVTTS_EXT_CAMEL) && len != 0) {
         uint32_t add = (uint32_t)tv_camel_split(buf, len, NULL);
