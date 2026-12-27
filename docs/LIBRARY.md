@@ -216,12 +216,12 @@ Every word a minute is a rate of its own, and there are more of them: 10 to 600.
 
 With `TVTTS_EXT_RATE` alone a rate is one of 45 rows, eight words a minute apart, in every language.  How much faster a row is than the last depends on the language and on the row.  French was the same from 254 to 278, Spanish hardly moved from 198 to 222, English was all but the same from 254 to 318, and between 253 and 254 English, German and French went up by a quarter and Italian by a sixth.  A length there is two or three frames, and cutting it by a few in a hundred does nothing at all until it takes a whole one off everything at once.  Of the hundred and one places NVDA's slider has, 34 to 50 were different speeds.
 
-A frame is a hundredth of a second because `o_rate_div100` says so, and one line in each engine's `Synth_Generate` reads it.  Asking for fewer samples makes everything go by that much faster and leaves the pitch, which is a period in samples, and the formants, which are coefficients, where they were.  So the rows stay, and what is between them is the length of a frame (`src/tv_rate.h`):
+The synthesiser reads 22 tracks of parameters, one frame of them for every hundredth of a second.  Reading them faster or slower than that makes everything go by that much faster or slower, and leaves the pitch and the formants where they were.  So the rows stay, and what is between them is how far the tracks move on for each frame made (`src/tv_retime.h`, with the rates in `src/tv_rate.h`).  Pitch, formants and bandwidths are interpolated between the frames on either side, and when frames are passed over their loudness is averaged, so a short burst is still heard.  The last frame of an utterance is cut to what is left of it.
 
-  * up to a voice's own rate a row's first word a minute is the original's, bit for bit, and so is the voice's own, which is not always the first of its row (120 and 160 are in the middle of theirs);
+  * from 120 up to a voice's own rate a row's first word a minute is the original's, bit for bit, and so is the voice's own, which is not always the first of its row (120 and 160 are in the middle of theirs);
   * between two of those the time taken goes evenly from the one's to the other's;
-  * below 46 the time goes up, to twice as long at 10;
-  * and faster than a voice's own rate it is spoken at its own row, and the length of a frame does all of the rest, to 5.6 times the speed of 150 at 600.
+  * below 120 it is spoken at the row of 120 and more slowly, because the rows under that give the small words full vowels and pitch peaks of their own, and 10 comes out at about 10 real words a minute;
+  * and faster than a voice's own rate it is spoken at its own row, and reading the tracks faster does all of the rest, to 5.6 times the speed of 150 at 600.
 
 Faster than a voice's own rate the rows are not used, because they are not only shorter.  English leaves out pauses from row 19, drops a /t/ or a /d/ between consonants from row 14 and more of them from 19, drops /h/, and brings every length down to its least, so that no sound is longer than another.  The other four have thresholds of their own, at rows 9 and 19 and thereabouts.  That was how a 1990s engine went faster, and it is what slurs; and past the last row, where lengths were cut to two or three frames, what was left of the timing and the pitch came in lumps.  TGSpeechBox found the same thing and has the answer, which its author calls the speed split: its front end never goes past a speed it says well, and the synthesiser plays through what that gives faster.
 
@@ -242,7 +242,9 @@ And this is the shape of the sentence, against the same one at its own rate, str
 | pitch, how far off | 1.3 semitones | 0.3 | 1.4 | 0.5 |
 | loudness, correlation | 0.37 | 0.81 | 0.30 | 0.62 |
 
-Each engine has a table of how long it takes at each row, which `tools/rate_curve.py` measures, and the library comes out within a thousandth of what the table says at every rate in every language.
+Both of those were measured when a faster rate was still made with shorter frames.
+
+Each engine has a table of how long it takes at each row, which `tools/rate_curve.py` measures.  The library comes out within half a percent of what the table says at every rate in English and German, and within about 5% in the other three, where 10 words a minute is the furthest off.
 
 `ESC[<n>r` takes all of it.  In the original a number over 255 in an escape loses the whole escape, and one up to that is held to 253; so a `RateCommand` from NVDA did nothing to a voice already above it.
 
@@ -250,13 +252,13 @@ A slider should move in speed and not in words a minute.  They are each engine's
 
 | NVDA, 0% to 100% | before | now |
 |---|---|---|
-| English | 0.58x to 3.3x, 34 speeds, steps to 27% | 0.33x to 5x, 100 speeds, steps to 5.5% |
-| German | 0.41x to 3.5x, 38, to 26% | 0.33x to 5x, 100, to 3.9% |
-| French | 0.55x to 3.3x, 36, to 25% | 0.33x to 5x, 98, to 4.5% |
-| Spanish | 0.26x to 3.5x, 41, to 18% | 0.33x to 5x, 101, to 4.2% |
-| Italian | 0.46x to 3.3x, about 45, to 17% | 0.34x to 5x, 100, to 4.1% |
+| English | 0.58x to 3.3x, 34 speeds, steps to 27% | 0.33x to 5x, 101 speeds, steps to 5.6% |
+| German | 0.41x to 3.5x, 38, to 26% | 0.33x to 5x, 101, to 3.9% |
+| French | 0.55x to 3.3x, 36, to 25% | 0.34x to 5x, 98, to 6.0% |
+| Spanish | 0.26x to 3.5x, 41, to 18% | 0.34x to 5x, 101, to 4.3% |
+| Italian | 0.46x to 3.3x, about 45, to 17% | 0.33x to 5x, 101, to 4.1% |
 
-(A few steps at the slow end are the same rate, where one word a minute is more than a step.)  It needs `TVTTS_EXT_RATE` on as well.
+It needs `TVTTS_EXT_RATE` on as well.
 
 ### TVTTS_EXT_CLARITY
 

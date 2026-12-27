@@ -99,12 +99,13 @@ def load(path=None):
     return lib
 
 
-def samples(lib, lang, wpm):
+def samples(lib, lang, wpm, rows=False):
     """How many samples all of TEXT takes at a rate.
 
-    Below 118 words a minute the engines put pauses in by a pattern of sixteen that
-    goes on from one utterance to the next, so there it is said that many times."""
-    times = 16 if wpm < 118 else 1
+    In the rows below 118 words a minute the engines put pauses in by a pattern of
+    sixteen that goes on from one utterance to the next, so for those (rows) it is said
+    that many times.  With the extension on they are not used."""
+    times = 16 if rows and wpm < 118 else 1
     synth = lib.tvtts_create_lang(11025, lang.encode())
     lib.tvtts_set_rate(synth, wpm)
     n = [0]
@@ -125,9 +126,10 @@ def samples(lib, lang, wpm):
 def read_curve(lang):
     path, name = SOURCES[lang]
     src = open(os.path.join(ROOT, path), encoding="utf-8").read()
-    m = re.search(r"const TvRateCurve %s = \{\n    \{(.*?)\},\n    (\d+)\n" % name,
-                  src, re.S)
-    return [int(x) for x in re.findall(r"\d+", m.group(1))], int(m.group(2))
+    m = re.search(r"const TvRateCurve %s = \{\n    \{(.*?)\},\n    (\d+),\n    1,[^\n]*\n"
+                  r"    (\d+)" % name, src, re.S)
+    return ([int(x) for x in re.findall(r"\d+", m.group(1))], int(m.group(2)),
+            int(m.group(3)))
 
 
 def write_curve(lang, dur):
@@ -149,10 +151,12 @@ def anchor(shift, k):
     return BASE + 8 * k + (2 if k == 9 else 0) + (shift if k == 14 else 0)
 
 
-def time_at(dur, shift, wpm):
+def time_at(dur, shift, low, wpm):
     last = anchor(shift, 25)
-    if wpm <= BASE:
-        return dur[0] * (2 * BASE - LOWEST - wpm) // (BASE - LOWEST)
+    nine = anchor(shift, 9)
+    if wpm < nine:
+        real = 10 * LOWEST + (wpm - LOWEST) * (low - 10 * LOWEST) // (nine - LOWEST)
+        return dur[9] * low // real
     if wpm >= last:
         span = (HIGHEST - last) // 2
         return dur[25] * (TOP * span) // (TOP * span + (wpm - last) *
@@ -172,10 +176,10 @@ def main():
     a = ap.parse_args()
     lib = load()
     for lang in [a.lang] if a.lang else SOURCES:
-        dur, shift = read_curve(lang)
+        dur, shift, low = read_curve(lang)
         if not a.check:
             lib.tvtts_set_extensions(lib.tvtts_get_extensions() & ~EXT_FINE)
-            got = [samples(lib, lang, anchor(shift, r)) for r in range(ROWS)]
+            got = [samples(lib, lang, anchor(shift, r), True) for r in range(ROWS)]
             new = [int(round(x * 10000 / got[13])) for x in got]
             print(lang, new)
             if a.write:
@@ -185,7 +189,7 @@ def main():
         worst = (0, 0)
         for w in list(range(LOWEST, HIGHEST, 9)) + [600]:
             real = samples(lib, lang, w) * 10000.0 / ref
-            want = time_at(dur, shift, w)
+            want = time_at(dur, shift, low, w)
             worst = max(worst, (abs(real / want - 1), w))
         voice = next(i for i in range(lib.tvtts_voice_count())
                      if lib.tvtts_voice_language(i) == lang.encode())

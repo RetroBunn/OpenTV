@@ -3683,6 +3683,26 @@ static void test_frames_out(void)
           "and the pause it ends on, as a space");
     frames_free(&f);
 
+    /* at a rate that is made by reading the frames faster or slower as well */
+    n = 0;
+    for (i = 0; i < 6; i++) {
+        /* the first three are read from the frames of 120, the others from its own */
+        static const int RATE[] = { 120, 10, 60, 150, 250, 600 };
+        tvtts_synth *t = tvtts_create(11025);
+
+        memset(&f, 0, sizeof f);
+        tvtts_set_rate(t, RATE[i]);
+        r = tvtts_phonemes_to_frames(t, "HeLO1", on_frame, &f);
+        sprintf(buf, "every frame once at %d words a minute too  [%u, END says %u]", RATE[i],
+                (unsigned)f.n, (unsigned)f.end_frames);
+        if (i % 3 == 0)
+            n = f.n;
+        check(r == 0 && f.n > 0 && f.n == n && f.ended && f.end_frames == f.n &&
+                  f.gaps == 0, buf);
+        frames_free(&f);
+        tvtts_destroy(t);
+    }
+
     /* what the frames are for: spoken back, the same thing again */
     check(round_trip(0, "HeLO1", NULL), "the frames say hello again, byte for byte");
     tvtts_text_to_phonemes(s, TEXT, buf, sizeof buf);

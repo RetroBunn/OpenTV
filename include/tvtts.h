@@ -213,7 +213,9 @@ TVTTS_API int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s,
  * adjustments are made to them -- the form tvtts_speak_frames takes -- so on a
  * synth set the same way, the frames handed back say the same thing again.
  * That is the use: take a phrase's frames, change their timing or their pitch,
- * and speak them.
+ * and speak them.  With TVTTS_EXT_FINE a rate faster than the voice's own, or slower
+ * than 120, is made by how fast the frames are read, so what comes is each frame once,
+ * as at the voice's own rate or at 120.
  *
  * It costs what speaking costs and leaves the synth as speaking does.  Returns
  * 0, 1 if the callback stopped it, or negative on bad arguments or if it ran

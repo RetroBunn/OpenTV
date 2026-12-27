@@ -216,7 +216,7 @@ void TV_THISCALL Prosody_Reset(Engine *self)
  */
 static uint32_t out_limit(const Engine *self)
 {
-    if (!tv_ext_fine)
+    if (!tv_ext_fine || self->rs_off)
         return 12000;
     {
         /* OpenTV: held under the output buffer (0x34bc * 3 bytes) less a frame, now that

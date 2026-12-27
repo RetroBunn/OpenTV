@@ -962,6 +962,9 @@ static void begin_utterance(struct en_synth *s)
     E->rate_st[TV_RATE_DRIFT] = 0;
     E->rate_st[TV_RATE_ACC] = 0;
     E->rs_frac = E->rs_pos = E->rs_left = E->rs_step = 0;   /* the speed split's retiming (frame.c) */
+    /* which reads a frame many times over or passes it by, and tvtts_phonemes_to_frames
+     * promises every one of them once */
+    E->rs_off = s->fcb != NULL;
     s->first = E->trk_0c;
 }
 

@@ -447,7 +447,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
         p[i] = self->trk_buf[i][pos];
 
     /* OpenTV: the speed split (src/tv_retime.h) */
-    span = tv_rt_span(self, &tv_rate_curve, tv_ext_fine);
+    span = tv_rt_span(self, &tv_rate_curve, tv_ext_fine && !self->rs_off);
     if (span != TV_RATE_ONE)
         flag = tv_rt_frame(self, p, span, flag);
     else if (tv_ext_fine)

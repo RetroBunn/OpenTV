@@ -7,18 +7,18 @@
  * row lengths were cut instead, and a length is a whole number of frames, two or
  * three by then, so most steps did nothing there either.
  *
- * A frame is a hundredth of a second because o_rate_div100 says so, and the number
- * of samples in it is asked for in one place.  Ask for fewer and everything goes by
- * that much faster, with the pitch and the formants, which are in samples and in
- * hertz, left where they were.  So here is how long a frame should be.
+ * The synthesiser reads a frame of its parameter tracks for every hundredth of a second.
+ * Read them faster and everything goes by that much faster, with the pitch and the
+ * formants, which are in samples and in hertz, left where they were.  So here is how much
+ * time a frame of the tracks should take, and src/tv_retime.h does the reading.
  *
  * Up to a voice's own rate each row's first word a minute is the original's, bit for
  * bit, and so is the voice's own rate; those are the anchors, and between two the
- * time taken goes evenly from the one's to the other's.  Below the first the time
- * goes up, to twice as long at 10.
+ * time taken goes evenly from the one's to the other's.  Below row 9 it is
+ * spoken at row 9, more slowly (TV_RATE_LOW_ROW).
  *
  * Faster than its own rate a voice is spoken at its own row, and all of the rest is
- * the length of a frame.  The rows up there are not only shorter: the engines leave
+ * how fast the tracks are read.  The rows up there are not only shorter: the engines leave
  * out pauses, from row 19, and drop and run together sounds from 9 and from 13, and
  * every length comes down to its least, so that nothing is longer than anything else.
  * That is what slurs, and what takes the shape out of a sentence.  As it is the

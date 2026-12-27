@@ -365,6 +365,7 @@ struct Engine 0x9268
 0x9258 int32_t  rs_flag           # that frame's formant-coding bit, taken once
 0x925c int32_t  rs_left           # where in its frame the last frame built started, in 4096ths
 0x9260 int32_t  rs_step           # and its span, or 0 when it was not retimed
+0x9264 int32_t  rs_off            # 1 while the frames are being handed out, each of them once
 end
 
 # A token of the TextIn front end (malloc'd, 0x3c bytes).  `bits` is a
