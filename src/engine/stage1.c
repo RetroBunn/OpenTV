@@ -599,6 +599,10 @@ static void TV_THISCALL Stage1_GbRhotic(Engine *self)
     last = gb_span_last(self, self->s1_next_start, self->s1_next_end);
     if (last == NULL || last->value == 'R' || !tv_gb_r_link(last->value))
         return;
+    /* A word from the British list has its /r/ written where there is one, so the vowel
+     * of *spa* there says nothing about an /r/. */
+    if (TV_GB_WORD(self) && last->value == 'r')
+        return;
     r = Engine_NodeAlloc(self, last, 1, 3, 'R');
     if (last == self->s1_next_end)
         self->s1_next_end = r;
@@ -749,6 +753,9 @@ uint8_t TV_THISCALL Stage1_Gather(Engine *self)
         Word_Classify(buf, self->s1_next_start);
     }
 
+#if !defined(TV_HOOK_BUILD)
+    self->gb_word = 0;                  /* OpenTV: tv_words_try says */
+#endif
     if (!Stage1_Lookup(self) || self->s1_1c29 != 0)
         Stage1_Rules(self);
     /*
@@ -765,13 +772,15 @@ uint8_t TV_THISCALL Stage1_Gather(Engine *self)
          * still say where a historical /r/ was; the swap below would hide
          * that for *spa*.  The trace prints what the swap will see, so it
          * runs between them. */
-        Stage1_GbRr(self, buf + 1);
+        if (!TV_GB_WORD(self))          /* the British list has settled it */
+            Stage1_GbRr(self, buf + 1);
         Stage1_GbRhotic(self);
         Stage1_GbDeflap(self, buf + 1);
         if (tv_gb_span_trace)
             Stage1_GbSpan(self, buf + 1);
         if (TV_GB(self)) {
-            Stage1_GbSwap(self, buf + 1);
+            if (!TV_GB_WORD(self))
+                Stage1_GbSwap(self, buf + 1);
             /* After the swap, because it repairs what the swap costs. */
             Stage1_GbMark(self, buf + 1);
         }

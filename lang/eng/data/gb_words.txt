@@ -1,0 +1,892 @@
+# The words British English says its own way: their stress, their vowels, or a sound that the
+# one accent has and the other does not.  See lang/eng/research/sources.md for where they are from.
+#
+# word phonemes; word phonemes ...   in the phonemes tvtts_add_lexicon takes.  An ending the
+# engine can take off (schedule, schedules, scheduled) needs no line of its own.
+# After a change:  python tools/gen_words.py
+
+# Decided one at a time
+absolute a1BS@Lb2T; absolutely a2BS@Lb1TLE; acknowledgements @KNo1L|JM@NTS
+acknowledgments @KNo1L|JM@NTS; address @DRe1S; adriatic A2DREa1T|K; adult a1DvLT
+advertisement @DV31T|SM@NT; agile a1JIL; agra r1GR3; alexandra a2LeGZr1NDR3; alicia @Li1SE@
+amateurs a1M@T3Z; ambulatory a2MBYbLA1T3RE; ammonium @MO1NE@M; amortization aMg2TIZA1s@N
+ancients A1NS@NTS; andorra aNDg1R3; anti a1NTE; antoinette a2NTWrNe1T; aorta Ag1T3; aortic Ag1T|K
+appropriated @PRO1PREAT|D; apricot A1PR|KoT; aristocrats a1[RiST@KRaTS; artisan r2T|Za1N
+asphyxiation aSFi2KSEA1s@N; asterix a1ST@R|KS; asthma a1SM3; ate e1T; audiotape w1DEOTA2P
+audiovisual w2DEOVi1zY@L; auditorium w2D|Tg1RE@M; aunt r1NT; auntie r1NTE; austria o1STRE@
+austrian o1STRE@N; authorise w1X@RI2Z; authorising w1X@RI2Z|~; autograph w1T@GRr2F; balkan Bo1LK@N
+ballet Ba1LA; basil Ba1Z@L; beaconsfield Be1K@NZFELD; belittle B|Li1T@L
+beneficiaries Be2N|Fi1s@REZ; bengali BeNGw1LE; berkeley Br1KLE; bioinformatics BI2Oi2NF@Ma1T|KS
+birmingham B31M|~@M; boatswain BO1S@N; bombardment BoMBr1DM@NT; bonjour Bo2Nzg1R; brochure BRO1s3
+butterfield Bv1T3FE2LD; byproduct BI1PRo2DvKT; byzantine BIZa1NTIN; cadre Kr1D3; cadres Kr1D@Z
+cafe Ka1FA; cardio Kr1DEO; carthage Kr1X|J; casablanca Ka2S@BLa1~K3; catalogued Ka1T@LoGD
+categorise Ka1T@G@RI2Z; chai CI1; chalet sa1LA; chandigarh Cv2ND|Gr1; changelog CA1NJLoG
+charades s@Rr1DZ; chatham Ca1T@M; chauffeur sO1F3; cheeseburger CE1ZB32G3; chelmsford Ce1LMSF@D
+chihuahua C|Wr1Wr; chromium KRO1ME@M; clara KLr1R3; clientele KLE2oNTe1L; clique KLE1K
+collaborators K@La1B@RAT3Z; colloquium K@LO1KWE@M; combating Ko1MBaT|~; combatting Ko1MBaT|~
+combo Ko1MBO; combos Ko1MBOZ; commandments K@Mr1NDM@NTS; commentaries Ko1M@NTREZ
+commentary Ko1M@NTRE; composite Ko1MP@Z|T; concurrently K@~Kv1[R@NTLE
+congratulated K@~GRa1CbLAT|D; contributes K@NTRi1BYbTS; corollary K@[Ro1L3RE; correct K@[Re1KT
+coulda Ku1D3; coulson Kb1LS@N; croissant KRWv1SoN; currents Kv1[R@NTS; cymru Kv1MRE; dahl Dr1L
+dana Dr1N3; darfur DrF31; debris De1BRE; decorators De1K@RAT3Z; deplete D|PLE1T
+depleted D|PLE1T|D; depleting D|PLE1T|~; depository D|Po1Z|T3RE; depot De1PO; derby Dr1BE
+desolate De1S@L@T; detail DE1TAL; deuteronomy DYb2T@Ro1N@ME; diaries DI1@REZ; dictate DiKTA1T
+disasters D|Zr1ST3Z; disfigured DiSFi1G3D; disoriented DiSg1REeNT|D; docile DO1SIL; donate DONA1T
+douche Db1s; douchebag Db1sBaG; duress DYuRe1S; dynasty Di1N@STE; edinburgh e1D|NBR@
+electromagnetic |Le2KTROMaGNe1T|K; engagements e~GA1JM@NTS; enquiries e~KWI1@REZ
+enquiry e~KWI1@RE; enrolment |NRO1LM@NT; environment eNVI1R@NM@NT; environmental eNVI2R@NMe1NT@L
+err 31; estrogen E1STR@J@N; ethos E1XoS; evolution E2V@Lb1s@N; excursion |KSK31s@N
+extrapolation eKSTRa2P|LA1s@N; fasteners Fr1S@N3Z; fertile F31TIL; fibromyalgia FI2BROMIa1LJ3
+figure Fi1G3; figurine Fi1G@RE2N; fillet Fi1L|T; financed FI1NaNST; firepower FI13Pf23
+fluorescence FLc2Re1S@NS; foreboding FgBO1D|~; forecasting Fg1KrST|~; forfeiture Fg1F|C3
+formulate Fg1MYuLA2T; fragile FRa1JIL; fragmented FRaGMe1NT|D; frances FRr1NS|S
+freelancers FRE1LrNS3Z; frontier FRv1NT4; frustrate FRvSTRA1T; fuhrer FYc1R3; ganges Ga1NJEZ
+garage Ga1[Rrz; gastrointestinal Ga2STROiNTe1ST|N@L; genealogical JE2NE@Lo1J|K@L; genius JE1NE@S
+geniuses JE1NE@S|Z; getaway Ge1T@WA2; getaways Ge1T@WA2Z; geyser GE1Z3; glacier GLa1SE3
+gloucester GLo1ST3; goddammit Go2DDa1M|T; greenwich GRe1N|C; gujarat Gb2J@Rr1T
+gutenberg Gb1T@NB32G; gynecology GI2N@Ko1L@JE; hairdryer Hk1DRI3; herb H31B; herbal H31B@L
+hereinafter H42RiNr1FT3; hereof H42Ro1V; hereunder H42Rv1ND3; hogtied Ho1GTI2D; homemade HO2MMA1D
+homeopathic HO2ME@Pa1X|K; homeowner HO1MO2N3; hormonal HgMO1N@L; hosiery HO1ZE3RE; hostile Ho1STIL
+huddersfield Hv1D3ZFELD; hydrochloride HI2DR@KLg1RID; hyundai HI1@NDI; idealistic I2DE@Li1ST|K
+identifiable IDe2NT|FI1@B@L; idiosyncratic I2DEOS|~KRa1T|K; immunodeficiency i2MYbNOD|Fi1s@NSE
+imposter iMPo1ST3; impostor iMPo1ST3; inaccuracies iNa1KYuR@SEZ; incorrect i~K@[Re1KT
+inherently |NHe1[R@NTLE; inquiries i~KWI1@REZ; inquiry i~KWI1@RE; insubordination i2NS@Bg2D|NA1s@N
+intercom i1NT3Ko2M; interferon i2NT3F41RoN; intervened i2NT3VE1ND; interviewing i1NT3VYb2|~
+inventories i1NV@NTREZ; inventory i1NV@NTRE; iodine I1@DEN; isaiah IZI1@; iso I1SO; issue i1sb
+itemise I1T@MIZ; itemize I1T@MIZ; jeweler Jb1@L3; jeweller Jb1@L3; johannes JOHa1N|S
+johannesburg JOHa1N|SB32G; kabul Kr1B@L; kathmandu Ka2TMaNDb1; kerala Ke1[R@L3
+khrushchev KRu1sCoF; klingon KLi1~GoN; leicester Le1ST3; leisure Le1z3; leopards Le1P@DZ
+leverage LE1V3R|J; licensees LI2S@NSE1Z; lingerie La1Nz@RE; lithuanian Li2XYbA1NE@N; locate LOKA1T
+luxuries Lv1Ks@REZ; luxurious LvGzYc1RE@S; luxury Lv1Ks@RE; macquarie M@KWo1[RE
+macroeconomic Ma2KROE2K@No1M|K; magazine Ma2G@ZE1N; malvern Mo1LV@N; mammalian M@MA1LE@N
+manicure Ma1N|KYc2R; marlborough Mr1LBR@; marquis Mr1KW|S; massage Ma1Srz
+materialistic M@T42RE@Li1ST|K; medicine Me1DS|N; megan Me1G@N; megapixel Me1G@Pi2KS@L
+mesothelioma Me2ZOXE2LEO1M3; metered ME1T3D; methane ME1XAN; microfiche MI1KROFE2s
+migraine ME1GRAN; migrate MIGRA1T; migratory MI1GR@T3RE; millionaire Mi2LY@Nk1; milord M|Lg1D
+miriam Mi1[RE@M; missile Mi1SIL; moderately Mo1D@R@TLE; moderating Mo1D3RAT|~
+monasteries Mo1N@STREZ; monastery Mo1N@STRE; monet Mo1NA; montserrat Mo2NTS3Ra1T; morose M@[RO1S
+motivational MO2T|VA1s@N@L; moustache M@STr1s; moustaches M@STr1s|Z; multi Mv1LTE
+municipalities MYbNi2S|Pa1L|TEZ; mutate MYbTA1T; nah Nr1; namespace NA1MSPA2S; naomi NA1@ME
+narrate N@[RA1T; narrator N@[RA1T3; naturalist Na1C@R@LiST; neanderthal NEa1ND3TrL
+necessarily Ne2S@Se1[R|LE; neurological NYc2R@Lo1J|K@L; neuronal NYbRO1N@L
+neuroscience NYc2ROSI1@NS; neurosurgeon NYc2ROS31J@N; newell NYb1@L; newscaster NYb1ZKrST3
+newsgroup NYb1ZGRbP; nicaragua Ni2K@Ra1GYb@; niche NE1s; nietzsche NE1C3; noelle NOe1L
+nostalgia NoSTa1LJ3; nostalgic NoSTa1LJ|K; nougat Nb1Gr; nucleic NYbKLE1|K; octavia oKTA1VE@
+ogle O1G@L; olivia @Li1VE@; onstage oNSTA1J; ophelia OFE1LE@; oregano o2[R|Gr1NO
+osteoporosis o2STEOP@RO1S|S; ouija WE1J3; outnumbered f2TNv1MB3D; outta f1T3; overland O1V3La2ND
+overreact O2V3REa1KT; overrule O2V3Rb1L; overrun O2V3Rv1N; pancreatic Pa2~KREa1T|K
+paprika Pa1PR|K3; paranormal Pa2[R@Ng1M@L; parse Pr1Z; parsed Pr1ZD; parsing Pr1Z|~
+particular P@Ti1KYbL3; particularly P@Ti1KYbL@LE; pasta Pa1ST3; pastas Pa1ST@Z; patent PA1T@NT
+patriot Pa1TRE@T; patriotic Pa2TREo1T|K; patronise Pa1TR@NIZ; penalise PE1N@LIZ; penzance PeNZa1NS
+personalise P31S@N@LI2Z; photographed FO1T@GRr2FT; phuket Pb2Ke1T; pistachio P|STr1sEO
+pituitary P|TYb1|T3RE; plait PLa1T; polypropylene Po2LEPRO1P|LEN; polyurethane Po2LEYc1R@XAN
+postoperative PO2STo1P3R@T|V; premier PRe1ME3; premiere PRe1MEk; premiered PRe1MEkD
+presidents PRe1Z|D@NTS; primarily PRIMe1[R|LE; princess PRi2NSe1S; privacy PRi1V@SE
+process PRO1SeS; produce PR@DYb1S; progress PRO1GReS; pulmonary Pv1LM@N3RE; purified PYc1R|FI2D
+putin Pb1T|N; quarantine KWo1[R@NTE2N; radiological RA2DE@Lo1J|K@L; radiotherapy RA2DEOXe1[R@PE
+reagents REA1J@NTS; realise RE1@LIZ; realising RE1@LI2Z|~; realize RE1@LIZ; realizing RE1@LIZ|~
+referee Re2F@RE1; refereed Re2F@RE1D; refinancing RE2FI1NaNS|~; regime RAzE1M
+reincarnated REi1~KrNAT|D; relocate RE2LOKA1T; relocated RE2LOKA1T|D; relocating RE2LOKA1T|~
+renewal R|NYb1@L; repositories R|Po1Z|T3REZ; repository R|Po1Z|T3RE; reptile Re1PTIL
+reschedule RE2se1DYbL; rescheduled RE2se1DYbLD; residue Re1Z|DYb; resourceful R|Zg1SF@L
+resurrect Re2Z@Re1KT; resurrection Re2Z@Re1Ks@N; retirees R|TI23RE1Z; reunion RE2Yb1NE@N
+risotto R|Zo1TO; romanian ROMA1NE@N; rotate ROTA1T; route Rb1T; routed Rb1T|D; router Rb1T3
+routers Rb1T3Z; rutherford Rv1x3F@D; safaris S@Fr1R|Z; sahara S@Hr1R3; salford So1LF@D
+salons Sa1LoNZ; saturday Sa1T3DA; saturdays Sa1T3DAZ; schedule se1DYbL; scone SKo1N
+scorpio SKg1PEO; secluded S|KLb1D|D; semester S|Me1ST3; semi Se1ME; seventy Se1V|NTE; shone so1N
+shoulda su1D3; sightseeing SI1TSE2|~; sirius Si1[RE@S; skateboarding SKA1TBg2D|~; solder So1LD3
+southeastern Sf2XE1ST3N; spas SPr1Z; steward STYb1@D; stewardess STYb1@D|S; stewart STYb1@T
+subcontractor Sv1BK@NTRa2KT3; submarine Sv1BM3RE2N; substantive S@BSTa1NT|V; subtotal Sv1BTOT@L
+sudoku Sb2DO1Kb; suggest S@Je1ST; suggestion S@Je1SC@N; suing Sb1|~; superhuman Sb2P3HYb1M@N
+supernatural Sb2P3Na1C@R@L; superstore Sb1P3STg2R; suriname Syc2R|Na1M; syria Si1[RE@
+syrian Si1[RE@N; tajikistan T@JE2K|STr1N; talbot Tw1LB@T; temporarily Te2MP@Re1[R|LE; thames Te1MZ
+thunderclap Xv1ND3KLa2P; tissue Ti1sb; tomato T@Mr1TO; tortoise Tg1T@S; toulouse TbLb1Z
+toward T@Ww1D; trackback TRa1KBa2K; transient TRa1NZE@NT; translate TRaNSLA1T
+translators TRaNSLA1T3Z; transylvania TRa2NS|LVA1NE@; triangulation TRIa2~GYuLA1s@N
+tuesday CYb1ZDA; tuesdays CYb1ZDAZ; turkmenistan T32KMe2N|STr1N; uefa YbA1F3; unanswered vNr1NS3D
+unauthorised vNw1X@RI2ZD; unbiased vNBI1@ST; unconstitutional v~Ko2NST|Cb1s@N@L
+unforgiving vNF3Gi1V|~; universality Yb2NiV32Sa1L|TE; unnecessarily vNNe2S@Se1[R|LE
+unrelated vNR|LA1T|D; upgraded v2PGRA1D|D; vase Vr1Z; vasectomy V@Se1KT@ME; vehicle VE1|K@L
+vibrate VIBRA1T; videotape Vi1DEOTAP; vitamin Vi1T|M|N; voiceover Vy1SO2V3; waterford Ww1T3F@D
+waving WA1V|~; weekend WE2Ke1ND; whois Hb1|Z; withdraw WixDRw1; withdrawal WixDRw1@L
+worcester Wu1ST3; woulda Wu1D3; wrath Ro1X; xylophone ZI1L@FON; yoghurt Yo1G@T; yogurt Yo1G@T
+z Ze1D; zebra Ze1BR3; zebras Ze1BR@Z; zenith Ze1N|X
+
+# From Britfone
+abhor @BHg1R; abingdon a1Bi~D@N; abstracts @BSTRa1KTS; accumulate @KYb1MYuLA2T
+accuracy a1KYu[R|SE; accusation a2KYuZA1s@N; acknowledge @KNo1LiJ; acknowledgment @KNo1L|JM|NT
+adaptation a2D@PTA1s@N; adidas a1D|D@S; advantage @DVr1NT|J; advantageous a2DV@NTA1J|S
+adversary a1DV3S3RE; aeroplane k2R@PLA1N; afternoons r2FT3Nb1NZ; afterward r1FT3W3D; aggro a1GRO
+ah r1; aha r2Hr1; aircraft k1KRr2FT; alcohol a1LK@Ho2L; alexander a2L|GZr1ND3
+alexandria a2L|GZr1NDRE@; algae a1LGE; ali r1LE; allah @Lr1; almond r1M@ND; altrincham o1LTR|~@M
+aluminium a2LYuMi1NE@M; americans @Me1[R|K@NZ; americas @Me1[R|K@Z; anaesthesia a2N|SXE1ZE@
+ancillary aNSi1L3RE; andreas oNDRA1@S; anesthesia a2N|SXE1ZE@; angst a1~ST; annexe a1N|KS
+antibodies a1NT|Bo2DEZ; apologise @Po1L|JI2Z; apparel @Pa1[R@L; appropriately @PRO1PRE@TLE
+approximately @PRo1KS|M@TLE; aquarium @KWk1RE@M; arab a1[R@B; arabic a1[R|B|K; arbitrary r1B|TR3RE
+argument r1GYuM|NT; arguments r1GYuM|NS; argyll rGI1L; arid a1[R|D; arizona a2[R|ZO1N3
+arrange @RA1NJ; arrangements @RA1NJM|NS; arrest @Re1ST; articulate rTi1KYuLA2T; asbestos aSPe1ST@S
+asda a1ST3; atlantic @TLa1NT|K; atmospheric a2TM@SFe1[R|K; aunty r1NTE; authorities wXo1[R|TEZ
+authority wXo1[R|TE; authorization w2X3RIZA1s@N; automobiles w1T|MOBE2LZ; avocado a2V|Kr1DO
+azerbaijan a2Z3BIJr1N; babysitting BA1B|Si2Ti~; bacterium BaKT41RE@M; bahamas B@Hr1M@Z
+bahrain BrRA1N; bali Br1LE; bananas B@Nr1N@Z; banbury Ba1NB3RE; bancorp Ba1~Kg2P; bask Br1SK
+bastard Br1ST3D; bathrooms Br1XRb2MZ; beaulieu BYb1LE; begat B|Ga1T; behavior B|HA1VY@
+berkshire Br1Ks3; bernard B31N@D; bestiality Be2ST|a1L|TE; beta BE1T3; bhutan BbTr1N
+bibliographic Bi2BL|OGRa1F|K; bilingual BILi1~GW@L; binary BI1N3RE; biodiversity BI2ODIV31S|TE
+bios BI1oS; blackberry BLa1KB3RE; blah BLr1; blowjob BLO1Jo2B; bollocks Bo1L@KS; boris Bo1[R|S
+borough Bv1[R@; botswana BoTSWr1N3; bourgeois BczWr1; bournemouth Bw1NM@X; bras BRr1Z
+bratislava BRa2T|SLr1V3; bravo BRr1VO; bridgend BRi2Je1ND; brig BRi1G; broadcast BRw1DKr2ST
+broadcasting BRw1DKr2ST|~; brochures BRO1s@Z; bromwich BRo1M|C; browse BRf1Z; browser BRf1Z3
+browsers BRf1Z3Z; browsing BRf1Z|~; brunswick BRv1NZWiK; buckingham Bv1K|~@M
+buckinghamshire Bv1Ki~@Ms3; buffet Bu1FA; bukkake Bu2Ka1KE; buoy By1; buoys By1Z
+bureaucratic BYc2R@KRa1T|K; burial Be1[RE@L; buried Be1[RED; burundi Bu[Ru1NDE; bury Be1[RE
+bypass BI1Pr2S; cadbury Ka1DB3RE; calcium Ka1LSE@M; calculation Ka2LKYuLA1s@N
+calculators Ka1LKYuLA2T3Z; calmly Kr1MLE; cambridgeshire KA1MBR|Js3; camouflage Ka1M@FLr2z
+canberra Ka1NB3R3; canterbury Ka1NT3BRE; capillary K@Pi1L3RE; capsule Ka1PSbL; caravan Ka1[R@Va2N
+cardiovascular Kr2D|OVa1SKYuL3; caribbean Ka2[R|BE1@N; caribou Ka1[R|Bb2; carlos Kr1LoS
+carole Ka1[R@L; carolina Ka2[R@LI1N3; caroline Ka1[R@LI2N; carolyn Ka1[R@L|N; carousel Ka2[R@Ze1L
+carroll Ka1[R@L; cashiers Ka2s41Z; cask Kr1SK; castle Kr1S@L; casualties Ka1zYcLTEZ
+casualty Ka1zYcLTE; categories Ka1T|G3REZ; category Ka1T|G3RE; caveat Ka1V|a2T; cemetery Se1M|TRE
+cerebral Se1[R|BR@L; ceremony Se1[R|M@NE; chancellor Cr1NS@L3; characterised Ka1[R|KT3RI2ZD
+characteristic Ka2[R@KT3Ri1ST|K; characterization Ka2[R@KT3RIZA1s@N; characterize Ka1[R@KT3RI2Z
+characters Ka1[R@KT3Z; charitable Ca1[R|T@B@L; charities Ca1[R|TEZ; charity Ca1[R|TE; chasm Ka1Z@M
+chastise CaSTI1Z; chemotherapy KE2M|Xe1[R|PE; cheryl se1[R@L; chicago s|Kr1GO; chocolate Co1K@L|T
+cholesterol K|Le1ST3Ro2L; cigarettes Si2G|Re1TS; circulate S31KYuLA2T; circulation S32KYuLA1s@N
+civilization Si2V@LIZA1s@N; clarify KLa1[R|FI2; clarity KLa1[R|TE; classroom KLr1SRb2M
+clerical KLe1[R|K@L; clerk KLr1K; cliche KLE1sA; colorado Ko2L@Rr1DO; combative Ko1MB@T|V
+cometh Kv1M@X; commander K@Mr1ND3; communist Ko1MYuN|ST; comparative K|MPa1[R|T|V
+comparison K|MPa1[R|S@N; compost Ko1MPoST; computation Ko2MPYuTA1s@N
+computational Ko2MPYuTA1s@N@L; comrade Ko1MRA2D; concentration Ko2NS@NTRA1s@N
+configuration K|NFi2G|RA1s@N; configure K|NFi1G3; configuring K|NFi1GR|~
+congratulations K@NGRa2C@LA1s@NZ; consecutive K|NSe1KYuT|V; consequence Ko1NS|KW@NS
+consequent Ko1NS|KW@NT; conservatory K@NS31V@T3RE; consortium K@NSg1TE@M; conspiracy K|NSPi1[R|SE
+contemporaries K|NTe1MP3R3REZ; contemporary K|NTe1MP3R3RE; continuity Ko2NT|NYb1|TE
+contrary Ko1NTR3RE; contrast K@NTRr1ST; controversial Ko2NTR@V31s@L; convenience K@NVE1NE@NS
+convenient K@NVE1NE@NT; coronary Ko1[R|N3RE; coronation Ko2[R|NA1s@N; corpora Kg1P3R3
+correction K@Re1Ks@N; cost Ko1ST; coughing Ko1Fi~; coughs Ko1FS; courage Kv1[R|J; crafts KRr1FTS
+crafty KRr1FTE; cretaceous KR|TA1s@S; criticise KRi1T|SI2Z; crossed KRo1ST
+cumulative KYb1MYuL@T|V; current Kv1[R|NT; curricula K|Ri1KYuL3; curriculum K|Ri1KYuL@M
+curry Kv1[RE; customise Kv1ST|MI2Z; daft Dr1FT; dagenham Da1G|N@M; daryl Da1[R@L
+deliberately D|Li1B3R|TLE; demanding D|Mr1ND|~; deputies De1PYuTEZ; derbyshire Dr1B|s3
+derek De1[R|K; diabetes DI2|BE1TEZ; diagnose DI1@GNO2Z; dialect DI1LeKT; diary DI13RE
+diaspora DIa1SP3R3; dichotomy DI2Ko1T|ME; dictionaries Di1Ks|N3REZ; dictionary Di1Ks|N3RE
+dietary DI1|T3RE; dilute DILb1T; disadvantage Di2S@DVr1NT|J; disastrous D|Zr1STR@S
+disciplinary Di1S|PLi2N3RE; discourage D|SKv1[R|J; diverse DIV31S; divert DI1V3T
+document Do1KYuM|NT; documentary Do2KYuMe1NT3RE; documentation Do2KYuMeNTA1s@N
+documented Do1KYuMe2NT|D; documents Do1KYuM|NS; doggy Do1GE; dogma Do1GM3; dogs Do1GZ
+doris Do1[R|S; dorothy Do1[R|XE; doth Db1X; doughty Df1TE; draught DRr1FT; duel Jb1@L
+dumfries DvMFRE1S; dunbartonshire DvNBr1T@Ns3; durham Dv1[R@M; duvet Db1VA
+ecclesiastical |KL|Z|a1ST|K@L; ecommerce E1Ko2M32S; educate e1JuKA2T; education e2JuKA1s@N
+educational e2JuKA1s@N@L; educators e1JuKA2T3Z; eighth A1TX; eire k1R@; ejaculation |Ja2KYuLA1s@N
+elliott e1LE@T; ely E1LE; emphasise e1MF@SI2Z; empirical e2MPi1[R|K@L; empty e1MPTE
+enabling eNA1B|L|~; encourage |~Kv1[R|J; encouraged e~Kv1[R|JD; encouragement e~Kv1[R|JM|NT
+endorsement eNDg1SM|NT; enhance |NHr1NS; enhancement |NHr1NSM|NT; enhancements |NHr1NSM|NS
+enrol eNRO1L; ensue |NSYb1; enthusiastic |NXYb2Z|a1ST|K; envoy e1NVy; equilibrium E2KW|Li1BRE@M
+erase |RA1Z; eric e1[R|K; ericsson e1[R|KS@N; erik e1[R|K; eureka Yu[RE1K3; euros Yc1ROZ
+evenings E1VNi~Z; evolutionary E2V@Lb1s|N3RE; ewell Yb1L; excuses |KSKYb1S|Z
+executive |GZe1KYuT|V; experiment |KSPe1[R|M|NT; experimental |KSPe2[R|Me1NT@L
+experiments |KSPe1[R|M|NS; extraordinary |KSTRg1D|N3RE; exude |GZYb1D; facade F@Sr1D
+falkirk Fw1LK32K; fasten Fr1S|N; faster Fr1ST3; fastest Fr1ST|ST; fathers Fr1x3Z
+february Fe1BRcRE; ferrari F@Rr1RE; fete FA1T; fiat FE1aT; fifties Fi1FTEZ; fifty Fi1FTE
+fiona FEO1N3; flabbergasted FLa1B@Gr2ST|D; florence FLo1[R|NS; florists FLo1[R|STS; floss FLo1S
+flourish FLv1[R|s; fluorescent FLc2Re1S|NT; foliage FO1LE@J; footage Fu1T|J; forecast Fg1Kr2ST
+foreign Fo1[R|N; foreigner Fo1[R|N3; foreigners Fo1[R|N3Z; forestry Fo1[R|STRE; forests Fo1[R|STS
+formulation Fg2MYuLA1s@N; foyer Fy1A; france FRr1NS; francis FRr1NS|S; francisco FRaNSi1SKO
+freda FRE1D3; freelance FRE1La2NS; frome FRb1M; fuchsia FYb1s3; futile FYb1TIL; gareth Ga1[R|X
+gary Ga1[RE; gasping Gr1SP|~; gasps Gr1SPS; gaza Gr1Z3; genealogy JE2N|a1L@JE
+generalised Je1N3R@LIZD; generalization Je2N3R|LIZA1s@N; generic J|Ne1[R|K; genre zo1NR3
+genres zo1NR@Z; gerald Je1[R@LD; germain J3MA1N; ghana Gr1N3; gillingham Gi1L|~@M; gipsy Ji1PSE
+glance GLr1NS; globalisation GLO2B@LIZA1s@N; globalization GLO2B@LIZA1s@N; gloss GLo1S
+glossary GLo1S3RE; gnu NYb1; goddamn Go1DDa2M; gorbachev Gg1B@Co2F; goto GO1Tb; gov Gv1V
+governance Gv1V@N@NS; graft GRr1FT; granary GRa1N3RE; grandchildren GRa1NDCi2LDR|N
+granddad GRa1NDa2D; grandfather GRa1NFr2x3; grandma GRa1NDMr2; grandpa GRa1NDPr2; gras GRr1
+gratis GRa1T|S; greenbelt GRE1NBe2LT; guarantee Ga2[R@NTE1; guaranteed Ga2[R@NTE1D
+guatemala GWr2T@Mr1L3; guava GWr1V3; guildford Gi1LF3D; gunshot Gv1Nso2T; guru Gb1Rb2
+gymnast Ji1MNaST; gzip JE1Zi2P; ha Hr1; haemorrhage He1M3R|J; halfway Hr1FWA; handjob Ha1NDJo2B
+harass Ha1[R@S; harem Hr1REM; haringey Ha1[RiNGA2; harold Ha1[R@LD; hartlepool Hr1TLPb2L
+haverhill Ha1VRiL; havering HA1V3Ri~; headmaster He1DMr2ST3; headquarter He2DKWg1T3
+hemorrhage He1M3R|J; hentai He1NTI; herald He1[R@LD; hereford He1[R@F3D; herefordshire He1[R@F3Ds3
+heritage He1[R|T|J; heroic H|RO1|K; heroin He1[RO|N; heron He1[R@N; hertfordshire Hr1TF3Ds3
+historic H|STo1[R|K; historical H|STo1[R|K@L; hitachi H|Tr1CE; hitherto Hi2x@Tb1
+honduras HoNJc1R@S; honorary o1N3R3RE; hoof Hb1F; horizontal Ho2[R|Zo1NT@L; horrendous Ho[Re1ND@S
+hounslow Hf1NZLO; housewares Hf1SWk2Z; hurricane Hv1[R|KA2N; hurried Hv1[RED; hurry Hv1[RE
+hymen HI1M|N; identity IDe1NT|TE; ideological IDE@Lo1J|K@L; imaginary |Ma1J|N3RE
+immunology i2MYbNo1L|JE; impasse iMPr1S; inappropriate i2N@PRO1PRE@T; inbound i1NBf2ND
+incarnate i~Kr1NAT; indiscriminate iND|SKRi1M|N|T; industrialization |NDv2STRE@LIZA1s@N
+inference i1NFR|NS; informational i2NF@MA1s@N@L; inherent |NHe1[R|NT; inherit |NHe1[R|T
+inheritance |NHe1[R|T@NS; insulin i1NSYuL|N; interracial i2NT|RA1s@L; intranet i1NTR@Ne2T
+iowa I1O3; iran |Rr1N; iraq |Rr1K; iraqi |Rr1KE; irregular |Re1GYuL3; islam i1ZLr2M
+istanbul i2STaNBb1L; jacqueline Ja1K|LiN; jacques Ja1K; january Ja1NYcRE; java Jr1V3
+javascript Jr1V@SKRi2PT; jeopardise Je1P@DI2Z; jeremy Je1[R|ME; juan HWr1N; judiciary JbDi1s3RE
+jurisdiction Jc2R|STi1Ks@N; juvenile Jb1V|NI2L; karaoke Ka2[R|O1KE; karate K@Rr1TE; karen Ka1[R|N
+kazakhstan Kr2ZrKSTa1N; kebab K@Ba1B; keswick Ke1ZiK; kidnap Ki1DNa2P; kindergarten Ki1ND3Gr2T@N
+kinross Ki1NRo2S; knew NYb1; koala KOr1L3; kosovo Ko1S@VO; kudos KYb1DoS; kuwait KbA1T
+laboratories L@Bo1[R@T3REZ; laboratory L@Bo1[R@T3RE; ladyboy LA1DEBy2; lance Lr1NS; lathe LA1x
+latinas LaTE1N@Z; laurent Lo1[R|NT; lawrence Lo1[R|NS; leant Le1NT; leapt Le1PT
+legendary Le1J|ND3RE; legislation Le2J|SLA1s@N; legislative Le1J|SL@T|V; lenient LE1NE@NT
+lenses Le1NZ|Z; leprechaun Le1PR@Kw2N; lesley Le1ZLE; lever LE1V3; lewisham Lb1is@M
+libraries LI1BR3REZ; library LI1BR3RE; libya Li1BE@; lieutenant LeFTe1N@NT; lifespan LI1FSPa2N
+lindsay Li1NDZE; lindsey Li1NDZE; literary Li1T3R3RE; lithuania Li2XYuA1NE@; locale LOKr1L
+longest Lo1~G|ST; lorraine Lo[RA1N; lothian LO1xE@N; loughborough Lv1FBR@; louis Lb1E; louse Lf1S
+lyric Li1[R|K; macho Ma1CO; mackintosh Ma1KiNTo2s; madagascar Ma2DaGa1SK@
+mademoiselle Ma2D@M@Ze1L; mafia Ma1FE@; majority M|Jo1[R|TE; maketh MA1K@X; malawi M@Lr1WE
+mali Mr1LE; malicious M@Li1s|S; mama M@Mr1; mambo Ma1MBO; mandatory Ma1ND@T3RE
+manipulate M|Ni1PYuLA2T; manipulation M|Ni2PYuLA1s@N; manoeuvre M@Nb1V3; marathon Ma1[R@X@N
+marijuana Ma2[R|HWr1N3; marilyn Ma1[R@L|N; mario Ma1[R|O; marion Ma1[RE@N; marital Ma1[R|T@L
+maritime Ma1[R|TI2M; marriott Ma1[RE@T; marshmallow Mr1sMa2LO; masochist Ma1S|K|ST; mast Mr1ST
+masters Mr1ST3Z; maurice Mo1[R|S; medium ME1DE@M; memorabilia Me2M3R|BE1LE@; mentor Me1NTg2R
+merits Me1[R|TS; merseyside M31Z|SI2D; microsoft MI1KR@So2FT; midday Mi1DDA2
+middlesbrough Mi1D@LZBR@; midlothian M|DLO1xE@N; military Mi1L|T3RE; millennium M|Le1NE@M
+miniature Mi1N|C3; minima Mi1N|M3; miniscule Mi1NiSKYb2L; minorities MINo1[R|TEZ
+minority M|No1[R|TE; minuscule Mi1N@SKYb2L; miracle Mi1[R|K@L; missis Mi1SiZ
+misspelled Mi2SSPe1LD; mitsubishi Mi2TSuBi1sE; mobile MO1BIL; modems MO1DeMZ; module Mo1JbL
+moira My1R3; moldova Mo2LDO1V3; molecular M|Le1KYuL3; monarch Mo1N@K; monarchy Mo1N@KE
+monetary Mv1N|T3RE; montenegro Mo2NT|NE1GRO; monument Mo1NYuM|NT; monumental Mo2NYuMe1NT@L
+moscow Mo1SKO2; moss Mo1S; motherfucker Mv2x@Fv1K3; motivated MO1T|VA2T|D; mozilla MO2Zi1L3
+municipal MYbNi1S|P@L; municipality MYb2NiS|Pa1L|TE; murmured M31M3D; murray Mv1[RE
+mutation MYbTA1s@N; myanmar MYa1NMrR; natural Na1CR3L; nauseous Nw1SE@S; nazi Nr1TSE
+necessary Ne1S|S3RE; netscape Ne1TSKA2P; neural NYc1R@L; neuron NYc1RoN; neutral NYb1TR@L
+nevada N|Vr1D3; new NYb1; newark NYb1@K; newcastle NYb1Kr2S@L; newcomer NYb1Kv2M3
+newfoundland NYb1F@NDL@ND; newham NYb1@M; newport NYb1Pg2T; newsletter NYb1ZLe2T3
+newspaper NYb1ZPA2P3; newt NYb1T; nineties NI1NTEZ; ninety NI1NTE; nirvana N4Vr1N3; nissan NE1SrN
+norwich No1[R|C; notified NO1T|FI2D; nottingham No1T|~@M; nottinghamshire No1Ti~@Ms3
+nuance NYb1rNS; nuclear NYb1KLE3; nucleus NYb1KLE@S; nudist NYb1D|ST; nudity NYb1D|TE
+nuisance NYb1S|NS; nuke NYb1K; numeric NYbMe1[R|K; numerical NYbMe1[R|K@L; numerous NYb1M3R@S
+nutrient NYb1TRE@NT; nutrition NYbTRi1s@N; nutritional NYbTRi1s@N@L; nutritious NYbTRi1s|S
+obituaries OBi1CcREZ; observation o2BZ3VA1s@N; occupational oKYuPA1s@N@L; occupations o2KYuPA1s@NZ
+oceania O2s|r1NE@; offence @Fe1NS; offered o1F3D; offering o1F3Ri~; offers o1F3Z; officer o1F@S3
+offices o1F|S|Z; olympic @Li1MP|K; omaha O1M@Hr2; oman OMr1N; omelette o1ML|T; omissions OMi1s@NZ
+omniscient oMNi1SE@NT; opium O1PE@M; optimization o2PTiMIZA1s@N; oranges o1[R|NJ|Z
+orangutan @Ra1~uTa~; ordinary g1D|N3RE; oregon o1[R|G@N; organisation g2G@NIZA1s@N
+organisational g2G@NIZA1s@N@L; organise g1G|NI2Z; organization g2G|NIZA1s@N; origins o1[R|J|NZ
+oxfam o1KSFaM; pa Pr1; packard Pa1KrD; pakistan Pr1K|STr2N; palmer Pr1M3; palsy Pw1LZE
+panama Pa1N@Mr2; panasonic Pa2N@So1N|K; pantomime Pa1NT|MI2M; papa P@Pr1; papua Pa1PYc
+paradigm Pa1[R@DI2M; paradise Pa1[R@DI2S; paradox Pa1[R@DoKS; paragraph Pa1[R|GRr2F
+paraguay Pa1[R|GWI2; parallel Pa1[R|Le2L; paranoia Pa2[R@Ny13; paranoid Pa1[R@Ny2D
+paraphernalia Pa2[R@F3NA1LE@; parmesan Pr1M@Za2N; parody Pa1[R|DE; passport Pr1SPg2T
+password Pr1SW32D; pastor Pr1ST3; pathway Pr1XWA2; peddle Pe1D@L; peninsula P|Ni1NSYuL3
+pentium Pe1NTE@M; perfectly P31F|KTLE; perish Pe1[R|s; permalink P31M@Li~K; personnel P32S|Ne1L
+peterborough PE1T3B3R@; peugeot P31zO; pharmaceuticals Fr2M|SYb1T|K@LZ; phenomenon F@No1M|N@N
+philosophical Fi2L@So1F|K@L; photographs FO1T|GRr2FS; physio Fi1Z|O; picasso P|Kr1SO; pierre PEk1R
+piranha P|Rr1N3; pithy Pi1XE; pled PLe1D; podcast Po1DKr2ST; pokemon PO1K|Mo2N
+popularity Po2PYuLa1[R|TE; population Po2PYuLA1s@N; postgraduate POSTGRa1JcT; potassium P@Ta1SE@M
+powys Pf1|S; prague PRr1G; predator PRe1D@T3; predecessor PRE1D|Se2S3; preliminary PR|Li1M|N3RE
+premium PRE1ME@M; presentation PRe2Z@NTA1s@N; preservation PRe2Z3VA1s@N; president PRe1Z|D|NT
+prestigious PReSTi1J|S; presume PR|ZYb1M; primary PRI1M3RE; priorities PRIo1[R|TEZ
+priority PRIo1[R|TE; privatisation PRI2V|TIZA1s@N; privatization PRI2V|TIZA1s@N
+processor PRO1Se2S3; processors PRO1Se2S3Z; productivity PRo2DvKTi1V|TE; prof PRo1F; prop PRo1P
+proprietary PR@PRI1|T3RE; prosperity PRoSPe1[R|TE; protocol PRO1T@Ko2L; provocation PRo2V@KA1s@N
+pursuant P3SYb1@NT; pursue P3SYb1; puss Pu1S; pyramid Pi1[R|M|D; python PI1X@N; qualms KWr1MZ
+quark KWr1K; quinoa KE1NO3; ra Rr1; raleigh Rr1LE; ranch Rr1NC; raspberry Rr1ZBRE; realtor RE1@LT3
+recognise Re1K@GNI2Z; refugee Re1FYbJE; refugees Re1FYb2JEZ; regulate Re1GYuLA2T
+regulation Re2GYuLA1s@N; renaissance R@NA1S@NS; reputation Re2PYuTA1s@N; resorts R|Zg1TS
+resources R|Sg1S|Z; respiratory Re1SP3R@T3RE; respondent R|SPo1ND|NT; respondents R|SPo1ND|NS
+resume R|ZYb1M; revenue Re1V|NYb2; revolutionary Re2V@Lb1s|N3RE; reykjavik RA1KY|Vi2K; ross Ro1S
+rotherham Ro1x3R@M; rumbling Rv1MBL|~; rwanda Rua1ND3; saboteur Sa2B|T31
+sacrilegious Sa2KRi1L|J|S; saddam SaDa1M; safari S@Fr1RE; saga Sr1G3; sainsbury SA1NZBRE
+salisbury Sw1LZB3RE; salsa Sa1LS3; samuel Sa1MYcL; sanctuary Sa1~KCcRE; sarajevo Sa2[R|YA1VO
+saskatchewan SaSKa1C@W@N; sausages So1S|J|Z; scarborough SKr1B3R@; scenario S|Nr1R|O
+sceptical SKe1PT|K@L; screensaver SKRE1NSA2V3; secondary Se1K@ND3RE; seconded S|Ko1ND|D
+secretaries Se1KR|T3REZ; secretary Se1KR|T3RE; senegal Se2N|Gw1L; serif Se1[R|F
+seventies Se1V|NTEZ; severity S|Ve1[R|TE; shah sr1; sharon sa1[R@N; shaven sA1V@N; sheriff se1[R|F
+shrewsbury sRb1ZBRE; similarities Si2M|La1[R|TEZ; similarity Si2M|La1[R|TE; simulate Si1MYuLA2T
+simulation Si2MYuLA1s@N; singapore Si1~@Pg2R; skopje SKo1PYA; sloth SLo1X; slough SLf1
+slovakia SLO2Va1KE@; socialise SO1s@LI2Z; sociological SO2SE@Lo1J|K@L; sodium SO1DE@M
+soften So1FT@N; softly So1FTLE; software So1FTWk2R; solidarity So2L|Da1[R|TE; somalia SOMr1LE@
+somewhat Sv2MWo1T; southend Sf2Xe1ND; southwark Sv1x@K; spacecraft SPA1SKRr2FT
+specialise SPe1s@LI2Z; speciality SPe2s|a1L|TE; spectators SPeKTA1T3Z; spirit SPi1[R|T
+spiritual SPi1[R|CYcL; stadium STA1DE@M; staffing STr1F|~; staffs STr1FS; stationery STA1s|N3RE
+status STA1T@S; statutory STa1CuT3RE; stereo STe1[R|O2; stereotype STe1[RE@TI2P
+stimulate STi1MYuLA2T; stimulation STi2MYuLA1s@N; stockholm STo1KHO2M; stowaway STO1@WA2
+strawberries STRw1B3REZ; strawberry STRw1B3RE; strongly STRo1~LE; stuart SCc1T; students SCb1D|NS
+studios SCb1D|O2Z; subconscious SvBKo1Ns|S; subsidiaries S|BSi1D4REZ; subsidiary S|BSi1D4RE
+summarise Sv1M3RI2Z; sundays Sv1NDA2Z; sunglasses Sv1~GLr2S|Z; superiority SbP42R|o1[R|TE
+surrey Sv1[RE; survival S@VI1V@L; survive S@VI1V; survivor S@VI1V3; suzuki S@Zb1KE; swallow SWo1LO
+swansea SWo1NZE; swaziland SWr1Z|LaND; symposium S|MPO1ZE@M; synopses SiNo1PSEZ
+syracuse Si1[R@KYb2Z; syrup Si1[R@P; ta Tr1; tangy Ta1~E; tariff Ta1[R|F; tarot Ta1[RO
+temporary Te1MP3R3RE; terrain T|RA1N; territories Te1[R|T3REZ; territory Te1[R|T3RE
+testimony Te1ST|M@NE; therapeutic Xe2[R|PYb1T|K; therapist Xe1[R|P|ST; therapy Xe1[R|PE
+thereafter xk2Rr1FT3; thereof xk2Ro1V; theta XE1T3; thinkpad Xi1~KPa2D; thorough Xv1[R@
+thyroid xI1Ry2D; tirana T|Rr1N3; titanium TITA1NE@M; today T|DA1; toenail TO1NA2L; toolkit Tb1LKiT
+tornado TgNA1DO; toshiba TOsE1B3; toss To1S; trance TRr1NS; transexual TRaNZSe1KscL
+transferred TRaNSF31D; translator TRa2NSLA1T3; transparent TRaNSPa1[R|NT; transplant TRaNSPLr1NT
+transsexual TRaNZSe1KscL; trauma TRw1M3; triathlon TRIa1XLoN; tsunami TSuNr1ME; tunisia Cb2Ni1ZE@
+turbulent T31BYuL|NT; twat TWa1T; unfortunately vNFg1C|N@TLE; unlabeled vNLA1B@LD
+unnecessary vNNe1S|S3RE; updating vPDA1T|~; uranium Yu[RA1NE@M; uruguay Yc1R|GWI2; usually Yb1zcLE
+utah Yb1Tr2; utilization Yb2T@LIZA1s@N; uzbekistan vZBe2KiSTr1N; vacuum Va1KYbM; valium Va1LE@M
+vastly Vr1STLE; vauxhall Vo1KSHw2L; veg Ve1J; verification Ve2[R|F|KA1s@N; verified Ve1[R|FI2D
+verify Ve1[R|FI2; versatile V31S@TI2L; veterinary Ve1T3R|N3RE; vietnam VYe2TNa1M
+violation VILA1s@N; violin VILi1N; visualisation Vi2zcLIZA1s@N; visualization Vi2zcLIZA1s@N
+vocabulary VOKa1BYuL3RE; voluntary Vo1L@NT3RE; wallace Wo1L@S; wallet Wo1L|T; walsall Ww1LSwL
+waltham Ww1LX@M; wandsworth Wo1NZW3X; warcraft Wg1KRr2FT; warwick Wo1[RiK; warwickshire Wo1[R|Ks3
+watercraft Ww1T3KRr2FT; webcast We1BKr2ST; webmaster We1BMr2ST3; webpage We1BPA2J; weil WI1L
+welwyn We1L|N; whatsoever Wo2TSOe1V3; wheelbarrow WE1LBa2[RO; whirring W31R|~; whistling Wi1SL|~
+whoa WO1; wifi WI1FI; wildebeest Wi1LD|BEST; wolverhampton WuLV@Ha1MPT@N; worried Wv1[RED
+worries Wv1[REZ; worrying Wv1[RE@~; wrongly Ro1~LE; wycombe Wi1K@M; yamaha Yr1M@H3
+youngest Yv1~G|ST; yous Yb1Z; yugoslavia Yb2GOSLr1VE@; zagreb Zr1GReB; zimbabwe Z|MBr1BWA
+zoophilia ZO2@Fi1LE@
+
+# From ipa-dict
+abduction @BDv1Ks@N; abductor @BDv1KT3; abhorrent @BHo1[R|NT; abnormalities @BNgMa1L|TEZ
+abracadabra a2BR@K@Da1BR3; absentee a2BS@NTE1; absenteeism a2BS@NTE1@Z@M; absorbent @BSg1B|NT
+abstracted @BSTRa1KT|D; abstracting @BSTRa1KT|~; accelerated @KSe1L3RA2T|D
+accelerates @KSe1L3RA2TS; accelerating @KSe1L3RA2T|~; accelerators @KSe1L3RA2T3Z
+accented a1KS@NT|D; accumulations @KYb2MYuLA1s@NZ; accumulator @KYb1MYuLA2T3; accursed @K31S|D
+accusations a2KYbZA1s@NZ; achoo @Cb1; achy A1KE; acidity aSi1D|TE; actuary a1KCcRE
+acupuncture a1KYbPv2NKC3; adaptations @D@PTA1s@NZ; adenine a1D@NE2N; adhered aDH41D
+adhering aDH41Ri~; adiabatic A2DE@Ba1T|K; adipose a1DiPO2Z; adjudicated @Jb1D|KA2T|D
+admirably a1DM3R@BLE2; adrenaline @DRe1N@Li2N; adsorption @DSg1Ps@N; adulation a2JuLA1s@N
+adversaries a1DV3S3REZ; adversely aDV31SLE; aeon E1oN; aeration kRA1s@N; aeronautical k2RONw1T|K@L
+aeronautics k2RONw1T|KS; aeroplanes k1R@PLA2NZ; afghani aFGr1NE; aficionado @Fi2s@Nr1DO; aft r1FT
+aftercare r1FT3Kk2R; afterlife r1FT3LI2F; aftermarket r1FT3Mr2K|T; aftertaste r1FT3TA2ST
+afterthought r1FT3Xw2T; aga r1G3; agribusiness a1GRiBi2ZN|S; aka a1K3; albatross a1LB@TRo2S
+albino aLBE1NO; aldehyde a1LD|HI2D; alimony a1L|M@NE; allegory a1L|G3RE2; allergen a1L@J|N
+almanac o1LM@Na2K; alms r1MZ; alopecia @LOPE1s3; alphanumeric a2LF@NYbMe1[R|K; altars o1LT3Z
+altering o1LT3R|~; alternates o1LT3NA2TS; alters o1LT3Z; ambassadors @MBa1S@D3Z; ambler a1MBL3
+ambulances a1MBYuL@NS|Z; amenable @ME1N@B@L; amicably a1MiK@BLE; ammunition a2MYbNi1s@N
+amniotic a2MN|o1T|K; amoral AMo1[R@L; amputate a1MPYbTA2T; amputation a2MPYbTA1s@N; amrita aMRE1T3
+amulet a1MYuL|T; amygdala a2M|GDr1L3; analgesia a2N@LJE1ZE@; analgesic a2N@LJE1Z|K
+analogue a1N@Lo2G; anarchism a1N@Ki2Z@M; aneurysm a1NYbRi2Z@M; angular a1~GYuL3; ani a1NE
+anima a1N|M3; anion a1NI@N; annihilate @NI1LA2T; annihilation @NI2LA1s@N; annotations a2NOTA1s@NZ
+annuities @NYb1|T|Z; annuity @NYb1|TE; anoint @Ny1NT; answerable r1NS3R@B@L; answerer r1NS3R3
+antenatal a1NT@NA2T@L; antichrist a1NT|KRI2ST; antihistamine a2NT|Hi1ST|ME2N; antimony a2NTi1M@NE2
+apical a1PiK@L; apologising @Po1L|JI2Z|~; apostolic @P@STo1L|K; apothecary @Po1X|K3RE
+appendectomy @P|NDe1KT|ME; applet a1PL@T; aquaculture a1KW|Kv2LC3; aquamarine a1KW@M3RE2N
+aquatics @KWa1T|KS; arable a1[R@B@L; arbitrarily r2B|TRe1[R|LE; arcana rKr1N3; archenemy r2Ce1N|ME
+archeology r2K|o1L|JE; archetype r1K|TI2P; archivists r1KIVi2STS; arginine r1J|NI2N
+argumentative r2GYbMe1NT|Ti2V; aristocrat a1[RiSTo2KRaT; aristocratic a2[RiST|KRa1T|K
+armada rMr1D3; armoire r1MWrR; aromatherapy @RO1M|Xe2[R|PE; arraigned @RA1ND
+arraignment @RA1NM|NT; arras @Ra1Z; arroyo a[Ry1O; arsed r1ST; articulation rTi2KYuLA1s@N
+asexual ASe1KscL; ashram a1sRaM; asinine a1SiNI2N; asparagus @SPa1[R|G@S; aspartame @SPr1TAM
+aspirins a1SPR|NZ; assaulted @So1LT|D; assaulting @So1LTi~; assaults @So1LTS; assemblers @Se1MBL3Z
+assembling @Se1MBL|~; assurances @sYc1R|NS|Z; assures @sYc1Z; assuring @sYc1R|~
+asterisks r1ST3Ri2SKS; asthmatic aSMa1TiK; astronomer @STRo1N@M3; asymmetry ASi1M|TRE
+atheists A1X|i2STS; athenaeum a1X@NE2@M; atoll a1ToL; attributable @TRi1BYbT@B@L
+atypical ATi1P|K@L; auditory w1D|T3RE2; auger w1G3; austerity wSTe1[R|TE; auteur wT31
+authorisation w2XgRIZA1s@N; authoritative wXo1[R|T@Ti2V; autobahn w2TOBr1N; autoimmune w2TO|MYb1N
+automata w2T@Mr1T3; automaton wTo1M@T@N; autonomic wT@No1M|K; avalanche a1V@Lr2Ns; avast @Vr1ST
+avo r1VO; awakenings @WA1KN|~Z; awesomeness w1SvMN|S; awol A1WoL; axon a1KSoN; azalea aZA1LE@
+baa Br1; baboons BaBb1NZ; baccalaureate Ba1K@Lg2RET; bachelors Ba1C@L3Z; bacillus Ba1SiL@S
+backlash Ba1KLas; backstabber Ba1KSTaB3; bagpipes Ba1GPIPS; bah Br1; baht Br1T; baklava BaKLr1V@
+balaclava Ba2L|KLr1V3; balderdash Bw1LD@Da2s; balmy Br1ME; bankruptcies Ba1~KRvPTS|Z
+banzai Ba1NZI; baptise Ba1PTIZ; barbaric BrBa1[R|K; baritone Ba1[R|TO2N; barium Bk1RE@M
+baroness Ba1[RON|S; baronet Ba1[R|Ne2T; barons Ba1[R@NZ; barrage Ba1[Rrz; barroom Ba1[RbM
+basalt Ba1SoLT; bassist BA1S|ST; bast Br1ST; bastion Ba1STE@N; bathhouse Br1XHfS; bathrobe Br1XROB
+bathtubs Br1XTvBZ; bathwater Br1XWwT3; battalion B@Ta1LE@N; battleground Ba1T@LGRf2ND
+bedpan Be1DPaN; bedridden Be1DRiD|N; beefsteak BE1FSTAK; beefy BE1FE; behavioural B|HA1VY3R@L
+belittling B|Li1TL|~; bellhop Be1LHoP; belligerent B|Li1JR|NT; beneficiary Be2N|Fi1s3RE
+bergamot B31G@Mo2T; beryl Be1[R@L; beryllium B32Ri1LE@M; betrothal B|TRO1x@L; betrothed B|TRO1xD
+biases BI1|S|Z; bicarbonate BIKr1B|NA2T; bicentennial BIS|NTe1NE@L; bidet BE1DA; bier B41R
+bifurcation BIF3KA1s@N; bigoted Bi1G@T|D; bilateral BILa1T3R@L; billiard Bi1LE@D
+billionaire Bi2LE@Nk1R; binaries BI1N3REZ; birr B31; bitumen Bi1CbM|N; blackballed BLa1KB@LD
+blasphemer BLrSFE1M3; blaster BLr1ST3; blasting BLr1ST|~; blasts BLr1STS; blathering BLr1x3R|~
+blindsided BLI1NDSID|D; bloodbath BLv1DBrX; bloodshot BLv1DsoT; blouse BLf1Z; bludgeoned BLv1JOND
+bluegrass BLb1GRrS; bohemian BOHE1ME@N; bombardier Bo2MB@D41R; bonbon Bo1NBoN; bonito B@NE1TO
+bonobo B@NO1BO; bonsai Bo1NSI; booger Bu1G3; bookkeeper Bu1KKEP3; bookkeeping Bu1KKEP|~
+bookseller Bu1KSeL3; bookshelf Bu1KseLF; bookshop Bu1KsoP; boron Bg1RoN; bossed Bo1ST
+bosses Bo1S|Z; bossing Bo1S|~; botulism Bo1CbLi2Z@M; boudoir Bb1DWrR; bourgeoisie Bw2zWrZE1
+bourse Bw1S; braggart BRa1GrT; bravado BRaVr1DO; breathable BRE1x@B@L; brigands BRi1GaNDZ
+broadcaster BRw1DKrST3; broadcasters BRw1DKrST3Z; broadcasts BRw1DKrSTS; browsed BRf1ZD
+bubblegum Bv1B@LG@M; bubonic BYbBo1N|K; bucko Bv1KO; budgetary Bv1J|T3RE; bulimia BYuLi1ME@
+bulldog Bu1LDoG; bullock Bu1L@K; bumbling Bv1MBL|~; burglaries B31GL3REZ; burglary B31GL3RE
+buries Be1[R|Z; burrow Bv1[RO; bursar B31S@; bursaries B31S3REZ; bursary B31S3RE; burying Be1[RE@~
+busboy Bv1SPy; butterfingers Bv1T3Fi2~G3Z; buttock Bv1T@K; buttoned Bv1T@ND; bygone BI1GoN
+bypassed BI1PrST; bypassing BI1PrSi~; cabal K@Ba1L; cabana KaBr1N3; cabling KA1BL|~
+caboose Ka1BbS; cabriolet Ka2BRE@LA1; cadmium Ka1DME@M; cahoots K@Hb1TS; calcite Ka1LSIT
+calculates Ka1LKYuLA2TS; calculating Ka1LKYuLA2T|~; caldera KoLDk1R3; calmed Kr1MD; calmer Kr1M3
+calming Kr1Mi~; calmness Kr1MN|S; calms Kr1MZ; caloric KaLo1[R|K; calvary Ka1LV3RE
+calzone KaLZO1NE; cameraman Ka1MR@M@N; cameramen Ka1MR|Me2N; camisole Ka1M|SO2L
+camomile Ka1M|MI2L; cancan Ka1~KaN; capillaries Ka1P|L3REZ; cappuccinos Ka2PbCE1NOZ
+caprice K@PRE1S; caramel Ka1[R@Me2L; carat Ka1[RaT; carburetor Kr2B3Re1T3; carmine Kr1MIN
+carols Ka1[R@LZ; carotene Ka1[ROTE2N; carotid K@Ro1T|D; cartwheel Kr1TWEL; casa Kr1S3
+cascades K@SKA1DZ; cascading K@SKA1D|~; casein KA1SEN; cashews Ka1sYbZ; caskets Kr1SK|TS
+cassava KaSr1V3; cassock Ka1S@K; castaways Kr1ST|WA2Z; caste Kr1ST; casters Kr1ST3Z
+castings Kr1ST|~Z; castor Kr1ST3; catacombs Ka1T|KO2MZ; categorical Ka2T|Go1[R|K@L
+categorically Ka2T|Go1[R|KLE; cation Ka1TI@N; cautionary Kw1s|N3RE; celebratory Se1L|BR@T3RE2
+cellulite Se1LYbLI2T; cellulose Se1LYbLO2Z; cemeteries Se1M|T3REZ; centenary SeNTE1N3RE
+centralised Se1NTR@LI2ZD; centrifugal Se2NTRiFYb1G@L; cerebellum Se2[R|Be1L@M
+ceremonial Se2[R|MO1NE@L; ceremonies Se1[R|M@N|Z; cha Cr1; chagrin sa1GRiN; chaise sA1Z
+chambermaid CA1MB@MA2D; chantry Cr1NTRE; chaparral Ca1Pa[R@L; chaperon sa1P3RO2N
+chaperone sa1P3RO2N; characterisation Ka2[R@KT3RIZA1s@N; charade s|Rr1D; chariot Ca1[RE@T
+chartreuse srTR31Z; cheesecake CE1ZKAK; cherish Ce1[R|s; cherub Ce1[RvB; chevalier se1V@LE3
+chewable CYb1@B@L; chickenpox Ci1K|NPo2KS; chicory Ci1K3RE2; chilli Ci1LE; chimera KIM41R3
+chimpanzees Ci2MP@NZE1Z; chiropractic KI2R@PRa1KT|K; chivalrous si1V@LR@S; chlamydia KLaMi1DE@
+chromatin KRO1M|Ti2N; chromatography KRO2M@To1GR|FE; chrysalis KRi1S@Li2S
+chrysanthemums KR|Sr1NX|M@MZ; cicada S|Kr1D3; cicadas S|Kr1D@Z; cinematography Si2N|M@To1GR|FE
+circumvent S31K@MVe2NT; civilisation Si2ViLIZA1s@N; civilised Si1V@LI2ZD; clamshell KLa1MseL
+claptrap KLa1PTRaP; clarence KLa1[R|NS; clarification KLa2[R|F|KA1s@N; clarified KLa1[R|FI2D
+clarifies KLa1[R|FI2Z; clarifying KLa1[R|FI2|~; clarinet KLa2[R|Ne1T; clarion KLa1[RE@N
+clasps KLr1SPS; classed KLr1ST; classier KLr1SE3; classmate KLr1SMAT; classrooms KLr1SRbMZ
+claustrophobia KLo2STR@FO1BE@; claustrophobic KLo2STR@FO1B|K; cleric KLe1[R|K; clingy KLi1NE
+coagulation KOa2GYuLA1s@N; codex KO1DeKS; codon Ko1DoN; coffees Ko1F|Z; colic Ko1L|K
+coliseum Ko2L|SE1@M; collage KoLr1z; collated K@LA1T|D; colosseum Ko2L@SE1@M; combatant Ko1MBaT@NT
+comedic K|ME1D|K; commandment K@Mr1NDM|NT; commemorative K|Me1MR|Ti2V; commendation Ko2M@NDA1s@N
+commissary K@Mi1S3RE; commoner Ko1M@N3; compendium K|MPe1NDE@M; compensatory Ko1MP@NS@T3RE2
+compounded KoMPf1ND|D; compounding KoMPf1ND|~; computations Ko2MPYbTA1s@NZ
+computerised K|MPYb1T3RI2ZD; comrades Ko1MRADZ; concurrence K@~Kv1[R|NS; concurrent K@~Kv1[R|NT
+condominium Ko2ND|Mi1NE@M; confectionery K@NFe1Ks|N3RE; confidant Ko1NFiDa2NT
+congratulate K@~GRa1CuLA2T; conjugal Ko1NJbG@L; conjugated Ko1NJbGA2T|D; connotations KoNOTA1s@NZ
+consecutively K|NSe1KYbTi2VLE; conservatories K@NS31V@T3RE2Z; conspiracies K|NSPi1[R|S|Z
+conspirator K@NSPi1[R@T3; constabulary K@NSTa1BYuL3RE; constitutionally Ko2NST|Cb1s|N@LE
+consular Ko1NSYuL3; consulate Ko1NSYuL@T; contributory K|NTRi1BYbT3RE2; convocation KoNV@KA1s@N
+copulate Ko1PYuLA2T; corals Ko1[R@LZ; cordial Kg1DE@L; cordoned Kg1D@ND; corgi Kg1GE
+coriander Ko2[R|a1ND3; coronal Ko1[RoN@L; coroner Ko1[R@N3; coronet Ko1[R|Ne2T; corral K@Ra1L
+corrective K@Re1KT|V; corrie Ko1[RE; corroborate K@Ro1B3RA2T; corrosion K@RO1z@N
+corrosive K@RO1S|V; corsage KgSr1z; cortisol Kg1T|So2L; coulomb Kb1LoM; counsellor Kf1NSeL3
+couplet Kv1PL|T; coupling Kv1PLi~; covalent KO1VAL|NT; coven Kv1V|N; crafted KRr1FT|D
+crafting KRr1FT|~; craftsman KRr1FTSM@N; craftsmanship KRr1FTSM|Nsi2P; craftsmen KRr1FTSMeN
+cranberry KRa1NB3RE; crayons KRA1oNZ; crease KRE1S; creationism KREA1s|Ni2Z@M
+crematorium KR|M@Tg1RE@M; crisscross KRi1SKRoS; criticising KRi1T|SI2Z|~; croquettes KR@Ke1TS
+crossbow KRo1SPO; crosses KRo1S|Z; crossings KRo1S|~Z; croton KRO1T@N; croup KRb1P
+croupier KRb1PE3; cruelest KRb1@L|ST; crustacean KRvSTA1s@N; cuppa Kv1P3; curative KYu1[R|Ti2V
+curie KYu1[RE; currant Kv1[R@NT; customarily Kv2ST|Me1[R|LE; customary Kv1ST|M3RE
+cutaneous KYbTA1NE@S; cytotoxic SI2T@To1KS|K; dada Dr1D3; dado Dr1DO; dah Dr1; dahlia DA1LE@
+daresay Dk1SA; deathtrap De1XTRaP; debacle DABr1K@L; debonair De1B@Nk2R; debuted DA1BYbD
+decentralisation D|Se2NTR@LIZA1s@N; declarative D|KLa1[R|Ti2V; declaratory D|KLa1[R@T3RE2
+decoupling D|Kv1PL|~; defamatory D|Fa1M@T3RE2; defaulted D|Fo1LT|D; defaulting D|Fo1LTi~
+defaults D|Fo1LTS; defibrillator D|Fi1BR|LA2T3; deforestation D|Fo2[R|STA1s@N
+delirious D|Li1[RE@S; delirium D|Li1[RE@M; demonstrable De1M@NSTR@B@L; dengue De1~GE
+deregulation DERe2GYbLA1s@N; derelict De1[R@Li2KT; derogatory D|Ro1G@T3RE2
+desalination D|Sa2L|NA1s@N; desecrate De1S|KRA2T; desertification D|Z32TiF|KA1s@N
+desiccated De1S|KA2T|D; desirability D|ZI23R|Bi1L|TE; desirous D|ZI13R@S; desolation De2S|LA1s@N
+desperado D|SP@Rr1DO; despondent D|SPo1ND|NT; despot De1SPoT; deuterium JbT41RE@M
+devotees De2VOTE1Z; dexterity DeKSTe1[R|TE; dialectic DILe1KT|K; diapers DI1P3Z
+digested DIJe1ST|D; digesting DIJe1ST|~; digestive DIJe1ST|V; digitalis Di2J|Tr1LES
+dignitaries Di1GN|T3REZ; dignitary Di1GN|T3RE; dilation DILA1s@N; dilemmas DILe1M@Z
+dilution DILb1s@N; dimensionality DIMe2Ns@Na1L|TE; dimensionless DIMe1Ns|NL|S; directing DIRe1KT|~
+directives DIRe1KT|VZ; directs DIRe1KTS; disabling Di2SA1BLi~; disassembly Di2S|Se1MBLE
+discretionary D|SKRe1s|N3RE; discriminatory D|SKRi1M|N@T3RE2; disembark Di2SeMBr1K
+disembodied Di2SeMBo1D|D; disengaged Di2Se~GA1JD; dishonest D|So1N|ST; disinfect Di2S|NFe1KT
+disintegrate Di2Si1NT|GRA2T; dismantled D|SMr1NT@LD; disparaging D|SPa1[R|J|~; disparate Di1SP3R@T
+disparities D|SPa1[R|TEZ; disparity D|SPa1[R|TE; dispensary D|SPe1NS3RE
+disreputable Di2SRe1PYbT@B@L; dissonance Di1S@N@NS; distributive D|STRi1BYbTi2V
+diversification DIV32S|F|KA1s@N; diversified DIV31S|FI2D; diversion DIV31s@N; diverted DIV31T|D
+diverting DIV31T|~; divination D|V|NA1s@N; divvy Di1VE; documentaries Do2KYbMe1NT3REZ
+documenting Do1KYbM|NT|~; dogfight Do1GFIT; doggie Do1GE; doggies Do1G|Z; dogging Do1Gi~
+doggone Do1GoN; doghouse Do1GHfS; dogmatic DoGMa1T|K; dogwood Do1GWuD; dominatrix Do2MiNA1TRiKS
+dormitories Dg1M|T3RE2Z; dormitory Dg1M|T3RE2; doss Do1S; doubling Dv1BLi~; douse Df1S
+drafted DRr1FT|D; drafting DRr1FT|~; dramas DRr1M@Z; drastically DRr1ST|KLE; dreadnought DRe1DNwT
+drunkenness DRv1~K|NN|S; duchy Dv1CE; ductile Dv1KTIL; dumbbell Dv1MBeL; duplicitous JbPLi1S|T@S
+duplicity JbPLi1S|TE; dustpan Dv1STPaN; dyad DI1aD; eardrum 41DR@M; earshot 41soT
+ecumenical e2KYbMe1N|K@L; edict E1DiKT; educates e1JbKA2TS; educating e1JbKA2T|~
+educator e1JbKA2T3; eggshell e1GseL; egos E1GOZ; egret E1GR|T; ejaculating |Ja1KYuLA2T|~
+electricians |L|KTRi1s@NZ; electrochemical |Le2KTROKe1M|K@L; electrolyte eLe1KTR@LI2T
+electrolytic eLe2KTR|Li1T|K; electromagnetism |Le2KTROMa1GN|Ti2Z@M; electrostatic |Le2KTROSTa1T|K
+emancipated |Mr1NS|PA2T|D; emasculated |Ma1SKYuLA2T|D; embalmed eMBr1MD; embalming eMBr1M|~
+embarrasses eMBa1[R|S|Z; embezzlement eMBe1Z@LM|NT; embodied eMBo1D|D; embodies eMBo1D|Z
+embolism e1MBOLi2Z@M; embossed eMBo1ST; embossing eMBo1S|~; emeralds e1M3R@LDZ
+emeritus |Me1[R|T@S; emissaries e1M|S3REZ; emissary e1M|S3RE; empirically eMPi1[R|KLE
+emporium eMPg1RE@M; empowerment eMPf13M|NT; emptied e1MPT|D; empties e1MPT|Z; emptiness e1MPT|N|S
+emptying e1MPTE@~; emulate e1MYuLA2T; emulation e2MYuLA1s@N; enactment eNa1KTM|NT
+encapsulated e~Ka1PSYuLA2T|D; encapsulation e~Ka2PSbLA1s@N; encased e~KA1ST
+encephalopathy eNSe2F@Lo1P|XE; enchant eNCr1NT; enchantment eNCr1NTM|NT; enchantress eNCr1NTR|S
+enchilada eNC|Lr1D3; enchiladas eNC|Lr1D@Z; enclosing e~KLO1Z|~; enclosures e~KLO1z3Z
+encoder e~KO1D3; encodes e~KO1DZ; encompassed e~Kv1MP@ST; encompasses e~Kv1MP|S|Z
+encountering e~Kf1NT3R|~; encounters e~Kf1NT3Z; encroaching e~KRO1C|~; encrypted e~KRi1PT|D
+encrypting e~KRi1PT|~; encyclopedias eNSI2KLOPE1DE@Z; endangerment eNDA1NJ3M|NT
+endearment eND41M|NT; endgame e1NDGAM; endocrinology e2NDOKR|No1L|JE
+endometriosis e2NDOMe2TR|O1S|S; engages e~GA1J|Z; engravers e~GRA1V3Z; engraving e~GRA1V|~
+engrossed e~GRO1ST; engulfed e~Gv1LFT; enhancer eNHr1NS3; enhancers eNHr1NS3Z; enhances eNHr1NS|Z
+enlistment eNLi1STM|NT; enquirer e~KWI13R3; enquiring e~KWI13R|~; enslavement eNSLA1VM|NT
+ensued eNSYb1D; ensues eNSYb1Z; ensured eNsc1D; enthusiastically eNXYb2Z|a1ST|KLE
+enthusiasts eNXYb1Z|a2STS; entourage o1NTu[Rr2z; entranced eNTRr1NST; enumerate |NYb1M3RA2T
+enveloped eNVe1L@PT; eons E1oNZ; ephedrine e1F|DRE2N; ephemera |Fe1M3R3
+epidemiological e2PiDe2ME@Lo1J|K@L; epidural e1PiJw2R@L; epilogue e1P|Lo2G; episodic e2P|So1D|K
+epithelium e2P|XE1LE@M; equinox e1KW@No2KS; erectile |Re1KTIL; erratic e[Ra1T|K; erratum e[Rr1T@M
+erroneous e[RO1NE@S; erudite e1[RbDI2T; espionage e1SPE@Nr2z; estuary e1SCcRE2; ethanol e1X@No2L
+euchre Yb1K3; euphoric YbFo1[R|K; evangelicals E2V@NJe1L|K@LZ; everlasting e2V3Lr1ST|~
+evidentiary e2V|De1NsY3RE; evocative |Vo1K|Ti2V; exacerbate eGZa1S3BA2T
+exaggeration eGZa2J|RA1s@N; excitable eKSI1T@B@L; executable e2KS|KYb1T@B@L; exemplar eGZe1MPL@
+exhilaration eGZi2L|RA1s@N; exhume eGZYb1M; exonerate eGZo1N3RA2T; expeditionary e2KSP|Di1s|N3RE
+experimentally eKSPe2[R|Me1NT|LE; experimentation eKSPe2[R|M|NTA1s@N; explanatory eKSPLa1N@T3RE2
+exploratory eKSPLg1R@T3RE2; externally eKST31N|LE; extracellular e2KSTR|Se1LYuL3
+extracurricular e2KSTR@K|Ri1KYuL3; extramarital e1KSTR|Ma2[R|T@L; extraordinaire eKSTRw2D|Nk1R
+extraordinarily eKSTRg2D|Ne1[R|LE; extrapolate eKSTRa1P|LA2T; extraterrestrial e2KSTR@T|Re1STRE@L
+extremism eKSTRE1M|Z@M; extrinsic eKSTRi1NZ|K; exuberance eGZYb1B3R@NS; eyeglass I1GLrS
+eyelet I1L@T; eyeshadow I1s@DO2; fa Fr1; fabulously Fa1BYuL@SLE; facile Fa1SIL; fado Fr1DO
+fairyland Fk1R|La2ND; falconer Fa1LK@N3; falsehood Fo1LSHuD; falsely Fo1LSLE; falsified Fo1LS|FI2D
+falsifying Fo1LS|FI2|~; faltering Fo1LT3R|~; familiarity F|Mi2L|a1[R|TE; faraway Fr2R|WA1
+fastball Fr1STBwL; fasting Fr1ST|~; fathered Fr1x3D; fatherhood Fr1x3Hu2D; fatherland Fr1x3L@ND
+fatherless Fr1x3L|S; fatherly Fr1x3LE; feral Fe1[R@L; fertiliser F31T@LI2Z3; fiche FE1s
+fiduciary F|Jb1s3RE; fie FI1; finale F|Nr1LE; finalised FI1N|LI2ZD; financiers FINa1NSE@Z
+finery FI1N3RE; fishmonger Fi1sMv~G3; flagstaff FLa1GSTrF; flamethrower FLA1MXRO3; flasks FLr1SKS
+flathead FLr1THeD; flimsy FLi1MZE; flinders FLi1ND3Z; florin FLo1[R|N; flotation FLOTA1s@N
+flurries FLv1[R|Z; flurry FLv1[RE; flycatcher FLI1KaC3; foci FO1SI; follicular F|Li1KYuL3
+footpath Fu1TPrX; forage Fo1[R|J; forecasted Fg1KrST|D; forecaster Fg1KrST3; forefathers Fg1Frx3Z
+forested Fo1[R|ST|D; forester Fo1[R|ST3; forevermore F3Re2V@Mg1R; formulary Fg1MYuL3RE
+fossilised Fo1S@LI2ZD; foxtrot Fo1KSTRoT; freelancer FRE1LrNS3; fringed FRi1~JD; frittata FR|Tr1T3
+fruity FRb1TE; fuels FYb1@LZ; fumbling Fv1MBL|~; furrow Fv1[RO; fuselage FYb1Z@Lr2z
+futility FYbTi1L|TE; gaga Gr1G3; galena G|LE1N3; gallbladder Ga1LBLaD3; galleon Ga1LE@N
+gallium Ga1LE@M; gallivanting Ga1L|Va2NT|~; galloping Ga1L@Pi2~; gambler Ga1MBL3
+ganglion Ga1~GLE@N; garibaldi Gr2R|Bw1LDE; gaskets Gr1SK|TS; gasped Gr1SPT; gauss Gf1S
+gazebo G|ZE1BO; geeky GE1KE; geezer GE1Z3; genera Je1N3R3; generalissimo Je2N@R@Li1S|MO2
+gentlemanly Je1NT@LM|NLE; gentlest Je1NTL|ST; geographies J|o1GR|F|Z; geophysical JE2OFi1Z|K@L
+geophysics JE2OFi1Z|KS; geothermal JE2OX31M@L; gestalt G@sTr1LT; gibberish Ji1B3R|s
+giraffes J|Rr1FS; girly G31LE; glassware GLr1SWkR; glassy GLr1SE; gluon GLYb1oN
+glycerol GLi1S3Ro2L; glycine GLI1SEN; glycol GLI1KoL; goddam Go1DaM; godfather Go1DFrx3
+goldmine GO1LDMIN; gonads Go1NaDZ; gooseberry Gb1SP3RE; goulash Gb1Las; grandad GRa1NDaD
+grandeur GRaND31; grandmas GRa1NDMrZ; grandmaster GRa1NDMrST3; granola GRaNO1L3; granting GRr1NT|~
+granularity GRa2NYuLa1[R|TE; granule GRa1NYbL; grasped GRr1SPT; grasping GRr1SP|~; grassed GRr1ST
+grasshoppers GRr1SHoP3Z; grassland GRr1SL@ND; grassroots GRr1SRbTS; grassy GRr1SE
+graviton GRa1V|T@N; gridiron GRi1DI@N; grouse GRf1S; gruelling GRb1@L|~; grumbling GRv1MBL|~
+gryphon GRi1FoN; guacamole GWr2K@MO1LE; guan GWr1N; guanine GWr1NIN; guano GWr1NO
+guaranty Ga1[R@NTE; guildhall Gi1LDHwL; gulag GYu1LaG; gumshoe Gv1Msb
+gynaecologist GI2NEKo1L@Ji2ST; gynaecology GI2NEKo1L@JE; haddock Ha1D@K; hah Hr1; haji Ha1JE
+hajj Ha1J; halftime Hr1FTIM; halfwit Hr1FW|T; hallucinogenic H@Lb2SiNOJe1N|K; halting Ho1LT|~
+halved Hr1VD; handcrafted Ha1NDKRrFT|D; handicrafts Ha1ND|KRr2FTS; harmonium HrMO1NE@M
+headgear He1DGE3; heathen HE1x|N; heatwave HE1TWAV; hegemony He1J|M@NE; helium HE1LE@M
+helluva He1L@V3; herbaceous H32BA1s@S; herbarium H32Bk1RE@M; herbicide H31B|SI2D
+hereafter H4Rr1FT3; hereditary H|Re1D|T3RE; heresy He1[R|SE; heretic He1[R|Ti2K
+heretical H|Re1T|K@L; heretofore H41TuFg2R; heroine He1[ROi2N; heroism He1[ROi2Z@M; hetero He1TRO
+heterosexual He2TROSe1KscL; hibernation HI2B3NA1s@N; hie HI1; highlander HI1L@ND3; hirsute H3Sb1T
+hiya HI13; hoedown HO1DfN; homeward HO1MW@D; homunculus H@Mv1~KYuL@S; honeycomb Hv1N|KO2M
+honeydew Hv1N|Jb2; honeysuckle Hv1N|Sv2K@L; hoodlums Hu1DL@MZ; hopscotch Ho1PSKoC
+horizontally Ho2[R|Zo1NT|LE; horoscope Ho1[R@SKO2P; hotdog Ho1TDoG; hourglass f13GLrS
+houseman Hf1SM@N; hovered Ho1V3D; hovering Ho1V3R|~; hovers Ho1V3Z; hubcaps Hv1BKaPS
+hullabaloo Hv1L@Ba2Lb; humbling Hv1MBL|~; hurrah H@Rr1; hurriedly Hv1[R|DLE; hurries Hv1[R|Z
+hurrying Hv1[RE@~; hustler Hv1SL3; hustling Hv1SL|~; huzzah H@Zr1; hydrocarbon HI1DR@Kr2B@N
+hydrophobic HI2DR@FO1B|K; hyperactivity HI2P3R@KTi1V|TE; hypersensitivity HI2P3S@NS|Ti1V|TE
+hypertrophy HI1P3TR@FE; hypnotherapy Hi1PNOXe2[R|PE; hypnotism Hi1PN@Ti2Z@M
+hypochondriac HI2POKo1NDR|a2K; hypotension HI2POTe1Ns@N; hypothalamus HI2POXa1LaM@S
+hypothermic HI2POX31M|K; hysteria H|ST41RE@; hysterical H|STe1[R|K@L; hysterically H|STe1[R|KLE
+hysterics H|STe1[R|KS; idealist IDE1@L|ST; identities IDe1NT|TEZ; ideologies I2D|o1L|J|Z
+idling I1DL|~; idolatry IDo1L@TRE2; iguana i2GYbr1N3; ikon I1K@N; illuminati |Lb2M|Nr1TE
+imam iMa1M; immobile |MO1BIL; immoral |Mo1[R@L; immunisation i2MYbNIZA1s@N; impala |MPr1L3
+impassable |MPr1S@B@L; impenetrable |MPe1N|TR@B@L; imperative |MPe1[R|Ti2V; imperium |MP41RE@M
+implantation iMPLrNTA1s@N; impossibly |MPo1S|BLE; impregnable |MPRe1GN@B@L
+improvisation i2MPR@VIZA1s@N; impudent iMPYb1D|NT; imputation iMPYbTA1s@N
+inaccessible iN@KSe1S@B@L; inaccuracy |Na1KYu[R|SE; inadmissible iN@DMi1S@B@L
+inauguration |Nw2GYu[RA1s@N; incendiary |NSe1NDY3RE; incomparable i~Ko1MP3R@B@L
+incontrovertible i~Ko2NTR@V31T@B@L; inconvenience i~K@NVE1NE@NS; incubated i1~KYbBA2T|D
+incubation i2~KYbBA1s@N; incubator i1~KYbBA2T3; indisputable i2ND|SPYb1T@B@L
+inevitability iNe2ViT|Bi1L|TE; infamy i1NF@ME; infantile i1NF@NTI2L; inflammatory |NFLa1M@T3RE2
+inflationary |NFLA1s|N3RE; ingenuity i2NJ|NYb1|TE2; ingratitude i~GRa1T|Cb2D
+inhibitory |NHi1B|T3RE2; innumerable |NYb1M3R@B@L; inoculated |No1KYuLA2T|D
+inoculation |No2KYuLA1s@N; inquirer |~KWI13R3; instalment |NSTw1LM|NT; insular i1NSYuL3
+insulate i1NSYuLA2T; insulators i1NSbLA2T3Z; interdependence i2NT@D|Pe1ND|NS
+interdependent i2NT@D|Pe1ND|NT; intermediary i2NT3ME1D4RE; interplanetary i2NT3PLa1N|T3RE
+interpretative iNT31PR|T@Ti2V; interrelated i2NT3R|LA1T|D; interrogation iNTe2[R|GA1s@N
+intifada iNT|Fr1D3; intrinsic |NTRi1NZ|K; intubate iNCb1BAT; involuntarily |NVo2L@NTe1[R|LE
+involuntary |NVo1L@NT3RE; ions I1oNZ; iridescent i2[R|De1S|NT; iridium |Ri1DE@M
+irrational |Ra1s@N@L; irregularities |Re2GYbLa1[R|TEZ; irregularity |Re2GYbLa1[R|TE
+irreparable i[Re1P3R@B@L; irreverent |Re1VR|NT; islet I1L|T; isometric I2SOMe1TRiK
+isomorphic I2S@Mg1F|K; itineraries ITi1N3R3REZ; itinerary ITi1N3R3RE; jackass Ja1KaS
+jackhammer Ja1KHaM3; japonica JaPo1N|K3; jihad J|Hr1D; jockstrap Jo1KSTRaP; joss Jo1S
+joyride Jy1RID; juggernaut Jv1G@Nw2T; kabbalah Ka1BaL3; kahuna KaHb1N3; kaka Kr1K3; kali Kr1LE
+kami Kr1ME; kamikaze Ka2M|Kr1ZE; kana Kr1N3; kaput K@Pu1T; karat Ka1[RaT; kava Kr1V3; kazoo K@Zb1
+kerosene Ke1[R|SE2N; khaki Kr1KE; khan Kr1N; kidnapper Ki1DNaP3; kidnappers Ki1DNaP3Z
+kidnaps Ki1DNaPS; kitchenette Ki2C|Ne1T; kitsch Ki1C; koalas KOr1L@Z; kowtow Kf1Tf; kraft KRr1FT
+kraut KRf1T; kuna Kb1N3; kwacha KWa1C3; lacrosse La1KRoS; lama Lr1M3; lancet Lr1NS|T
+landmine La1NDMIN; lapdog La1PDoG; lariat Lk1R|a2T; laryngeal La1[Ri~JE2@L
+laryngitis La2[R|NJI1T|S; larynx La1[R|~KS; lasagna L@Za1NY3; lasses La1S|Z; lasso LaSb1
+lastly Lr1STLE; latte Lr1TA; launchpad Lw1NCPaD; lavatory La1V@T3RE2; lecher Le1C3; legato LeGr1TO
+leis LA1Z; lemme Le1ME; lemony Le1M@NE; lemur LE1M3; leotard LE1@TrD; leprosy Le1PR|SE
+leukocytes Lb1K|SI2TS; liaise Li1AZ; liberalisation Li2B@R@LIZA1s@N; lidocaine Li1D|KA2N
+liens LE1@NZ; lilo LI1LO; lingam Li1~GaM; lioness LI1@NeS; liposuction Li2P@Sv1Ks@N
+liqueur L|KYg1R; lithium Li1XE@M; liverwurst Li1V@W32ST; livre Li1V3; llamas Lr1M@Z
+localisation LO2K@LIZA1s@N; loci LO1SI; logistic L@Ji1ST|K; logistical L@Ji1ST|K@L
+lollypop Lo1L|Po2P; loudmouth Lf1DMfX; loup Lb1P; lovey Lv1VE; lowlife LO1LIF; loyally Ly1LE
+lukewarm Lb1KWwM; lumbago LvMBA1GO; luminaries Lb1M|N3REZ; lymphocyte Li1MF|SI2T
+lyrical Li1[R|K@L; lyricist Li1[R|Si2ST; ma Mr1; macabre M|Kr1BR3; machiavellian Ma2KE@Ve1LE@N
+magi MA1JI; magnesium MaGNE1ZE@M; magneto MaGNE1TO; magpie Ma1GPI; mahjong Mr1Jo~; mako Mr1KO
+malady Ma1L@DE; malarkey Ma1LrKE; malign M@LI1N; mallard Ma1LrD; malnourished Ma2LNv1[R|sT
+malnutrition Ma2LNYbTRi1s@N; malted Mo1LT|D; mamas Mr1M@Z; mammary Ma1M3RE; mana Mr1N3
+maniacal M@NI1|K@L; maniacally M@NI1|KLE; manipulator M|Ni1PYuLA2T3; mantelpiece Mr1NT@LPE2S
+manufactures Ma2NYbFa1KC3Z; manure M@NYc1R; manuscripts Ma1NYbSKRi2PTS; margaritas Mr2G|Ri1T@Z
+marigold Ma1[R|GO2LD; marinade Ma1[R|NA2D; marinara Ma2[R|Nr1R3; marinate Ma1[R|NA2T
+mariner Ma1[R|N3; mariners Ma1[R|N3Z; marionette Ma2[RE@uNe1T; marquise Mr1KWIZ
+marshmallows Mr1sM@LO2Z; marzipan Mr1Z|Pa2N; mascara MaSKr1R3; masked Mr1SKT; masking Mr1SK|~
+masochism Ma1S|Ki2Z@M; masonic MaSo1N|K; masseuse MaS31Z; mastered Mr1ST3D; masterful Mr1ST3F@L
+mastering Mr1ST3R|~; mastermind Mr1ST3MI2ND; masterpiece Mr1ST3PE2S; mastery Mr1ST3RE
+masthead Mr1STHeD; mastodon Ma1ST@Do2N; masts Mr1STS; masturbated Mr1ST3BA2T|D
+matrimony Ma1TR|M@NE; matzo Ma1TSO; maximise Ma1KS|MI2Z; maximising Ma1KS|MI2Z|~; maxis Ma1KS|S
+mayoral Mk1R@L; mealtime ME1LTIM; measly ME1ZLE; meddling Me1DL|~; mediaeval Me2D|E1V@L
+megalomaniac Me2G@L|MA1N|a2K; melodrama Me2L@DRr1M3; menorah Me1NwR3; menthol Me1NXoL
+mercenaries M31S|N3REZ; mercenary M31S|N3RE; merciless M31S|L|S; meritorious Me2[R|Tg1RE@S
+meson ME1ZoN; mesquite MeSKE1T; metaphorical Me2T@Fo1[R|K@L; metaphorically Me2T@Fo1[R|KLE
+meteoric ME2T|o1[R|K; methanol Me1X@No2L; meticulous MeTi1KYuL@S; microscopic MI2KR@SKo1P|K
+mics MI1KS; middleman Mi1D@LMa2N; middlemen Mi1D|LMe2N; midwives Mi1DWIVZ; milieu ME1LY32
+militarily Mi2L|Te1[R|LE; minimise Mi1N|MI2Z; minimising Mi1N|MI2Z|~; mirage Mi1[Rrz
+miscalculated M|SKa1LKYuLA2T|D; miscalculation M|SKa2LKYuLA1s@N; misdirection MiSTIRe1Ks@N
+miserably Mi1ZR@BLE; misfire Mi1SFI3; misfortune M|SFg1CbN; miso M|SO1; missionaries Mi1s|N3REZ
+missionary Mi1s|N3RE; misstep M|SSTe1P; mobilisation MO2BiLIZA1s@N; mobilise MO1B@LI2Z
+modalities MODa1L|TEZ; modality MODa1L|TE; modernisation Mo2D@NIZA1s@N; modularity Mo2JuLa1[R|TE
+modulated Mo1JuLA2T|D; modulation Mo2JuLA1s@N; modulator Mo1JuLA2T3; mohair MO1HkR; moi MWr1
+molasses M@La1S|Z; moll Mo1L; momentarily MO2M@NTe1[R|LE; momentary MO1M@NT3RE2
+momentous MOMe1NT@S; monger Mv1~G3; mongols Mo1~GoLZ; mongoose Mo1~GbS; moniker Mo1N|K3
+monocle Mo1NOK@L; monocytes Mo1NOSI2TS; monogrammed Mo1NOGRa2MD; monograph Mo1NOGRa2F
+monologues Mo1NOLo2GZ; montage Mo1NTrz; monuments Mo1NYbM|NS; morally Mo1[R|LE; morals Mo1[R@LZ
+moratorium Mg2R@Tg1RE@M; moronic MwRo1N|K; mortuary Mg1CcRE2; motherfucking Mv1x@Fv2K|~
+motility MOTi1L|TE; motocross Mo1T|KRo2S; motorised MO1T3RI2ZD; mousy Mf1SE; mucosa MYbKO1S3
+mulberry Mv1LB3RE; multidimensional Mv2LT|DIMe1Ns@N@L; multidisciplinary Mv2LT|Di1S|PLi2N3RE
+multifaceted Mv2LT|Fa1SeT|D; mumbling Mv1MBL|~; mummification Mv2MiF|KA1s@N; munitions MYbNi1s@NZ
+muon MYb1oN; muzak MYb1ZaK; myosin MI1|Si2N; myriad Mi1[R|a2D; nacho Na1CO; nachos Na1COZ
+namesake NA1MSAK; napalm NA1PrM; narrated N3RA1T|D; narration N@RA1s@N; nastier Nr1STE3
+nastiest Nr1STE@ST; nastiness Nr1ST|N|S; naturist NA1C3Ri2ST; nausea Nw1SE@; nawab Na1WoB
+necromancer Ne1KROM@NS3; needlepoint NE1D@LPy2NT; neoprene NE1OPRE2N; neurologist NYbRo1L|Ji2ST
+neurotic NYbRo1T|K; neuter NYb1T3; neutralise NYb1TR@LI2Z; neutrino NYbTRE1NO; neutrons NYb1TRoNZ
+neutrophil NYb1TR@Fi2L; newbies NYb1B|Z; newborn NYb1BgN; newfangled NYb1Fa~G@LD
+newfound NYb1FfND; newlywed NYb1L|We2D; newlyweds NYb1L|We2DZ; newsman NYb1ZMaN; newsroom NYb1ZRbM
+niceties NI1S|TE2Z; nightcap NI1TKaP; nighthawk NI1THwK; nighttime NI1TTIM; nimrod Ni1MRoD
+nincompoop Ni1~K@MPb2P; nitrite NI1TRIT; nitro NI1TRO; nitroglycerin NI2TROGLi1S3Ri2N
+nitrous NI1TR@S; nobly NO1BLE; nobodies NO1BoDE2Z; nodules No1JbLZ; nomadic NOMa1D|K
+nomenclature N@Me1NKL@C3; nonchalant No1Ns@L@NT; nonexistent No2NeGZi1ST|NT; nosedive NO1ZDIV
+notwithstanding No2TW|xSTa1ND|~; nourish Nv1[R|s; nucleotides NYb1KL|o2TIDZ; nudism NYb1D|Z@M
+nudists NYb1D|STS; numeracy NYb1M3R|SE; numeral NYb1M3R@L; numerology NYb2M@Ro1L|JE
+nutritionist NYbTRi1s|Ni2ST; nutritionists NYbTRi1s|Ni2STS; obituary oBi1CwRE2
+objecting oBJe1KT|~; objectionable oBJe1Ks@N@B@L; objectively oBJe1KT|VLE; objet oBJe1T
+obligatory @BLi1G@T3RE2; obliterate @BLi1T3RA2T; obscenities oBSe1N|TEZ; obscenity oBSe1N|TE
+obscured oBSKYc1D; observance oBZ31V@NS; observant oBZ31V@NT; observational oBZ3VA1s@N@L
+observatory oBZ31V@T3RE2; observes oBZ31VZ; obsessing oBSe1S|~; obsessions oBSe1s@NZ
+obsessively oBSe1S|VLE; obsidian oBSi1DE@N; obstetrics oBSTe1TR|KS; obstinacy o1BSTiN|SE
+obstructed oBSTRv1KT|D; obstructing oBSTRv1KT|~; obstructions oBSTRv1Ks@NZ; obtains oBTA1NZ
+occlusion @KLb1z@N; occupancy o1KYuP@NSE; occupier o1KYbPI23; octagon o1KT@G@N; octane o1KTAN
+odometer ODo1M|T3; oeuvre 31VR3; offed o1FT; offeror o1F3R3; offing o1Fi~; offs o1FS
+offside o1FSID; offstage o1FSTAJ; oftentimes o1F@NTI2MZ; omnipresent oMNi1PReZ|NT
+opacity oPa1S|TE; operas o1P3R@Z; opportune oP@Cb1N; opportunist oP3Cb1N|ST
+opportunistic oP@CbNi1ST|K; optimisation o2PTiMIZA1s@N; optimise o1PT|MI2Z; opulent o1PYuL|NT
+orator o1[R@T3; oratory o1[R@T3RE2; orchestras g1KeSTR@Z; ordinarily g2D|Ne1[R|LE
+organising g1G|NI2Z|~; orifice o1[R|F|S; origami o2[R|Gr1ME; orthopedic g2XOPE1D|K
+otherworldly v1x@W32LDLE; ottoman o1T@M@N; outcast f1TKrST; outlast fTLr1ST; outlier f1TLI23
+outsmart fTSMr1T; ovarian OVk1RE@N; overdraft O1V3DRr2FT; overpopulation O2V3Po2PYuLA1s@N
+overrated O2V3RA1T|D; overridden O2V3Ri1D|N; override O2V3RI1D; overseer O2V3S41R
+overture O1V3Cg2R; ovulating o1VYuLA2T|~; ovulation o2VYuLA1s@N; oxymoron o2KSiMw1RoN
+paddock Pa1D@K; padre Pr1DRA; paella PIe1L3; pah Pr1; pajama P|Jr1M3; pajamas P|Jr1M@Z
+palanquin Pa1L@~KWi2N; palladium P|LA1DE@M; palms Pr1MZ; panache P@Na1s; pancakes Pa1~KAKS
+pandemonium Pa2ND|MO1NE@M; panicky Pa1NiKE2; papillon Pa1PiL@N; parable Pa1[R@B@L
+parables Pa1[R@B@LZ; parabolic Pa2[R@Bo1L|K; paracetamol Pa1[R|Se2T@Mo2L; parachute Pa1[R@sb2T
+paradoxes Pa1[R@Do2KS|Z; paradoxical Pa2[R@Do1KS|K@L; paradoxically Pa2[R@Do1KS|KLE
+paraffin Pa1[R|Fi2N; paragliding Pa1[R@GLI2D|~; paragon Pa1[R|G@N; parakeet Pa1[R|KE2T
+paralegal Pa1[R|LE2G@L; parallax Pa1[R@La2KS; paralysed Pa1[R@LI2ZD; paralytic Pa2[R|Li1T|K
+paramedic Pa2[R|Me1D|K; parametric Pa2[R|Me1TR|K; paramount Pa1[R@Mf2NT; paramour Pa1[R@Mg2R
+parapet Pa1[R|P|T; paraphrase Pa1[R@FRA2Z; paraplegic Pa2[R@PLE1J|K; parasite Pa1[R@SI2T
+parasitic Pa2[R|Si1T|K; parasol Pa1[R@So2L; paratrooper Pa1[R@TRb2P3; pardoned Pr1D@ND
+parishes Pa1[R|s|Z; parity Pa1[R|TE; parodies Pa1[R|D|Z; participatory PrTi1S|P@T3RE2
+particulate P@Ti1KYuLA2T; pascal Pa1SK@L; passable Pr1S@B@L; passkey Pr1SKE; passports Pr1SPgTS
+pastimes Pr1STIMZ; pasts Pr1STS; pasture Pr1SC3; pathfinder Pr1XFIND3; pathogenic Pa2XOJe1N|K
+pathologist PaXo1L|Ji2ST; pathos PA1XoS; pathways Pr1XWAZ; patina Pa1T|N3
+patriotism Pa1TRE@Ti2Z@M; patronising Pa1TR|NI2Z|~; peacekeeping PE1SKEP|~; pecans P|Kr1NZ
+peculiarities P|KYb2L|a1[R|TEZ; pecuniary PeKYb1NY3RE; pedagogy Pe1D@Go2GE; peephole PE1PHOL
+pendragon Pe1NDRaG@N; penile Pe1NIL; peninsular P|Ni1NSYuL3; penitentiary Pe2N|Te1NsY3RE
+percutaneous P32KYbTA1NE@S; peregrine Pe1[R@GRi2N; peri Pe1[RE; pericardial Pe2[R|Kr1DE@L
+pericardium Pe2[R|Kr1DE@M; peridot Pe1[R|Do2T; perilous Pe1[R@L@S; perils Pe1[R@LZ
+periscope Pe1[R|SKO2P; periwinkle Pe1[R|Wi2~K@L; permutation P32MYbTA1s@N
+petrochemical Pe2TROKe1M|K@L; phalanx Fa1La~KS; phallic Fa1L|K; pharmacological Fr2M@K@Lo1J|K@L
+phenol Fe1NoL; pheromone Fe1[R@MO2N; philistine Fi1L|STI2N; phosphorous Fo1SF3R@S
+photocopier FO1T@Ko2PE3; photocopiers FO1T@Ko2PE@Z; photocopies FO1T@Ko2P|Z; photocopy FO1T@Ko2PE
+photocopying FO1T@Ko2PE@~; photogenic FO2TOJe1N|K; photojournalism FO2TOJ31N|Li2Z@M
+photosynthesis FO2TOSi1NX|Si2S; photovoltaic FO2TOVOLTA1|K; phrasebook FRA1ZBuK; phylum FI1L@M
+physiotherapy Fi1Z|O2X|R|PE; phytoplankton FI1T@PLa2~KT@N; pianist PE1@N|ST
+piezoelectric PE2ZOLe1KTR|K; pilaf Pi1LaF; piloted PI1L@T|D; pimpernel Pi1MP@N@L
+pitiable Pi1TE@B@L; pizzeria PE2TS3RE1@; placard PLa1KrD; planetarium PLa2N|Tk1RE@M
+planetary PLa1N|T3RE; plantations PLrNTA1s@NZ; planters PLr1NT3Z; plasmodium PLaZMO1DE@M
+plenary PLE1N3RE; plutonium PLbTO1NE@M; pneumonia NYbMO1NE@; pneumothorax NYb1M@Xw2RaKS
+podium PO1DE@M; polarity POLa1[R|TE; polka Po1LK3; pollock Po1L@K; polonium P@LO1NE@M
+polymeric Po2L|Me1[R|K; pompadour Po1MP@Dg2R; ponderosa Po2ND@RO1S3; poplar Po1PL@
+populate Po1PYuLA2T; populist Po1PYuLi2ST; porcupine Pg1KYbPI2N; portraiture Pg1TR|C3
+posses Po1S|Z; posterity PoSTe1[R|TE; postmaster PO1STMrST3; postulated Po1SCuLA2T|D
+potash Po1Tas; powwow Pf1f; prance PRr1NS; praxis PRa1KS|S; precautionary PR|Kw1s|N3RE
+predatory PRe1D@T3RE2; predicament PR|Di1K|M|NT; prehistoric PRE2H|STo1[R|K; prejudiced PRe1JbD|ST
+preliminaries PR|Li1M|N3REZ; prelude PRe1LYbD; premarital PR|Ma1[R|T@L; premonition PR|M|Ni1s@N
+preoccupied PR|o1KYuPI2D; preparatory PR|Pa1[R@T3RE2; prequel PRE1KW@L; primaries PRI1M3REZ
+prithee PRi1XE; probabilistic PRo2B@B|Li1ST|K; probationary PROBA1s|N3RE; progeny PRo1J@NE2
+prognostic PR@GNo1ST|K; programmatic PRO2GR@Ma1T|K; prohibitions PR@H|Bi1s@NZ
+projectiles PR@Je1KTILZ; prologue PRO1LoG; promulgate PRo1M@LGA2T; prophylaxis PRo2F|La1KS|S
+prospector PR@SPe1KT3; protagonists PROTa1G|Ni2STS; provost PRo1VoST; proximal PRo1KS|M@L
+proximity PRoKSi1M|TE; psalms Sr1MZ; psychobabble SI1KOBa2B@L; psychopathic SI2KOPa1X|K
+psychopaths SI1KOPr2XS; psychosomatic SI2KOS@Ma1T|K; psychotherapy SI1KOXe2[R|PE; pullover Pu1LOV3
+purgatory P31G@T3RE2; pursuance P3SYb1@NS; pyjama P|Jr1M3; pylori PILg1RE; pyramids Pi1[R|Mi2DZ
+qua KWa1; quahog KWa1HoG; quartermaster KWg1T3Mr2ST3; quartile KWg1TIL; quasi KWA1ZI
+quaternary KW@T31N3RE2; quesadilla KA2S|DE1@; quicksand KWi1KSaND; quorum KWw1R@M
+radioactivity RA2DE@uaKTi1V|TE; radium RA1DE@M; radix RA1DiKS; radon RA1DoN; rafting Rr1FT|~
+raga Rr1G3; rah Rr1; rainforest RA1NFo2[R|ST; raj Ra1J; raja Rr1J@; raki Ra1KE; rambler Ra1MBL3
+rambling Ra1MBL|~; rampart Ra1MPrT; ramrod Ra1MRoD; randomised Ra1ND|MI2ZD; rani Ra1NE
+rapport RaPg1; rapporteur Ra2PgT31; rascal Rr1SK@L; rasping Rr1SP|~; rata Rr1T3
+ratatouille Ra2T@Tb1E; reactionary R|a1Ks|N3RE; reagent R|A1J|NT; reals RE1@LZ
+reassurance RE2@sYc1R@NS; reassured RE2@sYc1D; recalculate R|Ka1LKYuLA2T; recluse R|KLb1S
+reconfiguration RE2K|NFi2GYu[RA1s@N; recoup R|Kb1P; recuperating R|KYb1P3RA2Ti~
+recurrence R|Kv1[R|NS; recycler R|SI1KL3; redirect RE2DIRe1KT; redline Re1DLIN
+reflexology R|FL|KSo1L|JE; reforestation R|Fo2[R|STA1s@N; reformatory R|Fg1M@T3RE2
+regularity Re2GYbLa1[R|TE; regulars Re1GYbL3Z; regulates Re1GYbLA2TS; regulators Re1GYbLA2T3Z
+rehabilitate R|H|Bi1L|TA2T; reincarnation RE2@~KrNA1s@N; reinvent RE2@NVe1NT
+relativity R|L|Ti1V|TE; remand R|Mr1ND; remastered R|Mr1ST3D; renegotiate R|N|GO1s|A2T
+reopening R|O1PN|~; reparations R|P|RA1s@NZ; repertory Re1P3T3RE2; reposition R|P|Zi1s@N
+reprimand Re1PR|Mr2ND; reputations Re2PYbTA1s@NZ; resplendent R|SPLe1ND|NT; resubmit R|S@BMi1T
+resupply R|S@PLI1; resurface R|S31F@S; resuscitate R|Sv1S|TA2T; reticulum ReTi1KYuL@M
+retiree R|TI13RE; revenant Re1V@N@NT; reverie Re1V3RE2; revocation R|V@KA1s@N
+revolutionaries Re2V@Lb1s|N3REZ; rhetorical ReTo1[R|K@L; rhinitis RINI1T|S; rhodium RO1DE@M
+ricochet Ri1K|sA2; ridiculously R|Di1KYuL@SLE; riffraff Ri1FRaF; rifling RI1FL|~
+ringmaster Ri1~MrST3; ritualistic Ri2CcLi1ST|K; riviera Ri2VEe1[R3; riyal Ri1Y@L
+robotics ROBo1T|KS; rococo R@KO1KO; rollercoaster RO1L@KO2ST3; romantically ROMa1NT|KLE
+romanticism ROMa1NT|Si2Z@M; romantics ROMa1NT|KS; rooftop Rb1FToP; rotational ROTA1s@N@L
+rouble Rb1B@L; royally Ry1LE; runoff Rv1NoF; rustlers Rv1SL3Z; rustling Rv1SL|~
+rutabaga Rb2T@Br1G3; sabotage Sa1B@Tr2z; sadism SA1D|Z@M; sago SA1GO; saki Sa1KE; salaam Sa1LrM
+salami S@Lr1ME; saline SA1LIN; salivary Sa1L|V3RE; salted So1LT|D; salter So1LT3; salts So1LTS
+saltwater So1LTWwT3; salutation Sa2LbTA1s@N; samaritan S|Ma1[R|T@N; sampled Sr1MP@LD
+samplers Sr1MPL3Z; sanatorium Sa2N@Tg1RE@M; sanitarium Sa2N|Tk1RE@M; sanitary Sa1N|T3RE
+sapling Sa1PL|~; sapphic Sa1F|K; saran Sa1[R@N; saris Sr1R|S; sarsaparilla Sr2S@P|Ri1L3
+satirical S|Ti1[R|K@L; satsuma SaTSb1M3; savagery Sa1V|JRE2; sayonara SI2@Nr1R3
+scalability SKA2L|Bi1L|TE; scalded SKo1LD|D; scarab SKa1[RaB; scarcity SKk1S|TE; scarecrow SKk1KRO
+scathing SKA1x|~; schoolmaster SKb1LMrST3; schooner SKb1N3; scrambler SKRa1MBL3
+scrambling SKRa1MBL|~; scrotum SKRO1T@M; scurry SKv1[RE; scurrying SKv1[RE@~
+scuttlebutt SKv1T@LBv2T; seasick SE1SiK; seaworthy SE1W32xE; secs Se1KS; sedentary Se1D|NT3RE
+sedimentation Se2DiM|NTA1s@N; seesaw SE1Sw; selenium SeLE1NE@M; seminary Se1M|N3RE
+seniority SE2N|o1[R|TE; separatist Se1P3Ra2T|ST; seraphim Se1[R|F|M; serenade Se2[R|NA1D
+serendipity Se2[R|NDi1P|TE; serotonin Se2[R@TO1N|N; serpentine S31P|NTI2N; servile S31VIL
+shafted sr1FT|D; shafts sr1FTS; shallots sa1LoTS; shaman sa1M@N; sheepdog sE1PDoG; sherif se1[R|F
+shipshape si1PsAP; shortwave sg1TWAV; showstopper sO1SToP3; shylock sI1LoK; shyster sI1ST3
+sidewinder SI1DWIND3; signatories Si1GN@T3RE2Z; signatory Si1GN@T3RE2; silhouette Si2LuWe1T
+simulator Si1MYuLA2T3; simultaneous Si2M@LTA1NE@S; sincerity S|NSe1[R|TE; singly Si1~GLE
+singularity Si2~GYuLa1[R|TE; sitcom Si1TKoM; siting SI1Ti~; ska SKr1; skedaddle SKe1DaD@L
+skincare SKi1NKkR; skylark SKI1LrK; slandered SLr1ND3D; slandering SLr1ND3R|~
+slanderous SLr1ND3R@S; slanted SLr1NT|D; sledgehammer SLe1JHaM3; slingshot SLi1~soT
+slipknot SLi1PKNoT; smallpox SMw1LPoKS; smithereens SMi1X|RE2NZ; smithy SMi1XE; smoothie SMb1xE
+snafu SNa1Fb; sociopaths SO1S|o2PrXS; softened So1F@ND; softener So1F@N3; softening So1F|Ni~
+softens So1F@NZ; softer So1FT3; softest So1FT|ST; softness So1FTN|S; softwood So1FTWuD
+solano S@Lr1NO; solarium SOLk1RE@M; solitary So1L|T3RE; solubility So2LYbBi1L|TE; solute So1LYbT
+sombrero S@MBRk1RO; someones Sv1MWoNZ; somersaults Sv1M3So2LTS; sonatas S@Nr1T@Z; soprano S@PRr1NO
+sorbet Sg1BA; sourdough Sf1@DO; sourpuss Sf1@PuS; speculate SPe1KYuLA2T
+speculations SPe2KYuLA1s@NZ; speculators SPe1KYuLA2T3Z; spherical SFe1[R|K@L; spirals SPI13R@LZ
+spiritualist SPi1[R|Cb2@Li2ST; spiritually SPi1[R|Cb2|LE; spongy SPv1NJE; sportscaster SPg1TSKrST3
+squalor SKWo1L3; squealed SKWE1LD; squealer SKWE1L3; squealing SKWE1L|~; squeals SKWE1LZ
+staffed STr1FT; stalemate STA1LMAT; stances STr1NS|Z; staphylococcus STa1FiLo2KoK@S
+starboard STr1B@D; starry STr1RE; stasis STA1S|S; stationary STA1s|N3RE
+stationmaster STA1s@NMr2ST3; statuary STa1CcRE; stepfather STe1PFrx3; stepladder STe1PLaD3
+stereotypes STe1[R|O2TIPS; stereotyping STe1[R|O2TIPi~; sterile STe1[RIL; steroid STe1[RyD
+stimulator STi1MYuLA2T3; stipend STI1P|ND; stipulates STi1PYuLA2TS; stipulations STi2PYuLA1s@NZ
+stirred ST31D; stirring ST31R|~; stratospheric STRa2T@SFe1[R|K; stratum STRr1T@M
+strongman STRo1~M@N; strontium STRo1NTE@M; stylist STI1L|ST; styrofoam STI1R@FO2M; suave SWr1V
+subcutaneous Sv2BKYbTA1NE@S; subdural Sv1BJcR@L; subjugate Sv1BJbGA2T; sublet Sv1BL@T
+subpoenaed SbPE1N@D; subpoenas SbPE1N@Z; subscript Sv1BSKRiPT; subspecies Sv1BSPESE2Z
+substantiated S@BSTa1Ns|A2T|D; subterranean Sv2BT|RA1NE@N; subtitling Sv1BTITLi2~
+suffragette Sv2FR|Je1T; summarily SvMe1[R|LE; summation SvMA1s@N; summoned Sv1M@ND
+summoning Sv1M@N|~; sunglass Sv1~GLrS; superfluous SbP31FLcS; superlative SbP31L|Ti2V
+superman Sb1P3Ma2N; supplementation Sv2PL|M|NTA1s@N; surpass S3Pr1S; surrealist S|RE1@L|ST
+surrogate Sv1[R|GA2T; sustenance Sv1ST@N@NS; swami SWr1ME; sympathise Si1MP|XI2Z; synapse Si1NaPS
+synced Si1NKT; tabernacle Ta1B@N|K@L; tabulated Ta1BYuLA2T|D; tabulation Ta2BYuLA1s@N
+tachycardia Ta2K|Kr1DE@; taco Tr1KO; taipan TA1PaN; taka Tr1K3; takeaway TA1K@WA2; tala Tr1L3
+tali Tr1LE; talons Ta1LoNZ; tampon Ta1MPoN; tana Tr1N3; tangier Ta1~E3; tansy Ta1NZE; tapas Tr1P@Z
+taro Ta1[RO; tarpon Tr1PoN; tartar Tr1T@; tasking Tr1SK|~; taskmaster Tr1SKMrST3
+tattletale Ta1T@LTA2L; teardrop T41DRoP; telekinetic Te2L|KINe1T|K; telemetry T@Le1M|TRE2
+tempera Te1MP3R3; temperamental Te2MPR|Me1NT@L; temperate Te1MP3R@T; tempura TeMPYc1R3
+tenement Te1N@M|NT; tensile Te1NSIL; teriyaki Te2[R|Ya1KE; ternary T31N3RE; tertiary T31sY3RE
+testimonies Te1ST|M@N|Z; tetrahedron Te2TR@HE1DR@N; thallium Xa1LE@M; therapies Xe1[R|P|Z
+therapists Xe1[R|Pi2STS; thereabouts xkR@Bf1TS; therefrom xkFRo1M; thereon xkRo1N; thereto xkTb1
+therewith xkWi1x; thermodynamics X32M@DINa1M|KS; thermonuclear X31M@NYb2KLE3
+thermoplastic X32M@PLr1ST|K; thermostat X31MOSTa2T; thine xI1N; tho xO1; thoroughbred Xv1[R@BRe2D
+thoroughfare Xv1[R@Fk2R; tigress TI1GReS; tiramisu Ti2[RaM|Sb1; tithe TI1x
+toastmasters TO1STMrST3Z; toenails TO1NALZ; toluene To1LYbE2N; toning TO1Ni~; tonnage Tv1N|J
+topiary TO1PY3RE; totalitarian TOTa2L|Tk1RE@N; totality TOTa1L|TE; toucan Tb1K@N
+touchstone Tv1CSTON; toupee Tb1PA; tourniquet Tc1N|KA2; traceability TRA2S@Bi1L|TE
+trailblazer TRA1LBLAZ3; transceiver TRaNSE1V3; transcend TRaNSe1ND; transcendence TRaNSe1ND|NS
+transcendent TRaNSe1ND|NT; transcendental TRaNS|NDe1NT@L; transduction TRaNSTv1Ks@N
+transgression TRaNSKRe1s@N; transitory TRa1NS|T3RE2; transparencies TRaNSPa1[R|NSEZ
+transplantation TRaNSPLrNTA1s@N; trashcan TRa1sKaN; traumatised TRw1M|TI2ZD; traversed TR@V31ST
+treetop TRE1ToP; trembling TRe1MBL|~; trespass TRe1SP@S; triad TRI1aD; triage TRE1rz
+tribulation TRi2BYuLA1s@N; tribunals TRIBYb1N@LZ; tributaries TRi1BYbT3REZ; tributary TRi1BYbT3RE
+triceratops TRISe1[R@To2PS; trifling TRI1FL|~; trillium TRi1LE@M; tripartite TRI1PrTI2T
+troubadour TRb1B@Dg2R; troubling TRv1BLi~; trouper TRb1P3; truncheon TRv1~C@N
+tryptophan TRi1PToF@N; tuberculosis Cb2B@KYuLO1S|S; tubular Cb1BYuL3; tumbler Tv1MBL3
+tumbling Tv1MBL|~; turret Tv1[R|T; tycoon TIKb1N; typos TI1POZ; tyrannosaurus Ti2[R@N@Sg1R@S
+tyranny Ti1[R|NE2; ukulele Yb2K|LA1LE; unaltered vNo1LT3D; unbeknownst vNB|NO1NST
+unbuttoned vNBv1T@ND; uncomfortably v~Kv1MFT@BLE; unconscionable v~Ko1Ns@N@B@L; uncouth v~Kb1X
+underdog v2ND3Do1G; underrated v2ND3RA1T|D; understaffed v2ND3STr1FT; undocumented vNDo1KYbM|NT|D
+undulating v1NJuLA2T|~; undying vNDI1|~; uneducated vNe1JbKA2T|D; uninterested vNi1NT3R|ST|D
+uninteresting vNi1NT3R|ST|~; unisex Yb1N|Se2KS; unitary Yb1N|T3RE; unknowingly vNNO1|~LE
+unleaded vNLe1D|D; unmasked vNMr1SKT; unnamed vNNA1MD; unnatural vNNa1C3R3L; unnerving vNN31V|~
+unnoticed vNNO1T|ST; unparalleled vNPa1[R|Le2LD; unregulated v2NRe1GYbLA2T|D; unrivalled vNRI1V@LD
+unromantic vNROMa1NT|K; unsanitary vNSa1N|T3RE; unscathed vNSKA1xD; unsettling vNSe1TL|~
+unsurpassed vNS3Pr1ST; untoward vNTuWg1D; unveiling vNVA1L|~; unverified vNVe1[R|FI2D
+uproot vPRb1T; upshot v1PsoT; upstage vPSTA1J; upstart v1PSTrT; urinary Yc1R|N3RE
+utilisation Yb2TiLIZA1s@N; utilise Yb1T@LI2Z; utilising Yb1T@LI2Z|~; vacuumed Va1KYbMD
+vagabond Va1G@Bo2ND; valiant Va1LE@NT; vamoose Va1MbS; vanadium VaNA1DE@M; vantage Vr1NT|J
+varicose Va1[R|KO2S; vaulted Vo1LT|D; vaults Vo1LTS; vegetative Ve1J|TA2T|V
+verifiable Ve1[R|FI2@B@L; verifies Ve1[R|FI2Z; verifying Ve1[R|FI2|~; verily Ve1[R|LE
+veritable Ve1[R|T@B@L; verity Ve1[R|TE; vertebra V31T|BR3; vestibule Ve1ST|BYb2L; vetoed VE1TOD
+vibrato V|BRr1TO; vibrio VI1BR|O2; vicarage Vi1Ka[R|J; villainous Vi1L@N@S; violate VI1LAT
+virile Vi1[RIL; virulence Vi1[R@L|NS; virulent Vi1[R@L|NT; viscose Vi1SKOS; visionaries Vi1z|N3REZ
+visionary Vi1z|N3RE; vocabularies VOKa1BYuL3REZ; volatile Vo1L@TI2L; voluntarily Vo2L@NTe1[R|LE
+vulgarity VvLGa1[R|TE; wafting Wr1FT|~; wahoo Wa1Hb; wallop Wo1L@P; wallow Wo1LO; waltzed Wo1LTST
+waltzes Wo1LTS|Z; waltzing Wo1LTS|~; warthog Wg1THoG; wasabi W@Sr1BE; wastebasket WA1STBrSK|T
+wastrel Wr1STR@L; watchdog Wo1CDoG; watered Ww1T3D; wazoo Wa1Zb; weakling WE1KL|~; wham Wa1M
+whatnot Wo1TNoT; whats Wo1TS; whereof Wk1RoF; wherewithal Wk1W|xw2L; whew FYb1
+whimsical Wi1MZ|K@L; whiplash Wi1PLas; whistler Wi1SL3; wholeheartedly HO1LHrTi2DLE
+whosoever HbSO2e1V3; wigwam Wi1GWaM; wingspan Wi1~SPaN; witchcraft Wi1CKRrFT; wolfram Wu1LFRaM
+wolfsbane Wu1LFSPAN; woodbine Wu1DBIN; workaholic W32K@Ho1L|K; worrier Wv1[RE3
+worrisome Wv1[RESv2M; wouldst Wu1DST; wrangling Ra1~G@L|~; wrestler Re1SL3; writable RI1T@B@L
+wronged Ro1~D; wrongful Ro1~F@L; wrongfully Ro1~F|LE; wrongs Ro1~Z; wuss Wu1S; yah Yr1
+yeses Ye1SEZ; yeti Ye1TE; zeta Ze1T3; zine ZE1N; zinfandel Zi1NFaND@L; zookeeper Zu1KEP3
+zoological Zb2@Lo1J|K@L; zoology Zbo1L@JE; zydeco ZIDE1KO
+
+# Names and words read against Wiktionary
+aad r1D; abo a1BO; abuela rBWA1L3; afrikaans a2FR|Kr1NZ; agha r1G3; ahi r1HE; ahmad r1M@D
+ahmed r1MeD; albumin a1LBYuM|N; alistair a1L|ST@; ama r1M3; amadeus a2M|DA1@S
+americana @Me2[R|Ka1N3; amish a1M|s; anand r1N@ND; andre rNDRA1; antoine a1NTWrN; anubis @NYb1B|S
+arabs e1[R@BZ; ariana r2REa1N3; aristotle a1[R|SToT@L; asker r1SK3; atari @Tr1RE
+atenolol @Te1N@LoL; atlantis @TLa1NT|S; aussie o1SE; australasia o2STR|LA1z3; aylesbury A1LZB3RE
+ba Br1; baal Br1L; babu Br1Bb; babylon Ba1B@LoN; baccarat Ba2K@Rr1; bach Br1K; baja Br1Hr
+balenciaga B|Le2NSEr1G3; balinese Br2L|NE1Z; balmoral BaLMo1[R@L; barack B@Rr1K; bari Ba1[RE
+bariatric Ba2[REa1TR|K; bas Br1S; berea B|R41; berenice Be1[R|NES; bhangra Br1~GR3
+bloomsbury BLb1MZB3RE; boaz BO1@Z; bogota BO1G@Tr; bolero B|Le1[RO; brahma BRr1M3; brahmin BRr1M|N
+bugatti BYbGa1TE; bwana BWr1N3; caca Kr1K3; cahill Kr1HiL; calamari Ka2L@Mr1RE; cali Ka1LE
+calumet Ka1LYuMeT; camas Kr1M@Z; cami Ka1ME; capitalization Ka2P|T@LIZA1s@N; capo Ka1PO
+caron Ka1[R@N; cava Kr1V3; celluloid Se1LY@LyD; cerebellar Se2[R|Be1L3; cervantes S3Va1NTEZ
+charismatic Ka[R|ZMa1T|K; cheri s31RE; cherokee Ce1[R|KE; chicano C|Kr1NO; chiffon s|Fr1N
+chloroform KLo1[ROFgM; clarendon KLa1[R|ND@N; clematis KL|Ma1T|S; climatology KLI2M@To1L|JE
+colorblind Kv1L3BLIND; colossians K@Lr1s@NZ; comparability K|MPa2[R|Bi1L|TE
+computationally Ko2MPYuTA1s|N@LE; concorde Ko~Kg1D; coronado Ko2[R@Nr1DO; culinary Kv1L|N3RE
+cumshot Kv1MsoT; cyclades SIKLA1DZ; cyril Si1[R@L; cytochrome SI1T|KROM; cytokine SI1T|KIN
+cytoplasmic SI2T@PLa1ZM|K; dal Dr1L; dalek Dr1LeK; dani Da1NE; dante Da1NTA; dari Dr1RE
+denali D|Nr1LE; deutschland Dy1CLa2ND; dhaka Da1K3; dinero D|Ne1[RO; diorama DI2@Rr1M3
+dirac Di1[RaK; disulfide DISv1LFID; diwali D|Wr1LE; dogged Do1GD; doncaster Do1~K@ST3
+dorado D@Rr1DO; dotcom Do1TKoM; drafty DRr1FTE; dubois DbBWr1; eos E1oS; erickson e1[R|KS@N
+erin e1[R|N; eros e1[Ro2S; erythrocyte @Ri1XR|SIT; exons e1KSoNZ; fibreglass FI1B3GLrS
+fitzgerald F|TSJe1[R@LD; flanders FLr1ND3Z; florentine FLo1[R|NTEN; foss Fo1S; fra FRr1
+franchisee FRa2NCIZE1; fruition FRc1s@N; futurama FYb2C@Rr1M3; gaddafi G@Da1FE; gandhi Gr1NDE
+gazpacho G@SPa1CO; gedcom Je1DKoM; ghanaian Gr1NA@N; giovanni JOVr1NE; glastonbury GLr1ST|NB3RE
+grafton GRr1FToN; granada GR@Nr1D3; guadalajara GWrD@L@Hr1R3; guadeloupe GWrD@Lb1P; hama Hr1M3
+hamasaki Hr2M@Sr1KE; hanukkah Ha1N@K3; herod He1[R@D; hiawatha HI@Wr1X3; highbury HI1B3RE
+horace Ho1[R@S; hospitalization Ho2SP@T@LIZA1s@N; hunan Hb1NaN; huron HYc1RoN
+hybridization HIBRi2DIZA1s@N; hyderabad HI1D3R@BrD; hymie HI1ME; iata Ir1T3; icao IKA1O
+idolize I1D@LIZ; implant iMPLr1NT; incalculable |~Ka1LKY@L@B@L
+internationalization i2NT3Na2s@N@L|ZA1s@N; jared Ja1[R|D; jeremiah Je2[R|MI13; jericho Je1[R|KO
+jihadi J|Hr1DE; joaquin WrKE1N; kalahari Ka2L@Hr1RE; kampala KaMPr1L3; kan Kr1N
+kanazawa Ka2N@Zr1W3; kano Kr1NO; karachi K@Rr1CE; kareem K31REM; kari Ka1[RE; karin Ka1[R|N
+karoo K31Rb; kashi Kr1sE; kata Ka1T3; kerouac Ke1[RbaK; kingsbury Ki1~ZB3RE; knysna NI1ZN3
+kyla KI1L3; lada Lr1D3; lah Lr1; lakhs Lr1KS; lana Lr1N3; lapis La1P|S; laurence Lo1[R|NS
+laurie Lo1[RE; leukocyte Lb1K|SIT; liana LEr1N3; localization LO2K@LIZA1s@N; lovecraft Lv1VKRrFT
+luminol LYb1M|NoL; lysis LI1S|S; maa Mr1; maastricht Mr1STR|KT; mach Mr1K; macleod M@KLf1D
+madi Ma1DE; maga Ma1G3; mahal M@Hr1L; mahdi Mr1DE; maher Mr13; makati M|Kr1T|; maki Mr1KE
+malaga M@Lr1G3; malaya M@LA13; malayalam Ma2L@Yr1L@M; mamacita Mr2M|SE1T3; mano Mr1NO; mari Mr1RE
+mariachi Ma2[REr1CE; marianne Ma2[REa1N; maru Ma1[Rb; mclaughlin M@GLr1KL|N; mcmahon M@KMr1N
+mellon Me1LoN; meredith Me1[R|D|X; metairie Me1T3RE; minecraft MI1NKRr2FT
+minimization M|Ni2MIZA1s@N; minot MI1NoT; mistral M|STRr1L; mitotic MITo1T|K; mitral MI1TR@L
+muhammad M@Ha1M|D; murine MYc1RIN; mwah MWr1; na Nr1; naam Nr1M; naga Nr1G3; nagasaki Nr2G@Sr1KE
+nandini NrNDi1NE; nani Na1NE; nano Na1NO; nehru Ne1[Rb; nepali N|Pr1LE
+neutralization NYbTR@LIZA1s@N; neutralize NYb1TR@LIZ; newbury NYb1B3RE; newman NYb1M@N
+newtown NYb1TfN; nitride NI1TRID; noir NWr1R; novgorod No1VG3RoD; nuclei NYb1KLEI; nudie NYb1DE
+nuremberg NYc1R|MB3G; oblast oBLa1ST; olaf O1LaF; orinoco o2[R|NO1KO; osaka OSa1K3; osama OSr1M3
+otago @Tr1GO; outshine f1TsIN; overcast O1V3KrST; oxycontin o2KS|Kr1NT|N; paan Pr1N; paco Pr1KO
+padma Pr1DM3; pala Pr1L3; pali Pr1LE; palmerston Pr1M3ST@N; palomino Pa2L|ME1NO
+paparazzi Pa2P@Ra1TSE; paparazzo Pa2P@Ra1TSO; papi Pa1PE; paracelsus Pa2[R|Se1LS@S
+paralympic Pa2[R|Li1MP|K; paralyze Pa1[R@LIZ; pastrami P@STRr1ME; pentecost Pe1NT|KoST
+personalization P32S@N@LIZA1s@N; personification P3Sr2N|F|KA1s@N; phonograph FO1N@GRrF
+phylogeny FILo1J|NE; piazza PEa1TS3; pilates P|Lr1TEZ; pion PI1oN; piraeus Pi1[RA@S
+pirouette Pi2[Rbe1T; polymerization Po2L|M3RIZA1s@N; postulate Po1SCuLAT; prana PRr1N3
+precast PRE1KrST; punjabi PvNJr1BE; pusan Pb1SrN; pyrenees Pi1[R|NEZ; pythagoras PIXa1G3R|S
+rajah Rr1J3; rama Rr1M3; ramada R@Mr1D3; ramirez R|Mi1[ReZ; rationalization Ra2s@N@LIZA1s@N
+rawley Ro1LE; raza Rr1Z3; realization RE2@LIZA1s@N; reggaeton Re1GAToN; retinopathy Re2T|Nr1P|XE
+ricin RI1S|N; riyadh REa1D; romani R@Mr1NE; rubicon Rb1B|KoN; ruination RcNA1s@N; saba Sr1B3
+saco Sr1KO; sanderson Sr1ND3S@N; santiago Sa2NTEr1GO; saracen Sa1[R|S|N; sarawak Sa1[R@WaK
+sata Sa1T3; sauron Sg1RoN; scala SKr1L3; sha sr1; shaka sr1K3; shanti sr1NTE; sheridan se1[R|D@N
+shinigami si2N|Gr1ME; sinatra S|Nr1TR3; slav SLr1V; slava SLr1V3; slavic SLa1V|K; somali S@Mr1LE
+sorority S@Ro1[R|TE; spiro SPi1[RO; stalin STa1L|N; stalingrad STr1L|NGRa2D
+standardization STa2ND3DIZA1s@N; stasi STr1ZE; sterilize STe1[R|LIZ; strathclyde STRa1XKLID
+sudbury Sv1DB3RE; sunbury Sv1NB3RE; svengali SVe~Gr1LE; tagalog T@Ga1L@G; tahoe Tr1HO
+tamale T@Mr1LE; tano Tr1NO; tariq Ta1[R|K; technorati Te2KN@Rr1TE; teflon Te1FLoN; tehran Te2[Ra1N
+telluride Te1LY3RID; terence Te1[R|NS; teton TE1ToN; tigris TI1GR|S; toilette TWrLe1T
+transformative TRrNSFg1M|T|V; tribeca TRIBe1K3; tricity TRI1S|TE; trifecta TRIFe1KT3; twyla TWI1L3
+typology TIPo1L|JE; uriah YcRI13; vada Vr1D3; vali Vr1LE@; vatu Vr1Tb; vicodin VI1K|D|N
+vietcong VEe2TKo1~; vizag VI1ZaG; voss Vo1S; wah Wr1; wallis Wo1L|S; walton Wo1LT@N; wap Wa1P
+wav Wa1V; wha Wr1; wiktionary Wi1Ks|N3RE; wilden WI1LD|N; wis WI1S; wuhan WbHr1N; yahtzee YrTSE1
+yamato YrMv1TO; yana Yr1N3; yangon Ya1~GoN; yokohama YO2K@Hr1M3; za Zr1; zaragoza Za2[R|GO1Z3
+zeus ZYb1S; zhang Ja1~; zhivago z|Vr1GO; zurich ZYc1RiK

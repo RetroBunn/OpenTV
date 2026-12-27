@@ -128,7 +128,12 @@ uint8_t TV_THISCALL Stage0_MatchWord(Engine *self, uint8_t list, uint8_t fold_ca
             break;
         }
         if (*w == 0 && st->scan == st->d18) {
+            /* OpenTV: "Log in." is not a length, nor "a gal" a measure. */
+            if (tv_words_abbr(self, list, w + 1))
+                return 0;
             self->s0_word_data = (const uint8_t *)(w + 1);
+            if (TV_GB(self))
+                self->s0_word_data = (const uint8_t *)tv_words_gb_text(w + 1);
             if (list == 1 || list == 0xd || list == 0xe)
                 self->s0_1c1c = 1;
             return 1;

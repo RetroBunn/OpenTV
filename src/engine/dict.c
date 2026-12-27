@@ -68,6 +68,10 @@ uint8_t TV_THISCALL Lexicon_Try(Engine *self)
     uint8_t c, a;
     uint32_t v;
 
+    /* OpenTV: the words that are said another way; see src/engine/words.c. */
+    if (tv_words_try(self))
+        return 1;
+
     if (self->s1_next_end != *pd18)
         keep_end = 1;
     if (self->s1_letters != *pd14)

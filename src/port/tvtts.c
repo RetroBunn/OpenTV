@@ -46,6 +46,7 @@ void en_set_extensions(uint32_t mask)
     tv_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
     tv_ext_fine = tv_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
     tv_ext_long = (mask & TVTTS_EXT_LONG) != 0;
+    tv_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
 }
 
 /* The engine object has no allocator of its own -- in the original it lives

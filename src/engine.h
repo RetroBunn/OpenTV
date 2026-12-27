@@ -294,6 +294,7 @@ void TV_CDECL UserLex_Add(const char *word, const char *pron);
 int32_t TV_CDECL UserLex_Compare(const void *a, const void *b);
 /* @0x100039c0 */
 uint8_t TV_THISCALL UserLex_Try(Engine *self);
+uint8_t UserLex_Put(Engine *self, const char *pron);
 void Lexicon_Lock(void);
 void Lexicon_Unlock(void);
 /* @0x10050d30 */
@@ -807,6 +808,24 @@ typedef struct {
     const char *to;
 } TvGbSub;
 const TvGbSub *tv_gb_sub(const char *word);
+
+/*
+ * OpenTV's own words (src/engine/words.c): the ones the dictionary and the letter rules get
+ * wrong, with TVTTS_EXT_WORDS on, and the ones British English says its own way, whenever
+ * the voice is British.  tv_words_try is asked wherever the dictionary is and before it;
+ * tv_words_abbr is stage 0's, for the abbreviations that are also words; tv_words_gb_text
+ * is what British English says for a number or an abbreviation stage 0 has written out.
+ */
+extern int tv_ext_words;
+#if defined(TV_HOOK_BUILD)
+#define tv_words_try(self) 0
+#define TV_GB_WORD(self)   0
+#else
+uint8_t tv_words_try(Engine *self);
+#define TV_GB_WORD(self)   ((self)->gb_word)
+#endif
+int tv_words_abbr(Engine *self, uint8_t list, const char *said);
+const char *tv_words_gb_text(const char *said);
 
 /* Diagnostic hook: called once per General British vowel with the frames it
  * wrote and the symbol it was.  NULL in the shipped library and never

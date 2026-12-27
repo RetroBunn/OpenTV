@@ -320,6 +320,20 @@ In Spanish only, a K after a pause, as in *, que* or at the start of a sentence,
 
 With the flag the sound after the K has that much more noise, at its end, and everything after it is where its voice is.  The K is as it was, with the tail that goes into the next sound.
 
+### TVTTS_EXT_WORDS
+
+For English.  The engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
+
+With the flag the engine looks in a list of its own first, `lang/eng/data/en_words.txt`, which has some 1,300 entries: everyday words, computer words, initials, names, and British spellings such as *organise* and *paediatric*, which are said as the American ones are.  An ending comes off before the word is looked up, so *closet* does for *closets*.  Fourteen of the words are the ones that Lernout & Hauspie added to the dictionary after they bought the engine.
+
+It also stops four abbreviations from being read where they are words.  "Log in." was "log inches", and "I ate a fig." was "I ate a figure"; *in.* and *gal* now need a number in front of them, and *fig.* and *prop.* are words after an article.
+
+A word given with `tvtts_add_lexicon` comes before the list.  The other languages do not use it, except that Mandarin says English words with the English engine and so has it too.
+
+British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.
+
+After a change to either list, run `python tools/gen_words.py` and build.
+
 ### TVTTS_EXT_VOICE
 
 This one is for German.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in it, but is left out of the list SAPI is shown, and `Engine_SetVoice` ignores the number.  Only `ESC[9V` in the text reaches the voice.  The flag lets it be chosen; without it, choosing Marga changes nothing but the pitch.  See docs/GERMAN.md.

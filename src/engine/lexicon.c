@@ -136,7 +136,10 @@ uint8_t Phone_Attr(int32_t idx);
 /* Look the word between st->d14 and st->d18 up in the user lexicon.  On a hit the
  * letter nodes are replaced by the phoneme nodes of the entry: digits in the
  * entry are stress marks for the phoneme before them, and a word with no
- * stress mark of its own gets one on its first stressable vowel. */
+ * stress mark of its own gets one on its first stressable vowel.
+ *
+ * The replacing is UserLex_Put, which is this function's second half and apart from it
+ * because OpenTV's own words (src/engine/words.c) go in the same way. */
 /* @0x100039c0 */
 uint8_t TV_THISCALL UserLex_Try(Engine *self)
 {
@@ -145,15 +148,8 @@ uint8_t TV_THISCALL UserLex_Try(Engine *self)
     char pron[44];
     const LexEntry *hit;
     const char *key = word;
-    Node *n, *cur, *stressed = NULL, *fallback = NULL;
-    int32_t i, len, keep_end = 0, keep_start = 0;
-    uint8_t stress_set = 0;
-    uint8_t c, lvl;
-
-    if (self->s1_next_end != st->d18)
-        keep_end = 1;
-    if (self->s1_letters != st->d14)
-        keep_start = 1;
+    Node *n;
+    int32_t i;
 
     n = st->d14;
     i = 0;
@@ -177,8 +173,24 @@ uint8_t TV_THISCALL UserLex_Try(Engine *self)
     Lexicon_Unlock();
     if (hit == NULL)
         return 0;
+    return UserLex_Put(self, pron);
+}
 
-    /* Drop the letters and build the phonemes in their place. */
+/* Drop the letters between st->d14 and st->d18 and build the phonemes of `pron` in
+ * their place.  Always returns 1, the word having been found. */
+uint8_t UserLex_Put(Engine *self, const char *pron)
+{
+    StageCtx *st = &self->stage_ctx[1];
+    Node *n, *cur, *stressed = NULL, *fallback = NULL;
+    int32_t i, len, keep_end = 0, keep_start = 0;
+    uint8_t stress_set = 0;
+    uint8_t c, lvl;
+
+    if (self->s1_next_end != st->d18)
+        keep_end = 1;
+    if (self->s1_letters != st->d14)
+        keep_start = 1;
+
     n = st->d14;
     while (st->d18 != n)
         n = Engine_NodeFree(self, n, 1);

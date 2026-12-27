@@ -1,0 +1,287 @@
+# The words the engine gets wrong, for every English voice (TVTTS_EXT_WORDS).
+# See lang/eng/research/sources.md for how they were found.
+#
+# word phonemes; word phonemes ...   in the phonemes tvtts_add_lexicon takes.  An ending the
+# engine can take off (closet, closets) needs no line of its own.
+# After a change:  python tools/gen_words.py
+
+# Short names that Lernout & Hauspie put into the engine's dictionary, and others like them
+bev Be1V; chekov Ce1KwV; cybernetic SIB3Ne1TiK; dev De1V; dov DO1V; ev e1V; kev Ke1V; kiev KE1eV
+lev Le1V; markov Mr1KwV; mazel Mo1Z|L; olav O1LoF; podiatry P@DI1@TRE; rajiv Ro1zEV; revs Re1VZ
+sev Se1V; tov TO1V; trev TRe1V; yakov Yo1KwV; zev Ze1V
+
+# Letters that are said one by one, or as a word
+abc A2BESE1; adhd A2DEACDE1; adsl A2DEe2Se1L; afl A2e2Fe1L; ai A2I1; amd A2e2MDE1; aol A2O2e1L
+api A2PEI1; apis A2PEI1Z; asap A1SaP; atm A2TEe1M; atv A2TEVE1; cdrom SE2DEro1M; ceo SE2EO1
+cfo SE2e2FO1; cgi SE2JEI1; cia SE2IA1; cio SE2IO1; cpu SE2PEYb1; cpus SE2PEYb1Z; csi SE2e2SI1
+diy DE2IWI1; dna DE2e2NA1; dui DE2YbI1; epa E2PEA1; espn E2e2SPEe1N; eu EYb1; fbi e2FBEI1
+fda e2FDEA1; fyi e2FWII1; gpu JE2PEYb1; gpus JE2PEYb1Z; hbo A2CBEO1; hiv A2CIVE1; ids IDE1Z
+ieee I2TRi2P@LE1; ip IPE1; iq IKYb1; irs I2r2e1S; isbn I2e2SBEe1N; lapd e2LA2PEDE1; mba e2MBEA1
+mri e2Mr2I1; mris e2Mr2I1Z; nba e2NBEA1; ngo e2NJEO1; ngos e2NJEO1Z; nvda e2NVEDEA1
+nypd e2NWI2PEDE1; oecd O2ESEDE1; omg O2e2MJE1; pga PEJEA1; rna r2e2NA1; sos e2SOe1S; suv e2SYbVE1
+ufo Yb2e2FO1; ufos Yb2e2FO1Z; ui YbI1; uk YbKA1; url Yb2r2e1L; usa Yb2e2SA1; usb Yb2e2SBE1
+usda Yb2e2SDEA1; ussr Yb2e2Se2Sr1; utf Yb2TEe1F; uv YbVE1; vip VE2IPE1
+
+# Computers, the net and what is on it
+admin a1DM|N; airbnb k2BEe2NBE1; asus A1SbS; autopilot w1TOPI2L@T; backend Ba1Ke2ND; cached Ka1sT
+caches Ka1s|Z; caching Ka1s|~; chatgpt Ca2TJEPETE1; coronavirus K@RO1N@VI2R@S; covid KO1V|D
+debian De1BE@N; ebay E1BA2; emacs E1Ma2KS; emoji EMO1JE; emojis EMO1JEZ; emoticon EMO1T|Ko2N
+emulator e1MY@LA2T3; endpoint e1NDPy2NT; exec |GZe1K; frontend FRv1NTe2ND; gameboy GA1MBy2
+gameplay GA1MPLA2; github Gi1THv2B; gitlab Gi1TLa2B; gmail JE1MA2L; huawei Wo1WA
+hyperlink HI1P3Li2~K; imac I1Ma2K; inbox i1NBo2KS; inkjet i1~KJe2T; instagram i1NST@GRa2M
+ios I2Oe1S; ipad I1Pa2D; iphone I1FO2N; ipod I1Po2D; itunes I1Tb2NZ; javascript Jo1V@SKRi2PT
+jpeg JA1Pe2G; json JA1S@N; keyword KE1W3D; kilobyte Ki1L@BI2T; kubernetes KU2B3Ne1TEZ
+login Lo1Gi2N; macbook Ma1KBu2K; macos Ma2KOe1S; mega Me1G@; menubar Me1NYbBr2; meta Me1T@
+metadata Me1T@DA2T@; minecraft MI1NKRa2FT; motherboard Mv1x3Bg2D; mpeg e1MPe2G
+multiplayer Mv1LTEPLA2Y3; mysql MI2e2SKYbe1L; nginx e2NJ|Ne1KS; nvidia eNVi1DE@
+onedrive Wv1NDRI2V; openai O2P@NAI1; paypal PA1Pa2L; photoshop FO1TOso2P; playstation PLA1STA2s@N
+plugin PLv1Gi2N; pokemon PO1KAMo2N; postgres PO1STGRe2S; powerpoint Pf13Py2NT; readme RE1DME2
+realtime RE1LTI2M; regex Re1Je2KS; repo RE1PO; reset RESe1T; reusable REYb1Z@Bl; roblox RO1BLo2KS
+screenshot SKRE1Nso2T; subfolder Sv1BFO2LD3; subsystem Sv1BSi2ST@M; subtype Sv1BTI2P; sudo Sb1Db
+terabyte Te1R@BI2T; tesla Te1SL@; thumbnail Xv1MNA2L; typescript TI1PSKRi2PT; uber b1B3
+ubuntu b2Bb1NTb; walkthrough Ww1KXRb2; webcam We1BKa2M; whatsapp Wv1TSa2P; wiki Wi1KE
+wikis Wi1KEZ; wysiwyg Wi1ZEWi2G; xbox e1KSBo2KS; youtube Yb1Tb2B
+
+# Everyday words
+abduct aBDv1KT; abducting aBDv1KT|~; admiralty a1DM3@LTE; advert a1DV32T; aegis E1J|S
+aerobic kO1B|K; aforementioned @Fg1Me2Ns@ND; aftermarket a1FT3Mr2K|T; alchemist a1LK@M|ST
+alchemy a1LK@ME; alibi a1L|BI2; alibis a1L|BI2Z; alleyway a1LEWA2; alleyways a1LEWA2Z
+almond o1M@ND; alrighty wLRI1TE; amulet a1MYbL|T; analogue a1N@Lw2G; anchovies a1NCO2VEZ
+anchovy a1NCO2VE; angst o1~KST; anime a1N|MA2; annum a1N@M; aphrodisiac a2FR@DE1ZEa2K
+appellate @Pe1L|T; aqueous A1KWE@S; archaeologist r2KEo1L@J|ST; archangel r1KA2NJ@L
+archival rKI1V@L; arid k1|D; aryan k1E@N; asthma a1ZM@; asymptotic a2S|MPTo1T|K
+authoritative @Xg1@TA2T|V; avian A1VE@N; awol A1Ww2L; axial a1KSE@L; aye I1; backgammon Ba1KGa2M@N
+badass Ba1Da2S; baptize BaPTI1Z; baptizing BaPTI1Z|~; barbeque Br1B@KYb2; baroness Bk1@N|S
+bayonet BA1@Ne2T; bebop BE1Bo2P; bedrock Be1DRo2K; beret B@RA1; berserk B3Z31K
+bestseller Be2STSe1L3; bestselling Be2STSe1L|~; bikinis B@KE1NEZ; bio BI1O
+biochemical BI2OKe1M|K@L; biopsies BI1o2PSEZ; biopsy BI1o2PSE; bombshell Bo1Mse2L; boogie Bu1GE
+boredom Bg1D@M; bourgeois BuzWo1; bowled BO1LD; breastfed BRe1STFe2D; breastfeed BRe1STFE2D
+breastfeeding BRe1STFE2D|~; bumblebee Bv1MBlBE2; bureaucracies BYcRo1KR@SEZ
+bureaucracy BYcRo1KR@SE; buttercup Bv1T3Kv2P; cabal K@Bo1L; camcorder Ka1MKg2D3
+candlelight Ka1NDlLI2T; cannabis Ka1N@B|S; carbohydrate Kr2BOHI1DRA2T; caregiver Kk1Gi2V3
+caregiving Kk1Gi2V|~; cartel KrTe1L; cashmere Ka1zM4; catalysed Ka1T@LI2ZD; caterpillar Ka1T3Pi2L3
+cavalier Ka2V@L41; celeb S@Le1B; chardonnay sr2D@NA1; cheerio C41EO; chemo KE1MO; cheque Ce1K
+chihuahua C|Wo1Wo; childbirth CI1LDB32X; chimpanzee Ci2MPa2NZE1; chiropractic KI2ROPRa1KT|K
+chivalry si1V@LRE; clairvoyant KLkVy1@NT; clandestine KLaNDe1ST|N; claustrophobic KLw2STR@FO1B|K
+cleansed KLe1NZD; clitoris KLi1T3|S; closet KLo1Z|T; closeup KLO1Sv2P; coaxial KOa1KSE@L
+coed KO1e2D; cohesion KOHE1z@N; cohort KO1Hg2T; coincidental KOi2NS|De1NT@L; collagen Ko1L@J|N
+colorectal KO2LORe1KT@L; comfy Kv1MFE; commie Ko1ME; concierge KoNSEk1z; concubine Ko1~KYbBI2N
+condos Ko1NDOZ; conform K@NFg1M; conforming K@NFg1M|~; congrats K@NGRa1TS; contiguous K@NTi1GYb@S
+councillor Kf1NS@L3; counsellor Kf1NS@L3; covert KO1V32T; cowardice Kf13D|S; crossbow KRw1SBO2
+crowbar KRO1Br2; crucifix KRb1S|Fi2KS; crybaby KRI1BA2BE; cutest KYb1T|ST; cyan SI1a2N
+cyborg SI1Bg2G; cyclic SI1KL|K; cyclone SI1KLO2N; cytology SITo1L@JE; dahlia Da1LY@
+daycare DA1Kk2; decaf DE1Ka2F; dehydrate DEHI1DRA2T; deregulation DERe2GY@LA1s@N; detox DE1To2KS
+diocese DI1@S|S; disciplinary Di1S|PL|Nk2E; dislocate Di1SLOKA2T; dissect DISe1KT
+dissecting DISe1KT|~; dissection DISe1Ks@N; donation DONA1s@N; doorbell Dg1Be2L; doorknob Dg1No2B
+dopamine DO1P@ME2N; dosing DO1S|~; dossier Do1SEA2; doves Dv1VZ; draught DRa1FT; dumber Dv1M3
+dunno D@NO1; dyslexia D|SLe1KSE@; dyslexic D|SLe1KS|K; eco E1KO; electronics |Le2KTRo1N|KS
+embryo e1MBREO; embryos e1MBREOZ; emissaries e1M|Sk2EZ; emissary e1M|Sk2E; empress e1MPR|S
+emu E1MYb; emus E1MYbZ; encore o1NKg2; endocrine e1ND@KR|N; enema e1N@M@; enmity e1NM|TE
+entrant e1NTR@NT; entrepreneurial o2NTR@PR@N31E@L; envious e1NVE@S; epilepsy e1P@Le2PSE
+equine E1KWI2N; equinox E1KW@No2KS; eureka YcE1K@; excrement e1KSKR@M@NT; exhale e2KSHA1L
+exhaling e2KSHA1L|~; exorcism e1KS3Si2Z@M; exorcist e1KS3S|ST; expedite e1KSP|DI2T
+expedited e1KSP|DI2T|D; exponent e1KSPO2N@NT; extraordinarily |KSTRg2D|Nk1|LE; femur FE1M3
+feral Fk1@L; fiance FE2oNSA1; fiery F51RE; firepower F51Pf23; fluoride FLg1I2D; forcibly Fg1S|BLE
+forefront Fg1FRv2NT; foreground Fg1GRf2ND; foreword Fg1W32D; forgery Fg1J3E; forsake FgSA1K
+forsaken FgSA1K@N; freestyle FRE1STI2L; fulfil FuLFi1L; fulfill FuLFi1L; fulfilling FuLFi1L|~
+fungi Fv1NJI2; geisha GA1s@; genealogical JE2NE@Lo1J|K@L; genealogy JE2NEo1L@JE; genome JE1NO2M
+genomic J@NO1M|K; gigolo Ji1G@LO2; gimme Gi1ME; ginseng Ji1NSe2~; gladiator GLa1DEA2T3
+globalization GLO2B@L|ZA1s@N; godmother Go1DMv2x3; gourd Gg1D; groupie GRb1PE; haiku HI1Kb2
+hairstyle Hk1STI2L; handsome Ha1NS@M; handsomely Ha1NS@MLE; hangar Ha1~3; hangover Ha1~O2V3
+haute O1T; hawthorn Hw1Xg2N; haywire HA1W52; headaches He1DA2KS; hectare He1KTk2; heinous HA1N@S
+heiress k1|S; heirloom k1Lb2M; heretic Hk1@T|K; heroin He1RO|N; heroine He1RO|N; herpes H31PEZ
+hinged Hi1NJD; homeopathic HO2MEOPa1X|K; homeopathy HO2MEo1P@XE; homophobia HO2M@FO1BE@
+homophobic HO2M@FO1B|K; hooray HuRA1; horseshoe Hg1Ssb2; horseshoes Hg1Ssb2Z
+hospitable HoSPi1T@Bl; hotshot Ho1Tso2T; hydrocarbon HI1DROKr2B@N; hyena HIE1N@
+hypocrite Hi1P@KR|T; hypocritical Hi2P@KRi1T|K@L; iconic IKo1N|K; illustrative |Lv1STR@T|V
+imam iMo1M; indie i1NDE; influenza i2NFLbe1NZ@; inhuman iNHYb1M@N; inpatient i1NPA2s|NT
+intake i1NTA2K; interagency i2NT3A1J@NSE; interdisciplinary i2NT3Di1S|PL|Nk2E; intern i1NT32N
+internship i1NT3Nsi2P; interpretive |NT31PR|T|V; intravenous i2NTR@VE1N@S; intro i1NTRO
+intros i1NTROZ; invoice i1NVy2S; invoicing i1NVy2S|~; isotope I1S@TO2P; itineraries ITi1N3k2EZ
+itinerary ITi1N3k2E; jedi Je1DI2; jihad JiHo1D; kamikaze Ko2M|Ko1ZE; kinase KI1NA2S; koala KOo1L@
+lambda La1MD@; larvae Lr1VE; lasik LA1S|K; latte Lo1TA; leprechaun Le1PR@Ko2N; leviathan L@VI1@X@N
+licensure LI1S@Ns3; lifestyle LI1FSTI2L; limo Li1MO; liposuction LI1POSv2Ks@N; liturgy Li1T3JE
+localization LO2K@L|ZA1s@N; luau Lb1f2; lunatic Lb1N@T|K; machete M@se1TE; majordomo MA2J3DO1MO
+mangy MA1NJE; mannequin Ma1N|K|N; marmalade Mr1M@LA2D; martinis MrTE1NEZ; marvelled Mr1V@LD
+marvellous Mr1V@L@S; mastercard Ma1ST3Kr2D; mastermind Ma1ST3MI2ND; matador Ma1T@Dg2
+matinee Ma2T|NA1; mayonnaise MA2@NA1Z; meddle Me1Dl; meddling Me1Dl|~; menopause Me1N@Pw2Z
+meow MEf1; merlot MkLO1; meteorite ME1TE@RI2T; microbe MI1KRO2B; microbial MIKRO1BE@L
+microphone MI1KR@FO2N; microscope MI1KR@SKO2P; microscopy MIKRo1SK@PE; minivan Mi1NEVa2N
+misconduct MiSKo1ND@KT; mishap Mi1SHa2P; missus Mi1S|Z; mitochondria MI2T@Ko1NDRE@
+mitochondrial MI2T@Ko1NDRE@L; mojo MO1JO; molecule Mo1L|KYb2L; monies Mv1NEZ; monologue Mo1N@Lo2G
+motorbike MO1T3BI2K; mouths Mf1xZ; namaste No1M@STA2; nanotechnology Na2NOTeKNo1L@JE
+nauseous Nw1s@S; navel NA1V@L; necklace Ne1KL|S; neoprene NE1@PRE2N; neuroscience Nb2ROSI1@NS
+nevermind Ne2V3MI1ND; nitric NI1TR|K; nosebleed NO1ZBLE2D; nucleotide Nb1KLE@TI2D
+oceanfront O1s@NFRv2NT; oceanography O2s@No1GR@FE; octet oKTe1T; oooh b1; orgasm g1Ga2Z@M
+outlive f2TLi1V; outpatient f1TPA2s|NT; outsource f1TSg2S; outsourcing f1TSg2S|~; overdo O2V3Db1
+overdoing O2V3Db1|~; overkill O1V3Ki2L; overrated O2V3RA1T|D; overweight O2V3WA1T
+pancreatic Pa2~KREa1T|K; papaya P@PI1@; paperwork PA1P3W32K; paralysed Pa1R@LI2ZD; partake PrTA1K
+partaking PrTA1K|~; pedagogy Pe1D@GO2JE; penises PE1N|S|Z; perjury P31J3E
+perseverance P32S@V41@NS; pharaoh Fk1O; phenotype FE1N@TI2P; philharmonic Fi2LHrMo1N|K
+photon FO1To2N; pickpocket Pi1KPo2K|T; picturesque Pi2KC3e1SK; pigsty Pi1GSTI2; pilates P|Lo1TEZ
+placebo PL@SE1BO; platelet PLA1TL|T; polyethylene Po2LEe1X@LE2N; polygraph Po1L|GRa2F
+polymerase P@Li1M3A2S; ponytail PO1NETA2L; pow Pf1; prefecture PRE1Fe2KC3; preferably PRe1F3@BLE
+privatization PRI2V@T|ZA1s@N; probation PROBA1s@N; propane PRO1PA2N; prostate PRo1STA2T
+protease PRO1TEA2S; prowess PRf1|S; psoriasis S@RI1@S|S; psychopath SI1K@Pa2X; puree PYcA1
+pureed PYcA1D; racetrack RA1STRa2K; radioactivity RA2DEOaKTi1V|TE; rainforest RA1NFg2|ST
+rampage Ra1MPA2J; realization RE2L|ZA1s@N; realizing RE1LIZ|~; recombinant REKo1MB|N@NT
+recon RE1Ko2N; recycling RESI1KL|~; reflux RE1FLv2KS; reformation Re2F3MA1s@N; rehab RE1Ha2B
+reiki RA1KE; reissue REi1sb; renegade Re1N|GA2D; rephrase REFRA1Z; reprimand Re1PR|Ma2ND
+reptile Re1PTI2L; requisite Re1KW|Z|T; reseller RESe1L3; restroom Re1STRb2M; retina Re1T|N@
+retiree R|TI2RE1; retro Re1TRO; rhetoric Re1T3|K; ridicule Ri1D|KYb2L; ridiculing Ri1D|KYb2L|~
+rollover RO1LO2V3; rosaries RO1Z3EZ; rosary RO1Z3E; rottweiler Ro1TWI2L3; sacrilege Sa1KR@L|J
+sadist SA1D|ST; safekeeping SA1FKE2P|~; saltwater Sw1LTWw2T3; samurai Sa1M3I2
+sauvignon SO2VENYO1N; schizophrenia SKi2TS@FRE1NE@; schizophrenic SKi2TS@FRe1N|K
+scorecard SKg1Kr2D; senile SE1NI2L; sensei Se1NSA2; serotonin Sk2@TO1N|N; sewn SO1N
+shipwreck si1PRe2K; shithole si1THO2L; signage SI1N|J; silo SI1LO; skyline SKI1LI2N; sloth SLw1X
+smartass SMr1Ta2S; snowmobile SNO1M@BE2L; sociopath SO1SE@Pa2X; spaniard SPa1NY3D
+spaniel SPa1NY@L; stepfather STe1PFo2x3; stifling STI1FL|~; stimuli STi1MY@LI2
+storefront STg1FRv2NT; storyteller STg1ETe2L3; storytelling STg1ETe2L|~; strata STRa1T@
+stupidest STb1P|D|ST; subcontractor Sv2BKo1NTRaKT3; subgroup Sv1BGRb2P; subpoenaed S@PE1N@D
+substantive Sv1BST@NT|V; subtitle Sv1BTI2Tl; superbowl Sb1P3BO2L; supermodel Sb1P3Mo2Dl
+supervise Sb1P3VI2Z; supervising Sb1P3VI2Z|~; supervisor Sb1P3VI2Z3; synagogue Si1N@Go2G
+synergies Si1N3JEZ; synergy Si1N3JE; talisman Ta1L|SM@N; tarot Tk1O; telemarketer Te2L@Mr1K@T3
+telemarketing Te2L@Mr1K@T|~; templar Te1MPL3; textile Te1KSTI2L; theses XE1SEZ; thingy Xi1~E
+thunderbolt Xv1ND3BO2LT; thyself xISe1LF; timeshare TI1Msk2; todo Tb1Db2; tombstone Tb1MSTO2N
+tonne Tv1N; totem TO1T@M; touchy Tv1CE; trampoline TRa2MP@LE1N; transferring TRaNSF31|~
+transistor TRaNZi1ST3; trimester TRIMe1ST3; troupe TRb1P; turbine T31BI2N; turquoise T31KWyZ
+twos Tb1Z; uhh v1; undercover v2ND3Kv1V3; understudy v1ND3STv2DE; unearthed vN31XT
+uneducated vNe1J@KA2T|D; unforeseen vN2FgSE1N; unforgivable vNF3Gi1V@Bl; ungrateful vNGRA1TF@L
+unicorn Yb1N|Kg2N; unidentified vNIDe1NT|FI2D; unimaginable vN|Ma1J|N@Bl; unrated vNRA1T|D
+unregistered vNRe1J|ST3D; unsettling vNSe1Tl|~; untied vNTI1D; uprising v1PRI2Z|~; uproar v1PRg2
+valet VaLA1; venous VE1N@S; verbatim V3BA1T|M; visualization Vi2zb@L|ZA1s@N; visualize Vi1zb@LI2Z
+visualizing Vi1zb@LI2Z|~; vitae VI1TE; vocation VOKA1s@N; voila VWoLo1; voyeur VyY31
+wannabe Wo1N@BE2; warlord Wg1Lg2D; watercolor Ww1T3Kv2L3; watercolour Ww1T3Kv2L3
+wavelength WA1VLe2~X; wellbeing We2LBE1|~; werewolf Wk1WuLF; werewolves Wk1WuLVZ
+willpower Wi1LPf23; wolverine Wu2LV3E1N; wounded Wb1ND|D; wounds Wb1NDZ; xenon ZE1No2N
+xtra e1KSTR@; yea YA1
+
+# British spellings, said as the American ones are
+aeon E1@N; aerated k1RA2T|D; aeration k2RA1s@N; aerator k1RA2T3; aesop E1So2P; aether E1X3
+aetiology E2TEo1L@JE; aluminium a2L@Mi1NE@M; amortisation a2M3T|ZA1s@N; amortised a1M3TIZD
+anaemia @NE1ME@; anaemic @NE1M|K; anaesthesia a2N|SXE1z@; anaesthetic a2N|SXe1T|K
+anaesthetist @NE1SX|T|ST; annualised a1NYb@LIZD; anodised a1N@TIZD; antennae aNTe1NE
+apnoea a1PNE@; apologise @Po1L|JIZ; apologising @Po1L|JIZ|~; athenaeum a2X@NE1@M
+authorisation w2X3|ZA1s@N; authorise w1X3IZ; authorising w1X3IZ|~; baptise Ba1PTIZ; canoes K@Nb1Z
+capitalise Ka1P|T@LIZ; categorise Ka1T|G3IZ; centimetre Se1NT@ME2T3
+centralisation Se2NTR@L|ZA1s@N; centralised Se1NTR@LIZD; characterise Kk1@KT3IZ
+characterising Kk1@KT3IZ|~; civilisation Si2V@L|ZA1s@N; civilised Si1V|LIZD; coeliac SE1LEa2K
+colonised Ko1L@NIZD; computerised K|MPU1T3IZD; criticise KRi1T|SIZ; criticising KRi1T|SIZ|~
+crystallisation KRi2ST@L|ZA1s@N; customisation Kv2ST|M|ZA1s@N; customise Kv1ST@MIZ
+customising Kv1ST@MIZ|~; daemon DE1M@N; decentralisation D|Se2NTR@L|ZA1s@N
+decentralised D|Se1NTR@LIZD; diarrhoea DI2@RE1@; diarrhoeal DI2@RE1@L; digitisation Di2J|T|ZA1s@N
+digitised Di1J|TIZD; emphasise e1MF@SIZ; emphasising e1MF@SIZ|~; encyclopaedia |NSI2KL@PE1DE@
+energise e1N3JIZ; entre o1NTRA; epicentre e1P@Se2NT3; equaliser E1KW@LIZ3; faecal FE1K@L
+faeces FE1SEZ; familiarise F|Mi1LY3IZ; feces FE1SEZ; feminised Fe1M|NIZD
+fertilisation F32T@L|ZA1s@N; fertilised F31T|LIZD; fertiliser F31T|LIZ3; finalise FI1N@LIZ
+finalising Fi1N@LIZ|~; foetal FE1T@L; foetus FE1T@S; formalise Fg1M@LIZ; formulae Fg1MY@LE2
+fossilised Fo1S|LIZD; galvanised Ga1LV@NIZD; generalisation Je2NR|L|ZA1s@N; generalise Je1N3@LIZ
+globalised GLO1B|LIZD; glycaemic GLISE1M|K; gynaecological GI2N@K@Lo1J|K@L
+gynaecologist GI2N@Ko1L@J|ST; gynaecology GI2N@Ko1L@JE; haematology HE2M@To1L@JE
+haemodialysis HE2MODIa1L@S|S; haemoglobin HE1M@GLO2B|N; haemophilia HE2M@Fi1LE@
+haemorrhage He1M3|J; haemorrhagic He2M3a1J|K; haemorrhaging He1M3|J|~; harmonise Hr1M@NIZ
+harmonising Hr1M@NIZ|~; hemoglobin HE1M@GLO2B|N; homoeopathic HO2MEOPa1X|K
+homoeopathy HO2MEo1P@XE; hospitalisation Ho2SP@T@L|ZA1s@N; hospitalised Ho1SP|T@LIZD
+hypnotised Hi1PNOTIZD; hypoglycaemia HI2POGLISE1ME@; immobiliser |MO1B@LIZ3
+individualised i2ND|Vi1Jb@LIZD; industrialised |NDv1STRE@LIZD; initialisation |Ni2s|L|ZA1s@N
+initialise |Ni1s@LIZ; institutionalised i2NST|Tb1s@N@LIZD; ionising I1Y@NIZ|~; ischaemia |SKE1ME@
+ischaemic |SKE1M|K; itemised I1T@MIZD; jeopardise Je1P3DIZ; jeweller Jb1@L3; jewellery Jb1@LRE
+labelling LA1B@L|~; labour LA1B3; labourer LA1B33; labourers LA1B33Z; lacklustre La1KLv2ST3
+legalise LE1G|LIZ; leukaemia LbKE1ME@; liberalised Li1B3R@LIZD; localised LO1K@LIZD
+marginalised Mr1J|N@LIZD; materialise M|T41RE@LIZ; maximisation Ma2KS|M|ZA1s@N; maximise Ma1KS|MIZ
+maximising Ma1KS|MIZ|~; mechanised Me1K@NIZD; mediaeval M|DE1V@L; millimetre Mi1L@ME2T3
+minimise Mi1N|MIZ; minimising Mi1N|MIZ|~; mobilisation MO2B|L|ZA1s@N; mobilise MO1B@LIZ
+mobilising MO1B@LIZ|~; modernisation Mo2D3N|ZA1s@N; modernise Mo1D3NIZ; modernising Mo1D3NIZ|~
+moisturiser My1SC3IZ3; moisturising My1SC3IZ|~; motorised MO1T3IZD; nationalised Na1s@N@LIZD
+neutralise Nb1TR@LIZ; normalised Ng1M@LIZD; odour O1D3; oedema |DE1M@; oesophageal |So2F@JE1@L
+oesophagus |So1F@G@S; oestradiol e2STR@DI1oL; oestrogen e1STR@J|N; offence @Fe1NS
+optimise o1PT|MIZ; optimising o1PT|MIZ|~; organisation g2G|N|ZA1s@N; organise g1G@NIZ
+organising g1G@NIZ|~; orthopaedic g2X@PE1D|K; oxidised o1KS|DIZD; paediatric PE2DEa1TR|K
+paediatrician PE2D@TRi1s@N; paedophile PE1D@FI2L; paella PIe1L@; palaeolithic PA2LE@Li1X|K
+palaeontology PA2LE@NTo1L@JE; patronise Pa1TR@NIZ; patronising Pa1TR@NIZ|~; pedophile PE1D@FI2L
+penalised PE1N@LIZD; personalise P31S@N@LIZ; pharmacopoeia Fr2M@K@PE1@; plagiarised PLA1J3IZD
+polarisation PO2L3|ZA1s@N; polarised Po1L3IZD; pressurised PRe1s3IZD; prioritise PRIg1R|TIZ
+prioritising PRIg1R|TIZ|~; privatise PRi1V@TIZ; publicise Pv1BL|SIZ; publicising Pv1BL|SIZ|~
+quarrelled KWg1@LD; quarrelling KWg1@L|~; randomised Ra1ND@MIZD; rationalise Ra1s@N@LIZ
+realisation REL|ZA1s@N; realise RE1LIZ; recognise Re1K|GNIZ; recognising Re1K|GNIZ|~
+reorganisation REg2G|N|ZA1s@N; reorganised REg1G@NIZD; revitalise R|VI1T@LIZ
+revitalising R|Vi1T@LIZ|~; revolutionise Re2V@Lb1s@NIZ; revolutionising Re2V@Lb1s@NIZ|~
+rigour Ri1G3; savour SA1V3; scrutinise SKRb1T|NIZ; snorkelling SNg1K@L|~
+socialisation SO2s|L|ZA1s@N; socialise SO1s@LIZ; socialising SO1s@LIZ|~
+specialisation SPe2s|L|ZA1s@N; specialise SPe1s@LIZ; specialising SPe1s@LIZ|~
+spiralling SPI1R@L|~; stabilise STA1B@LI2Z; stabilised STA1B@LIZD; stabiliser STA1B@LIZ3
+stabilisers STA1B@LIZ3Z; stabilising STA1B@LIZ|~; standardisation STa2ND3D|ZA1s@N
+standardise STa1ND3DIZ; sterilisation STk2l|ZA1s@N; stylised STI1LIZD; subsidise Sv1BS|DIZ
+subsidising Sv1BS|DIZ|~; summarise Sv1M3IZ; summarising Sv1M3IZ|~; symbolise Si1MB@LIZ
+sympathise Si1MP@XIZ; synchronisation Si2~KR|N|ZA1s@N; synchronise Si1~KR@NIZ
+synthesise Si1NX|SIZ; tantalising Ta1NT@LIZ|~; traumatised TRw1M@TIZD; unauthorised vNw1X3IZD
+uncategorised v~Ka1T|G3IZD; unrealised vNRE1LIZD; unrecognised vNRe1K|GNIZD
+urbanisation 32B|N|ZA1s@N; utilisation Yb2T@L|ZA1s@N; utilise Yb1T|LIZ; utilising Yb1T|LIZ|~
+vapour VA1P3; vigour Vi1G3; visualise Vi1zYb@LIZ; visualising Vi1zYb@LIZ|~
+
+# Names and places
+aaliyah oLE1@; abilene a1B|LE2N; acapulco o2K@Pu1LKO; addams a1D@MZ; aerosmith k1OSMi2X
+afrikaans a2FR|Ko1NZ; ahab A1Ha2B; aida IE1D@; aimee A1ME; aisha IE1s@; albeit wLBE1|T
+alejandro A2LAHo1NDRO; alexei @Le1KSA; alistair a1L|STk2; alzheimer w1LTSHI2M3; amadeus o2M@DA1@S
+amherst a1M3ST; andrei oNDRA1; andromeda aNDRo1M|D@; aniston a1N|ST@N; ankara a1~K@R@
+annabelle a1N@Be2L; apaches @Pa1CEZ; aphrodite a2FR@DI1TE; arial k1E@L; astra a1STR@
+astros a1STROZ; athena @XE1N@; attaboy a1T@By2; atticus a1T|K@S; autodesk w1TODe2SK; avant oVo1NT
+avril A1VR|L; babu Bo1Bb; baccarat Bo2K@Ro1; bahrain BoRA1N; bao Bf1; baptiste BaPTE1ST
+barack B@Ro1K; bayesian BA1ZE@N; belarus Be2L@Rb1S; bethany Be1X@NE; beyonce BEo1NSA2
+bhutan BbTo1N; blanca BLo1~K@; bloomberg BLb1MB32G; bologna B@LO1NE; bonaparte BO1N@Pr2T
+botox BO1To2KS; botswana BoTSWo1N@; bowen BO1@N; bowie BO1E; bowman BO1M@N; brandt BRa1NT
+breton BRe1T@N; bubba Bv1B@; calais Ka2LA1; caleb KA1L@B; camaro K@Mk1O; cancun Ka2NKb1N
+capone K@PO1N; carlsbad Kr1LZBa2D; cartier KrTEA1; casa Ko1S@; casio Ka1SEO; cato KA1TO
+cecil SE1S|L; cecile S|SE1L; celine S@LE1N; cesar SA1Zr; cesare CAZr1A; che CA1; chennai Ce1NI
+cheyenne sIe1N; chinook s|Nu1K; christchurch KRI1STC32C; colleen KoLE1N; colombian K@Lv1MBE@N
+comanche K@Ma1NCE; compaq Ko1MPa2K; conan KO1N@N; daihatsu DIHa1TSb; darfur DrFc1; darius D@RI1@S
+delilah D|LI1L@; delphine DeLFE1N; depeche D|Pe1s; deutsch Dy1C; deutschland Dy1CLo2ND
+devin De1V|N; dinar D|Nr1; doggone Dw1Gw2N; dolce DO1LCA; dougie Db1GE; dubai DbBI1
+dunedin D@NE1D@N; durango D@Ra1~GO; dyson DI1S@N; earp 31P; edie e1DE; emil eME1L; emo E1MO
+enron e1NRo2N; ephedrine |Fe1DR|N; eros k1o2S; esteban eSTA1Bo2N; etienne A2TEe1N; fatima Fa1T|M@
+fayetteville FA1@TVi2L; fema FE1M@; flickr FLi1K3; forsyth Fg1SIX; fourier Fc2EA1
+francais FRo2NSA1; frasier FRA1z3; frey FRA1; fuhrer FYc13; gaby Ga1BE; gaia GI1@
+galloway Ga1L@WA2; gandhi Go1NDE; gaussian Gf1SE@N; genghis Ge1~G|S; giacomo Jo1K@MO; gianni Jo1NE
+gideon Gi1DE@N; gillian Ji1LE@N; girlie G31LE; guido GWE1DO; gunnar Gv1N3; halle Ha1LE
+hanukkah Ho1N@K@; heil HI1L; helsinki He1LSi2~KE; hilfiger Hi1LFi2G3; hiroshima H42O2sE1M@
+holistic HOLi1ST|K; holloway Ho1L@WA2; honorary o1N3k2E; huang HWo1~; ibrahim i1BR@HEM
+ignacio iGNo1SEO; ikea IKE1@; imax I1Ma2KS; inez iNe1Z; interpol i1NT3PO2L; iomega I2OMA1G@
+isis I1S|S; isobel i1Z@Be2L; israel i1ZRE@L; isuzu |Sb1Zb; jamaican J@MA1K@N; jehovah J@HO1V@
+jocelyn Jo1SL|N; johann YO1Ho2N; johannesburg JOHa1N|SB32G; jolene JOLE1N; jolie JOLE1
+juanita WoNE1T@; judas Jb1D@S; juliet Jb2LEe1T; kai KI1; karim K@RE1M; kasey KA1SE; katia Ko1TE@
+kato KA1TO; kauai Ko1WI2; keiko KA1KO; keynes KA1NZ; kissimmee K|Si1ME; kobe KO1BA; koran K@Ro1N
+kosovo Kw1S@VO; kwai KWI1; lacrosse L@KRw1S; lagos LA1Go2S; lala Lo1Lo; lao Lf1; laos Lf1S
+lego Le1GO; leicester Le1ST3; lesotho L@Sb1Tb; liam LE1@M; liechtenstein Li1KT@NSTI2N
+lorelei Lg1@LI2; louvre Lb1VR@; lovin Lv1V|N; luc Lb1K; luis LbE1S; luxembourg Lv1KS@MB32G
+lycos LI1KOS; lycra LI1KR@; macao M@Kf1; macau M@Kf1; macgyver M|GI1V3; maddox Ma1D@KS
+madeleine Ma1D@L|N; mahal M@Ho1L; mai MI1; malay MA1LA2; maldives Mw1LDEVZ; maltese MwLTE1Z
+mambo Mo1MBO; mana Mo1N@; manuel MaNWe1L; mao Mf1; maori Mf1RE; marseille MrSA1; marseilles MrSA1
+maserati Ma2Z3o1TE; mateo MoTA1O; matteo MoTA1O; matthias M@XI1@S; maxima Ma1KS|M@
+mclaughlin M@GLo1KL|N; mei MA1; merci MkSE1; michaela M|KA1L@; michelangelo MI2K@La1NJ@LO
+micki Mi1KE; mikhail M|KI1L; milady M|LA1DE; milo MI1LO; mir M41; mohamed M@Ho1M|D
+mohammad M@Ho1M|D; moi MWo1; monet MONA1; monique MONE1K; monsignor MoNSE1NY3; mordecai Mg1D@KI2
+moreno M@RE1NO; morningstar Mg1N|~STr2; mossad MoSo1D; muhammad M@Ho1M|D; mumbai Mu2MBI1
+myanmar MYo1NMr; myspace MI1SPA2S; natalia N@To1LY@; nepal N@Pw1L; nero N41O; nicki Ni1KE
+nigerian NIJ41E@N; nike NI1KE; nikolai Ni1K@LI2; nikon NI1Ko2N; nirvana N4Vo1N@; noel NOe1L
+nouveau NbVO1; oahu OWo1Hb; odin O1D|N; oldsmobile O1LDZM@BE2L; oman OMo1N; oprah O1PR@
+orion ORI1@N; orpheus g1FE@S; osama OSo1M@; osha O1s@; oui WE1; pablo Po1BLO; palermo P@Lk1MO
+palestine Pa1L@STI2N; palma Po1LM@; paz Po1Z; pepe Pe1PA; peugeot PUzO1; picard P|Kr1D
+pilate PI1L@T; poirot PWo2RO1; polaris P@Lk1|S; postscript PO1STSKRi2PT; pradesh PR@De1s
+prix PRE1; prometheus PR@ME1XE@S; provence PR@Vo1NS; prozac PRO1Za2K; pulitzer Pu1L|TS3
+pulmonary Pu1LM@Nk2E; punta Pu1NT@; qaeda KI1D@; qatar K@Tr1; qi CE1; rach Ra1C; radisson Ra1D|S@N
+rafael Ro2FIe1L; rahul RoHb1L; raj Ro1J; raju Ro1Jb; rashid R@sE1D; rasputin RaSPYb1T|N
+reba RE1B@; rembrandt Re1MBRa2NT; remus RE1M@S; remy Re1ME; reuters Ry1T3Z; reyes RA1|S; rhys RE1S
+richie Ri1CE; rihanna REo1N@; rizzo Ri1ZO; rolex RO1Le2KS; romero ROMk1O; sabine S@BE1N
+salaam S@Lo1M; salome S@LO1ME; sami Sa1ME; sapiens SA1PE@NZ; schmidt sMi1T; schultz su1LTS
+scientology SI2@NTo1L@JE; seamus sA1M@S; seine SA1N; selena S@LE1N@; senor SANYg1; senora SANYg1@
+sera S41@; serena S@RE1N@; sergei SkGA1; sergey SkGA1; sergio Sk1JEO; shanghai sa2~HI1; shire s51
+si SE1; siberian SIB41E@N; signor SENYg1; silas SI1L@S; sinatra S|No1TR@; singh Si1~
+siobhan s@Vw1N; skywalker SKI1Ww2K3; socrates So1KR@TEZ; sofia SOFE1@; soleil SOLA1; sonya SO1NY@
+spongebob SPv1NJBo2B; stalingrad STo1L|NGRa2D; stefani STe1F@NE; stefano STe1F@NO
+swaziland SWo1ZELa2ND; tabitha Ta1B|X@; taipei TI2PA1; taj To1z; tamara T@Mr1@; tania To1NY@
+tariq To1R|K; tehran Te2Ro1N; telugu Te1L@Gb; therese T@RE1S; tia TE1@; timor TE1Mg
+tobago T@BA1GO; tolkien TO1LKE2N; torino TgE1NO; traci TRA1SE; travelodge TRa1V@Lo2J
+tulane TbLA1N; ty TI1; tyra TI1R@; venezuelan Ve2N|ZWA1L@N; verizon V@RI1Z@N; versace V3So1CE
+versailles VkSI1; vidal V|Do1L; viet VEe1T; vietcong VEe2TKw1~; vladimir VLa1D|M42; vous Vb1
+vuitton VbETo1N; wai WI1; waikiki WI2K|KE1; walmart Ww1LMr2T; weber We1B3; wei WA1; xena ZE1N@
+yemen Ye1M@N; yolanda YOLo1ND@; yves E1V; zaire ZI41; zhang Jo1~; zhao Jf1

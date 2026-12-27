@@ -105,6 +105,8 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_NOISE`: in Spanish, a K after a pause leaves the noise of every later sound a frame early, and the end of a long paragraph cut.  The sound after it makes it up.  See docs/LIBRARY.md.
 
+* `TVTTS_EXT_WORDS`: in English, words that the 1997 dictionary does not have and the letter rules get wrong are said from a list, `lang/eng/data/en_words.txt`, and "Log in." is no longer "log inches".  See `src/engine/words.c` and docs/LIBRARY.md.
+
 * `TVTTS_EXT_LONG`: in every language, a text of any length is said, all of it, where the originals lose what does not fit a ring of 4096 characters and in the engines of 1995 can hang.  One that fits is the same, sample for sample.  See `src/tv_feed.h`, `src/tv_room.h` and docs/LIBRARY.md.
 
 * `TVTTS_EXT_LIMIT`: in Spanish, French, Italian and German, the last shift turns over a sample that is too loud for sixteen bits, and this turns the level down instead.  See `src/tv_limit.h`.

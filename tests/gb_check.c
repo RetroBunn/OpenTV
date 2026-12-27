@@ -303,7 +303,7 @@ static int set_rules(void)
         /* ...and the ones it rules out, which must not move */
         { "pure",   "&PYc1.",      "stays CURE" },
         { "cure",   "&KYc1.",      "stays CURE, left out on purpose" },
-        { "gourd",  "&Gc1Dp.",      "stays CURE" },
+        { "gourd",  "&Gg1Dp.",      "NORTH, from the word list" },
         { "lure",   "&Lc1.",       "stays CURE" },
         { "fewer",  "&FU13.",      "stays, /u:/+/@/" },
         /* Mary / marry / merry, which GA merges (§7.12.1) and GB keeps
@@ -351,7 +351,7 @@ static int set_rules(void)
         { "stirrup",    "&SDi1R@Pp.",     "<irr>: KIT" },
         { "mirror",     "&Mi1R3.",        "<irr>: KIT" },
         { "irritate",   "&i1R|TATp.",     "<irr>, first vowel only" },
-        { "hurry",      "&H31RE.",        "<urr> untouched" },
+        { "hurry",      "&Hv1RE.",        "<urr>: STRUT" },
         { "worry",      "&Wv1RE.",        "list: <orr> after w is STRUT" },
         /* the `5` vowel the GB table has no row for: PRICE plus schwa
          * instead, which is what the dictionary holds before the merge */
@@ -382,6 +382,52 @@ static int set_rules(void)
     return bad;
 }
 
+/*
+ * The words British English says its own way (lang/eng/data/gb_words.txt), and its
+ * numbers.
+ */
+static int word_rules(void)
+{
+    static const struct {
+        const char *text;
+        const char *gb;
+        const char *why;
+    } cases[] = {
+        { "schedule",    "&se1DYbj.",       "the list" },
+        { "schedules",   "&se1DYbjZ.",      "...and an ending on it" },
+        { "tomato",      "&T@Mr1TO.",       "the list" },
+        { "leisure",     "&Le1z3.",         "the list" },
+        { "lieutenant",  "&LeFTe1N@NTp.",   "the list" },
+        { "XYZ",         "&e1KS&WI1&Ze1Dp.", "zed" },
+        /* numbers are written out in phonemes, taps and all */
+        { "30",          "&X31TE.",         "a /t/, not a tap" },
+        { "40 20 50",    "&Fg1TE&TWe1NTE&Fi1FTE.", "a /t/, not a tap" },
+        { "1980",        "&NI2NTE1N&A1TE.", "a /t/, not a tap" },
+        { "30th",        "&X31TEY|X.",      "a /t/, not a tap" },
+    };
+    tvtts_synth *gb = tvtts_create_lang(11025, "en-GB");
+    char got[512];
+    int i, bad = 0, n = (int)(sizeof cases / sizeof cases[0]);
+
+    if (gb == NULL) {
+        printf("  no en-GB synth for the words\n");
+        return 1;
+    }
+    for (i = 0; i < n; i++) {
+        got[0] = '\0';
+        tvtts_text_to_phonemes(gb, cases[i].text, got, sizeof got);
+        printf("%-20s %-24s %-18s%s\n", cases[i].text, got, cases[i].why,
+               strcmp(got, cases[i].gb) ? "  WRONG" : "");
+        if (strcmp(got, cases[i].gb) != 0) {
+            printf("%-20s %-24s  <- wanted\n", "", cases[i].gb);
+            bad++;
+        }
+    }
+    tvtts_destroy(gb);
+    printf("\n");
+    return bad;
+}
+
 int main(void)
 {
     static const char *texts[] = {
@@ -392,7 +438,7 @@ int main(void)
         "near here cure poor",
         "the north wind and the sun",
     };
-    int i, bad = r_rules() + tap_rules() + set_rules();
+    int i, bad = r_rules() + tap_rules() + set_rules() + word_rules();
 
     printf("%-28s %-12s %s\n", "text", "en", "en-GB");
     for (i = 0; i < (int)(sizeof texts / sizeof texts[0]); i++) {

@@ -587,6 +587,20 @@ lexicon, same letter-to-sound rules, same prosody, same consonants.
    where GB wants schwa, as in *private* `PRI1V@q`. §8.13 is confirmatory
    reading rather than work.
 
+### The words and the numbers
+
+**A word list.**  `gb_lexicon.h` swaps a vowel in words that Cruttenden names.  It cannot hold *schedule*, *lieutenant* or *leisure*, or a word whose stress is somewhere else, and it had 191 words where the two accents differ in thousands.  `lang/eng/data/gb_words.txt` holds whole pronunciations for some 3,900 more, and `src/engine/words.c` looks there before the dictionary.  How they were found, over the 50,000 commonest English words:
+
+- The engine's British pronunciation was compared with two dictionaries, **Britfone** (Jose Llarena, 16,000 words) and the British list of **ipa-dict** (dohliam, 65,000).  Both are MIT licensed; NOTICE has their terms.  Where they agreed with each other and not with the engine, the entry is theirs, put into the engine's phonemes.  The file says which section came from which.
+- Names and rarer words were changed by rule from the American pronunciation, and kept where the rule's answer agreed with **Wiktionary**.  Wiktionary's text was only used to check, and nothing of it is in the file.
+- Some 470 were decided one at a time, chiefly where dictionaries give two and the engine needs one.
+
+Before it, 1,207 of the words that Britfone has were said another way than Britfone says them, and after it 42.  Those that are left are mostly words with two good pronunciations.
+
+**Numbers.**  They are written out in phonemes before any rule for a word can see them, taps and all, so 30 was "thirdy" and 20 "twunny" in every accent.  `tv_words_gb_text` gives British English a /t/ in 20, 30, 40, 50, 70, 80 and 90.
+
+**What the American list does for British English.**  With `TVTTS_EXT_WORDS` a word that is not in the British list is looked for in the American one, so *closet* and *inbox* are right in both.  `en_words.txt` was found the same way, against the **CMU Pronouncing Dictionary**, which was used to find the words and to check them.
+
 `build/check/gb_check.exe` holds the whole thing to changing every utterance
 while leaving American byte for byte identical, and runs in the build.
 

@@ -583,7 +583,20 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_NOISE 0x2000u
 
-#define TVTTS_EXT_ALL   0x3f5fu
+/*
+ * TVTTS_EXT_WORDS has the English engine say right the words it gets wrong.
+ *
+ * Its dictionary is of 1997, and what it does not have it reads by letter rules, which start
+ * "closet" with "close", say "dev" as "deaf", and have never met a login or an inbox.
+ * With this on it has a list of its own for them, lang/eng/data/en_words.txt, and "Log in."
+ * is no longer read as a length in inches.  Words from tvtts_add_lexicon come first, as
+ * they do before the dictionary.  Mandarin says English words with the same engine and has
+ * these too; what British English says its own way is part of the language and does not
+ * depend on this.
+ */
+#define TVTTS_EXT_WORDS 0x4000u
+
+#define TVTTS_EXT_ALL   0x7f5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

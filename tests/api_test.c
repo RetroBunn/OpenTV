@@ -3300,6 +3300,64 @@ static void test_lexicon(void)
 }
 
 /*
+ * TVTTS_EXT_WORDS: the engine's own list of words, which comes after the caller's and does
+ * nothing at all when it is off.  tools/difftest.py is what holds the engine without it to
+ * the original; here it is that the flag does what it says.
+ */
+static void test_words(void)
+{
+    static const struct { const char *text, *off, *on; } W[] = {
+        { "closet",       "&KLO1SeTp.",          "&KLo1Z|Tp." },
+        { "closets",      "&KLO1SeTS.",          "&KLo1Z|TS." },
+        { "headaches",    "&He1taK|S.",          "&He1DA2KS." },
+        { "dev",          "&De1F.",              "&De1V." },
+        /* the abbreviations that are words as well */
+        { "Log in.",      "&Lo1G&i1NCs|Z",       "&Lo1G%iN." },
+        { "I ate a fig.", "%I&A1t%@&Fi1GY3",     "%I&A1t%@&Fi1Gp." },
+        /* ...and are still abbreviations where they should be */
+        { "3 in.",        "&XRE1&i1NCs|Z",       "&XRE1&i1NCs|Z" },
+        { "see fig. 5",   "&SE1&Fi1GY3&FI1V.",   "&SE1&Fi1GY3&FI1V." },
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    tvtts_synth *s = tvtts_create(11025), *gb = tvtts_create_lang(11025, "en-GB");
+    char got[256], what[128], a[256], b[256];
+    sink on = {0}, off = {0};
+    int i;
+
+    for (i = 0; i < (int)(sizeof W / sizeof W[0]); i++) {
+        tvtts_set_extensions(OFF);
+        tvtts_text_to_phonemes(s, W[i].text, got, sizeof got);
+        sprintf(what, "\"%s\" is said as the original says it", W[i].text);
+        check(strcmp(got, W[i].off) == 0, what);
+        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_text_to_phonemes(s, W[i].text, got, sizeof got);
+        sprintf(what, "\"%s\" with the extension", W[i].text);
+        check(strcmp(got, W[i].on) == 0, what);
+    }
+
+    /* the caller's own word is before the engine's */
+    check(tvtts_add_lexicon("inbox", "Bi1~Go") == 0, "a word of the list can be given again");
+    tvtts_text_to_phonemes(s, "inbox", got, sizeof got);
+    check(strcmp(got, "&Bi1~Go.") == 0, "and is said as the caller has it");
+
+    /* the British list is the accent, and not an extension */
+    tvtts_text_to_phonemes(gb, "schedule tomato 30", a, sizeof a);
+    tvtts_set_extensions(OFF);
+    tvtts_text_to_phonemes(gb, "schedule tomato 30", b, sizeof b);
+    check(strcmp(a, b) == 0 && strstr(a, "se1DYbj") != NULL && strstr(a, "X31TE") != NULL,
+          "British words do not depend on it");
+
+    /* and no other language has it */
+    say_at("es", first_voice("es"), 100, OFF, "closet inbox dev", &off);
+    say_at("es", first_voice("es"), 100, TVTTS_EXT_ALL, "closet inbox dev", &on);
+    check(same(&off, &on), "Spanish is not touched");
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_destroy(s);
+    tvtts_destroy(gb);
+    sink_free(&on); sink_free(&off);
+}
+
+/*
  * Camel case read as the words it is made of.  The engine has no notion of it --
  * a capital inside a word changes nothing in the letter-to-sound rules -- so
  * this is the library splitting the text, and the test is that a split word says
@@ -4191,6 +4249,7 @@ int main(void)
     test_camel_case();
     test_pitch_after_escape();
     test_lexicon();
+    test_words();
     test_bare_hold();
     test_speak_frames();
     test_frames_out();
