@@ -893,7 +893,8 @@ def language_tests(_opentv, commands, driver, sayPieces, fired):
 	check([p.text for p in pieces] == [ESC + "[68p" + "A"],
 		"a capital is raised in the voice it is said in")
 	pieces, _home = sayPieces([Pitch(2), "One", Lang("fr"), "deux"])
-	check([p.text for p in pieces] == [ESC + "[85p" + "One", ESC + "[75p" + "deux"],
+	check([p.text for p in pieces] == [ESC + "[%dp" % _opentv.voicePitch(p.settings[0]) + t
+		for p, t in zip(pieces, ("One", "deux"))] and len(pieces) == 2,
 		"a pitch that is still in effect is, of the next voice's own")
 
 	# Where the sliders are, the other voice's are too.
@@ -903,7 +904,8 @@ def language_tests(_opentv, commands, driver, sayPieces, fired):
 	(v1, p1, r1), (v2, p2, r2) = (p.settings for p in pieces)
 	check((v1, p1, r1) == home == (v1, driver._enginePitch, driver._engineRate),
 		"the chosen voice is as the sliders have it")
-	check(abs(p2 - p1 * 75.0 / 85.0) <= 1, "the other is as far from its own pitch")
+	check(abs(p2 - p1 * _opentv.voicePitch(v2) / _opentv.voicePitch(v1)) <= 1,
+		"the other is as far from its own pitch")
 	a, b = (_opentv.dll.tvtts_speed_of_rate(v, r) for v, r in ((v1, r1), (v2, r2)))
 	check(abs(a - b) < a * 0.03, "and as fast as its own rate is")
 	driver.rate = 50

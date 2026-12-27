@@ -478,6 +478,7 @@ extern int tv_fr_ext_clarity;
 extern int tv_fr_ext_melody;
 extern int tv_fr_ext_vowels;
 extern int tv_fr_ext_words;
+extern int tv_fr_ext_speakers;
 
 /* OpenTV: the words the engine gets wrong (words.c); see tvtts.h. */
 const char *TV_THISCALL tv_fr_own(Engine *self);
@@ -524,6 +525,7 @@ int32_t fr_v_aspir(int32_t voice);
  * stock voice it is based on. */
 const TvOwn *fr_v_own(int32_t v);
 int32_t fr_v_base(int32_t v);
+int32_t fr_v_american(int32_t v);
 /* The pitch stage 2 builds a contour on, which for a stock voice is the one it is
  * set to speak at; and what a voice set to `set` makes of a frame's track 17. */
 int32_t fr_v_contour(const StageCtx *st);

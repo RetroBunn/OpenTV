@@ -21,7 +21,7 @@ It has ten voices and offers all of them.  Their names are in `.data` at 0x1004e
 | 8 | Madeleine | 160 | 194 | Wanda |
 | 9 | Jacqueline | 160 | 175 | Julia |
 
-`tools/voicedump.py` had said eight, because it took a name to be ASCII and two of these are not.  The English column only matches slot numbers.  Of the ten rows of adjustments, just two are an English voice's: Didier's, which is all noughts, and Jérôme's, which is Deep Douglas's.  In Italian, Spanish and German, seven are.
+`tools/voicedump.py` had said eight, because it took a name to be ASCII and two of these are not.  The English column only matches slot numbers.  Of the ten rows of adjustments, just two are an English voice's: Didier's, which is all noughts, and Jérôme's, which is Deep Douglas's.  In Italian, Spanish and German, seven are.  These are the DLL's own numbers, and OpenTV speaks with the American ones unless it is told not to; see [The speakers](#the-speakers).
 
 ## An older line
 
@@ -201,6 +201,31 @@ The sources are:
   * C. Gendrot and M. Adda-Decker, "Impact of duration on F1/F2 formant values of oral vowels", Interspeech 2005
   * V. Delvaux, "Timbre et nasalité vocalique : le cas du français", 2007, for the nasal vowels: <https://orbi.umons.ac.be/bitstream/20.500.12907/11641/1/DelvauxSubmission_11_2007.pdf>
   * "Formant" in the French Wikipedia, for its table of vowels, the schwa and the glides among them
+
+## The speakers
+
+`TVTTS_EXT_SPEAKERS` gives the ten voices the numbers of the American voices in their slots.  They are in `g_american`, in `lang/fra/engine/voices.c`, copied from `CGRM_EN.DLL`:
+
+| voice | name | is now | pitch, was | pitch, is | wpm, was | wpm, is |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | Didier | Peter | 75 | 85 | 160 | 150 |
+| 1 | Gustave | Sidney | 65 | 50 | 160 | 150 |
+| 2 | Guillaume | Eager Eddie | 85 | 125 | 160 | 150 |
+| 3 | Jérôme | Deep Douglas | 88 | 73 | 160 | 150 |
+| 4 | Nicolas | Biff | 100 | 129 | 160 | 150 |
+| 5 | Gaston | Grandpa Amos | 85 | 89 | 150 | 120 |
+| 6 | Henri | Melvin | 75 | 117 | 160 | 150 |
+| 7 | François | Alex | 96 | 203 | 160 | 150 |
+| 8 | Madeleine | Wanda | 194 | 208 | 160 | 150 |
+| 9 | Jacqueline | Julia | 175 | 152 | 160 | 150 |
+
+All fifteen columns of the adjustment row are the American ones: the formants and their widths, the roughness of the voice, its breath, and the shape of its pulse.  All 22 settings that `tvtts_get_voice_params` answers with are the same as the American voice's.
+
+The French DLL also has three American numbers for each voice that its engine never reads: the tilt of the output, which docs/VOICES.md calls `breath`, and the place and the width of the fifth formant.  The engine of 1995 has one fifth formant for everybody, at 4380 Hz.  With the flag these are used as well, in the way that OpenTV's own voices use them, so Didier's fifth formant is Peter's, at 3970.
+
+Over ten minutes of text each voice is as loud as the American one to within 2.5 dB.  Guillaume, Gaston, François and Madeleine would go past 16 bits now and then, as Alex does in English, and `TVTTS_EXT_LIMIT` holds them.
+
+Fabrice, Sébastien, Michel, Jeannot, Margot, Timothée and Nadia keep their own numbers, which were fitted to this engine from TextAssist's, and speak at 150 words a minute as they do in English.
 
 ## The words
 

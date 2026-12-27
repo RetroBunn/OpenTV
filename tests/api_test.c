@@ -2203,8 +2203,8 @@ static void test_voices(void)
                         strcmp(tvtts_voice_name(fr_base + i), want_fr[i]) != 0)
                         ok = 0;
                 check(ok, "the French ones in theirs, with Fabrice after");
-                check(tvtts_voice_rate(fr_base + 5) == 150 &&
-                      tvtts_voice_rate(fr_base) == 160,
+                check(tvtts_voice_rate(fr_base + 5) == 120 &&
+                      tvtts_voice_rate(fr_base) == 150,
                       "Gaston is the one who takes his time");
             }
         }
@@ -2626,6 +2626,58 @@ static void test_fr_vowels(void)
         check(same(&on, &off), "and Spanish has its own");
         sink_free(&off);
         sink_free(&on);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
+ * TVTTS_EXT_SPEAKERS: the ten French voices of the DLL have every setting that the American
+ * voice of the same number has, and without it they have their own.
+ */
+static void test_fr_speakers(void)
+{
+    static const int HZ[10] = { 75, 65, 85, 88, 100, 85, 75, 96, 194, 175 };   /* the DLL's */
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_SPEAKERS;
+    int fr = first_voice("fr"), en = first_voice("en"), n = tvtts_voice_param_count(), i, k;
+
+    if (fr < 0 || en < 0 || n > 64)
+        return;
+    for (i = 0; i < 10; i++) {
+        int32_t a[64], b[64];
+        sink off = {0}, on = {0};
+        char what[96];
+        int alike = 1, own;
+
+        tvtts_set_extensions(OFF);
+        own = tvtts_voice_pitch(fr + i) == HZ[i] && tvtts_voice_rate(fr + i) == (i == 5 ? 150 : 160);
+        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_get_voice_params(en + i, a, n);
+        tvtts_get_voice_params(fr + i, b, n);
+        for (k = 0; k < n; k++)
+            alike &= a[k] == b[k];
+        sprintf(what, "fr: %s has the settings of %s", tvtts_voice_name(fr + i), tvtts_voice_name(en + i));
+        check(own && alike && tvtts_voice_pitch(fr + i) == tvtts_voice_pitch(en + i) &&
+              tvtts_voice_rate(fr + i) == tvtts_voice_rate(en + i), what);
+        say_at("fr", fr + i, 100, OFF, "Bonjour.", &off);
+        say_at("fr", fr + i, 100, TVTTS_EXT_ALL, "Bonjour.", &on);
+        sprintf(what, "and at one pitch %s is not what the DLL has", tvtts_voice_name(fr + i));
+        check(on.n > 0 && !same(&on, &off), what);
+        sink_free(&off);
+        sink_free(&on);
+    }
+    /* the tilt goes by the sample before, and is not to go by the last of another voice's */
+    {
+        tvtts_synth *s = tvtts_create_lang(11025, "fr");
+        sink said[4] = {{0}};
+
+        for (i = 0; s != NULL && i < 4; i++) {
+            tvtts_set_voice(s, fr + (i == 2 ? 8 : 3));
+            tvtts_speak_utf8(s, "Hello there.", on_event, &said[i]);
+        }
+        check(said[1].n > 0 && same(&said[1], &said[3]), "fr: a voice after another is as it was");
+        for (i = 0; i < 4; i++)
+            sink_free(&said[i]);
+        tvtts_destroy(s);
     }
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
@@ -4535,6 +4587,7 @@ int main(void)
     test_fr_vowels();
     test_fr_words();
     test_best_fit();
+    test_fr_speakers();
     test_es_noise();
     test_long();
     test_camel_case();

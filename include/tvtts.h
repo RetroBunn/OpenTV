@@ -622,7 +622,22 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_VOWELS 0x10000u
 
-#define TVTTS_EXT_ALL   0x1ff5fu
+/*
+ * TVTTS_EXT_SPEAKERS gives the ten French voices of the DLL the numbers of the American ones.
+ *
+ * German, Italian and Spanish have the American voices under other names, all but a column
+ * or two of them.  French was tuned apart, and only its voices 0 and 3 have the American
+ * formants.  With this on Didier is Peter, Gustave Sidney, Guillaume Eager Eddie, Jérôme
+ * Deep Douglas, Nicolas Biff, Gaston Grandpa Amos, Henri Melvin, François Alex, Madeleine
+ * Wanda and Jacqueline Julia, in formants, pulse, pitch and speed, and with the tilt and the
+ * fifth formant that the engine of 1995 has numbers for and does not read.
+ *
+ * tvtts_voice_pitch and tvtts_voice_rate answer with these numbers when it is on.  A synth
+ * keeps the pitch and the rate it was set to, so set them again after changing the flag.
+ */
+#define TVTTS_EXT_SPEAKERS 0x20000u
+
+#define TVTTS_EXT_ALL   0x3ff5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

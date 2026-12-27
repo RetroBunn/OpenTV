@@ -363,6 +363,12 @@ The numbers are fractions of the voice's pitch, so the melody has the same shape
 
 For French.  Some of the engine's vowels are not where French speakers have them.  *Deux* is nearly as open as *neuf*, *tu* leans towards English "too", *si* is an English vowel, and *dans* is too far forward.  The flag gives thirteen vowels, and the sounds that begin *hier* and *huit*, formants from between the published measurements.  The consonants, the lengths and the pitch are as they were, and so is how loud each vowel is, to within about a decibel.  The numbers are for a man's voice, and each voice scales them as it scaled the engine's.  See `fr_vowel_formant` in `lang/fra/engine/vowel.c`, and docs/FRENCH.md for the numbers.
 
+### TVTTS_EXT_SPEAKERS
+
+For French.  German, Italian and Spanish have the American voices under other names, all but a column or two of them, and French was tuned apart.  The flag gives its ten voices every setting of the American voice of the same number, so that Didier is Peter, Madeleine is Wanda and François is Alex.  That covers the formants, the pulse, the pitch and the speed, and also the tilt and the fifth formant, which the engine of 1995 has numbers for and does not read.
+
+`tvtts_voice_pitch`, `tvtts_voice_rate` and `tvtts_get_voice_params` answer with the American numbers when it is on.  A synth keeps the pitch and the rate that it was set to, so set them again after changing the flag.  See docs/FRENCH.md for the table.
+
 ### TVTTS_EXT_VOICE
 
 This one is for German.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in it, but is left out of the list SAPI is shown, and `Engine_SetVoice` ignores the number.  Only `ESC[9V` in the text reaches the voice.  The flag lets it be chosen; without it, choosing Marga changes nothing but the pitch.  See docs/GERMAN.md.

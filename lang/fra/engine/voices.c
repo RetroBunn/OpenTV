@@ -9,7 +9,8 @@
  * A voice above the stock ten is a definition that says only what it changes.
  * Everything left FR_V_INHERIT is read from the stock voice it is based on.
  * For a voice below ten every accessor here returns the subscript it replaced,
- * which is what keeps the corpus byte-identical.
+ * which is what keeps the corpus byte-identical, unless TVTTS_EXT_SPEAKERS is on
+ * and the voice is the American one of its number (g_american, below).
  *
  * The row the adjustment table is read with is track 21's high nibble, and
  * Phone_Draw ORs `st->voice << 4` into it, so the nibble *is* the voice
@@ -94,20 +95,60 @@ static const FrVoiceDef g_extra_voices[] = {
 const int32_t fr_extra_voice_count =
     (int32_t)(sizeof g_extra_voices / sizeof g_extra_voices[0]);
 
+/*
+ * OpenTV: TVTTS_EXT_SPEAKERS, the ten of the DLL with the numbers of the American ones.
+ *
+ * The 1995 engines all have the block of voice tables that the 1997 engine has, in the same
+ * order, and in German, Italian and Spanish what is in it is the American voices but for a
+ * column or two.  French has its own numbers in it: eight of the ten rows differ, and all
+ * ten pitches.  These are the rows of CGRM_EN.DLL (0x100b5068), with its pitches, speeds and
+ * tilts.  The tilt, the output's `breath`, and the columns that say where the fifth formant
+ * is and how wide are American in the French DLL too, but nothing in its engine reads them;
+ * here they go the way of a voice of our own.
+ *
+ * What a table has the same for all ten, or the same in both engines, is left to the table.
+ */
+#define AMERICAN(v, pitch, speed, rate, tilt, fifth, width, ...)                          \
+    { NULL, v, { __VA_ARGS__ }, pitch, speed, rate, X, X, X, X, X, X, X, X,               \
+      { fifth, width, tilt, 0, 0, 0, 0 }, 0 }
+
+static const FrVoiceDef g_american[FR_STOCK_VOICES] = {
+    /*      pitch  wpm row tilt  fifth formant    F1%  B1%  F2%  B2%  F3%  B3%  F4%  and the rest */
+    AMERICAN(0,  85, 150, 13,   0, 3970, 200,    0,   0,   0,   0,   0,   0,   0, 300, 3970, 200,   0,   0,   0,  17,   8), /* Peter */
+    AMERICAN(1,  50, 150, 13,   2, 5970, 200,   20,   9,   7,  10,  -4,  -4,   0, 400, 5970, 200,   1,   2,  15,  17,  10), /* Sidney */
+    AMERICAN(2, 125, 150, 13, -80, 4100, 280,   24,  12,  25,  13,  15,  14,   7, 290, 4100, 280,   1,   1,   7,  10,   9), /* Eager Eddie */
+    AMERICAN(3,  73, 150, 13, -22, 3500, 230,  -18, -19, -25, -25, -22, -22, -18, 280, 3500, 230,   1,   1,   5,  11,  10), /* Deep Douglas */
+    AMERICAN(4, 129, 150, 13,  11, 3770, 200,  -30, -30, -24, -25, -29, -29, -25, 300, 3770, 200,   1,   1,   5,  16,  10), /* Biff */
+    AMERICAN(5,  89, 120,  9, -42, 3800, 200,   -8,  -8,  -8,  -7,  -7,  -8,  -5, 300, 3800, 200,   5,   3,   6,  10,   9), /* Grandpa Amos */
+    AMERICAN(6, 117, 150, 13,  26, 5970, 200,   24, -14,  12,   0,  10,   0,   0, 437, 5970, 200,   2,   2,   0,   4,   8), /* Melvin */
+    AMERICAN(7, 203, 150, 13, -85, 3970, 200,   -8,   8,  -9,  10,  -8,  12,   0, 300, 3970, 200,   2,   2,  12,   5,  11), /* Alex */
+    AMERICAN(8, 208, 150, 13, -85, 6000, 400,   32,  37,  36,  37,  25,  38,   8, 600, 6000, 400,   1,   1,  15,   4,  15), /* Wanda */
+    AMERICAN(9, 152, 150, 13, -36, 4900, 500,   19,  19,  27,  14,  21,  18,   8, 586, 4900, 500,   1,   2,  13,   1,  14)  /* Julia */
+};
+
+/* On from the start in the library, whose voices can be asked about before there is an
+ * engine to set it, and off where the C is held against the DLL. */
+#if defined(TV_HOOK_BUILD)
+int tv_fr_ext_speakers = 0;
+#else
+int tv_fr_ext_speakers = 1;
+#endif
+
 /* The voices a caller makes. */
 static struct {
     FrVoiceDef def;
     TvCustom   is;
 } g_custom[TV_CUSTOM_COUNT];
 
-/* The definition for a voice above the stock ten, or NULL for one of them. */
+/* The definition for a voice above the stock ten, or NULL for one of them that has what the
+ * DLL has for it. */
 static const FrVoiceDef *def_of(int32_t v)
 {
     if (v >= TV_CUSTOM_FIRST && v < TV_CUSTOM_FIRST + TV_CUSTOM_COUNT &&
         g_custom[v - TV_CUSTOM_FIRST].is.defined)
         return &g_custom[v - TV_CUSTOM_FIRST].def;
     if (v < FR_STOCK_VOICES)
-        return NULL;
+        return tv_fr_ext_speakers && v >= 0 ? &g_american[v] : NULL;
     /* There is no such voice, and only a frame of a caller's can say there is. */
     if (v >= FR_STOCK_VOICES + fr_extra_voice_count)
         return &g_extra_voices[0];
@@ -118,7 +159,7 @@ const char *fr_extra_voice_name(int32_t v)
 {
     const FrVoiceDef *d = def_of(v);
 
-    if (v >= FR_STOCK_VOICES + fr_extra_voice_count)
+    if (v < FR_STOCK_VOICES || v >= FR_STOCK_VOICES + fr_extra_voice_count)
         return NULL;
     return d ? d->name : NULL;
 }
@@ -189,7 +230,7 @@ int32_t fr_v_contour(const StageCtx *st)
 
     if (d == NULL || d->inton == FR_V_INHERIT || st->pitch == 0)
         return st->pitch;
-    return (int32_t)g_voice_pitch[d->base];
+    return fr_v_pitch(d->base);
 }
 
 /* And where a pitch in it comes to be, in the track's two hertz, between the limits
@@ -205,7 +246,7 @@ int32_t fr_v_pitched(int32_t v, int32_t set, int32_t track)
         return track;
     if (d->inton == FR_V_INHERIT)
         return tv_custom_pitched(set, track, d->range);
-    of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
+    of = track * 2 * 8500 / fr_v_pitch(d->base);
     hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
     hz = tv_own_held(&d->own, d->pitch, set, hz);
     if (hz > 0x1f4)
@@ -215,15 +256,25 @@ int32_t fr_v_pitched(int32_t v, int32_t set, int32_t track)
     return (hz + 1) >> 1;
 }
 
+/* Is it one of the ten with American numbers, or made from one of those?  Its fifth formant
+ * then keeps ahead of its fourth as it does in the engine of 1997, whatever its size. */
+int32_t fr_v_american(int32_t v)
+{
+    v = fr_v_like(v);
+    return tv_fr_ext_speakers && v >= 0 && v < FR_STOCK_VOICES;
+}
+
 /* One scalar table each, so a read site stays as readable as the subscript it
- * replaced. */
+ * replaced.  What a voice does not say is what the one it is based on has. */
 #define FR_V_SCALAR(fn, field, table, type)                     \
     int32_t fn(int32_t v)                                       \
     {                                                           \
         const FrVoiceDef *d = def_of(v);                        \
         if (d != NULL && d->field != FR_V_INHERIT)              \
             return d->field;                                    \
-        return (int32_t)(type)table[d ? d->base : v];           \
+        if (d != NULL && d->base != v)                          \
+            return fn(d->base);                                 \
+        return (int32_t)(type)table[v];                         \
     }
 
 FR_V_SCALAR(fr_v_pitch,      pitch,      g_voice_pitch,      int32_t)
