@@ -59,6 +59,8 @@ uint8_t TV_THISCALL Tracks_Op(Engine *self, int32_t op, int32_t arg)
                 self->trk_rd[i] -= 0x800;
             }
             self->trk_04 -= 0x800;
+            if (tv_de_ext_fine && self->rs_pos > 0x800)  /* OpenTV: src/tv_retime.h */
+                self->rs_pos -= 0x800;
             if (self->trk_08 != -1)
                 self->trk_08 -= 0x800;
             self->trk_0c -= 0x800;

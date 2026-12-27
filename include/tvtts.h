@@ -520,14 +520,14 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * between is made by reading the parameter tracks faster or slower than one frame a
  * hundredth of a second, as SoftVoice does it: every frame stays a full hundredth of a
  * second, formants and pitch are interpolated between the frames read, and amplitudes
- * averaged over those passed by, so nothing steps and nothing is dropped (English and
- * British English; the other languages still make frames longer or shorter).
+ * averaged over those passed by, so nothing steps and nothing is dropped
+ * (src/tv_retime.h, in every engine).
  *
  * Up to a voice's own rate a row's first word a minute is as it was, bit for bit, and
  * so is the voice's own rate.  Faster than that it is spoken as at its own, every sound
  * and pause and pitch of it, in less time, and not as the rows have it, which drop and
  * run together sounds and lose the shape of a sentence.  Slower than row 9 (118 wpm)
- * English is spoken as at row 9, more slowly, since the slower rows give the small words
+ * a voice is spoken as at row 9, more slowly, since the slower rows give the small words
  * full vowels and pitch peaks of their own; down to TVTTS_RATE_MIN_FINE, where it comes
  * out at about 10 words a minute.  The speed climbs to 5.6 times that of 150 at
  * TVTTS_RATE_MAX_FINE.  It needs TVTTS_EXT_RATE to be on as well.

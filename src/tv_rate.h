@@ -45,10 +45,8 @@
  * sounds together, and the small words take full vowels and pitch peaks of their own
  * (the F0 contour drifts by about 19 Hz at row 5 against the voice's own rate). So a
  * rate below row 9 is spoken at row 9, slower, and the time it takes is spread so that
- * the words a minute asked for come out near as many: row 9's first rate measures
- * TV_RATE_LOW_REAL / 10 on a test passage. */
+ * the words a minute asked for come out near as many (TvRateCurve.low_real). */
 #define TV_RATE_LOW_ROW   9
-#define TV_RATE_LOW_REAL  1382
 
 /* An escape's node has the row and, in a byte, how far past the row's first word a
  * minute the rate is, which below row 0 is less than nought; and nought is for none. */
@@ -60,10 +58,12 @@ typedef struct TvRateCurve {
      * does; measured over half a dozen sentences with every frame of full length. */
     uint16_t dur[TV_RATE_TABLE + 1];
     uint8_t  shift14;                   /* 160 wpm is a voice's own, and is row 14 */
-    uint8_t  retime;                    /* the engine retimes its tracks (English's frame.c):
-                                           rows below TV_RATE_LOW_ROW are not used, frames
-                                           may be stretched 16 times, and the slow end is
+    uint8_t  retime;                    /* the engine retimes its tracks (src/tv_retime.h):
+                                           rows below TV_RATE_LOW_ROW are not used, a frame's
+                                           time may be stretched 16 times, and the slow end is
                                            spread to come out at its words a minute */
+    uint16_t low_real;                  /* what row 9's first rate measures, in tenths of a
+                                           word a minute, on a test passage of the language */
 } TvRateCurve;
 
 /* What an engine keeps: the row the rate below belongs to, and one, or nought for a
@@ -121,8 +121,8 @@ static __inline int32_t tv_rate_time(const TvRateCurve *c, int32_t wpm)
         /* real words a minute, in tenths, from 10 at 10 to row 9's at its anchor */
         int32_t a9 = tv_rate_anchor(c, TV_RATE_LOW_ROW);
         int32_t real = 10 * TV_RATE_LOWEST + (wpm - TV_RATE_LOWEST) *
-                       (TV_RATE_LOW_REAL - 10 * TV_RATE_LOWEST) / (a9 - TV_RATE_LOWEST);
-        return (int32_t)((int64_t)c->dur[TV_RATE_LOW_ROW] * TV_RATE_LOW_REAL / real);
+                       (c->low_real - 10 * TV_RATE_LOWEST) / (a9 - TV_RATE_LOWEST);
+        return (int32_t)((int64_t)c->dur[TV_RATE_LOW_ROW] * c->low_real / real);
     }
     if (wpm <= TV_RATE_BASE)
         return (int32_t)c->dur[0] * (2 * TV_RATE_BASE - TV_RATE_LOWEST - wpm) /

@@ -14,6 +14,12 @@
  * stays readable.
  */
 #include "engine.h"
+/* OpenTV: the speed split's retiming */
+#define TV_RT_WRITTEN(self) ((self)->trk_0c - (self)->s3_1fe0)
+#define TV_RT_MASK g_s0_flag_lo
+#define TV_RT_FLOOR 1
+extern const uint32_t g_s0_flag_lo[16];
+#include "tv_retime.h"
 
 /* Glottal pulse shape, indexed 0..255 (also read reflected around 0x80). */
 /* @0x100e2778 */ extern const int16_t g_synth_pulse[];
@@ -130,21 +136,9 @@ static int32_t pulse(int32_t phase)
  * makes of it.  Stage 4 keeps step with the synthesiser, so its rate is the one. */
 static int16_t frame_samples(Engine *self)
 {
-    /* the last frame of a retimed utterance is as long as what is left of it (frame.c),
-       so that the length moves with the rate by less than a frame too */
-    if (self->rs_step > 0 && self->trk_08 != -1 && self->trk_04 == self->trk_08 &&
-        self->rs_pos > 0) {
-        int32_t left = (self->trk_08 - (self->rs_pos - 1)) * TV_RATE_ONE - self->rs_left;
-
-        if (left > 0 && left < self->rs_step) {
-            int32_t n = (int32_t)((int64_t)self->o_rate_div100 * left / self->rs_step);
-
-            return (int16_t)(n < 1 ? 1 : n);
-        }
-    }
-    /* OpenTV: the rate no longer makes frames longer or shorter; frame.c retimes the
-       parameter tracks instead, and every frame is a hundredth of a second */
-    return self->o_rate_div100;
+    /* OpenTV: the rate no longer makes frames longer or shorter; the tracks are
+       retimed instead (src/tv_retime.h), and only an utterance's last frame is cut */
+    return tv_rt_last_len(self, tv_ext_fine);
 }
 
 /* @0x10025cb0 */

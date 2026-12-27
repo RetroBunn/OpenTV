@@ -105,7 +105,8 @@ const TvRateCurve tv_rate_curve = {
          7047,  5622,  5417,  5297,  5229,  5181,  5181,  5181
     },
     0,
-    1   /* retimed: frame.c */
+    1,      /* retimed: src/tv_retime.h */
+    1382    /* row 9 measures 138.2 wpm */
 };
 
 /* @0x1002c840 */
