@@ -13,8 +13,7 @@
  *
  * The row the adjustment table is read with is track 21's high nibble, and
  * Phone_Draw ORs `st->voice << 4` into it, so the nibble *is* the voice
- * index: a language cannot have more than sixteen, and the stock ten leave
- * room for six.
+ * index.  Past fifteen it goes on in the low one (TV_V_TRACK, src/tv_common.h).
  */
 #include "fr_engine.h"
 
