@@ -681,7 +681,8 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * there, as if they were for the telephone, so an S is twenty decibels under the vowel beside
  * it.  In the other languages it is level with the vowel, or a little under.  And a P before a
  * vowel has no burst.  With this on each consonant has the spectrum and the loudness that it
- * has in the others.  See lang/fra/engine/noise.c.
+ * has in the others.  And an R is not rolled: the engine has the voice of one before a vowel
+ * beat 25 times a second.  See lang/fra/engine/noise.c, and Phone_R in sonorant.c.
  */
 #define TVTTS_EXT_CONSONANTS 0x100000u
 

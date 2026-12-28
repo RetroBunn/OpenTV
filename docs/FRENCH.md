@@ -240,7 +240,7 @@ The sources are:
 
 ## The consonants
 
-`TVTTS_EXT_CONSONANTS` changes how much noise twelve consonants have, and where it is.  It is in `lang/fra/engine/noise.c`.  With the flag off, and in the hook build, none of it runs.
+`TVTTS_EXT_CONSONANTS` changes how much noise twelve consonants have, and where it is, and stops the R from being rolled.  The noise is in `lang/fra/engine/noise.c` and the R in `sonorant.c`.  With the flag off, and in the hook build, none of it runs.
 
 **What was wrong.**  The noise comes from one generator, which is the same code in every engine, and goes through six filters, from one at the second formant to one at about 4,900 Hz, with a way past them all.  Each phoneme has a level for the noise and one for each filter.  In the English, German, Italian and Spanish tables S, Z, T and D have the most in the filter at the top.  In the French ones it is off for them, and for everything else that is not CH or J, so nothing is left of an S but its lowest part.  The DLL does the same.  An engine for the telephone would have levels like these, since a telephone has no sound over 3,400 Hz to lose, but nothing in the files says that this is where they are from.
 
@@ -268,6 +268,12 @@ The stops were quiet for another reason too.  T and K are followed by a short ph
 A person's S is not this strong below 5,500 Hz, which is all that the synthesiser has.  In the recordings of "The tunes" above it is 19 under the vowel there, and has most of itself higher up.  The other engines put that part between 4,000 and 5,500 Hz, where it can be heard, and so does this.  An R after a P, a T or a K was 24 under, and is 16 now that what is before it has its noise; the reader's is 16.
 
 Fabrice and the voices from TextAssist have a filter for hiss of their own, and it is applied to these levels as it is in the other languages.
+
+**The R.**  The engine rolls an R that comes before a vowel.  `Phone_R` asks for it and `Track_Trill` does it: two frames as they are and two with the voice 18 parts in a hundred lower, which is some 10 dB, for as long as the R lasts.  That is 25 beats a second, a tongue's.  A French R is made at the back of the mouth, and the formants that the engine has for it are for that place.
+
+With the flag there are no beats.  In *Marie* the R went up and down between 51 and 56 dB, and is now between 57 and 59.  Over nine words the most that it swelled was 8 to 12 dB in each voice, and is now under 4.
+
+What was left was a dip of 12 dB for a twentieth of a second with little in it, which is how a tap of the tongue sounds.  In the SIWIS recordings an R between vowels is 7 dB under the vowel after it, and at the end of a syllable 9.  So one that is voiced is 4 dB louder than it was, or 2 after B, D and G, with its first formant at 500 Hz in place of 388 and its second half as wide.  It is now 9 dB under in both places.  After a P, a T, a K or another sound without voice, and at the beginning of a phrase, it only stops being rolled.
 
 ## The vowels
 

@@ -7,6 +7,7 @@
  * than once, a synth interrupted part way, index marks, or the text
  * conversions, and those are exactly what a screen reader leans on.
  */
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2908,6 +2909,54 @@ static int hiss(const sink *s)
  * TVTTS_EXT_CONSONANTS: French consonants have noise at the top, as the English ones have,
  * and a P is let go with some.
  */
+/* How much louder a consonant between two vowels gets and then quieter again before it is over, in
+ * tenths of a decibel: what a rolled R does.  The consonant is the longest stretch between the
+ * first loud part and the last that is 6 dB or more under the loudest. */
+static int beats(const sink *s, int pitch)
+{
+    enum { MOST = 400 };
+    static double e[MOST];
+    size_t wide = (size_t)(11025 / pitch), i, k;
+    int n = 0, first = -1, last = -1, a = 0, b = 0, j, m, from;
+    double top = 0, most = 0;
+
+    for (i = 0; i + wide <= s->n && n < MOST; i += 55) {
+        double sum = 1;
+
+        for (k = 0; k < wide; k++)
+            sum += (double)s->pcm[i + k] * s->pcm[i + k];
+        e[n] = 10 * log10(sum / (double)wide);
+        if (e[n] > top)
+            top = e[n];
+        n++;
+    }
+    for (j = 0; j < n; j++)
+        if (e[j] > top - 6) {
+            if (first < 0)
+                first = j;
+            last = j;
+        }
+    for (j = from = first; j >= 0 && j <= last; j++)
+        if (e[j] > top - 6) {
+            if (j - from > b - a) {
+                a = from;
+                b = j;
+            }
+            from = j + 1;
+        }
+    for (j = a; j < b; j++) {
+        double before = e[j], after = e[j], up;
+
+        for (m = a; m < j; m++)
+            before = e[m] < before ? e[m] : before;
+        for (m = j + 1; m < b; m++)
+            after = e[m] < after ? e[m] : after;
+        up = e[j] - (before > after ? before : after);
+        most = up > most ? up : most;
+    }
+    return b - a < 4 ? -1 : (int)(most * 10);
+}
+
 static void test_fr_consonants(void)
 {
     /* the same consonant between vowels in both, and how many times the noise it had */
@@ -2950,8 +2999,27 @@ static void test_fr_consonants(void)
         sink_free(&on);
         sink_free(&en);
     }
+    for (i = 0; i < 3; i++) {           /* an R is not rolled, at the engine's pace or at people's */
+        static const char *const R[] = { "Marie.", "Paris.", "Sirop." };
+        const unsigned SLOW = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+        sink off = {0}, on = {0}, quick = {0};
+        int was, is, now;
+
+        say_at("fr", v, tvtts_voice_pitch(v), SLOW & ~TVTTS_EXT_CONSONANTS, R[i], &off);
+        say_at("fr", v, tvtts_voice_pitch(v), SLOW, R[i], &on);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, R[i], &quick);
+        was = beats(&off, tvtts_voice_pitch(v));
+        is = beats(&on, tvtts_voice_pitch(v));
+        now = beats(&quick, tvtts_voice_pitch(v));
+        sprintf(what, "fr: the R of text %d is not rolled, and was  [%d.%d dB, %d.%d and %d.%d]", i,
+                was / 10, was % 10, is / 10, is % 10, now / 10, now % 10);
+        check(was > 40 && is >= 0 && is < 20 && now >= 0 && now < 20, what);
+        sink_free(&off);
+        sink_free(&on);
+        sink_free(&quick);
+    }
     for (i = 0; i < 2; i++) {           /* nothing else is changed */
-        const char *text = i ? "Lyon a une \xe2me, il y mourra." : "O\xf9 ai-je mis sa laine ?";
+        const char *text = i ? "Lyon a une \xe2me, il y a un moulin." : "O\xf9 ai-je mis sa laine ?";
         sink off = {0}, on = {0};
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF, text, &off);

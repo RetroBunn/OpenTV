@@ -369,6 +369,24 @@ void TV_THISCALL Phone_L(Engine *self)
         st->ctl->arg = st->ctl->arg - (st->ctl->arg >> 2);
 }
 
+/*
+ * OpenTV: TVTTS_EXT_CONSONANTS, an R that is not rolled.  Phone_R has the voice of one before a
+ * vowel go down by 18 parts in a hundred, some ten decibels, for two frames in every four, and
+ * a French R is made at the back of the mouth and does not beat.  Without that it is still a
+ * short dip with little in it, which is a tap of the tongue to the ear, so where it is voiced
+ * it is nearer to what a French reader's is: louder, and with formants that can be heard.
+ */
+static void R_Steady(Engine *self)
+{
+    int32_t *tgt = self->s3_target;
+
+    if (PREV == ' ' || (PREV != 0 && strchr("CFKPSTr", PREV) != NULL))
+        return;                                 /* there it is breath more than voice */
+    tgt[0] += PREV == 'B' || PREV == 'D' || PREV == 'G' ? 2 : 4;
+    tgt[9] = 500;
+    tgt[14] = 100;
+}
+
 /* @0x1001f690 */
 void TV_THISCALL Phone_R(Engine *self)
 {
@@ -376,8 +394,8 @@ void TV_THISCALL Phone_R(Engine *self)
     int32_t *tgt = self->s3_target, *lvl = self->s3_level;
 
     Fric_Voice(self);
-    if (((F100(NEXT) & 2) || (F180(NEXT) & 0x40)) && NEXT != 'w')
-        t[0].mode = 7;
+    if (((F100(NEXT) & 2) || (F180(NEXT) & 0x40)) && NEXT != 'w' && !tv_fr_ext_consonants)
+        t[0].mode = 7;                          /* OpenTV: a French R is not rolled */
     switch (PREV) {
     case ' ':
         Phone_Devoice(self);
@@ -479,6 +497,8 @@ void TV_THISCALL Phone_R(Engine *self)
     default:
         break;
     }
+    if (tv_fr_ext_consonants)
+        R_Steady(self);
 }
 
 /* @0x1001fa70 */

@@ -379,7 +379,8 @@ The numbers are in `lang/fra/data/fr_lengths.txt`.  They are measurements of the
 For French.  An S or a T is noise, and most of it is over 4,000 Hz.  The French tables have nothing up there, as if the engine were for the telephone, so an S is some twenty decibels under the vowel beside it and sounds soft and far away.  In the other languages it is level with the vowel or up to eight under.  The noise itself is the same in every engine, made by the same code.  With the flag on:
 
   * S, F, CH, T, K, P, Z, V, J, B, D and G each have about the loudness that they have in the other languages, and it is spread over the same frequencies;
-  * a P before a vowel or an L is let go with a burst, as a T and a K are.  It had none.
+  * a P before a vowel or an L is let go with a burst, as a T and a K are.  It had none;
+  * an R is not rolled.  The engine has the voice of one before a vowel, as in *Marie*, go down by some 10 dB and up again 25 times a second.  Now it is steady, and a little louder where it is voiced.
 
 The vowels, the other consonants and the pitch are as they were.  A P's burst adds 30 ms to it when `TVTTS_EXT_RHYTHM` is off, and with that on it comes out of the P.  See `lang/fra/engine/noise.c`, and docs/FRENCH.md for the numbers.
 
