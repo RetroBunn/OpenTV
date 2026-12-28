@@ -1,6 +1,6 @@
 # The NVDA add-on
 
-`nvda-addon/` is a native NVDA synthesizer driver over the library.  There is no SAPI in the way, so no COM, no registry entries and no bridge process.
+`platform/windows/nvda/` is a native NVDA synthesizer driver over the library.  There is no SAPI in the way, so no COM, no registry entries and no bridge process.
 
 ```
 python tools/make_addon.py          ->  build/bin/opentv-<version>.nvda-addon

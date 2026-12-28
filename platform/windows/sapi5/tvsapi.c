@@ -250,7 +250,7 @@ static const WCHAR *voice_langid(int voice)
 /*
  * SAPI gives rate and pitch as -10..+10 around the voice's own default, and
  * volume as 0..100.  The NVDA driver already maps this engine onto a slider
- * (nvda-addon/synthDrivers/opentv.py) and the two should not disagree, so
+ * (platform/windows/nvda/synthDrivers/opentv.py) and the two should not disagree, so
  * the same two scales are used here, both of them by ratio: speed against the
  * voice's own, and pitch.
  *
@@ -891,7 +891,7 @@ static void wide_cat(WCHAR *dst, int cap, const WCHAR *s)
  *
  * With OPENTV_SAPI_TEST_HIVE set in the environment it goes to
  * HKEY_CURRENT_USER instead, under a key of this project's own.  That is how
- * sapi5/sapi_test.c checks what DllRegisterServer actually writes -- the key
+ * platform/windows/sapi5/sapi_test.c checks what DllRegisterServer actually writes -- the key
  * names, the labels, the attributes -- without administrator rights and
  * without changing what any other program on the machine sees.  SAPI does not
  * read that location: it is a test hook, not a per-user install.
@@ -1089,7 +1089,7 @@ static void remove_our_tokens(void)
  * This module, however the DLL was entered.
  *
  * g_instance is set by the DllMain below, and the 32-BIT BUILD NEVER RUNS IT:
- * it links harness/rt/dllmain.c for its entry point, which exists only to
+ * it links platform/windows/rt/dllmain.c for its entry point, which exists only to
  * succeed and never calls DllMain, so g_instance stays NULL there.
  * GetModuleFileNameW(NULL, ...) then answers with the EXE that called
  * DllRegisterServer -- regsvr32 in a real install -- and InprocServer32 ends

@@ -32,7 +32,7 @@ import types
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ADDON = os.path.join(ROOT, "nvda-addon")
+ADDON = os.path.join(ROOT, "platform", "windows", "nvda")
 
 #: The engine's command introducer.  Spelled this way so that no string in
 #: this file needs a backslash escape.

@@ -1,16 +1,16 @@
 # OpenTV as a SAPI 5 voice
 
-`sapi5/` is a COM in-process server that presents the decompiled engines to any SAPI 5 application: book readers, audio games, the Windows Speech control panel, screen readers that have no driver of their own.  It is built at both word widths and installs sixty-six voices, eleven each in American English, German, French, Latin American Spanish, Italian and British English.
+`platform/windows/sapi5/` is a COM in-process server that presents the decompiled engines to any SAPI 5 application: book readers, audio games, the Windows Speech control panel, screen readers that have no driver of their own.  It is built at both word widths and installs sixty-six voices, eleven each in American English, German, French, Latin American Spanish, Italian and British English.
 
 It sits on top of `include/tvtts.h` and knows nothing about the engines' internals, so it gained every language after the first for free.  (French's names have accents, and it had to be told that a name is UTF-8.)
 
 | | |
 |---|---|
-| `sapi5/sapi_ddk.h` | the SAPI declarations mingw-w64 does not ship |
-| `sapi5/tvsapi.c` | the server: the class, the voices, `Speak` |
-| `sapi5/tvsapi.def` | the four COM exports, undecorated |
-| `sapi5/sapi_test.c` | drives the server without SAPI and without the registry |
-| `sapi5/installer.nsi` | the installer, both word widths |
+| `platform/windows/sapi5/sapi_ddk.h` | the SAPI declarations mingw-w64 does not ship |
+| `platform/windows/sapi5/tvsapi.c` | the server: the class, the voices, `Speak` |
+| `platform/windows/sapi5/tvsapi.def` | the four COM exports, undecorated |
+| `platform/windows/sapi5/sapi_test.c` | drives the server without SAPI and without the registry |
+| `platform/windows/sapi5/installer.nsi` | the installer, both word widths |
 | `tools/check_sapi_ddk.py` | checks `sapi_ddk.h` against Microsoft's own header |
 
 ## Building and installing
@@ -18,7 +18,7 @@ It sits on top of `include/tvtts.h` and knows nothing about the engines' interna
 `sh harness/build.sh` produces `build/bin/tvsapi.dll` and `build/bin/tvsapi64.dll` along with everything else.  The installer is a separate step and needs NSIS:
 
 ```
-makensis sapi5/installer.nsi        # writes build/bin/OpenTV-SAPI5-Setup.exe
+makensis platform/windows/sapi5/installer.nsi        # writes build/bin/OpenTV-SAPI5-Setup.exe
 ```
 
 A build can also be registered in place, from an elevated prompt:
@@ -56,7 +56,7 @@ The engine is linked into the server statically rather than loaded from `tvtts.d
 
 ## Rate, pitch and volume
 
-SAPI gives rate and pitch as -10..+10 around the voice's own default, and volume as 0..100.  The NVDA driver already maps this engine onto a slider, and the two should not disagree, so `sapi5/tvsapi.c` uses the same two scales: both by ratio, rate as a speed against the voice's own.
+SAPI gives rate and pitch as -10..+10 around the voice's own default, and volume as 0..100.  The NVDA driver already maps this engine onto a slider, and the two should not disagree, so `platform/windows/sapi5/tvsapi.c` uses the same two scales: both by ratio, rate as a speed against the voice's own.
 
 Twenty logarithmic steps from 50 to 500 is a ratio of `10^(1/20)` each, so one SAPI step multiplies the pitch by about 1.122.  Josefa, whose own pitch is 208, runs 65..500 across the range; Sidney at 50 is already on the floor and runs 50..158.
 
@@ -79,7 +79,7 @@ The following are not implemented, each for a reason:
 
 The first two cost time, so each is written down where it is relied on.
 
-**`Speak` comes first in `ISpTTSEngine`'s vtable, `GetOutputFormat` second.**  Microsoft's TTS Engine Vendor Porting Guide describes them the other way round, because that is prose order, not vtable order.  Transposing them puts SAPI's `GetOutputFormat` call onto `Speak`, with four arguments where five are expected, and the voice crashes its host on the first utterance.  `sapi5/sapi_ddk.h` states the order and `tools/check_sapi_ddk.py` checks it.
+**`Speak` comes first in `ISpTTSEngine`'s vtable, `GetOutputFormat` second.**  Microsoft's TTS Engine Vendor Porting Guide describes them the other way round, because that is prose order, not vtable order.  Transposing them puts SAPI's `GetOutputFormat` call onto `Speak`, with four arguments where five are expected, and the voice crashes its host on the first utterance.  `platform/windows/sapi5/sapi_ddk.h` states the order and `tools/check_sapi_ddk.py` checks it.
 
 **A bookmark fragment's text is the bookmark's name, not words to speak.**  JAWS sends every word as its own `SPVA_Speak` fragment with an `SPVA_Bookmark` between each pair.  Appending fragment text blindly reads the bookmark names aloud; dropping them without putting anything back runs the neighbouring words together.  The name is kept for the event and a space is restored at the seam when neither side brought one.  This one is Panthera Speech's finding, adapted with it; see NOTICE.
 
@@ -103,6 +103,6 @@ The test cannot check SAPI's own half: that the tokens are where SAPI looks and 
 
 The interface definitions are not written from memory.  `sapi.h`, `sapi51.h` and their `DEFINE_GUID` IIDs come from the mingw-w64 toolchain the project already compiles against, which supplies `SPVSTATE`, `SPVACTIONS`, `SPVPITCH`, `SPVCONTEXT`, `SPEVENT`, `ISpEventSink`, `ISpObjectToken`, `ISpObjectWithToken` and the token registry constants.
 
-There is no mingw-w64 counterpart for `sapiddk.h`, and mixing the two header sets is not possible: Microsoft's `windows.h` stops a mingw compile at once with `#error "No Target Architecture"`.  So `ISpTTSEngine`, `ISpTTSEngineSite`, `SPVTEXTFRAG`, `SPVSKIPTYPE` and `SPVESACTIONS` are restated in `sapi5/sapi_ddk.h`, read out of Windows Kits 10.0.26100.0, and `tools/check_sapi_ddk.py` compares the two so the restatement is checked rather than trusted.  `SPDFID_WaveFormatEx` is declared by mingw but defined by no mingw library; its value was taken from the byte image of the SDK's `sapi.lib`, where it occurs once, in the object MIDL built from `sapiint_i.c`.
+There is no mingw-w64 counterpart for `sapiddk.h`, and mixing the two header sets is not possible: Microsoft's `windows.h` stops a mingw compile at once with `#error "No Target Architecture"`.  So `ISpTTSEngine`, `ISpTTSEngineSite`, `SPVTEXTFRAG`, `SPVSKIPTYPE` and `SPVESACTIONS` are restated in `platform/windows/sapi5/sapi_ddk.h`, read out of Windows Kits 10.0.26100.0, and `tools/check_sapi_ddk.py` compares the two so the restatement is checked rather than trusted.  `SPDFID_WaveFormatEx` is declared by mingw but defined by no mingw library; its value was taken from the byte image of the SDK's `sapi.lib`, where it occurs once, in the object MIDL built from `sapiint_i.c`.
 
 The semantics are from Microsoft's published [TTS Engine Vendor Porting Guide](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee431802(v=vs.85)): what `Speak` must do, when to call `GetActions`, and that events are queued before the audio they belong to.

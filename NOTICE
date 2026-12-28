@@ -211,7 +211,7 @@ docs/notes/sample-rates.md says what else was tried and how it sounded.  No code
 Borrowed from Panthera Speech
 -----------------------------
 
-Two things the SAPI 5 server in `sapi5/` does were learned from Panthera
+Two things the SAPI 5 server in `platform/windows/sapi5/` does were learned from Panthera
 Speech by Tamas Geczy, which presents the Apple voices of Tiger through Lion
 to SAPI and NVDA:
 
@@ -251,7 +251,7 @@ Panthera Speech is MIT licensed:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 No Panthera code is copied here.  Panthera's adapter is C++ over a pipe to an
-emulated Apple engine; `sapi5/tvsapi.c` is C over this project's own library,
+emulated Apple engine; `platform/windows/sapi5/tvsapi.c` is C over this project's own library,
 and the two have no line in common.  What crossed over is the two findings
 above and the confidence that the shape is right.
 

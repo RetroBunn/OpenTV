@@ -1,6 +1,6 @@
 # Speech Dispatcher
 
-`speech-dispatcher/` is an output module for Speech Dispatcher, which is how speech reaches programs on Linux: Orca, `spd-say`, and anything else that speaks through it.  The module is a program, `sd_opentv`, that the Speech Dispatcher server starts and talks to; it carries the whole library, all 119 voices in seven languages, and has nothing else to install.
+`platform/linux/speech-dispatcher/` is an output module for Speech Dispatcher, which is how speech reaches programs on Linux: Orca, `spd-say`, and anything else that speaks through it.  The module is a program, `sd_opentv`, that the Speech Dispatcher server starts and talks to; it carries the whole library, all 119 voices in seven languages, and has nothing else to install.
 
 It is a work in progress.  It speaks through the server, and passes its tests and the library's on Linux; it has not yet been put to daily use with Orca, and it is built from the source.
 
@@ -21,15 +21,15 @@ On Ubuntu, Debian and their kind, it is built with:
 | `api_test` | `tests/api_test.c`, against it |
 | `sd_opentv` | the module, when Speech Dispatcher's headers are there |
 
-`libspeechd-dev` has the headers and `libspeechd_module`, which is Speech Dispatcher's own main loop and protocol for a module built outside it.  One header that module library includes, `spd_audio.h`, is not installed by Speech Dispatcher (0.12.1 does not, and nor does its source as it stands), and what the module needs of it is in one that is.  `speech-dispatcher/compat/spd_audio.h` stands in for it, behind Speech Dispatcher's own directory, so that a real one is used if there is one.
+`libspeechd-dev` has the headers and `libspeechd_module`, which is Speech Dispatcher's own main loop and protocol for a module built outside it.  One header that module library includes, `spd_audio.h`, is not installed by Speech Dispatcher (0.12.1 does not, and nor does its source as it stands), and what the module needs of it is in one that is.  `platform/linux/speech-dispatcher/compat/spd_audio.h` stands in for it, behind Speech Dispatcher's own directory, so that a real one is used if there is one.
 
 ## Installing
 
-    sh speech-dispatcher/install.sh
+    sh platform/linux/speech-dispatcher/install.sh
 
 puts `sd_opentv` in `~/.local/libexec/speech-dispatcher-modules`, which is where Speech Dispatcher looks for a user's own modules (it is `$XDG_DATA_HOME/../libexec/...`), and stops a server that is running, since a server looks for modules when it starts.
 
-    sudo sh speech-dispatcher/install.sh
+    sudo sh platform/linux/speech-dispatcher/install.sh
 
 puts it where Speech Dispatcher's own modules are, for everyone, and stops the server of whoever ran it; other users' servers see it when they next start.  `--uninstall` takes it away again, from wherever the same command would have put it.
 

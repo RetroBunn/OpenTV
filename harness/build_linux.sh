@@ -139,11 +139,11 @@ echo "built $OUT/api_test"
 # --- the Speech Dispatcher module ---------------------------------------------------
 # Built against libspeechd_module, which is Speech Dispatcher's own module main loop
 # and protocol, and linked with the library itself so that it is one file to install.
-# speech-dispatcher/compat stands in for a header Speech Dispatcher does not install.
+# platform/linux/speech-dispatcher/compat stands in for a header Speech Dispatcher does not install.
 SPD_INC=${SPD_INC:-/usr/include/speech-dispatcher}
 if [ -f "$SPD_INC/spd_module_main.h" ]; then
-  $CC $CF -Wextra -Iinclude -I"$SPD_INC" -Ispeech-dispatcher/compat \
-    -c speech-dispatcher/sd_opentv.c -o "$OBJ/sd_opentv.o"
+  $CC $CF -Wextra -Iinclude -I"$SPD_INC" -Iplatform/linux/speech-dispatcher/compat \
+    -c platform/linux/speech-dispatcher/sd_opentv.c -o "$OBJ/sd_opentv.o"
   $CC -o "$OUT/sd_opentv" "$OBJ/sd_opentv.o" "$OUT/libtvtts.a" -lspeechd_module \
     -lpthread -lm
   echo "built $OUT/sd_opentv"

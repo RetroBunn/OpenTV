@@ -6,9 +6,9 @@ For verification, `python tools/difftest.py --full` compares the decompiled code
 
 `--ref` checks something else: audio recorded from the engine as installed, spoken through an ordinary SAPI client, against all three builds.  That is the only test that covers the harness's own reconstruction of the SAPI engine thread rather than just the decompiled code, and all three builds reproduce the recording byte for byte.  See `ref/` in WORKFLOW.md.
 
-`docs/NVDA.md` describes the NVDA add-on in `nvda-addon/`: a native synthesizer driver over the library, with no SAPI in the way.
+`docs/NVDA.md` describes the NVDA add-on in `platform/windows/nvda/`: a native synthesizer driver over the library, with no SAPI in the way.
 
-`docs/SPEECHD.md` describes the Speech Dispatcher module in `speech-dispatcher/`, which is the library on Linux for Orca and anything else that speaks through Speech Dispatcher, and `harness/build_linux.sh`, which builds the library there.
+`docs/SPEECHD.md` describes the Speech Dispatcher module in `platform/linux/speech-dispatcher/`, which is the library on Linux for Orca and anything else that speaks through Speech Dispatcher, and `harness/build_linux.sh`, which builds the library there.
 
 `docs/LIBRARY.md` describes `include/tvtts.h`, the flat C API the engine is packaged behind: `tvtts.dll` for screen readers and anything else that wants the synthesizer without SAPI.  The command line front end is built on it, so the corpus test covers the library too.
 

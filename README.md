@@ -84,12 +84,12 @@ This produces `build/bin/opentv-<version>.nvda-addon`, a native driver over the 
 
 ### With Speech Dispatcher, on Linux
 
-`speech-dispatcher/` is an output module for Speech Dispatcher, which is how Orca and other Linux programs speak, and it has every voice of the library.  It is a work in progress: it speaks and passes its tests, but it has not been used day to day yet.  Build it from the source:
+`platform/linux/speech-dispatcher/` is an output module for Speech Dispatcher, which is how Orca and other Linux programs speak, and it has every voice of the library.  It is a work in progress: it speaks and passes its tests, but it has not been used day to day yet.  Build it from the source:
 
 ```sh
 sudo apt install build-essential libspeechd-dev speech-dispatcher
 sh harness/build_linux.sh
-sh speech-dispatcher/install.sh
+sh platform/linux/speech-dispatcher/install.sh
 spd-say -o opentv "Hello"
 ```
 
@@ -185,7 +185,7 @@ The German engine has 277 functions and 90,045 bytes, byte-exact over 236 config
 
 The French engine has 292 functions and 103,125 bytes, byte-exact over 236 configurations and over thousands of made-up inputs.  More than half of it has nothing like it in the other three.  Its spelling rules are the same machine as the 1997 English engine's, its sounds are written out as a hundred functions where the others have tables, and its ten voices were tuned on their own.  The record is [docs/FRENCH.md](docs/FRENCH.md).
 
-The SAPI 5 interface is done, at both word widths.  `sapi5/` is a COM server that presents all sixty-six voices to any SAPI application, with an NSIS installer beside it.  What a SAPI 5 voice has to implement was taken from Microsoft's published porting guide and from its own `sapiddk.h`, and `tools/check_sapi_ddk.py` checks the few declarations that had to be restated by hand against that header, so they don't have to be taken on trust.  [docs/SAPI5.md](docs/SAPI5.md) has the whole of it.
+The SAPI 5 interface is done, at both word widths.  `platform/windows/sapi5/` is a COM server that presents all sixty-six voices to any SAPI application, with an NSIS installer beside it.  What a SAPI 5 voice has to implement was taken from Microsoft's published porting guide and from its own `sapiddk.h`, and `tools/check_sapi_ddk.py` checks the few declarations that had to be restated by hand against that header, so they don't have to be taken on trust.  [docs/SAPI5.md](docs/SAPI5.md) has the whole of it.
 
 ## Japanese, shelved
 
@@ -213,7 +213,7 @@ None of it is lost.  `git log -1 -- lang/jpn` names the commit that took it out,
 
 ## Licence
 
-The OpenTV source is under the MIT licence; see [LICENSE](LICENSE). The NVDA add-on under `nvda-addon/` is GPL v2 or later, as NVDA drivers must be.
+The OpenTV source is under the MIT licence; see [LICENSE](LICENSE). The NVDA add-on under `platform/windows/nvda/` is GPL v2 or later, as NVDA drivers must be.
 
 **Neither covers the engine tables**, `lang/enu/data/engine.tvdata` and `lang/spa/data/engine.tvdata`. Those are Centigram's work, included so the engines can be built and studied without hunting down the original DLLs, and for no other reason. See [NOTICE](NOTICE).
 

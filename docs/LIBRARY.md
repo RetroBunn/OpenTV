@@ -57,7 +57,7 @@ Reporting the raw output position would put a screen reader's caret 120 ms early
 
 That is English.  In the 1995 engines (German, French, Spanish and Italian) it is stage 4 that reaches a mark, and stage 4 keeps step with the synthesizer, so the position is where the stream has got to and nothing need be added.  What they queue is two words rather than English's three, and until French went in all of them were read as three, and their marks were lost.
 
-A mark is then held until the stream reaches it, so when one arrives every sample before `sample_pos` has already been handed over and `sample_pos` is exactly how much audio you have been given.  That is the whole reason it is done here: otherwise every caller would have to keep its own list of pending marks and split an audio buffer it had not received yet.  Buffer the audio, flush it with a completion callback when a mark arrives, and let the host raise the bookmark when playback reaches that point.  That is what `nvda-addon/` does.
+A mark is then held until the stream reaches it, so when one arrives every sample before `sample_pos` has already been handed over and `sample_pos` is exactly how much audio you have been given.  That is the whole reason it is done here: otherwise every caller would have to keep its own list of pending marks and split an audio buffer it had not received yet.  Buffer the audio, flush it with a completion callback when a mark arrives, and let the host raise the bookmark when playback reaches that point.  That is what `platform/windows/nvda/` does.
 
 ## Text
 
@@ -526,10 +526,10 @@ Accented capitals are not split; the rule is ASCII only.
 
 ## Consumers
 
-`nvda-addon/` is a native NVDA synthesizer driver built on this API; see docs/NVDA.md.  It is also the worked example of how the callback is meant to be used: buffer the audio, flush it with a completion callback when a mark arrives, and let the host raise the bookmark when playback reaches it.
+`platform/windows/nvda/` is a native NVDA synthesizer driver built on this API; see docs/NVDA.md.  It is also the worked example of how the callback is meant to be used: buffer the audio, flush it with a completion callback when a mark arrives, and let the host raise the bookmark when playback reaches it.
 
-`speech-dispatcher/` is an output module for Speech Dispatcher, on Linux, built on it with `harness/build_linux.sh`; see docs/SPEECHD.md.  It is the other way of using the callback: the audio goes on to the server as it comes, the marks are reported by name as the engine comes to them, and the callback says stop when the server has.
+`platform/linux/speech-dispatcher/` is an output module for Speech Dispatcher, on Linux, built on it with `harness/build_linux.sh`; see docs/SPEECHD.md.  It is the other way of using the callback: the audio goes on to the server as it comes, the marks are reported by name as the engine comes to them, and the callback says stop when the server has.
 
-`sapi5/` is the SAPI 5 voices: a COM server built on this API that presents the library's voices to any SAPI 5 application, with an installer.  See docs/SAPI5.md.
+`platform/windows/sapi5/` is the SAPI 5 voices: a COM server built on this API that presents the library's voices to any SAPI 5 application, with an installer.  See docs/SAPI5.md.
 
-`gui/speakwin.c` is the speak window, a Win32 program over the API for typing text, hearing it and saving it as WAV.  See docs/SPEAKWIN.md.
+`platform/windows/speakwin/speakwin.c` is the speak window, a Win32 program over the API for typing text, hearing it and saving it as WAV.  See docs/SPEAKWIN.md.

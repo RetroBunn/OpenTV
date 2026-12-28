@@ -1,9 +1,9 @@
-"""Check sapi5/sapi_ddk.h against Microsoft's own sapiddk.h.
+"""Check platform/windows/sapi5/sapi_ddk.h against Microsoft's own sapiddk.h.
 
 Usage: python tools/check_sapi_ddk.py [path/to/sapiddk.h]
 
 mingw-w64 ships no sapiddk.h, so the four declarations a TTS engine needs are
-restated in sapi5/sapi_ddk.h by hand.  Two of them are ordering traps that a
+restated in platform/windows/sapi5/sapi_ddk.h by hand.  Two of them are ordering traps that a
 compiler cannot catch -- Speak precedes GetOutputFormat in ISpTTSEngine's
 vtable, though Microsoft's porting guide describes them the other way round,
 and ISpTTSEngineSite extends ISpEventSink so two inherited methods come first
@@ -22,7 +22,8 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OURS = os.path.join(HERE, "sapi5", "sapi_ddk.h")
+OURS = os.path.join(HERE, "platform", "windows", "sapi5",
+                    "sapi_ddk.h")
 
 #: Where a Windows SDK or the old Speech SDK puts the header.  Nothing else on
 #: the machine is looked at.
@@ -67,7 +68,7 @@ def sdk_interface(text, name):
 
 
 def ours_interface(text, name):
-    """(uuid, [method names in vtable order]) from sapi5/sapi_ddk.h."""
+    """(uuid, [method names in vtable order]) from platform/windows/sapi5/sapi_ddk.h."""
     m = re.search(r'typedef struct ' + name + r'Vtbl\s*\{(.*?)\n\}\s*'
                   + name + r'Vtbl;', text, re.S)
     methods = re.findall(r'\*(\w+)\)\(', m.group(1)) if m else []
@@ -89,7 +90,7 @@ def main():
     sdk_path = sys.argv[1] if len(sys.argv) > 1 else find(SDK_GLOBS)
     if not sdk_path or not os.path.exists(sdk_path):
         print("no sapiddk.h found; a Windows SDK is needed for this check.")
-        print("sapi5/sapi_ddk.h is unverified here, which is not a failure --")
+        print("platform/windows/sapi5/sapi_ddk.h is unverified here, which is not a failure --")
         print("it is only that the comparison cannot be made on this machine.")
         return 0
     print("against %s" % sdk_path)
@@ -166,7 +167,7 @@ def main():
         for f in fails:
             print("FAIL " + f)
         return 1
-    print("sapi5/sapi_ddk.h agrees with the SDK.")
+    print("platform/windows/sapi5/sapi_ddk.h agrees with the SDK.")
     return 0
 
 

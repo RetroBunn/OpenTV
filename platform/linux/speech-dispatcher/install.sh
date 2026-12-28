@@ -1,9 +1,9 @@
 #!/bin/sh
 # Install the Speech Dispatcher module that harness/build_linux.sh builds.
 #
-#   sh speech-dispatcher/install.sh                for you alone, in ~/.local/libexec
-#   sudo sh speech-dispatcher/install.sh           for everyone on the machine
-#   sh speech-dispatcher/install.sh --uninstall    and with sudo, likewise
+#   sh platform/linux/speech-dispatcher/install.sh                for you alone, in ~/.local/libexec
+#   sudo sh platform/linux/speech-dispatcher/install.sh           for everyone on the machine
+#   sh platform/linux/speech-dispatcher/install.sh --uninstall    and with sudo, likewise
 #
 # Speech Dispatcher finds a module by its name, sd_<name>, in its own directory and in
 # $XDG_DATA_HOME/../libexec/speech-dispatcher-modules, which is ~/.local/libexec/... for
@@ -11,7 +11,7 @@
 # Speech Dispatcher looks when it starts, so the one that is running for whoever ran
 # this is stopped, and starts again with the next thing that speaks.
 set -e
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../../.."
 
 remove=0
 for a in "$@"; do

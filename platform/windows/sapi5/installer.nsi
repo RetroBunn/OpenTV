@@ -1,6 +1,6 @@
 ; OpenTV as SAPI 5 voices -- installer.
 ;
-; Build it with:  makensis sapi5/installer.nsi
+; Build it with:  makensis platform/windows/sapi5/installer.nsi
 ; from the top of the repository, after sh harness/build.sh has produced
 ; build/bin/tvsapi.dll and build/bin/tvsapi64.dll.
 ;
@@ -36,7 +36,7 @@
 Var Languages
 
 Name "${PRODUCT} (SAPI 5 voices)"
-OutFile "..\build\bin\OpenTV-SAPI5-Setup.exe"
+OutFile "..\..\..\build\bin\OpenTV-SAPI5-Setup.exe"
 Unicode true
 RequestExecutionLevel admin          ; the voices live in HKEY_LOCAL_MACHINE
 InstallDir "$PROGRAMFILES64\OpenTV"
@@ -100,8 +100,8 @@ Section "-OpenTV SAPI 5 voices" SecMain
   ; last time.
   ClearErrors
   SetOverwrite try
-  File "/oname=tvsapi64.dll" "..\build\bin\tvsapi64.dll"
-  File "/oname=tvsapi.dll"   "..\build\bin\tvsapi.dll"
+  File "/oname=tvsapi64.dll" "..\..\..\build\bin\tvsapi64.dll"
+  File "/oname=tvsapi.dll"   "..\..\..\build\bin\tvsapi.dll"
   ${If} ${Errors}
     DetailPrint "Could not replace the voice files."
     ${If} ${FileExists} "$INSTDIR\tvsapi.dll"
@@ -115,8 +115,8 @@ Section "-OpenTV SAPI 5 voices" SecMain
   ; Versions that spoke Japanese installed its 26 MB dictionary here.  Nothing
   ; reads it now, so an upgrade takes it out rather than leaving it behind.
   Delete "$INSTDIR\jadic.bin"
-  File "/oname=LICENSE.txt" "..\LICENSE"
-  File "/oname=NOTICE.txt"  "..\NOTICE"
+  File "/oname=LICENSE.txt" "..\..\..\LICENSE"
+  File "/oname=NOTICE.txt"  "..\..\..\NOTICE"
 
   WriteRegStr HKLM "${REGKEY}" "DisplayName"     "${PRODUCT}"
   WriteRegStr HKLM "${REGKEY}" "DisplayVersion"  "${VERSION}"

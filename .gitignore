@@ -53,7 +53,7 @@ dkms.conf
 
 *.ini
 # ...but the add-on manifest is source.
-!nvda-addon/manifest.ini
+!platform/windows/nvda/manifest.ini
 
 # OpenTV: the original Centigram distribution, generated analysis output,
 # build products and reference audio.  The distribution and the
@@ -81,7 +81,7 @@ dkms.conf
 # And NVDA's own source, read to see what it asks of a synthesizer.
 /nvda-release-*/
 # And Speech Dispatcher's, read to see what it asks of an output module.  OpenTV's
-# module is speech-dispatcher/.
+# module is platform/linux/speech-dispatcher/.
 /speechd/
 # Japanese is shelved (see README), but wherever it was worked on may still
 # hold its Open JTalk checkout and, in lang/jpn/research/, the phonetics papers

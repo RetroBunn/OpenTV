@@ -2,6 +2,20 @@
 
 The reference binary is `TruVoice/CGRM_EN.DLL` (Centigram TruVoice American English SAPI 4 engine, PE timestamp 1997-10-16, MSVC 4.2).  The original binaries are not part of this repository; place your own copy in `TruVoice/`.  Nothing here ever runs the EXEs in that folder.
 
+## Where things are
+
+The engine and the library run anywhere, and are in `src/`, `lang/` and `include/`.  What belongs to one system is in `platform/`:
+
+| folder | what it is |
+|---|---|
+| `platform/windows/nvda/` | the NVDA add-on (docs/NVDA.md) |
+| `platform/windows/sapi5/` | the SAPI 5 voices and their installer (docs/SAPI5.md) |
+| `platform/windows/speakwin/` | the speak window (docs/SPEAKWIN.md) |
+| `platform/windows/rt/` | the start-up code and import lists of the 32-bit build, which has no C library of its own, and the list of what `tvtts.dll` exports |
+| `platform/linux/speech-dispatcher/` | the Speech Dispatcher module and its install script (docs/SPEECHD.md) |
+
+`harness/` has the two build scripts and the programs that run the original DLLs, `tests/` the tests, and `tools/` the Python.
+
 ## Tools (Python 3 with `pefile`, `capstone`; mingw-w64 gcc/binutils)
 
 | command | purpose |
@@ -38,9 +52,9 @@ The reference binary is `TruVoice/CGRM_EN.DLL` (Centigram TruVoice American Engl
 | `python tools/rate_curve.py --check` | how fast each rate comes out in each language, and what a slider over them is like; `--write` measures the tables `TVTTS_EXT_FINE` goes by |
 | `python tools/voicedump.py [dll...]` | prints the per-voice parameter tables out of a language DLL (see docs/VOICES.md) |
 | `python tools/voicedump.py --compare A.DLL B.DLL` | prints only what differs between two DLLs' voice blocks |
-| `python tools/check_sapi_ddk.py` | checks `sapi5/sapi_ddk.h` against Microsoft's own `sapiddk.h` |
+| `python tools/check_sapi_ddk.py` | checks `platform/windows/sapi5/sapi_ddk.h` against Microsoft's own `sapiddk.h` |
 | `build/check/voicediag.exe [voice]` | how hard a voice drives the filter bank, and whether any state leaves 16 bits |
-| `makensis sapi5/installer.nsi` | builds the SAPI 5 installer (see docs/SAPI5.md) |
+| `makensis platform/windows/sapi5/installer.nsi` | builds the SAPI 5 installer (see docs/SAPI5.md) |
 | `python tools/make_addon.py` | packages the NVDA add-on, with the 32-bit and the 64-bit library both in it (see docs/NVDA.md) |
 | `python tests/nvda_binding_test.py` | drives the add-on's binding, its driver and its store of custom voices, with NVDA's modules stubbed |
 | `python tests/nvda_manager_test.py nvda-release-2025.1` | makes the voice manager's dialogs with NVDA's own helpers and works them without showing them; needs a Python with wx |

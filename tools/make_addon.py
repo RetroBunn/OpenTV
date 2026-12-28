@@ -3,7 +3,7 @@
 Usage: python tools/make_addon.py
 
 An add-on is a zip with manifest.ini at the root, so this copies the tree in
-nvda-addon/ and drops the built libraries in beside the driver.  Both of them: NVDA
+platform/windows/nvda/ and drops the built libraries in beside the driver.  Both of them: NVDA
 is a 64-bit process from 2026.1 and a 32-bit one before that, and the driver loads
 whichever is of the width it finds itself in.
 """
@@ -15,7 +15,7 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "nvda-addon")
+SRC = os.path.join(ROOT, "platform", "windows", "nvda")
 OUT = os.path.join(ROOT, "build", "bin")     # the finished add-on
 OBJ = os.path.join(ROOT, "build", "obj")     # the folder it is zipped from
 
