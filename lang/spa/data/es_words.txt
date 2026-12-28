@@ -13,7 +13,7 @@ broadway bróduey; boston bóston; manhattan manjatan; disney dísney
 guion guión; ion ión; prion prión; truhan truhán
 
 # initials that are words, words that are initials, and one that is a month
-nvda ene_uve_de_a; IMSS ims; SEP cep; EUA estados_unidos; ok okéi; okay okéi
+nvda ene_ve_de_a; IMSS ims; SEP cep; EUA estados_unidos; ok okéi; okay okéi
 
 # computers and the net
 google gúguel; facebook féisbuk; youtube yutub; whatsapp guatsap; wifi guáifai; wi-fi guáifai

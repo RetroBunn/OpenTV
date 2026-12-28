@@ -1147,12 +1147,17 @@ Nothing else moves.  Over eight sentences no vowel has another length or another
 | pág. 5 | pag, a pause, cinco | página cinco |
 | 1er, 2do | uno er, dos do | primer, segundo |
 | Y, by itself | the word for *and* | i griega |
+| V, by itself | cero | ve corta |
+| Carlos V, siglo V | Carlos cero, siglo cero | Carlos quinto, siglo cinco |
+| TV, www | with "uve" and "uve doble" | te ve, doble u doble u doble u |
 | LA CASA DE MI TÍO | four letters and two words | the words |
 | O.N.U., ending a text | nothing at all | ONU |
 
 Three figures after a comma are thousands, as Mexico and Central America write them, and after a point too.  *0,125* is not.  A date with a day over 12 in second place, as in *12/28/2026*, can only be the other way round and is read so; any other is day and month.
 
 A number agrees with the noun after it, whose gender goes by its ending and by lists of the ones that do not follow it.  It does not agree after a word that it names, as in *página 1* or *nivel 1*, or before a word that is no noun.
+
+The letters V and W have the names they have in Latin America.  A V that is alone is "ve corta", since "ve" sounds as the name of the letter B does.
 
 Foreign words are in `lang/spa/data/es_words.txt`, each with a spelling that Spanish reads right.  To add one, write the word and the spelling, run `python tools/gen_words.py` and build.
 

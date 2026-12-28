@@ -350,7 +350,7 @@ Spanish has good letter rules, so its list has another spelling for each word in
 * *$5.25* is "cinco pesos con veinticinco centavos", where it was a time of day, and euros, dollars, pounds and yen are said the same way.  The euro sign was left out.
 * *3/12/2026*, *28-12-2026* and *2026-12-28* are dates.  The first was a fraction.
 * A number agrees with what it counts: *un archivo*, *veintiún años*, *doscientas páginas*.  It does not after a word that it names, as in *página 1* and *nivel 1*.
-* Units and degrees are said, *pág. 5* is "página cinco", *1er* and *2do* are ordinals, and the letter Y by itself is "i griega" and not the word for *and*.
+* Units and degrees are said, *pág. 5* is "página cinco", *1er* and *2do* are ordinals, the letter Y by itself is "i griega" and not the word for *and*, and V and W have their Latin American names.  A capital V alone was "cero", in *Ctrl+V* and *Carlos V* alike.
 * Short words in capitals are words.  *LA CASA DE MI TÍO* had four letters in it.
 
 docs/SPANISH.md has the rest.

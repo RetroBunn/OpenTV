@@ -247,6 +247,21 @@ extern const tv_ref g_char_names[256];
 /* @0x10069c30 */
 extern const char g_str_space[];
 
+/*
+ * OpenTV, TVTTS_EXT_WORDS: the letters V and W by the names they have in Latin America, whose
+ * Spanish this is.  The table has the ones of Spain, "uve" and "uve doble".
+ */
+int tv_es_ext_words = 0;
+
+static const char *letter_name(uint8_t c)
+{
+    if (tv_es_ext_words && (c == 'v' || c == 'V'))
+        return "ve";
+    if (tv_es_ext_words && (c == 'w' || c == 'W'))
+        return "doble \372";             /* stressed, or it runs into a vowel after it */
+    return TV_REF(char, g_char_names[c]);
+}
+
 /* @0x10022810 */
 int32_t TV_THISCALL Rule_SpellOut(TextIn *self, Token *t, uint32_t v,
                                   int32_t all)
@@ -266,7 +281,7 @@ int32_t TV_THISCALL Rule_SpellOut(TextIn *self, Token *t, uint32_t v,
             continue;
         if (all == 0 && (g_char_flags[c] & 0xc) == 0)
             continue;
-        strcat(buf, TV_REF(char, g_char_names[c]));
+        strcat(buf, letter_name(c));
         strcat(buf, g_str_space);
     }
     len = strlen(buf);

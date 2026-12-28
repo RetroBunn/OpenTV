@@ -3157,7 +3157,13 @@ static void test_es_words(void)
         { "Wi-Fi", "gu\xe1ifai" },
         { "Texas", "tejas" },
         { "subrayado", "subrrayado" },
-        { "NVDA", "ene uve de a" },
+        { "NVDA", "ene ve de a" },
+        { "Ctrl+V", "Ctrl+ve corta" },
+        { "Carlos V", "Carlos quinto" },
+        { "siglo V", "siglo cinco" },
+        { "Siglo X", "Siglo diez" },
+        { "w", "doble \xfa" },
+        { "www", "doble \xfa doble \xfa doble \xfa" },
         { "Es la O.N.U.", "Es la ONU." },
     };
     /* what the engine reads right, and is to stay as it was */

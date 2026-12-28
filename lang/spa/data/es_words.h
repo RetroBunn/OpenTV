@@ -94,7 +94,7 @@ static const TvWord g_es_words[] = {
     { "netbook", "n\351tbuk" },
     { "netflix", "n\351tflix" },
     { "notebook", "n\363utbuk" },
-    { "nvda", "ene uve de a" },
+    { "nvda", "ene ve de a" },
     { "office", "\363fis" },
     { "offline", "ofl\341in" },
     { "ok", "ok\351i" },

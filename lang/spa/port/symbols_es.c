@@ -15,6 +15,7 @@
  *   - "p\341g. 5" was "pag", a pause and five, and "1er" and "2do" were numbers and letters;
  *   - Y by itself is the word for "and", and sounds as I does, so it could not be told
  *     from it in a word that is spelled;
+ *   - V by itself was "cero", in "Carlos V" and in "Ctrl+V";
  *   - short words in capitals were spelled, "LA CASA DE MI T\315O" with four letters in it;
  *   - initials with their points, "O.N.U.", were passed over at the end of a text;
  *   - and foreign words were read as if they were Spanish.  Those are in a list,
@@ -921,7 +922,7 @@ static const Short SHORT[] = {
     { "a.c", "antes de Cristo", 'c' }, { "d.c", "despu\351s de Cristo", 'c' },
     { "a. c", "antes de Cristo", 'c' }, { "d. c", "despu\351s de Cristo", 'c' },
     { "ee. uu", "estados unidos", 0 }, { "bs. as", "buenos aires", 0 },
-    { "c.v", "ce uve", 0 }, { "c. v", "ce uve", 0 }, { "km", "kil\363metro", '0' },
+    { "c.v", "ce ve", 0 }, { "c. v", "ce ve", 0 }, { "km", "kil\363metro", '0' },
 };
 
 /* A word that is cut short and has a point.  Returns its end, or 0. */
@@ -1062,6 +1063,73 @@ static int is_shouted(const Text *t, uint32_t i, uint32_t n, const char *small_o
     return b > a + 1 && in_capitals(t, a, b);
 }
 
+static int is_roman(const Text *t, uint32_t i, uint32_t end)
+{
+    if (end < i + 2)
+        return 0;
+    for (; i < end; i++)
+        if (strchr("IVXLC", t->in[i]) == NULL)
+            return 0;
+    return 1;
+}
+
+/* What a chapter, a century or the like is numbered with. */
+static const char *const PARTS[] = {
+    "acto", "art\355culo", "cap\355tulo", "escena", "fase", "guerra", "libro", "mundial",
+    "parte", "secci\363n", "siglo", "t\355tulo", "tomo", "volumen"
+};
+
+/* Is the word before i one of them? */
+static int after_part(const Text *t, uint32_t i)
+{
+    char w[WORD_ROOM];
+    uint32_t a;
+
+    if (i < 2 || t->in[i - 1] != ' ')
+        return 0;
+    for (a = i - 1; a > 0 && is_letter(t->in[a - 1]); a--)
+        ;
+    return word_at(t, a, w, 0) != 0 && among(w, PARTS, COUNT(PARTS));
+}
+
+/*
+ * A capital V by itself.  The engine takes it for a Roman numeral, makes nought of it and says
+ * "cero", in "Carlos V" as in "Ctrl+V".  It is the fifth of a king, a five after a chapter or
+ * a century or beside another numeral, and otherwise the letter.
+ */
+static const char *lone_v(const Text *t, uint32_t i)
+{
+    static const char *const KINGS[] = {
+        "alfonso", "benedicto", "calixto", "carlos", "clemente", "cristi\341n", "enrique",
+        "esteban", "federico", "felipe", "fernando", "guillermo", "gustavo", "jacobo", "jorge",
+        "juan", "le\363n", "luis", "mart\355n", "mohamed", "nicol\341s", "pablo", "pedro",
+        "p\355o", "ramiro", "ricardo", "sancho", "urbano"
+    };
+    char w[WORD_ROOM];
+    uint32_t a = i, b = i + 1, end;
+
+    while (a > 0 && (is_space(t->in[a - 1]) || t->in[a - 1] == ','))
+        a--;
+    if (a > 1 && t->in[a - 1] == 'y' && is_space(t->in[a - 2]))
+        for (a--; a > 0 && is_space(t->in[a - 1]); a--)
+            ;
+    for (end = a; a > 0 && is_letter(t->in[a - 1]); a--)
+        ;
+    if (is_roman(t, a, end))
+        return "cinco";
+    if (end + 1 == i && word_at(t, a, w, 0) != 0 && among(w, KINGS, COUNT(KINGS)))
+        return "quinto";
+    if (after_part(t, i))
+        return "cinco";
+    while (is_space(at(t, b)) || at(t, b) == ',')
+        b++;
+    if (at(t, b) == 'y' && is_space(at(t, b + 1)))
+        b += 2;
+    if (b > i + 1 && is_roman(t, b, letters(t, b)))
+        return "cinco";
+    return "ve corta";
+}
+
 /* "O.N.U.": three initials or more, each with its point.  The engine says nothing at all for
  * them at the end of a text.  Without the points it knows them.  Returns the end, or 0. */
 static uint32_t pointed(Text *t, uint32_t i)
@@ -1098,6 +1166,20 @@ static uint32_t word(Text *t, uint32_t i)
         return 0;
     if (n == 1 && w[0] == 'y' && is_letter_y(t, i)) {
         say(t, "i griega");
+        return i + 1;
+    }
+    if (n == 1 && (t->in[i] == 'I' || t->in[i] == 'X') && after_part(t, i)) {
+        say(t, t->in[i] == 'I' ? "uno" : "diez");
+        return i + 1;
+    }
+    if (n == 1 && (w[0] == 'v' || w[0] == 'w')) {
+        if (!is_digit(at(t, i + 1)))
+            say(t, w[0] == 'w' ? "doble \372" : t->in[i] == 'V' ? lone_v(t, i) : "ve corta");
+        else {
+            j = digits(t, i + 1);
+            say(t, w[0] == 'w' ? "doble \372 " : t->in[i] == 'v' && at(t, j) == '.' &&
+                   is_digit(at(t, j + 1)) ? "versi\363n " : "ve ");
+        }
         return i + 1;
     }
     if (n == 1 && (w[0] == 'n') && (at(t, i + 1) == 0xb0 ||
