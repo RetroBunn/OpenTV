@@ -534,6 +534,7 @@ extern int tv_de_ext_long;
 extern int tv_de_ext_clarity;
 extern int tv_de_ext_words;
 extern int tv_de_ext_rhythm;
+extern int tv_de_ext_speakers;
 extern int tv_de_ext_vowels;
 int32_t tv_de_formant(int32_t track, int32_t c);        /* phone.c */
 extern const TvRateCurve tv_de_rate_curve;
@@ -573,6 +574,7 @@ int32_t de_v_aspir(int32_t voice);
 /* What a voice of our own has that the engine does not, or NULL for a stock one; and the
  * stock voice it is based on. */
 const TvOwn *de_v_own(int32_t v);
+int32_t de_v_american(int32_t v);
 int32_t de_v_base(int32_t v);
 /* The pitch stage 2 builds a contour on, which for a stock voice is the one it is
  * set to speak at; and what a voice set to `set` makes of a frame's track 17. */

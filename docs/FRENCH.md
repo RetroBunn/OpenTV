@@ -319,7 +319,7 @@ The sources are:
 
 ## The speakers
 
-`TVTTS_EXT_SPEAKERS` gives the ten voices the numbers of the American voices in their slots.  They are in `g_american`, in `lang/fra/engine/voices.c`, copied from `CGRM_EN.DLL`:
+`TVTTS_EXT_SPEAKERS` gives the ten voices the numbers of the American voices in their slots.  They are in `src/tv_own.h`, copied from `CGRM_EN.DLL`, and `g_american` in `lang/fra/engine/voices.c` puts them in order:
 
 | voice | name | is now | pitch, was | pitch, is | wpm, was | wpm, is |
 | --- | --- | --- | --- | --- | --- | --- |

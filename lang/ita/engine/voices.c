@@ -97,18 +97,59 @@ static const ItVoiceDef g_extra_voices[] = {
 const int32_t it_extra_voice_count =
     (int32_t)(sizeof g_extra_voices / sizeof g_extra_voices[0]);
 
+/*
+ * OpenTV: TVTTS_EXT_SPEAKERS, the ten of the DLL with the numbers of the American ones,
+ * and Federico with Frank's.  The numbers are in src/tv_own.h.
+ *
+ * The Italian DLL has the American voices under other names, with three numbers of its own:
+ * the pulse of Enzo is open longer than Melvin's, Grazia has more breath than Wanda, and the
+ * third formant of Licia is lower than Julia's.
+ *
+ * What a table has the same for all ten, or the same in both engines, is left to the table.
+ */
+#define AMERICAN(v, who) AMERICAN_(v, who)
+#define AMERICAN_(v, pitch, speed, rate, tilt, fifth, width, ...)                         \
+    { NULL, v, { __VA_ARGS__ }, pitch, speed, rate, X, X, X, X, X, X, X, X, X, X, X,      \
+      { fifth, width, tilt, 0, 0, 0, 0 }, 0 }
+
+static const ItVoiceDef g_american[IT_STOCK_VOICES + 1] = {
+    AMERICAN(0, TV_US_PETER),
+    AMERICAN(1, TV_US_SIDNEY),
+    AMERICAN(2, TV_US_EDDIE),
+    AMERICAN(3, TV_US_DOUGLAS),
+    AMERICAN(4, TV_US_BIFF),
+    AMERICAN(5, TV_US_AMOS),
+    AMERICAN(6, TV_US_MELVIN),
+    AMERICAN(7, TV_US_ALEX),
+    AMERICAN(8, TV_US_WANDA),
+    AMERICAN(9, TV_US_JULIA),
+    { NULL, 0, { -9, -9, -9, -9, -9, -9, -9, 500, 3970, 350, 0, 0, 0, 13, 6 },
+      72, X, X, X, X, X, X, X, X, X, X, X, 70, X, { 3970, 350, -40, 0, 0, 0, 0 }, 0 }         /* Frank */
+};
+
+/* On from the start in the library, whose voices can be asked about before there is an
+ * engine to set it, and off where the C is held against the DLL. */
+#if defined(TV_HOOK_BUILD)
+int tv_it_ext_speakers = 0;
+#else
+int tv_it_ext_speakers = 1;
+#endif
+
 /* The voices a caller makes. */
 static struct {
     ItVoiceDef def;
     TvCustom   is;
 } g_custom[TV_CUSTOM_COUNT];
 
-/* The definition for a voice above the stock ten, or NULL for one of them. */
+/* The definition for a voice above the stock ten, or NULL for one of them that has what the
+ * DLL has for it. */
 static const ItVoiceDef *def_of(int32_t v)
 {
     if (v >= TV_CUSTOM_FIRST && v < TV_CUSTOM_FIRST + TV_CUSTOM_COUNT &&
         g_custom[v - TV_CUSTOM_FIRST].is.defined)
         return &g_custom[v - TV_CUSTOM_FIRST].def;
+    if (tv_it_ext_speakers && v >= 0 && v <= IT_STOCK_VOICES)
+        return &g_american[v];
     if (v < IT_STOCK_VOICES)
         return NULL;
     /* There is no such voice, and only a frame of a caller's can say there is. */
@@ -119,11 +160,9 @@ static const ItVoiceDef *def_of(int32_t v)
 
 const char *it_extra_voice_name(int32_t v)
 {
-    const ItVoiceDef *d = def_of(v);
-
-    if (v >= IT_STOCK_VOICES + it_extra_voice_count)
+    if (v < IT_STOCK_VOICES || v >= IT_STOCK_VOICES + it_extra_voice_count)
         return NULL;
-    return d ? d->name : NULL;
+    return g_extra_voices[v - IT_STOCK_VOICES].name;
 }
 
 /*
@@ -192,7 +231,7 @@ int32_t it_v_contour(const StageCtx *st)
 
     if (d == NULL || d->inton == IT_V_INHERIT || st->pitch == 0)
         return st->pitch;
-    return (int32_t)g_voice_pitch[d->base];
+    return it_v_pitch(d->base);
 }
 
 /* And where a pitch in it comes to be, in the track's two hertz, between the limits
@@ -208,7 +247,7 @@ int32_t it_v_pitched(int32_t v, int32_t set, int32_t track)
         return track;
     if (d->inton == IT_V_INHERIT)
         return tv_custom_pitched(set, track, d->range);
-    of = track * 2 * 8500 / (int32_t)g_voice_pitch[d->base];
+    of = track * 2 * 8500 / it_v_pitch(d->base);
     hz = (int32_t)((int64_t)set * (1000000 + d->inton * (of - 10000)) / 1000000);
     hz = tv_own_held(&d->own, d->pitch, set, hz);
     if (hz > 0x1f4)
@@ -216,6 +255,14 @@ int32_t it_v_pitched(int32_t v, int32_t set, int32_t track)
     else if (hz < 0x32)
         hz = 0x32;
     return (hz + 1) >> 1;
+}
+
+/* Is it one of those with American numbers, or made from one of them?  Its fifth formant
+ * then keeps ahead of its fourth as it does in the engine of 1997, whatever its size. */
+int32_t it_v_american(int32_t v)
+{
+    v = it_v_like(v);
+    return tv_it_ext_speakers && v >= 0 && v <= IT_STOCK_VOICES;
 }
 
 /* One scalar table each, so a read site stays as readable as the subscript it
@@ -226,7 +273,9 @@ int32_t it_v_pitched(int32_t v, int32_t set, int32_t track)
         const ItVoiceDef *d = def_of(v);                        \
         if (d != NULL && d->field != IT_V_INHERIT)              \
             return d->field;                                    \
-        return (int32_t)(type)table[d ? d->base : v];           \
+        if (d != NULL && d->base != v)                          \
+            return fn(d->base);                                 \
+        return (int32_t)(type)table[v];                         \
     }
 
 IT_V_SCALAR(it_v_pitch,      pitch,      g_voice_pitch,      int32_t)

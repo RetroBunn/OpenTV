@@ -442,7 +442,9 @@ In Italian an E and an O that have the stress can each be open or closed, and th
 
 ### TVTTS_EXT_SPEAKERS
 
-For French.  German, Italian and Spanish have the American voices under other names, all but a column or two of them, and French was tuned apart.  The flag gives its ten voices every setting of the American voice of the same number, so that Didier is Peter, Madeleine is Wanda and François is Alex.  That covers the formants, the pulse, the pitch and the speed, and also the tilt and the fifth formant, which the engine of 1995 has numbers for and does not read.  Fabrice has every setting of Frank's in the same way.
+For French, German, Italian and Spanish.  French was tuned apart.  The flag gives its ten voices every setting of the American voice of the same number, so that Didier is Peter, Madeleine is Wanda and François is Alex.  That covers the formants, the pulse, the pitch and the speed, and also the tilt and the fifth formant, which the engine of 1995 has numbers for and does not read.  Fabrice has every setting of Frank's in the same way.
+
+The other three have the American voices under other names already, with the same pitches and speeds and all but three or four of the same numbers.  The pulse of Heinz, Rogelio and Enzo is open for 10 where Melvin's is 8, Marga, Josefa and Grazia have a breath of 21 where Wanda's is 15, and the third formant is raised less in Petra, Isabel and Licia than in Julia, and in Marga than in Wanda.  The flag gives them the American numbers there.  It also has the engine use the tilt and the fifth formant, which are in all of these DLLs and which none of these engines reads, and that is most of what can be heard: Willi, Ricardo and Giorgio are as dark as Eager Eddie.  Frank, Francisco and Federico have every setting of the American Frank's.  German has its last two voices the other way round, so Petra is Julia and Marga is Wanda.
 
 `tvtts_voice_pitch`, `tvtts_voice_rate` and `tvtts_get_voice_params` answer with the American numbers when it is on.  A synth keeps the pitch and the rate that it was set to, so set them again after changing the flag.  See docs/FRENCH.md for the table.
 

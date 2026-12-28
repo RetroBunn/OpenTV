@@ -1175,8 +1175,10 @@ static void test_de_voices(void)
         sink f = {0}, d = {0};
         int ef, ed;
 
-        say_at("de", frank, 130, YIN_EXT, SUNG, &f);
-        say_at("de", dieter, 130, YIN_EXT, SUNG, &d);
+        /* (without Frank's tilt, which has YIN read his periods less evenly than Dieter's; no
+         * pitch goes by it) */
+        say_at("de", frank, 130, YIN_EXT & ~TVTTS_EXT_SPEAKERS, SUNG, &f);
+        say_at("de", dieter, 130, YIN_EXT & ~TVTTS_EXT_SPEAKERS, SUNG, &d);
         ef = yin_excursion(&f);
         ed = yin_excursion(&d);
         printf("    [inton, contour in parts per thousand of period: Frank "
@@ -2730,6 +2732,55 @@ static void test_fr_speakers(void)
         for (i = 0; i < 4; i++)
             sink_free(&said[i]);
         tvtts_destroy(s);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
+ * TVTTS_EXT_SPEAKERS in German, Spanish and Italian: the ten of the DLL and Frank have every
+ * setting of the American voice that they are, and without it the DLL's.
+ */
+static void test_speakers(void)
+{
+    static const struct { const char *lang, *text; int swapped; } L[] = {
+        { "de", "Guten Tag.", 1 }, { "es", "Muy bien.", 0 }, { "it", "Buongiorno.", 0 }
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_SPEAKERS;
+    int en = first_voice("en"), n = tvtts_voice_param_count(), l, i, k;
+
+    if (en < 0 || n > 64)
+        return;
+    for (l = 0; l < 3; l++) {
+        int v = first_voice(L[l].lang);
+
+        for (i = 0; v >= 0 && i < 11; i++) {
+            int us = en + (L[l].swapped && (i == 8 || i == 9) ? 17 - i : i), alike = 1, was = 1, hz;
+            int32_t a[64], b[64], c[64];
+            sink off = {0}, on = {0};
+            char what[96];
+
+            tvtts_set_extensions(OFF);
+            hz = tvtts_voice_pitch(v + i);
+            tvtts_get_voice_params(v + i, c, n);
+            tvtts_set_extensions(TVTTS_EXT_ALL);
+            tvtts_get_voice_params(us, a, n);
+            tvtts_get_voice_params(v + i, b, n);
+            for (k = 0; k < n; k++) {
+                alike &= a[k] == b[k];
+                was &= b[k] == c[k];
+            }
+            sprintf(what, "%s: %s has the settings of %s", L[l].lang, tvtts_voice_name(v + i),
+                    tvtts_voice_name(us));
+            check(alike && !was && hz == tvtts_voice_pitch(us) &&
+                  tvtts_voice_pitch(v + i) == tvtts_voice_pitch(us) &&
+                  tvtts_voice_rate(v + i) == tvtts_voice_rate(us), what);
+            say_at(L[l].lang, v + i, 100, OFF, L[l].text, &off);
+            say_at(L[l].lang, v + i, 100, TVTTS_EXT_ALL, L[l].text, &on);
+            sprintf(what, "and %s sounds of it, and takes as long", tvtts_voice_name(v + i));
+            check(on.n > 0 && on.n == off.n && !same(&on, &off), what);
+            sink_free(&off);
+            sink_free(&on);
+        }
     }
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
@@ -5710,6 +5761,7 @@ int main(void)
     test_hard_spaces();
     test_best_fit();
     test_fr_speakers();
+    test_speakers();
     test_es_noise();
     test_long();
     test_camel_case();

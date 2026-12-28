@@ -688,6 +688,7 @@ extern int tv_it_ext_exclaim;
 extern int tv_it_ext_limit;
 extern int tv_it_ext_long;
 extern int tv_it_ext_rhythm;
+extern int tv_it_ext_speakers;
 extern int tv_it_ext_words;
 extern int tv_it_ext_vowels;
 
@@ -743,6 +744,7 @@ int32_t it_v_aspir(int32_t voice);
 /* What a voice of our own has that the engine does not, or NULL for a stock one; and the
  * stock voice it is based on. */
 const TvOwn *it_v_own(int32_t v);
+int32_t it_v_american(int32_t v);
 int32_t it_v_base(int32_t v);
 /* The pitch stage 2 builds a contour on, which for a stock voice is the one it is
  * set to speak at; and what a voice set to `set` makes of a frame's track 17. */

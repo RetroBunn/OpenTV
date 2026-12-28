@@ -45,6 +45,26 @@ typedef struct {
 #define TV_TA_TIMMY    30, 716, 17, 14,              298,  58,   83,   5990,   0, -30,   6,  0,    0, 462
 #define TV_TA_WENDY    23, 716, 17, 11,              188, 136,  100,   5990,   0,  43,  25, 24,  100, 300
 
+/* ---- the American voices ----------------------------------------------------------- */
+
+/*
+ * TVTTS_EXT_SPEAKERS, for the four: the rows of CGRM_EN.DLL (0x100b5068), with its pitches,
+ * speeds and tilts.  The tilt, the output's `breath`, and the columns that say where the
+ * fifth formant is and how wide are in the DLLs of 1995 as well, but nothing in those engines
+ * reads them, and here they go the way of a voice of our own.
+ */
+/*                  pitch  wpm row tilt  fifth formant   F1%  B1%  F2%  B2%  F3%  B3%  F4%  and the rest */
+#define TV_US_PETER     85, 150, 13,   0, 3970, 200,    0,   0,   0,   0,   0,   0,   0, 300, 3970, 200,   0,   0,   0,  17,   8
+#define TV_US_SIDNEY    50, 150, 13,   2, 5970, 200,   20,   9,   7,  10,  -4,  -4,   0, 400, 5970, 200,   1,   2,  15,  17,  10
+#define TV_US_EDDIE    125, 150, 13, -80, 4100, 280,   24,  12,  25,  13,  15,  14,   7, 290, 4100, 280,   1,   1,   7,  10,   9
+#define TV_US_DOUGLAS   73, 150, 13, -22, 3500, 230,  -18, -19, -25, -25, -22, -22, -18, 280, 3500, 230,   1,   1,   5,  11,  10
+#define TV_US_BIFF     129, 150, 13,  11, 3770, 200,  -30, -30, -24, -25, -29, -29, -25, 300, 3770, 200,   1,   1,   5,  16,  10
+#define TV_US_AMOS      89, 120,  9, -42, 3800, 200,   -8,  -8,  -8,  -7,  -7,  -8,  -5, 300, 3800, 200,   5,   3,   6,  10,   9
+#define TV_US_MELVIN   117, 150, 13,  26, 5970, 200,   24, -14,  12,   0,  10,   0,   0, 437, 5970, 200,   2,   2,   0,   4,   8
+#define TV_US_ALEX     203, 150, 13, -85, 3970, 200,   -8,   8,  -9,  10,  -8,  12,   0, 300, 3970, 200,   2,   2,  12,   5,  11
+#define TV_US_WANDA    208, 150, 13, -85, 6000, 400,   32,  37,  36,  37,  25,  38,   8, 600, 6000, 400,   1,   1,  15,   4,  15
+#define TV_US_JULIA    152, 150, 13, -36, 4900, 500,   19,  19,  27,  14,  21,  18,   8, 586, 4900, 500,   1,   2,  13,   1,  14
+
 /* ---- what they ask of an engine ----------------------------------------------------- */
 
 /* A pitch held between a voice's limits, which go with the pitch it is set to. */

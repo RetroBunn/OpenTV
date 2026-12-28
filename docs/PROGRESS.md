@@ -115,7 +115,7 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_VOWELS`: thirteen French vowels and two glides have the formants that French speakers have.  In German the long *ö* is moved forward to where German speakers have it.  In Italian an E and an O with the stress are open or closed as a dictionary has them.  See `lang/fra/engine/vowel.c`, `lang/ita/engine/better.c`, docs/FRENCH.md, docs/GERMAN.md and docs/ITALIAN.md.
 
-* `TVTTS_EXT_SPEAKERS`: the ten French voices have the settings of the American ones, as German, Italian and Spanish nearly do, and Fabrice has Frank's.  See `lang/fra/engine/voices.c` and docs/FRENCH.md.
+* `TVTTS_EXT_SPEAKERS`: the voices of the DLLs in French, German, Italian and Spanish have every setting of the American ones, and Frank has the same in all of them.  See `src/tv_own.h`, `voices.c` in the engine of each, docs/FRENCH.md and docs/LIBRARY.md.
 
 * `TVTTS_EXT_GLIDE`: in every engine, the pitch slides where it moved in steps, and periods are given in 256ths of a sample.  A period that is not a whole number of samples begins between two of them, and its pulse, the engine's own, is moved on by that part of a sample, so that a voice is as smooth at any pitch as at one of a whole period.  See `src/tv_glide.h`, `tools/gen_glide.py` and docs/LIBRARY.md.
 

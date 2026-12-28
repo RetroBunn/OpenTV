@@ -99,34 +99,31 @@ const int32_t fr_extra_voice_count =
 
 /*
  * OpenTV: TVTTS_EXT_SPEAKERS, the ten of the DLL with the numbers of the American ones,
- * and Fabrice with Frank's, which are in src/engine/voices.c.
+ * and Fabrice with Frank's.  The numbers are in src/tv_own.h.
  *
  * The 1995 engines all have the block of voice tables that the 1997 engine has, in the same
  * order, and in German, Italian and Spanish what is in it is the American voices but for a
  * column or two.  French has its own numbers in it: eight of the ten rows differ, and all
- * ten pitches.  These are the rows of CGRM_EN.DLL (0x100b5068), with its pitches, speeds and
- * tilts.  The tilt, the output's `breath`, and the columns that say where the fifth formant
- * is and how wide are American in the French DLL too, but nothing in its engine reads them;
- * here they go the way of a voice of our own.
+ * ten pitches.
  *
  * What a table has the same for all ten, or the same in both engines, is left to the table.
  */
-#define AMERICAN(v, pitch, speed, rate, tilt, fifth, width, ...)                          \
+#define AMERICAN(v, who) AMERICAN_(v, who)
+#define AMERICAN_(v, pitch, speed, rate, tilt, fifth, width, ...)                         \
     { NULL, v, { __VA_ARGS__ }, pitch, speed, rate, X, X, X, X, X, X, X, X,               \
       { fifth, width, tilt, 0, 0, 0, 0 }, 0 }
 
 static const FrVoiceDef g_american[FR_STOCK_VOICES + 1] = {
-    /*      pitch  wpm row tilt  fifth formant    F1%  B1%  F2%  B2%  F3%  B3%  F4%  and the rest */
-    AMERICAN(0,  85, 150, 13,   0, 3970, 200,    0,   0,   0,   0,   0,   0,   0, 300, 3970, 200,   0,   0,   0,  17,   8), /* Peter */
-    AMERICAN(1,  50, 150, 13,   2, 5970, 200,   20,   9,   7,  10,  -4,  -4,   0, 400, 5970, 200,   1,   2,  15,  17,  10), /* Sidney */
-    AMERICAN(2, 125, 150, 13, -80, 4100, 280,   24,  12,  25,  13,  15,  14,   7, 290, 4100, 280,   1,   1,   7,  10,   9), /* Eager Eddie */
-    AMERICAN(3,  73, 150, 13, -22, 3500, 230,  -18, -19, -25, -25, -22, -22, -18, 280, 3500, 230,   1,   1,   5,  11,  10), /* Deep Douglas */
-    AMERICAN(4, 129, 150, 13,  11, 3770, 200,  -30, -30, -24, -25, -29, -29, -25, 300, 3770, 200,   1,   1,   5,  16,  10), /* Biff */
-    AMERICAN(5,  89, 120,  9, -42, 3800, 200,   -8,  -8,  -8,  -7,  -7,  -8,  -5, 300, 3800, 200,   5,   3,   6,  10,   9), /* Grandpa Amos */
-    AMERICAN(6, 117, 150, 13,  26, 5970, 200,   24, -14,  12,   0,  10,   0,   0, 437, 5970, 200,   2,   2,   0,   4,   8), /* Melvin */
-    AMERICAN(7, 203, 150, 13, -85, 3970, 200,   -8,   8,  -9,  10,  -8,  12,   0, 300, 3970, 200,   2,   2,  12,   5,  11), /* Alex */
-    AMERICAN(8, 208, 150, 13, -85, 6000, 400,   32,  37,  36,  37,  25,  38,   8, 600, 6000, 400,   1,   1,  15,   4,  15), /* Wanda */
-    AMERICAN(9, 152, 150, 13, -36, 4900, 500,   19,  19,  27,  14,  21,  18,   8, 586, 4900, 500,   1,   2,  13,   1,  14), /* Julia */
+    AMERICAN(0, TV_US_PETER),
+    AMERICAN(1, TV_US_SIDNEY),
+    AMERICAN(2, TV_US_EDDIE),
+    AMERICAN(3, TV_US_DOUGLAS),
+    AMERICAN(4, TV_US_BIFF),
+    AMERICAN(5, TV_US_AMOS),
+    AMERICAN(6, TV_US_MELVIN),
+    AMERICAN(7, TV_US_ALEX),
+    AMERICAN(8, TV_US_WANDA),
+    AMERICAN(9, TV_US_JULIA),
     { NULL, 0, { -9, -9, -9, -9, -9, -9, -9, 500, 3970, 350, 0, 0, 0, 13, 6 },
       72, X, X, X, X, X, X, X, X, 70, X, { 3970, 350, -40, 0, 0, 0, 0 }, 0 }         /* Frank */
 };

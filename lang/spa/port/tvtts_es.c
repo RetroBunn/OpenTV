@@ -49,10 +49,6 @@
  * 0x1000830e registers them in, and not the order they sit in memory.  Voice 5
  * is the one that speaks at 120 wpm rather than 150, the slot English gives
  * Grandpa Amos. */
-/* @0x1004c828 */
-extern const int32_t g_voice_pitch[10];
-/* @0x1004c878 */
-extern const int32_t g_voice_speed[10];
 /* @0x100497cc */
 extern const char g_voice_names[];
 
@@ -207,6 +203,7 @@ void es_set_extensions(uint32_t mask)
     tv_es_ext_consonants = (mask & TVTTS_EXT_CONSONANTS) != 0;
     tv_es_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
     tv_es_ext_rhythm = (mask & TVTTS_EXT_RHYTHM) != 0;
+    tv_es_ext_speakers = (mask & TVTTS_EXT_SPEAKERS) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */
@@ -234,15 +231,15 @@ void *es_create(uint32_t sample_rate)
     s->nuls = 2;
 
     s->host.voice = 0;
-    s->host.pitch = (int16_t)g_voice_pitch[0];
-    s->host.speed = g_voice_speed[0];
+    es_set_extensions(tvtts_get_extensions());
+    s->host.pitch = (int16_t)es_v_pitch(0);
+    s->host.speed = es_v_speed(0);
     s->host.volume = 0xffff;
     s->host.ctx = 0;
     /* Queue_Push is handed this field and nothing else, so it is how a
      * bookmark finds its way back to the caller. */
     s->host.audio_queue = s;
 
-    es_set_extensions(tvtts_get_extensions());
     Engine_Construct(s->eng);
     s->eng->w_212e = 1;
     s->eng->w_212c = 0;
@@ -539,6 +536,7 @@ int es_speak_bytes(void *p, const void *text, uint32_t len,
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     memset(E->excl_st, 0, sizeof E->excl_st);
+    E->tilt_prev = 0;                   /* as the 1997 engine clears its own */
     E->long_text = longer;
     E->out_count = 0;
     s->cb = cb;

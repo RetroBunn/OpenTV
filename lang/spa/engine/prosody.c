@@ -481,7 +481,7 @@ void TV_THISCALL Prosody_Build(Engine *self)
     }
 
 #if !defined(TV_HOOK_BUILD)
-    own_frame(self, es_v_own(row), par, es_v_raised(row), own, es_v_hiss(row),
+    own_frame(self, es_v_own(row), par, es_v_raised(row) || es_v_american(row), own, es_v_hiss(row),
               bit_was_set);
 #endif
 

@@ -656,15 +656,20 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 #define TVTTS_EXT_VOWELS 0x10000u
 
 /*
- * TVTTS_EXT_SPEAKERS gives the ten French voices of the DLL the numbers of the American ones.
+ * TVTTS_EXT_SPEAKERS gives the ten voices of the DLL in French, German, Italian and Spanish
+ * the numbers of the American ones.
  *
- * German, Italian and Spanish have the American voices under other names, all but a column
- * or two of them.  French was tuned apart, and only its voices 0 and 3 have the American
- * formants.  With this on Didier is Peter, Gustave Sidney, Guillaume Eager Eddie, Jérôme
+ * French was tuned apart, and only its voices 0 and 3 have the American formants.  With this on Didier is Peter, Gustave Sidney, Guillaume Eager Eddie, Jérôme
  * Deep Douglas, Nicolas Biff, Gaston Grandpa Amos, Henri Melvin, François Alex, Madeleine
  * Wanda and Jacqueline Julia, in formants, pulse, pitch and speed, and with the tilt and the
  * fifth formant that the engine of 1995 has numbers for and does not read.  Fabrice has
  * every number of Frank's.
+ *
+ * German, Italian and Spanish have the American voices under other names already, all but three
+ * or four numbers, and those are put right: the pulse of the seventh voice, and the breath and
+ * a formant of the two women.  The tilt and the fifth formant are in their DLLs too, and as in
+ * French nothing reads them there; with this on they are used.  German has the last two the
+ * other way round, so Petra is Julia and Marga is Wanda.
  *
  * tvtts_voice_pitch and tvtts_voice_rate answer with these numbers when it is on.  A synth
  * keeps the pitch and the rate it was set to, so set them again after changing the flag.
