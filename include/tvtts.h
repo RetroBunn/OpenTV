@@ -608,6 +608,11 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * foreign words have a spelling that it reads right (lang/spa/port/symbols_es.c,
  * lang/spa/data/es_words.txt).
  *
+ * In German the rules that take a word to pieces cut and stress it better
+ * (lang/deu/engine/better.c), some 2,000 words come from lang/deu/data/de_words.txt, and
+ * numbers, dates, sums, units, addresses, Roman numerals and short words in capitals are
+ * written out (lang/deu/port/symbols_de.c).
+ *
  * And in every language a space that does not break is a space.  The engines do not know it,
  * and run what is on either side of it together, so that in English "Hello world" with one was
  * a single word.  Where it keeps the thousands of a number together, as in 12 500, the number

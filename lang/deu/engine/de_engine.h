@@ -532,6 +532,7 @@ extern int tv_de_ext_exclaim;
 extern int tv_de_ext_limit;
 extern int tv_de_ext_long;
 extern int tv_de_ext_clarity;
+extern int tv_de_ext_words;
 extern const TvRateCurve tv_de_rate_curve;
 extern int tv_de_ext_voice;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
@@ -717,6 +718,18 @@ Node *TV_THISCALL Stage1_Allophone(Engine *self, Node *n);
 void TV_THISCALL Stage1_Cuts(Engine *self);
 /* @0x10013850 */
 void TV_THISCALL Stage1_Spell(Engine *self);
+/* the library's: better.c, under TVTTS_EXT_WORDS */
+int tv_de_cut_here(const Node *n, const Node *start, const Node *end);
+void tv_de_cuts(Engine *self);
+int tv_de_ending(Engine *self, const Cell *c, int32_t n, uint8_t kind);
+uint8_t tv_de_prefix(Engine *self, Cell *c, int32_t n, uint8_t kind, uint8_t was);
+void tv_de_sounds(Engine *self);
+void tv_de_stress(Engine *self);
+/* ... and words.c: the word at stage 1's cursors, and its sounds put in place of the rules' */
+#define TV_DE_WORD 40
+int tv_de_word(Engine *self, char *word);
+int tv_de_own(Engine *self, const char *word);
+void tv_de_parts(Engine *self);         /* and the same for the parts of a longer word */
 /* @0x10010450 */
 void TV_THISCALL Stage1_Stress(Engine *self);
 /* @0x100125d0 */

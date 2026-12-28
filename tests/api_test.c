@@ -3256,6 +3256,68 @@ static void test_es_words(void)
 }
 
 /*
+ * TVTTS_EXT_WORDS in German: the same, and a list of words with their sounds, and better rules
+ * for where a word is cut and which part of it has the stress.
+ */
+static void test_de_words(void)
+{
+    static const struct { const char *is, *as; } SAME[] = {
+        { "Seite 1 von 5", "Seite eins von 5" },
+        { "1 Datei", "eine Datei" },
+        { "Kapitel 201", "Kapitel 200 eins" },
+        { "1 Million", "eine Million" },
+        { "1.234.567", "eine Million 234567" },
+        { "3,14", "drei Komma eins vier" },
+        { "0,5", "null Komma f\xfcnf" },
+        { "am 24.12.2026", "am vierundzwanzigsten Dezember 2026" },
+        { "3. Oktober", "dritter Oktober" },
+        { "das 3. Kapitel", "das dritte Kapitel" },
+        { "5,50 \x80", "f\xfcnf Euro f\xfcnfzig" },
+        { "0,99 \x80", "neunundneunzig Cent" },
+        { "$5.25", "f\xfcnf Dollar f\xfcnfundzwanzig" },
+        { "20 \xb0" "C", "20 Grad Celsius" },
+        { "10 m\xb2", "10 Quadratmeter" },
+        { "20-30", "20 bis 30" },
+        { "5 x 3", "f\xfcnf mal drei" },
+        { "Version 1.2.3", "Version eins Punkt zwei Punkt drei" },
+        { "Ludwig XIV. war K\xf6nig.", "Ludwig der vierzehnte war K\xf6nig." },
+        { "Kapitel IV", "Kapitel vier" },
+        { "www.beispiel.de", "www Punkt beispiel Punkt D E" },
+        { "o. \xc4.", "oder \xc4hnliches." },
+        { "DER MANN IST DA", "der MANN ist da" },
+        { "Handy", "H\xe4ndi" },
+        { "Chef", "Scheff" },
+        { "Team", "Tiem" },
+    };
+    static const char *const KEPT[] = {
+        "Es ist 15:30 Uhr.", "Um 10.30 Uhr.", "1995 war es kalt.", "50 % der Leute.",
+        "Das Haus steht am See.", "z. B. hier", "Nr. 5", "1/2 Liter", "100 km/h", "Dr. Meier",
+        "PC, USA, EU", "am 3. Oktober", "21 Dateien",
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    int v = first_voice("de"), i, n = (int)(sizeof SAME / sizeof SAME[0]);
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < n + (int)(sizeof KEPT / sizeof KEPT[0]); i++) {
+        const char *is = i < n ? SAME[i].is : KEPT[i - n], *as = i < n ? SAME[i].as : is;
+        sink was = {0}, a = {0}, b = {0};
+
+        say_at("de", v, tvtts_voice_pitch(v), OFF, is, &was);
+        say_at("de", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, is, &a);
+        say_at("de", v, tvtts_voice_pitch(v), i < n ? TVTTS_EXT_ALL : OFF, as, &b);
+        sprintf(what, "de: text %d is %s", i, i < n ? "said the way it should be, and was not"
+                                                    : "as it was");
+        check(a.n > 0 && same(&a, &b) && same(&a, &was) == (i >= n), what);
+        sink_free(&was);
+        sink_free(&a);
+        sink_free(&b);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_CONSONANTS in Spanish: a consonant goes by the sound beside it, across words too.
  */
 static void test_es_consonants(void)
@@ -5373,6 +5435,7 @@ int main(void)
     test_fr_consonants();
     test_fr_words();
     test_es_words();
+    test_de_words();
     test_es_consonants();
     test_es_rhythm();
     test_hard_spaces();

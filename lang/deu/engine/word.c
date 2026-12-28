@@ -324,6 +324,11 @@ uint8_t TV_THISCALL Cut_Back(Engine *self, Node **pp, Node *start, uint8_t ch)
         return 0;
     }
     if (cut_match(n->prev, start, e, -1, &ran) != NULL) {
+#if !defined(TV_HOOK_BUILD)
+        if (tv_de_ext_words &&
+            !tv_de_cut_here(n, start, self->stage_ctx[1].d18->next))
+            return 0;
+#endif
         Engine_NodeAlloc(self, n, 1, 2, '@');
         return 1;
     }
@@ -439,7 +444,22 @@ uint8_t TV_THISCALL Stage1_Word(Engine *self)
         self->s1_87b0 = 0;
     } else if (!Stage1_Lexicon(self)) {
         Stage1_Cuts(self);
+#if !defined(TV_HOOK_BUILD)
+        if (tv_de_ext_words)
+            tv_de_cuts(self);
+#endif
+#if !defined(TV_HOOK_BUILD)
+        {
+            char word[TV_DE_WORD + 1];
+            int own = tv_de_ext_words && tv_de_word(self, word);
+
+            Stage1_Spell(self);
+            if (own)
+                tv_de_own(self, word);
+        }
+#else
         Stage1_Spell(self);
+#endif
         self->s1_87b0 = 0;
     } else {
         self->s1_87b0 = 1;

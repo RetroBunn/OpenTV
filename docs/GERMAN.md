@@ -122,6 +122,54 @@ Fewer than one in a thousand of the fuzzer's inputs crash `CGRM_DE.DLL`.  A scre
 
 The escape is kept out of the fuzzer's inputs, because the original does not always crash on it: sometimes it goes on from somewhere else.
 
+## What it said wrong
+
+German's rules take a word to pieces, by lists of beginnings, endings and parts of 1995, and then read the pieces by letter.  Measured against a dictionary of German with its pronunciations, by how often each word is said in film subtitles, 93.5% of the words had the right sounds and the right stress.  With `TVTTS_EXT_WORDS` 98.5% have.  Of words picked at random, most of them long and rare, it was 70% and is 78%.  With the flag off the engine is what it was.
+
+### Rules: `lang/deu/engine/better.c`
+
+| what | was | is |
+|---|---|---|
+| holt, hört, plant, sucht | a short vowel, by the two consonants | cut before the T, and long |
+| Kopfstütze, Hilfstür | *st* and *sp* cut in the wrong place | cut where the second word begins |
+| abgeben, Absicht | an unstressed and long *ab-* | short, with the stress |
+| passieren, Studierende, telefoniert | the stress on the first syllable | on *-ier-* |
+| technischen, politisch, italienisch | the same | before *-isch* |
+| B, D and G before an ending | hard in some words that keep them soft | by what follows |
+| S between vowels, CHS, CH after another consonant | by position alone | by the word's parts |
+
+A cut in the wrong place spoils a word that was right, so every rule has a list of the beginnings that it leaves alone.  Of 24,000 random words about eighty got worse, nearly all of them rare compounds, and 2,100 better.
+
+### Words: `lang/deu/data/de_words.txt`
+
+The list has the word, the kind of endings it can take and its phonemes.  A star is a noun or an adjective, a plus a verb, so `handy*` has *Handys* in it and `passier+` *passierte*.  `tv_de_word` looks a word up by its letters and `tv_de_own` puts the sounds in place of what the rules made of it.  The rules are asked all the same, because they also know which kind of word it is, and with that how much of the melody it gets.  They leave marks for the parts of a word and for a second stress, and those stay where the sounds allow it.
+
+German makes most of its words by putting two together, so a word of the list also counts where it is a part of a longer one, as *Status* is in *Statusanzeige* (`tv_de_parts`).  That is only done where the rules have a cut on both sides of it, for words of four letters or more, and never for the English words that are also German ones, such as *Date* and *Star*.  The words of NVDA's German translation were checked too, and what was wrong there is in the list: *Fokus*, *Grafik*, *Überschrift*, *Braille*.
+
+To add a word, write it with its phonemes, run `python tools/gen_words.py` and build.  The list was written for OpenTV by hand and checked against the dictionary, which is not in the repository.
+
+### Numbers and signs: `lang/deu/port/symbols_de.c`
+
+| text | was | is |
+|---|---|---|
+| Seite 1, 1 Datei | ein, ein Datei | eins, eine Datei |
+| in 1 Stunde | in ein Stunde | in einer Stunde |
+| 1 Million | ein Million | eine Million |
+| 0,5 and 3,14 | Komma fünf, drei Komma vierzehn | null Komma fünf, drei Komma eins vier |
+| am 24.12.2026 | three numbers | am vierundzwanzigsten Dezember 2026 |
+| 24.12. | 24 Uhr 12 | vierundzwanzigster Dezember |
+| 3. Oktober, beginning a line | drei, a full stop | dritter Oktober |
+| das 3. Kapitel | das dritter Kapitel | das dritte Kapitel |
+| 5,50 € | fünf Komma fünfzig | fünf Euro fünfzig |
+| 20 °C, 10 m² | zwanzig C, zehn M | zwanzig Grad Celsius, zehn Quadratmeter |
+| 20-30, 5 x 3 | two numbers, the letter X | bis, mal |
+| 1.2.3, www.beispiel.de | no points | with "Punkt" |
+| Ludwig XIV., Kapitel IV | letters, or a word | der Vierzehnte, vier |
+| u. a., i. d. R., o. Ä., MwSt. | letters | the words |
+| DER MANN IST DA | three words spelled | the words |
+
+A *1* agrees with the noun after it, by its ending and by lists.  After a word that it names, such as *Seite* or *Kapitel*, and where no noun follows, it is "eins".  A number with a point at the beginning of a line is an ordinal only before a month or a word that is usually numbered, such as *Kapitel* or *Klasse*, because it is more often the number of an item in a list.  Years, times, fractions and the abbreviations that the engine knows are left to it.
+
 ## In the library
 
 German is code `de`, voices 11 to 21, SAPI LCID 407.  `lang/deu/data/engine.tvdata` is its data, `lang/deu/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `de_`.

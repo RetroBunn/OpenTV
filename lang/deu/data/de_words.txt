@@ -1,0 +1,253 @@
+# The words the German engine gets wrong (TVTTS_EXT_WORDS).  lang/deu/engine/words.c looks them up.
+#
+# The phonemes are those of the engine's stage 1.  Long vowels: a Tag, e See, h spät, i nie, o so,
+# u gut, y früh, p schön; short: A Mann, E Bett, W Männer, I mit, O Sonne, U und, Y fünf, C können,
+# @ bitte; d ein, f aus, g neu; nasal: b Chance, w Saison, k Cousin.  Consonants: B D F G H J K L M
+# N P R S T V Z, c zu, Q sechs, x ich, X ach, s schon, z Garage, ~ lang, r the R after a vowel.
+# ' is after the vowel that has the stress.
+#
+# A star stands for the endings of nouns and adjectives, and a plus for those of verbs: "handy*" has
+# "Handys" in it, and "passier+" has "passierte".  The last consonant is written as it is before a
+# vowel, and hardened where nothing follows.  A word without a stress is one that the engine passes
+# over in a sentence.
+
+# little words
+zum cUM; vom FOM; diesen DiZ@N
+wurde* VUrD@; wurdest VUrD@ST; wurdet VUrD@T; worden VOrD@N; geworden G@VO'rD@N; werd VerT
+wirst VIrST; seid ZdT; sofort ZoFO'rT; sofern ZoFE'rN; soweit ZoVd'T; sowie ZoVi'; soviel ZoFi'L
+sodass ZoDA'S; sowieso ZoViZo'; sozusagen ZocuZa'G@N; insgesamt INSG@ZA'MT; überall yB@rA'L
+während Vh'R@NT; währenddessen Vh'R@NTDES@N; entweder E'NTVeD@r; beinahe Bd'Na@; beinah Bd'Na
+davor DaFo'r; wovor VoFo'r; worum VoRU'M; woran VoRA'N; worauf VoRf'F; woraus VoRf'S; worüber VoRy'B@r
+voran FoRA'N; nebenan NeB@NA'N; nebenbei NeB@NBd'; hindurch HINDU'rx; hinzu HINcu'; hinunter HINU'NT@r
+herunter HERU'NT@r; heraus HERf'S; hinaus HINf'S; hierher Hi'rHer; dorthin DO'rTHIN; dorther DO'rTHer
+immerhin IM@rHI'N; vorhin ForHI'N; ohnehin oN@HI'N; daraufhin DARfFHI'N; mithin MITHI'N; weiterhin Vd'T@rHIN
+innerhalb I'N@rHALP; außerhalb f'S@rHALP; oberhalb o'B@rHALP; unterhalb U'NT@rHALP; deshalb DE'SHALP
+weshalb VE'SHALP; weswegen VESVe'G@N; stattdessen sTATDE'S@N; indessen INDE'S@N; jawohl JAVo'L; naja NAJA'
+wohingegen VoHING@'G@N; inwiefern INViFE'rN; inwieweit INViVd'T; derzeit De'rcdT; seither ZdTHe'r
+zurzeit cUrcd'T; demnächst DeMNh'xST; dergleichen DerGLd'x@N; desgleichen DESGLd'x@N; bislang BISLA'~
+irgendwo I'rG@NTVo; irgendwie I'rG@NTVi; irgendwann I'rG@NTVAN; irgendwas I'rG@NTVAS; irgendwer I'rG@NTVer
+irgendwen I'rG@NTVeN; irgendwem I'rG@NTVeM; irgendwohin I'rG@NTVoHIN; irgendwoher I'rG@NTVoHer
+irgendwelche* I'rG@NTVELx@; irgendetwas I'rG@NTETVAS; irgendein* I'rG@NTdN; irgendjemand I'rG@NTJeMANT
+irgendeine* I'rG@NTdN@; irgendeinem I'rG@NTdN@M; irgendeiner I'rG@NTdN@r; irgendeines I'rG@NTdN@S
+nirgendwo NI'rG@NTVo; nirgends NI'rG@NTS; nirgendwohin NI'rG@NTVoHIN; dasselbe DASZE'LB@; dieselbe* DiZE'LB@
+derselbe DerZE'LB@; demselben DeMZE'LB@N; denselben DeNZE'LB@N; desselben DESZE'LB@N
+miteinander MITdNA'ND@r; zueinander cudNA'ND@r; aufeinander fFdNA'ND@r; füreinander FyrdNA'ND@r
+gegeneinander GeG@NdNA'ND@r; auseinander fSdNA'ND@r; voneinander FONdNA'ND@r; aneinander ANdNA'ND@r
+durcheinander DUrxdNA'ND@r; nebeneinander NeB@NdNA'ND@r; ineinander INdNA'ND@r; hintereinander HINT@rdNA'ND@r
+normalerweise NOrMa'L@rVdZ@; glücklicherweise GLYKLIx@rVd'Z@; unglücklicherweise UNGLYKLIx@rVd'Z@
+möglicherweise MpKLIx@rVd'Z@; mittlerweile MITL@rVd'L@; gleichzeitig* GLd'xcdTIG; ansonsten ANZO'NST@N
+letztendlich LEcTE'NTLIx; letztlich LE'cTLIx; geradeaus G@RaD@f'S; geradezu G@Ra'D@cu; beiseite BdZd'T@
+hey Hd'; he He'; na NA; ha HA'; hm HM; juhu JuHu'; igitt IGI'T; pfui PFU'I; hurra HURa'; ups U'PS; ey d'; ach A'X
+tja TJa'; wow Vf'; okay oKe'; ok oKe'; bye Bd'; sorry SO'Ri; danke DA'~K@; adieu ADJp'; ciao Tsf'; tschau Tsf'
+ran RA'N; rum RU'M; drum DRU'M; drin DRI'N; dran DRA'N; vorm ForM; hinterm HI'NT@rM; überm y'B@rM; unterm U'NT@rM
+links LI'~KS; linksseitig* LI'~KSZdTIG; vorwärts Fo'rVWrcS; rückwärts RY'KVWrcS; seitwärts Zd'TVWrcS; abwärts A'PVWrcS
+aufwärts f'FVWrcS; auswärts f'SVWrcS; heimwärts Hd'MVWrcS; übrig* y'BRIG; ewig* e'VIG; übrigens y'BRIG@NS
+mal Ma'L; diesmal Di'SMaL; jedesmal Je'D@SMaL; manchmal MA'NxMaL; vorn FO'rN; vorne FO'rN@
+
+# verbs and what is made of them
+warte* VA'rT@; wart+ VA'rT; wartet VA'rT@T; wartest VA'rT@ST; wartete* VA'rT@T@; gewartet G@VA'rT@T; abwarte* A'PVArT
+erwart+ ErVA'rT; erwartet* ErVA'rT@T; erwartung* ErVA'rTU~; unerwartet* U'NErVArT@T; abgewartet A'PG@VArT@T
+brachte* BRA'XT@; gebracht G@BRA'XT; verbracht* FErBRA'XT; vollbracht FOLBRA'XT; mitgebracht MI'TG@BRAXT; umgebracht U'MG@BRAXT
+dachte* DA'XT@; gedacht* G@DA'XT; starb sTA'rP; starben sTA'rB@N; warb VA'rP; verdarb FErDA'rP; schlaft sLa'FT
+tust Tu'ST; tut Tu'T; tun Tu'N; ruft Ru'FT; hupt Hu'PT; lädt Lh'T; lädst Lh'cT; löst Lp'ST; gelöst* G@Lp'ST; bläst BLh'ST
+tritt TRI'T; getreten G@TRe'T@N; tretet TRe'T@T; wegtreten VE'KTReT@N; gebetet G@Be'T@T; betet Be'T@T; beten Be'T@N; bete Be'T@
+atme* a'TM@; atmet a'TM@T; atmen a'TM@N; geatmet G@a'TM@T; atmung a'TMU~; einatmen d'NaTM@N; durchatmen DU'rxaTM@N
+widme* VI'TM@; widmet VI'TM@T; gewidmet* G@VI'TM@T; geirrt G@I'rT; hustet Hu'ST@T; husten Hu'ST@N; piepsen Pi'PS@N
+verhaftet* FErHA'FT@T; verhaft+ FErHA'FT; verhaftung* FErHA'FTU~; verabred+ FErA'PReD; verabredet* FErA'PReD@T
+verabredung* FErA'PReDU~; verabschied+ FErA'PsiD; verabschiedet* FErA'PsiD@T; verabscheu+ FErA'Psg; verachtet* FErA'XT@T
+verurteil+ FErU'rTdL; verurteilt* FErU'rTdLT; verurteilung* FErU'rTdLU~; beurteil+ B@U'rTdL; beurteilung* B@U'rTdLU~
+urteil+ U'rTdL; vorurteil* Fo'rUrTdL; schluchzt sLU'XcT; schluchzen sLU'Xc@N; missbrauch+ MISBRf'X; missbraucht* MISBRf'XT
+durchsuch+ DUrxZu'X; durchsucht* DUrxZu'XT; durchsuchung* DUrxZu'XU~; durchschau+ DUrxsf'; durchschaut* DUrxsf'T
+durchgemacht* DU'rxG@MAXT; hinterließ HINT@rLi'S; hinterlassen* HINT@rLA'S@N; erkennst ErKE'NST; erstochen* ErsTO'X@N
+getestet* G@TE'ST@T; testet TE'ST@T; beinhaltet B@I'NHALT@T; beinhalten B@I'NHALT@N; vorgestellt* Fo'rG@sTELT
+hergestellt* He'rG@sTELT; abgestellt* A'PG@sTELT; reingelegt* Rd'NG@LeKT; reingefallen Rd'NG@FAL@N; wachsen VA'KS@N
+erwachsen* ErVA'KS@N; aufgewachsen* f'FG@VAKS@N; wächst VW'KST; wuchs Vu'KS; gewachsen* G@VA'KS@N; verwechselt* FErVE'KS@LT
+kennengelernt KE'N@NG@LErNT; aussage* f'SZaG@; zusage* cu'ZaG@; voraussage* FoRf'SZaG@; gottverdammt* GOTFErDA'MT
+
+# numbers and what is made of them
+sechste* ZE'KST@; sechstel ZE'KST@L; sechster ZE'KST@r; sechstens ZE'KST@NS; vierzig FI'rcIx; vierzehn FI'rceN
+höchstens Hp'xST@NS; höchste* Hp'xST@; höchst Hp'xST; nächste* Nh'xST@; nächstens Nh'xST@NS; erste* e'rST@; erst e'rST
+million* MILJo'N; millionen MILJo'N@N; milliarde* MILJA'rD@; billion* BILJo'N; billionen BILJo'N@N; millionär* MILJoNh'r
+
+# everyday nouns
+küche* KY'x@; erde* e'rD@; erdbeben e'rTBeB@N; job* DsO'B; jobs DsO'PS; chance* sA'~S@; chancen sA'~S@N; dollar* DO'LAr
+super Zu'P@r; party* Pa'rTi; idiot* iDJo'T; idiotisch* iDJo'TIs; vollidiot* FO'LiDJoT; team* Ti'M; handy* HW'NDi; chef* sE'F
+chefin sE'FIN; chefinnen sE'FIN@N; mama* MA'Ma; mami* MA'Mi; papa* PA'Pa; opa* o'Pa; oma* o'Ma; baby* Be'Bi; lady* Le'Di; ladies Le'DiS
+schwester* sVE'ST@r; schwestern sVE'ST@RN; monster* MO'NST@r; schwert* sVe'rT; schwarz* sVA'rc; labor* LaBo'r; patient* PacJE'NT
+patientin PacJE'NTIN; radio* Ra'Dio; karriere* KARJh'R@; nerv* NE'rF; nerven NE'rF@N; nervt NE'rFT; genervt* G@NE'rFT; nervig* NE'rFIG
+pistole* PISTo'L@; idee* iDe'; ideen iDe'@N; cousin* KUZk'; cousins KUZk'S; cousine* KUZi'N@; samstag* ZA'MSTaG
+chaos Ka'OS; alarm* ALA'rM; alarmstufe* ALA'rMsTuF@; beerdigung* B@e'rDIGU~; mittagessen MI'TaKES@N; mittagspause* MI'TaKSPfZ@
+crew* KRu'; champagner sAMPA'NJ@r; detail* DeTA'J; details DeTA'JS; oberst* o'B@rST; virus Vi'RUS; viren Vi'R@N; kommando* KOMA'NDo
+dämon* DW'MON; dämonen DEMo'N@N; affäre* AFh'R@; tablette* TaBLE'T@; kamerad* KAM@Ra'D; schulter* sU'LT@r; schultern sU'LT@rN
+vampir* VAMPi'r; klamotte* KLAMO'T@; serie* Ze'RJ@; serienmörder Ze'RJ@NMCrD@r; applaus ApLf'S; senator ZeNa'Tor; senatoren ZeNaTo'R@N
+direktor DiRE'KTor; direktoren DiREKTo'R@N; training* TRe'NI~; trainer* TRe'N@r; trainier+ TReNi'r; trainiert* TReNi'rT; tour* Tu'r
+gouverneur* GuVErNp'r; staatsanwalt* sTa'cANVALT; staatsanwältin sTa'cANVWLTIN; zigarette* cIGaRE'T@; zigarre* cIGA'R@; junior* Ju'NJor
+appetit* APeTi'T; schokolade* soKoLa'D@; mistkerl* MI'STKErL; scheißkerl* sd'SKErL; dreckskerl* DRE'KSKErL; benzin* BENci'N
+gerücht* G@RY'xT; gerüchte* G@RY'xT@; roboter* RO'BOT@r; palast* PaLA'ST; paläste* PaLW'ST@; studio* sTu'Dio; technologie* TExNoLoGi'
+biologie BioLoGi'; psychologie PSyxoLoGi'; psychologe* PSyxoLo'G@; psychologisch* PSyxoLo'GIs; psychiater* PSyxJa'T@r; psychopath* PSyxoPa'T
+psyche* PSy'x@; psychisch* PSy'xIs; safe* Se'F; meeting* Mi'TI~; pilot* PiLo'T; hinweis* HI'NVdZ; arzt a'rcT; ärztin h'rcTIN; ärzte* h'rcT@
+sekretärin ZeKReTh'RIN; sekretär* ZeKReTh'r; leutnant* Lg'TNANT; bestie* BE'STJ@; camp* KW'MP; ferien Fe'RJ@N; admiral* ATMiRa'L
+behörde* B@Hp'rD@; puls* PU'LZ; impuls* IMPU'LZ; schauspieler* sf'sPiL@r; schauspielerin sf'sPiL@RIN; schauspiel* sf'sPiL; klient* KLiE'NT
+paradies* PaRaDi'Z; apartment* APA'rTM@NT; appartement* APART@Mb'; interview* I'NT@rVJu; zirkus cI'rKUS; coach* Ko'Ts; teenager* Ti'NeDs@r
+kostüm* KOSTy'M; whiskey VI'SKi; whisky* VI'SKi; medien Me'DJ@N; loyalität* LoJaLiTh'T; loyal* LoJa'L; penis Pe'NIS; keks* Ke'KS; kekse* Ke'KS@
+tragödie* TRaGp'DJ@; heroin HeRoi'N; kokain KoKai'N; single* SI'~G@L; bargeld Ba'rGELT; gangster* GW'~ST@r; cowboy* Kf'BOJ; spaziergang* sPaci'rGA~
+symptom* ZYMPTo'M; symptome* ZYMPTo'M@; telefonnummer* TeL@Fo'NNUM@r; atmosphäre* ATMOSFh'R@; krawatte* KRaVA'T@; dokument* DoKuME'NT
+dokumentation* DoKuMENTacJo'N; spezies SPe'cJES; freak* FRi'K; gitarre* GiTA'R@; politiker* PoLi'TIK@r; politik PoLiTi'K; politisch* PoLi'TIs
+shuttle* sA'T@L; jury* zyRi'; baseball Be'SBoL; football FU'TBoL; basketball Ba'SK@TBAL; kanzlei* KANcLd'; timing Td'MI~; fuchs* FU'KS
+engagier+ b~GAzi'r; engagiert* b~GAzi'rT; engagement* b~GAz@Mb'; fan* FW'N; premierminister* PR@MJe'MINIST@r; set* SE'T; experte* EQPE'rT@
+ozean* o'ceaN; steak* sTe'K; passagier+ PASAzi'r; japaner* JaPa'N@r; musiker* Mu'ZIK@r; route* Ru'T@; sphäre* SFh'R@; babysitter* Be'BiSIT@r
+mafia MA'FJa; transport* TRANSPO'rT; transportier+ TRANSPOrTi'r; transporter* TRANSPO'rT@r; status sTa'TUS; skandal* SKANDa'L; schwuchtel sVU'XT@L
+profil* PRoFi'L; kreditkarte* KReDi'TKArT@; kredit* KReDi'T; champion* TsE'MPJ@N; zivilist* ciViLI'ST; zombie* cO'MBi; autopsie* fTOPSi'
+butler* BA'TL@r; saison* ZEZw'; ruhestand Ru'H@sTANT; kaninchen KANi'Nx@N; autorität* fToRiTh'T; risiken Ri'ZIK@N; risiko* Ri'ZIKo
+riskier+ RISKi'r; weltraum VE'LTRfM; kabine* KaBi'N@; disziplin* DIScIPLi'N; charme sA'rM; charmant* sArMA'NT; folter* FO'LT@r; level* LE'V@L
+bandit* BANDi'T; tattoo* TWTu'; finsternis* FI'NST@rNIS; standort* sTA'NTOrT; allianz* ALJA'Nc; lokal* LoKa'L; video* Vi'Deo; wärter* VE'rT@r
+helikopter* HeLiKO'PT@r; juwel* JuVe'L; juwelen JuVe'L@N; juwelier* JuV@Li'r; kamin* KaMi'N; info* I'NFo; magazin* MaGaci'N; revolver* R@VO'LV@r
+logik Lo'GIK; logisch* Lo'GIs; ursache* u'rZAX@; todesursache* To'D@SurZAX@; tourist* TuRI'ST; touristin TuRI'STIN; jeans Dsi'NS; ranger* Re'NDs@r
+sirene* ZiRe'N@; garderobe* GArD@Ro'B@; salon* ZaLw'; schere* se'R@; kampagne* KAMPA'NJ@; weichei* Vd'xd; argument* ArGuME'NT; türklingel Ty'rKLI~@L
+brite* BRI'T@; britisch* BRI'TIs; ressource* R@SU'rS@; profi* PRo'Fi; veranda* VeRA'NDa; kopie* KoPi'; kopien KoPi'@N; kleingeld KLd'NGELT
+stadtrat sTA'TRaT; pressekonferenz* PRE'S@KONFeRENc; pension* PENZJo'N; ausstellung* f'SsTELU~; balkon* BALKO'~; netzwerk* NE'cVErK; branche* BRA'~s@
+suite* SVi'T; barkeeper* Ba'rKiP@r; casino* KaZi'No; kasino* KaZi'No; autogramm* fToGRA'M; outfit* f'TFIT; höhepunkt* Hp'@PU~KT; journalist* zUrNaLI'ST
+journalistin zUrNaLI'STIN; news NJu'S; aspirin ASPiRi'N; prophet* PRoFe'T; prophezeiung* PRoFecd'U~; frucht* FRU'XT; früchte* FRY'xT@; flucht* FLU'XT
+flüchten FLY'xT@N; flüchtet FLY'xT@T; geflüchtet* G@FLY'xT@T; flüchtling* FLY'xTLI~; kalender* KaLE'ND@r; überstunde* y'B@rsTUND@; hotelzimmer HoTE'LcIM@r
+hotel* HoTE'L; website* VE'PSdT; unterkunft U'NT@rKUNFT; chauffeur* sOFp'r; hit* HI'T; tequila T@Ki'La; körperverletzung* KC'rP@rFErLEcU~
+überdosis y'B@rDoZIS; batterie* BAT@Ri'; batterien BAT@Ri'@N; gans GA'NS; gänse* GW'NZ@; rendezvous Rb'D@Vu; satellit* ZATELi'T; stipendium sTiPE'NDJUM
+hüfte* HY'FT@; inspiration* INSPiRacJo'N; parfüm* PArFy'M; parfum* PArFk'; strafe* sTRa'F@; todesstrafe To'D@SsTRaF@; porno* PO'rNo; routine* RuTi'N@
+schlaganfall* sLa'KANFAL; junkie* DsA'~Ki; lebewesen Le'B@VeZ@N; hausarrest Hf'SAREST; arrest ARE'ST; dessert* DESh'r; dealer* Di'L@r; deal* Di'L
+klassiker* KLA'SIK@r; klassisch* KLA'SIs; chirurg* xiRU'rG; chirurgie xiRUrGi'; campus KA'MPUS; tageslicht Ta'G@SLIxT; perücke* PeRY'K@; budget* ByDse'
+tierarzt Ti'rarcT; vergeltung* FErGE'LTU~; ministerium MINISTe'RJUM; ministerien MINISTe'RJ@N; masse* MA'S@; theorie* TeoRi'; theorien TeoRi'@N
+schlamassel sLAMA'S@L; tennis TE'NIS; klimaanlage* KLi'MaANLaG@; höschen Hp'Sx@N; häschen Hh'Sx@N; häuschen Hg'Sx@N; alkoholiker* ALKoHo'LIK@r
+alkoholisch* ALKoHo'LIs; initiative* iNicJaTi'V@; pullover* PULo'V@r; büro* ByRo'; jahrhundert* JarHU'ND@rT; jahrhunderte* JarHU'ND@rT@
+jahrzehnt* Jarce'NT; jahrzehnte* Jarce'NT@; jahrtausend* JarTf'Z@ND; dinosaurier* DiNoZf'RJ@r; pony* PO'Ni; materie MaTe'RJ@; unterwelt U'NT@rVELT
+semester* ZeME'ST@r; fotograf* FoToGRa'F; fotografie* FoToGRaFi'; fotografier+ FoToGRaFi'r; fotografien FoToGRaFi'@N; fotografiert* FoToGRaFi'rT; spaghetti SPaGE'Ti; mathematik MATeMATi'K; matratze* MATRA'c@
+ballon* BALO'~; ballons BALO'~S; limousine* LiMuZi'N@; generator GeN@Ra'Tor; generation* GeN@RacJo'N; stiefvater sTi'FFaT@r; aufenthaltsort* f'FENTHALcOrT
+aufenthalt* f'FENTHALT; perspektive* PErSPEKTi'V@; bonus Bo'NUS; ausschlag f'SsLaK; ausschuss f'SsUS; ausschalten f'SsALT@N; ausgeschaltet* f'SG@sALT@T
+aussteigen f'SsTdG@N; ausgestiegen f'SG@sTiG@N; aussprechen f'SsPREx@N; aussprache* f'SsPRaX@; ausstehen f'SsTe@N; ausstatt+ f'SsTAT; ausstattung* f'SsTATU~
+ausschau f'Ssf; ausschließlich* f'SsLiSLIx; ausschließen f'SsLiS@N; ausschnitt* f'SsNIT; ausschreibung* f'SsRdBU~; ausstrahlung* f'SsTRaLU~
+toilette* ToLE'T@; herzogin HE'rcoGIN; herzog* HE'rcoG; maestro MaE'STRo; raubüberfall Rf'PyB@rFAL; überfall* y'B@rFAL; duell* DuE'L; patrouille* PATRU'LJ@
+baustelle* Bf'sTEL@; vizepräsident* Fi'c@PRhZiDENT; präsident* PRhZiDE'NT; präsidentin PRhZiDE'NTIN; präsidium PRhZi'DJUM; kapsel* KA'PS@L
+scanner* SKW'N@r; scannen SKW'N@N; scan* SKW'N; scannt SKW'NT; gescannt* G@SKW'NT; busen* Bu'Z@N; latein LaTd'N; lateinisch* LaTd'NIs; reihenfolge* Rd'@NFOLG@
+arena* aRe'Na; laser* Le'Z@r; chemikalie* xeMiKa'LJ@; chemikalien xeMiKa'LJ@N; chemie xeMi'; chemiker* xe'MIK@r; chemisch* xe'MIs; jazz DsW'S
+orchester* OrKE'ST@r; anordnung* A'NOrDNU~; apokalypse* APoKALY'PS@; tool* Tu'L; tools Tu'LS; kooperation* KoOP@RacJo'N; objekt* OPJE'KT; objektiv* OPJEKTi'V
+management MW'N@DsM@NT; manager* MW'N@Ds@r; managen MW'N@Ds@N; magier* Ma'GJ@r; stadion sTa'DJON; stadien sTa'DJ@N; server* SC'rV@r; spruch* sPRU'X; sprüche* sPRY'x@
+unterhose* U'NT@rHoZ@; unterwäsche U'NT@rVWs@; garde* GA'rD@; langeweile LA'~@VdL@; sandwich* ZE'NTVITs; mythos My'TOS; mythen My'T@N; marihuana MARiHua'Na
+insel* I'NZ@L; inseln I'NZ@LN; haustier* Hf'STir; ausdruck* f'SDRUK; gesichtsausdruck G@ZI'xcfSDRUK; untergrund U'NT@rGRUNT; börse* BC'rZ@; tango* TA'~Go
+partner* PA'rTN@r; gespenst* G@sPE'NST; ursprung* u'rsPRU~; ursprünglich* u'rsPRY~LIx; terrasse* TERA'S@; sound* Sf'NT; komiker* Ko'MIK@r
+karton* KArTO'~; stapel* sTa'P@L; integrität iNTeGRiTh'T; image* I'MITs; joint* DsO'JNT; design* DiZd'N; designer* DiZd'N@r; business BI'SNIS; attacke* ATA'K@
+feiertag* Fd'@rTaG; privileg* PRiViLe'G; privilegien PRiViLe'GJ@N; kaliber* KaLi'B@r; kristall* KRISTA'L; marmelade* MArM@La'D@; zigeuner* cIGg'N@r
+therapeut* TeRaPg'T; therapie* TeRaPi'; therapien TeRaPi'@N; gorilla* GoRI'La; halskette* HA'LSKET@; konferenz* KONFeRE'Nc; maschine* MAsi'N@; maschinen MAsi'N@N
+waschmaschine* VA'sMAsiN@; schreibmaschine* sRd'PMAsiN@; familie* FaMi'LJ@; familien FaMi'LJ@N; linie* Li'NJ@; linien Li'NJ@N; aktie* A'KcJ@; aktien A'KcJ@N; studie* sTu'DJ@
+studien sTu'DJ@N; studium sTu'DJUM; medium Me'DJUM; aquarium AKVa'RJUM; gymnasium GYMNa'ZJUM; museum MuZe'UM; museen MuZe'@N; publikum Pu'BLiKUM
+datum Da'TUM; daten Da'T@N; album A'LBUM; alben A'LB@N; zentrum cE'NTRUM; zentren cE'NTR@N; zentral* cENTRa'L; zentrale* cENTRa'L@
+experiment* EQPeRiME'NT; element* eLeME'NT; moment* MoME'NT; instrument* INSTRuME'NT; student* sTuDE'NT; studentin sTuDE'NTIN; agent* aGE'NT; agentin aGE'NTIN
+agentur* AGENTu'r; natur* NaTu'r; kultur* KULTu'r; temperatur* TEMP@RaTu'r; literatur* LIT@RaTu'r; reparatur* RePaRaTu'r; figur* FiGu'r
+kontrolle* KONTRO'L@; kontrolliert* KONTROLi'rT; kontakt* KONTA'KT; konflikt* KONFLI'KT; projekt* PRoJE'KT; subjekt* ZUPJE'KT; respekt R@SPE'KT; insekt* INZE'KT; effekt* EFE'KT
+universum uNiVE'rZUM; universität* uNiVErZiTh'T; uni* U'Ni; realität* ReaLiTh'T; qualität* KVALiTh'T; aktivität* AKTiViTh'T; elektrizität eLEKTRicITh'T
+region* ReGJo'N; religion* ReLiGJo'N; situation* ZiTuacJo'N; information* INFOrMacJo'N; organisation* OrGaNiZacJo'N; operation* oP@RacJo'N
+kommandant* KOMANDA'NT; kommissar* KOMISa'r; kommission* KOMISJo'N; direktion* DiREKcJo'N; soldat* ZOLDa'T; demokratie* DeMoKRaTi'; demokratisch* DeMoKRa'TIs
+partei* PArTd'; polizei PoLicd'; polizist* PoLicI'ST; polizistin PoLicI'STIN; anwalt A'NVALT; anwälte* A'NVWLT@; anwältin A'NVWLTIN
+restaurant* RESToRb'; restaurants RESToRb'S; cafe* KAFe'; kaffee* KA'Fe; büffet* ByFe'; buffet* ByFe'; menü* MeNy'; mechaniker* Mexa'NIK@r; mechanisch* Mexa'NIs
+republik* RePuBLi'K; musik MuZi'K; fabrik* FaBRi'K; kritik* KRiTi'K; kritiker* KRi'TIK@r; kritisch* KRi'TIs; technik* TE'xNIK; techniker* TE'xNIK@r; technisch* TE'xNIs
+grammatik GRAMA'TIK; ethik e'TIK; panik Pa'NIK; klinik* KLi'NIK; mimik Mi'MIK; physik FyZi'K; physiker* Fy'ZIK@r; physisch* Fy'ZIs; statistik* sTATI'STIK; statistisch* sTATI'STIs
+orange* oRb'z@; garage* GARa'z@; etage* eTa'z@; massage* MASa'z@; montage* MONTa'z@; passage* PASa'z@; reportage* RePOrTa'z@; blamage* BLaMa'z@; sabotage* ZaBoTa'z@
+ingenieur* iNzeNJp'r; regie Rezi'; regisseur* RezISp'r; friseur* FRiZp'r; masseur* MASp'r; amateur* AMaTp'r; genie* zeNi'; gelee* zeLe'; giraffe* GiRA'F@; etui* ETVi'
+porträt* POrTRh'; portrait* POrTRh'; niveau* NiVo'; plateau* PLaTo'; bureau* ByRo'; trikot* TRiKo'; depot* DePo'; debüt* DeBy'; tabu* TaBu'
+restaurier+ RESTfRi'r; interesse* INT@RE'S@; interessen INT@RE'S@N; interessant* INT@RESA'NT; interessier+ INT@RESi'r; interessiert* INT@RESi'rT
+
+# adjectives
+total* ToTa'L; normal* NOrMa'L; anormal* A'NOrMaL; cool* Ku'L; sexy ZE'KSi; wunderschön* VUND@rsp'N; happy HE'Pi; fair* Fh'r; unfair* U'NFhr
+extrem* EQTRe'M; real* Rea'L; momentan* MoMENTa'N; erfolgreich* ErFO'LGRdx; hilfreich* HI'LFRdx; nass* NA'S; krass* KRA'S; fit FI'T; blass* BLA'S
+womöglich VoMp'KLIx; unmöglich* U'NMpKLIx; möglich* Mp'KLIx; attraktiv* ATRAKTi'V; aktiv* A'KTiV; schüchtern* sY'xT@rN; nüchtern* NY'xT@rN; düster* Dy'ST@r; düstere* Dy'ST@R@
+brutal* BRuTa'L; brillant* BRILJA'NT; riskant* RISKA'NT; elegant* eLeGA'NT; relevant* ReLeVA'NT; irrelevant* I'ReLeVANT; tolerant* ToL@RA'NT; exakt* EQA'KT; legal* LeGa'L
+illegal* I'LeGaL; ideal* iDea'L; genial* GeNJa'L; global* GLoBa'L; sozial* ZocJa'L; spezial* sPecJa'L; speziell* sPecJE'L; offiziell* OFicJE'L; finanziell* FiNANcJE'L
+aktuell* AKTuE'L; sexuell* ZEKSuE'L; homosexuell* HoMoZEKSuE'L; individuell* INDiViDuE'L; traditionell* TRaDicJoNE'L; professionell* PRoFESJoNE'L; kriminell* KRiMiNE'L; generell* GeN@RE'L; virtuell* VIrTuE'L
+naiv* NAi'V; negativ* Ne'GaTiV; positiv* Po'ZiTiV; relativ* ReLaTi'V; exklusiv* EQKLuZi'V; inklusive INKLuZi'V@; intensiv* INTENZi'V; aggressiv* AGRESi'V; kreativ* KReaTi'V; massiv* MASi'V
+alternativ* ALTErNaTi'V; alternative* ALTErNaTi'V@; eklig* e'KLIG; niedrig* Ni'DRIG; süchtig* ZY'xTIG; flüchtig* FLY'xTIG; tüchtig* TY'xTIG; einzigartig* d'NcIxarTIG; regelmäßig* Re'G@LMhSIG
+mysteriös* MYST@RJp'Z; nervös* NErVp'Z; religiös* ReLiGJp'Z; seriös* ZeRJp'Z; amüsant* AMyZA'NT; amüsier+ AMyZi'r; diskret* DISKRe'T; konkret* KONKRe'T; komplett* KOMPLE'T; perfekt* PErFE'KT
+direkt* DiRE'KT; indirekt* I'NDiREKT; korrekt* KORE'KT; anonym* ANoNy'M; enorm* eNO'rM; spontan* sPONTa'N; königlich* Kp'NIKLIx; royal* RoJa'L; lesbisch* LE'SBIs; altmodisch* A'LTMoDIs
+unfassbar* UNFA'SBar; unberechenbar* UNB@RE'x@NBar; unendlich* UNE'NTLIx; üblich* y'BLIx; buchstäblich* Bu'XsThPLIx; erbärmlich* ErBE'rMLIx; offensichtlich* O'F@NZIxTLIx; nördlich* NC'rTLIx
+sentimental* ZENTiMENTa'L; melancholisch* MeLA~Ko'LIs; amerikanisch* AMeRiKa'NIs; afrikanisch* AFRiKa'NIs; italienisch* iTALJe'NIs; spanisch* sPa'NIs; russisch* RU'SIs; griechisch* GRi'xIs
+französisch* FRANcp'ZIs; japanisch* JaPa'NIs; chinesisch* xiNe'ZIs; brasilianisch* BRaZiLJa'NIs; mexikanisch* MEQiKa'NIs; ägyptisch* hGY'PTIs; israelisch* iSRae'LIs; europäisch* gRoPh'IS; clean KLi'N
+theoretisch* TeoRe'TIs; praktisch* PRA'KTIs; elektrisch* eLE'KTRIs; elektronisch* eLEKTRo'NIs; fantastisch* FANTA'STIs; romantisch* RoMA'NTIs; dramatisch* DRaMa'TIs; automatisch* fToMa'TIs
+
+# verbs in -ieren that have no part to spoil the rules
+ruinier+ RuiNi'r; ruiniert* RuiNi'rT; organisier+ OrGaNiZi'r; organisiert* OrGaNiZi'rT; analysier+ ANaLyZi'r; analysiert* ANaLyZi'rT; analyse* ANaLy'Z@; akzeptier+ AKcEPTi'r; akzeptiert* AKcEPTi'rT
+respektier+ ReSPEKTi'r; respektiert* ReSPEKTi'rT; kooperier+ KoOP@Ri'r; investier+ INVESTi'r; investiert* INVESTi'rT; investition* INVESTicJo'N; investor INVE'STor; investoren INVESTo'R@N
+ignorier+ IGNoRi'r; ignoriert* IGNoRi'rT; arrangier+ ARb~zi'r; arrangiert* ARb~zi'rT; konzentrier+ KONcENTRi'r; konzentriert* KONcENTRi'rT; adoptier+ ADOPTi'r; adoptiert* ADOPTi'rT
+installier+ INSTALi'r; installiert* INSTALi'rT; installation* INSTALacJo'N; servier+ ZErVi'r; serviert* ZErVi'rT; reservier+ ReZErVi'r; reserviert* ReZErVi'rT; existier+ EQISTi'r; existiert* EQISTi'rT
+inspirier+ INSPiRi'r; inspiriert* INSPiRi'rT; symbolisier+ ZYMBoLiZi'r; sympathisch* ZYMPa'TIs; synchronisier+ ZYNKRoNiZi'r; synchronisiert* ZYNKRoNiZi'rT; synchron* ZYNKRo'N; synchronisation* ZYNKRoNiZacJo'N
+symbol* ZYMBo'L; system* ZYSTe'M; systeme* ZYSTe'M@; betriebssystem* B@TRi'PSZYSTeM; dateisystem* DaTd'ZYSTeM
+
+# names and places
+david Da'VIT; charlie TsA'rLi; bob BO'P; ben BE'N; don DO'N; daniel Da'NJEL; arthur A'rTUr; kevin KE'VIN; frankreich FRA'~KRdx; amerika aMe'RiKa; südamerika ZyTaMe'RiKa
+nordamerika NOrTaMe'RiKa; amerikaner* AMeRiKa'N@r; amerikanerin AMeRiKa'N@RIN; washington VO'sI~T@N; oliver O'LiV@r; julia Ju'LJa; elena e'LeNa; carl KA'rL; karl KA'rL; charles TsA'rLS; julie Ju'LJ@
+jonathan Jo'NaTAN; berlin BErLi'N; berliner* BErLi'N@r; europa gRo'Pa; europäer* gRoPh'@r; patrick PA'TRIK; kim KI'M; stefan sTE'FAN; stephan sTE'FAN; stephanie sTE'FANi
+stefanie sTE'FANi; caroline KaRoLi'N@; marcus MA'rKUS; markus MA'rKUS; eva e'Fa; earl C'rL; afrika A'FRiKa; afrikaner* AFRiKa'N@r; angela A~Ge'La; indianer* INDJa'N@r; miami MdE'Mi; japan Ja'PaN
+spanien sPa'NJ@N; spanier* sPa'NJ@r; italien iTa'LJ@N; italiener* iTALJe'N@r; indien I'NDJ@N; belgien BE'LGJ@N; belgier* BE'LGJ@r; australien fSTRa'LJ@N; australier* fSTRa'LJ@r; brasilien BRaZi'LJ@N; argentinien ArGENTi'NJ@N
+kalifornien KaLiFO'rNJ@N; rumänien RuMh'NJ@N; bulgarien BULGa'RJ@N; kroatien KRoa'cJ@N; serbien ZE'rBJ@N; syrien Zy'RJ@N; asien a'ZJ@N; slowenien SLoVe'NJ@N; großbritannien GRoSBRiTA'NJ@N; skandinavien SKANDiNa'VJ@N
+sizilien ZIci'LJ@N; bayern Bd'@rN; hitler HI'TL@r; oskar O'SKAr; oscar O'SKAr; christian KRI'STJAN; christine KRISTi'N@; christoph KRI'STOF; florida FLO'RiDa; alfred A'LFReT; victoria VIKTo'RJa; viktoria VIKTo'RJa
+ken KE'N; sebastian ZeBA'STJAN; ruth Ru'T; diana DJa'Na; benjamin BE'NJaMiN; moskau MO'SKf; homer Ho'M@r; marcel MArSE'L; kanada KA'NaDa; kanadier* KaNa'DJ@r; brooklyn BRU'KLIN; adrian a'DRiaN
+vietnam VJETNA'M; esther E'ST@r; gabriel Ga'BRiEL; melissa MeLI'Sa; marion Ma'RJON; leon Le'ON; philipp Fi'LIP; andrea ANDRe'a; andreas ANDRe'AS; sandra ZA'NDRa; agnes A'GNES; schmidt sMI'T; hawaii HaVd'I
+tokio To'KJo; apollo aPO'Lo; sylvia ZI'LVJa; afghanistan AFGa'NISTaN; claudia KLf'DJa; marianne MARJA'N@; simone ZiMo'N@; israel I'SRaEL; sophia ZoFi'a; sophie ZoFi'; sofia Zo'FJa; ägypten hGY'PT@N; ägypter* hGY'PT@r
+irene iRe'N@; denise DeNi'S; detroit DiTRO'JT; arizona ARico'Na; venedig VeNe'DIx; georg Ge'OrK; george DsO'rDs; abraham a'BRaHAM; manuel Ma'NuEL; manuela MaNue'La; julius Ju'LJUS; korea KoRe'a; marina MaRi'Na
+hamburg* HA'MBUrG; salzburg* ZA'LcBUrG; amelia aMe'LJa; tobias ToBi'AS; madrid MaDRI'T; ingrid I'~GRIT; luther LU'T@r; theresa TeRe'Za; neapel Nea'P@L; amsterdam AMST@rDA'M; anita aNi'Ta; jens JE'NS
+patricia PaTRi'cJa; sabine ZaBi'N@; katharina KATaRi'Na; atlantik ATLA'NTIK; pazifik PAci'FIK; madonna MaDO'Na; pauline PfLi'N@; alaska aLA'SKa; kopenhagen KoP@NHa'G@N; bianca BJA'~Ka; elise eLi'Z@; edmund E'TMUNT
+österreich p'ST@Rdx; österreicher* p'ST@Rdx@r; schweiz sVd'c; deutschland Dg'TsLANT; polen Po'L@N; türkei TYrKd'; russland RU'SLANT; china xi'Na; chinese* xiNe'Z@; mexiko ME'QiKo; london LO'NDON; paris PaRi'S
+new NJu'; york JO'rK; los LO'S; angeles W'NDs@LES; chicago siKa'Go; hollywood HO'LiVUT; michael MI'xaEL; michaela MIxae'La; peter Pe'T@r; thomas To'MAS; johannes JoHA'N@S; matthias MATi'AS; martin MA'rTIN
+nicole NiKo'L; vanessa VaNE'Sa; jessica DsE'SiKa; jennifer DsE'NIF@r; james Dse'MS; john DsO'N; johnny DsO'Ni; jack DsW'K; jim DsI'M; jimmy DsI'Mi; joe Dso'; mary MW'Ri; mike Md'K; steve STi'F
+
+# computers and other English
+email* i'MeL; mail* Me'L; mails Me'LS; mailbox* Me'LBOQ; online O'NLdN; offline O'FLdN; internet I'NT@rNET; intranet I'NTRaNET; computer* KOMPJu'T@r; computern KOMPJu'T@rN; laptop* LW'PTOP; notebook* No'TBUK
+software SO'FTVhr; hardware Ha'rTVhr; shareware sh'rVhr; freeware FRi'Vhr; malware MW'LVhr; browser* BRf'Z@r; browsen BRf'Z@N; download* Df'NLoT; downloaden Df'NLoD@N; upload* A'PLoT; update* A'PDeT; updaten A'PDeT@N
+upgrade* A'PGReT; backup* BW'KAP; screenreader* SKRi'NRiD@r; screenshot* SKRi'NsOT; screen* SKRi'N; reader* Ri'D@r; feedback* Fi'TBWK; tablet* TW'BL@T; smartphone* SMa'rTFoN; iphone* d'FoN; ipad* d'PWT; app* E'P; apps E'PS
+touchscreen* TA'TsSKRiN; desktop* DE'SKTOP; button* BA'T@N; link* LI'~K; cookie* KU'Ki; cookies KU'KiS; account* aKf'NT; accounts aKf'NcS; passwort PA'SVOrT; login* LO'GIN; logout* LO'KfT
+user* Ju'Z@r; username* Ju'Z@rNeM; chat* TsW'T; chats TsW'cS; chatten TsW'T@N; chattet TsW'T@T; gechattet G@TsW'T@T; surfen SC'rF@N; googeln Gu'G@LN; google Gu'G@L; gegoogelt G@Gu'G@LT; youtube JuTJu'P; facebook Fe'SBUK
+twitter TVI'T@r; instagram I'NSTaGRWM; whatsapp VO'cEP; windows VI'NDoS; microsoft Md'KRoSOFT; apple W'P@L; android W'NDROJT; linux Li'NUQ; excel EQE'L; word VC'rT; outlook f'TLUK; powerpoint Pf'@rPOJNT; edge E'Ds
+firefox Fd'@rFOQ; chrome KRo'M; skype SKd'P; zoom Zu'M; teams Ti'MS; github GI'THAP; plugin* PLA'GIN; plugins PLA'GINS; addon* W'DON; addons W'DONS; widget* VI'Ds@T; blog* BLO'G; blogs BLO'KS; blogger* BLO'G@r
+newsletter* NJu'SLET@r; homepage* Ho'MPeTs; homepages Ho'MPeTsIS; page* Pe'Ts; web VE'P; webseite* VE'PZdT@; webcam* VE'PKWM; hotline* HO'TLdN; service* SC'rVIS; support* saPO'rT
+sprachausgabe* sPRa'XfSGaB@; soundkarte* Sf'NTKArT@; joystick* DsO'JSTIK; gamepad* Ge'MPWT; game* Ge'M; games Ge'MS; gamer* Ge'M@r; player* PLe'@r; streaming STRi'MI~; stream* STRi'M; podcast* PO'TKaST; spam SPW'M
+hacker* HW'K@r; hacken HA'K@N; event* iVE'NT; events iVE'NcS; highlight* Hd'LdT; high Hd'; highway* Hd'Ve; action E'Ks@N; layout* Le'fT; format* FOrMa'T; formatier+ FOrMATi'r; formatiert* FOrMATi'rT; formatierung* FOrMATi'RU~
+cursor* KC'rZ@r; router* Ru'T@r; controller* KONTRo'L@r; bluetooth BLu'TuS; wifi Vd'Fd; hotspot* HO'TSPOT; gigabyte* GI'GaBdT; megabyte* ME'GaBdT; kilobyte* Ki'LoBdT; terabyte* TE'RaBdT; byte* Bd'T; bytes Bd'cS; bit* BI'T
+marketing MA'rK@TI~; shop* sO'P; shops sO'PS; shopping sO'PI~; shoppen sO'P@N; show* so'; shows so'S; song* SO'~; songs SO'~S; star sTa'r; stars sTa'rS; stress sTRE'S; test* TE'ST; trend* TRE'ND
+weekend* Vi'KENT; end* E'ND; fast FA'ST; food Fu'T; drink* DRI'~K; burger* BC'rG@r; hamburger* HA'MBUrG@r; ketchup KE'TsAP; shirt* sC'rT
+center* SE'NT@r; city* SI'Ti; club* KLU'B; clubs KLU'PS; countdown* Kf'NTDfN; date* De'T; dates De'cS; down Df'N; first FC'rST; flash FLE's; flirten FLC'rT@N; flirtet FLC'rT@T; jet* DsE'T; joggen DsO'G@N; jogging DsO'GI~
+like* Ld'K; look* LU'K; master* Ma'ST@r; no No'; piercing* Pi'rSI~; pub* PA'P; queen* KVi'N; speed SPi'T; story* STO'Ri; stories STO'RiS; toast* To'ST; tower* Tf'@r; power Pf'@r; van* VW'N; truck* TRA'K; kids KI'cS; beach Bi'Ts
+back BW'K; bar* Ba'r; bars Ba'rS; band* BA'ND; bands BE'NcS; boss* BO'S; boy* BO'J; boys BO'JS; girl* GC'rL; girls GC'rLS; box* BO'Q; boxen BO'KS@N; comic* KO'MIK; container* KONTe'N@r; donut* Do'NAT; halloween HEL@Vi'N
+trailer* TRe'L@r; thriller* SRI'L@r; western VE'ST@rN; hobby* HO'Bi; hobbys HO'BiS; quiz KVI'S; pizza* PI'ca; pizzas PI'caS; pasta PA'STa; jeep* Dsi'P; ticket* TI'K@T; tickets TI'K@cS; toaster* To'ST@r; mixer* MI'KS@r; smoothie* SMu'Si
+
+# more of the same
+kamera* KA'M@Ra; college* KO'LITs; absicht* A'PZIxT; unterschreib+ UNT@rsRd'B; unterschrieb+ UNT@rsRi'B; unterschrieben* UNT@rsRi'B@N; unterschätz+ UNT@rsW'c; amen a'M@N; gentleman DsE'NT@LMAN; weglaufen VE'KLfF@N
+julian Ju'LJAN; nathan Na'TAN; reverend RE'V@R@NT; apropos APRoPo'; virginia VIrDsi'NJa; mars MA'rS; chip* TsI'P; chips TsI'PS; cindy SI'NDi; zwilling* cVI'LI~; holly HO'Li; lydia Ly'DJa; ereignis Erd'GNIS; ereignisse* Erd'GNIS@
+schoss sO'S; kid KI'T; pardon PArDO'~; helena He'LeNa; samurai ZaMuRd'; bingo BI'~Go; philippe FiLI'P; samuel Za'MuEL; seattle SiE'T@L; anhand ANHA'NT; anstatt ANsTA'T; anstelle ANsTE'L@; verglichen FErGLI'x@N; flüster+ FLY'ST@r; flüstern FLY'ST@rN
+profit* PRoFi'T; konzentration* KONcENTRacJo'N; hinterlässt HINT@rLE'ST; valentine VA'L@NTdN; valentin Va'LeNTiN; valentinstag* Va'LeNTiNSTaG; marvin MA'rViN; beschwer+ B@sVe'R; beschwert B@sVe'rT; beschwerde* B@sVe'rD@; beschwerden B@sVe'rD@N
+christina KRISTi'Na; alien* e'LJ@N; elias eLi'AS; valerie VAL@Ri'; quer* KVe'r; quere KVe'R@; bridge BRI'Ts; barbie BA'rBi; premiere* PR@MJe'R@; prämie* PRh'MJ@; nikita NIKi'Ta; wes VE'S; wehtut Ve'TuT; undercover A'ND@rKaV@r
+klarkommen KLa'rKOM@N; hinzufügen HINcu'FyG@N; hinzugefügt* HINcu'G@FyKT; hinzufügt HINcu'FyKT; hinzuzufügen HINcu'cuFyG@N; davonkommen DaFO'NKOM@N; dj Di'Dse; metropole* MeTRoPo'L@; buddha BU'Da; atlanta ATLA'NTa; miriam MI'RJAM; martini MArTi'Ni; broadway BRo'TVe
+wegbringen VE'KBRI~@N; mississippi MISISI'Pi; grinsen GRI'NZ@N; grinst GRI'NST; ober o'B@r; phaser Fe'Z@r; amigo aMi'Go; sicherzustellen ZI'x@rcusTEL@N; isabel IZaBE'L; isabell IZaBE'L; atlantis ATLA'NTIS; strass sTRA'S
+quelle* KVE'L@; adresse* ADRE'S@; adressen ADRE'S@N; adressier+ ADRESi'r; kategorie* KAT@GoRi'; kategorien KAT@GoRi'@N; energie* eNErGi'; energien eNErGi'@N; garantie* GARANTi'; garantien GARANTi'@N; strategie* sTRAT@Gi'; strategien sTRAT@Gi'@N
+melodie* MeLoDi'; melodien MeLoDi'@N; kolonie* KoLoNi'; kolonien KoLoNi'@N; harmonie* HArMoNi'; industrie* INDUSTRi'; industrien INDUSTRi'@N; magie MaGi'; fantasie* FANTaZi'; fantasien FANTaZi'@N; phantasie* FANTaZi'; sinfonie* ZINFoNi'; ironie iRoNi'
+allergie* ALErGi'; allergien ALErGi'@N; akademie* AKaDeMi'; anatomie ANaToMi'; philosophie* FiLoZoFi'; geografie GeoGRaFi'; geographie GeoGRaFi'; garnitur* GArNiTu'r; quadrat* KVADRa'T; apparat* APaRa'T; automat* fToMa'T; diplomat* DiPLoMa'T; resultat* ReZULTa'T; zitat* ciTa'T
+programm* PRoGRA'M; programme* PRoGRA'M@; programmier+ PRoGRAMi'r; programmierer* PRoGRAMi'R@r; diagramm* DiaGRA'M; problem* PRoBLe'M; probleme* PRoBLe'M@; protokoll* PRoToKO'L; produkt* PRoDU'KT; produkte* PRoDU'KT@; produktion* PRoDUKcJo'N; prozess* PRocE'S; prozesse* PRocE'S@
+funktion* FU~KcJo'N; funktionier+ FU~KcJoNi'r; option* OPcJo'N; version* VErZJo'N; aktion* AKcJo'N; station* sTacJo'N; nation* NacJo'N; position* PoZicJo'N; reaktion* ReAKcJo'N; tradition* TRaDicJo'N; revolution* ReVoLucJo'N; revolutionär* ReVoLucJoNh'r
+person* PErZo'N; personen PErZo'N@N; persönlich* PErZp'NLIx; personal* PErZoNa'L; original* oRiGiNa'L; signal* ZIGNa'L; kanal KaNa'L; kanäle* KaNh'L@; regional* ReGJoNa'L; national* NacJoNa'L; international* INT@rNacJoNa'L; digital* DiGiTa'L; optimal* OPTiMa'L; minimal* MiNiMa'L; maximal* MAQiMa'L
+material* MaTeRJa'L; materialien MaTeRJa'LJ@N; pokal* PoKa'L; regal* ReGa'L; tunnel* TU'N@L; modell* MoDE'L; modelle* MoDE'L@; hotelier* HoTELJe'; appell* APE'L; duett* DuE'T; ballett* BALE'T; paket* PaKe'T; planet* PLaNe'T; magnet* MAGNe'T; rezept* R@cE'PT; konzept* KONcE'PT; konzert* KONcE'rT
+november NoVE'MB@r; dezember DecE'MB@r; september ZEPTE'MB@r; oktober OKTo'B@r; august fGU'ST; april APRI'L; januar JA'NuAr; februar Fe'BRuAr; juni Ju'Ni; juli Ju'Li; mai Md'; märz MW'rc; montag* Mo'NTaG; dienstag* Di'NSTaG; mittwoch* MI'TVOX; donnerstag* DO'N@rSTaG; freitag* FRd'TaG; sonntag* ZO'NTaG
+menüs MeNy'S; symbolleiste* ZYMBo'LLdST@; schaltfläche* sA'LTFLWx@; dialogfeld* DiaLo'KFELD; dialog* DiaLo'G; dialoge* DiaLo'G@; ordner* O'rDN@r; datei* DaTd'; dateien DaTd'@N; tastatur* TASTaTu'r; monitor Mo'NiTor; monitore* MoNiTo'R@; prozessor PRocE'SOr; prozessoren PRocESo'R@N; synthesizer* ZY'NT@Sdz@r
+synthese* ZYNTe'Z@; stimme* sTI'M@; akku* A'Ku; adapter* ADA'PT@r; mikrofon* MiKRoFo'N; telefon* TeL@Fo'N; telefonier+ TeL@FoNi'r; kopfhörer* KO'PFHpR@r; lautsprecher* Lf'TsPREx@r; navigation* NaViGacJo'N; konfiguration* KONFiGuRacJo'N; konfigurier+ KONFiGuRi'r; aktualisier+ AKTuALiZi'r; aktivier+ AKTiVi'r; deaktivier+ DeAKTiVi'r; deaktiviert* DeAKTiVi'rT
+bibliothek* BiBLJoTe'K; apotheke* APoTe'K@; diskothek* DISKoTe'K; theater* Tea'T@r; charakter* KaRA'KT@r; charaktere* KaRAKTe'R@; chor* Ko'r; christ* KRI'ST; christlich* KRI'STLIx; chronik* KRo'NIK; chronisch* KRo'NIs; krokodil* KRoKoDi'L; elefant* eL@FA'NT; kamel* KaMe'L; forelle* FoRE'L@
+tomate* ToMa'T@; kartoffel* KArTO'F@L; kartoffeln KArTO'F@LN; banane* BaNa'N@; zitrone* ciTRo'N@; melone* MeLo'N@; salat* ZaLa'T; spinat sPiNa'T; joghurt Jo'GUrT; margarine MArGaRi'N@; schokoriegel so'KoRiG@L; praline* PRaLi'N@; limonade* LiMoNa'D@; kakao KAKf'; tablett* TaBLE'T
+
+# initials that it reads as words
+nvda WNFfDea'; jaws DsO'S; wlan Ve'LaN; readme Ri'DMi; wiki* VI'Ki; wikipedia VIKiPe'DJa; bios Bi'OS
+
+# computers, screen readers and what they talk about
+überschrift* y'B@rsRIFT; übersicht* y'B@rZIxT; übergang* y'B@rGA~; überblick* y'B@rBLIK; überrest* y'B@rREST; übergeordnet* y'B@rG@OrDN@T; untergeordnet* U'NT@rG@OrDN@T; untermenü* U'NT@rMeNy; untertitel* U'NT@rTiT@L; unterordner* U'NT@rOrDN@r; startmenü* sTA'rTMeNy; kontextmenü* KO'NTEQSTMeNy; menüleiste* MeNy'LdST@
+grafik* GRa'FIK; grafiken GRa'FIK@N; statusleiste* sTa'TUSLdST@; statuszeile* sTa'TUScdL@; modus Mo'DUS; modi Mo'Di; fokus* Fo'KUS; fokussier+ FoKUSi'r; kontext* KO'NTEQST; navigator* NaViGa'Tor; navigatoren NaViGaTo'R@N; administrator ATMiNISTRa'Tor; administratoren ATMiNISTRaTo'R@N
+vertikal* VErTiKa'L; horizontal* HoRicONTa'L; attribut* ATRiBu'T; attribute* ATRiBu'T@; modul* MoDu'L; module* MoDu'L@; tabelle* TaBE'L@; tabellenzeile* TaBE'L@NcdL@; tabellenrand TaBE'L@NRANT; tabellenanfang TaBE'L@NANFA~; tabellenende TaBE'L@NEND@; temporär* TEMPoRh'r; primär* PRiMh'r; sekundär* ZeKUNDh'r; regulär* ReGuLh'r; populär* PoPuLh'r; elementar* eLeMENTa'r
+extern* EQSTE'rN; intern* INTE'rN; externe* EQSTE'rN@; interne* INTE'rN@; visuell* ViZuE'L; manuell* MaNuE'L; variabel VaRJa'B@L; variable* VaRJa'BL@; variante* VaRJA'NT@; varianten VaRJA'NT@N; variier+ VaRii'r; mathematisch* MaTeMa'TIs; alphabet* ALFaBe'T; alphabetisch* ALFaBe'TIs; numerisch* NuMe'RIs; alphanumerisch* ALFaNuMe'RIs; periodisch* PeRJo'DIs; favorit* FaVoRi'T; favoriten FaVoRi'T@N
+kommentar* KOMENTa'r; kommentare* KOMENTa'R@; formular* FOrMuLa'r; formulare* FOrMuLa'R@; formularfeld* FOrMuLa'rFELD; exponentiell* EQSPoNENcJE'L; dezimal* DecIMa'L; oval* oVa'L; modal* MoDa'L; transparent* TRANSPaRE'NT; inkompatibel I'NKOMPaTiB@L; inkompatible* I'NKOMPaTiBL@; kompatibel KOMPaTi'B@L; kompatible* KOMPaTi'BL@; kompatibilität KOMPaTiBiLiTh'T; terminal* TC'rMIN@L; gradient* GRaDJE'NT
+braille BRA'J@; brailleschrift BRA'J@sRIFT; braillezeile* BRA'J@cdL@; braillezeilen BRA'J@cdL@N; braillezelle* BRA'J@cEL@; vorherig* ForHe'RIG; gestapelt* G@sTa'P@LT; generier+ GeN@Ri'r; generiert* GeN@Ri'rT; heruntergeladen* HERU'NT@rG@LaD@N; herunterladen HERU'NT@rLaD@N; hervorgehoben* HErFo'rG@HoB@N; wiederhergestellt* ViD@rHe'rG@sTELT; benutzerdefiniert* B@NU'c@rDeFiNirT; erkennung* ErKE'NU~; erkennend* ErKE'N@ND
+deinstallier+ De'INSTALir; deinstalliert* De'INSTALirT; deinstallation* De'INSTALacJoN; invertier+ INVErTi'r; invertiert* INVErTi'rT; definier+ DeFiNi'r; definiert* DeFiNi'rT; definition* DeFiNicJo'N; formatvorlage* FOrMa'TForLaG@; protokollier+ PRoToKOLi'r; protokollierung* PRoToKOLi'RU~; illustration* ILUSTRacJo'N; zeilenumbruch cd'L@NUMBRUX; seitenumbruch Zd'T@NUMBRUX; spaltenumbruch sPA'LT@NUMBRUX; vollzeit FO'LcdT
+unicode Ju'NiKoT; quellcode* KVE'LKoD; code* Ko'D; access W'KSES; store* STo'r; touch TA'Ts; python Pd'TON; content KO'NTENT; host* Ho'ST; patch* PW'Ts; bug* BA'G; bugs BA'GS; chart* TsA'rT; thread* SRE'D; threads SRE'TS; debug Di'BAK; smiley* SMd'Li; emoji* eMo'Dsi; pivot Pi'VOT; community KOMJu'NiTi; layouts Le'fcS; routing Ru'TI~; tooltip* Tu'LTIP; downgrade* Df'NGReD; focus Fo'KUS; freedom FRi'D@M; sync SI'~K; public PA'BLIK; stable STe'B@L; object O'BDsEKT; help HE'LP; plain PLe'N; encoding ENKo'DI~; charset TsW'rSET; form FO'rM; forms FO'rMS; project PRO'DsEKT; language LW'~GVITs; translator TRANSLe'T@r; file* Fd'L; files Fd'LS; connector KONE'KT@r; beta Be'Ta; alpha A'LFa; aria a'RJa; tech TE'K; dev DE'F; audio* f'Dio; synthesizers ZY'NT@Sdz@rS; konverter* KONVE'rT@r
+symbole* ZYMBo'L@; objekte* OPJE'KT@; elemente* eLeME'NT@; steuerelement* sTg'@reLeMENT; steuerelemente* sTg'@reLeMENT@; präsentation* PRhZENTacJo'N; tastaturen TASTaTu'R@N; tastaturkürzel* TASTaTu'rKYrc@L; menüeintrag MeNy'dNTRaK; menüpunkt* MeNy'PU~KT; diagramme* DiaGRA'M@; statistiken sTATI'STIK@N; fernbedienung* FE'rNB@DiNU~
+folie* Fo'LJ@; folien Fo'LJ@N; folienrand Fo'LJ@NRANT; kombinationsfeld* KOMBiNacJo'NSFELD; kontrollfeld* KONTRO'LFELD; taskleiste* Ta'SKLdST@; infobereich* I'NFoB@Rdx; volumen VoLu'M@N; transfer* TRANSFe'r; angabe* A'NGaB@; angaben A'NGaB@N; inhaltsangabe* I'NHALcANGaB@; eigenschaft* d'G@NsAFT; eigenschaften d'G@NsAFT@N; aufruf* f'FRuF; ergebnis ErGe'PNIS; ergebnisse* ErGe'PNIS@; zurück cuRY'K; verzeichnis FErcd'xNIS; verzeichnisse* FErcd'xNIS@; sanduhr* ZA'NTur; zeitspanne* cd'TsPAN@; betont* B@To'NT; segment* ZeGME'NT; revision* ReViZJo'N; orte* O'rT@
+hebräisch* HeBRh'Is; belarussisch* Be'LARUSIs; norwegisch* NO'rVeGIs; ungarisch* U'NGaRIs; vietnamesisch* VJETNaMe'ZIs; mongolisch* MO~Go'LIs; niederländisch* Ni'D@rLWNDIs; isländisch* i'SLWNDIs; irisch* i'RIs; dänisch* Dh'NIs; schwedisch* sVe'DIs; finnisch* FI'NIs; polnisch* PO'LNIs; tschechisch* TsE'xIs; türkisch* TY'rKIs; ukrainisch* uKRaI'NIs; portugiesisch* POrTuGi'ZIs; rumänisch* RuMh'NIs; bulgarisch* BULGa'RIs; kroatisch* KRoa'TIs; serbisch* ZE'rBIs; slowenisch* SLoVe'NIs; slowakisch* SLoVa'KIs; koreanisch* KoRea'NIs; arabisch* aRa'BIs; persisch* PE'rZIs; hindi HI'NDi; thailändisch* Td'LWNDIs; indonesisch* INDoNe'ZIs; syrisch* Zy'RIs; bengalisch* BE~Ga'LIs; nepalesisch* NePaLe'ZIs; usbekisch* USBe'KIs; äthiopisch* hTJo'PIs; mandarin MANDaRi'N; taiwan Td'VaN; kenia Ke'NJa; malawi MaLa'Vi; esperanto ESPeRA'NTo; afrikaans AFRiKa'NS; trapez* TRaPe'c
+serien Ze'RJ@N; tab* TW'B; tabs TW'PS; obere* o'B@R@; oberen o'B@R@N; oberer o'B@R@r

@@ -17,6 +17,7 @@
 #include "de_engine.h"
 #include "tvtts.h"
 #include "tvtts_port.h"
+#include "symbols_de.h"
 #include "tv_custom.h"
 
 #define TV_FEED_LINES 20
@@ -188,6 +189,7 @@ void de_set_extensions(uint32_t mask)
     tv_de_ext_floor = (mask & TVTTS_EXT_FLOOR) != 0;
     tv_de_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_de_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
+    tv_de_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
     tv_de_ext_fine = tv_de_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
     tv_de_ext_glide = tv_de_ext_fine && (mask & TVTTS_EXT_GLIDE) != 0;
     tv_de_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
@@ -478,8 +480,21 @@ int de_speak_bytes(void *p, const void *text, uint32_t len,
         return -1;
     if (len != 0)
         memcpy(buf, text, len);
-    if (tvtts_get_extensions() & TVTTS_EXT_WORDS)
+    if (tvtts_get_extensions() & TVTTS_EXT_WORDS) {
+        uint32_t n;
+        char *said;
+
         tv_plain_spaces(buf, len, 0);   /* OpenTV: src/port/spaces.c */
+        /* OpenTV: numbers, signs and words that it reads wrong; see symbols_de.c */
+        n = tv_de_symbols(buf, len, NULL);
+        said = (char *)malloc(n + (uint32_t)s->nuls + 1);
+        if (said != NULL) {
+            tv_de_symbols(buf, len, said);
+            free(buf);
+            buf = said;
+            len = n;
+        }
+    }
     /* OpenTV: `CamelCase` read as the words it is made of; see tv_camel_split.
      * German has no phoneme-input command, so there is nothing to run first. */
     if ((tvtts_get_extensions() & TVTTS_EXT_CAMEL) && len != 0) {

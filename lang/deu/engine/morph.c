@@ -1207,6 +1207,10 @@ Cell *TV_THISCALL Morph_Try(Engine *self, Match *m)
     c = self->s1_from;
     to = self->s1_to;
 
+#if !defined(TV_HOOK_BUILD)
+    if (tv_de_ext_words && !tv_de_ending(self, c, e[1], kind))
+        return NULL;
+#endif
     if (c == CELLS && (kind == 6 || kind == 4))
         return NULL;
     if (kind == 5 && (*m->rest & 0xe0) != 0x60 &&
@@ -1216,12 +1220,27 @@ Cell *TV_THISCALL Morph_Try(Engine *self, Match *m)
         !(m->back == 1 && (c->fl & C_FIRST))) {
         if (!Cond_All(self, m->rest + 1, e + e[0]))
             return NULL;
+#if !defined(TV_HOOK_BUILD)
+    } else if (tv_de_ext_words && self->s1_whole == 0) {
+        /* the conditions are not asked at a cut, and one that is no question
+         * goes with them: which vowel has the stress */
+        const uint8_t *q = m->rest + 1;
+
+        if (e + e[0] > q && *q < 0x40)
+            q++;
+        if (e + e[0] > q && (*q & 0xf8) == 0xe0 && self->s1_to - 1 > c)
+            c[1].st = *q & 7;
+#endif
     }
     c = self->s1_from;
     if (c->ch == 'I' && c[-1].ch == 'E')
         return NULL;
     if (self->s1_whole == 0)
         c->st = *m->rest;
+#if !defined(TV_HOOK_BUILD)
+    if (tv_de_ext_words && self->s1_whole == 0)
+        c->st = tv_de_prefix(self, c, e[1], kind, c->st);
+#endif
     v = g_dict_morph[m->kind & 7];
     if (v == 2 && (*m->rest & 0xe0) == 0x60)
         v = 0;
@@ -1684,8 +1703,22 @@ void TV_THISCALL Stage1_Spell(Engine *self)
     if (Morph_Split(self) == 0) {
         Letters_Word(self);
         Letters_Final(self);
+#if !defined(TV_HOOK_BUILD)
+        if (tv_de_ext_words)
+            tv_de_sounds(self);
+#endif
         Stage1_Stress(self);
+#if !defined(TV_HOOK_BUILD)
+        if (tv_de_ext_words)
+            tv_de_stress(self);
+    } else if (tv_de_ext_words) {
+        tv_de_sounds(self);
+#endif
     }
+#if !defined(TV_HOOK_BUILD)
+    if (tv_de_ext_words)
+        tv_de_parts(self);
+#endif
 
     at = self->s1_334;
     for (self->s1_c = CELLS; self->s1_end > self->s1_c; self->s1_c++) {

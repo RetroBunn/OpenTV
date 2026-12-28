@@ -324,7 +324,7 @@ With the flag the sound after the K has that much more noise, at its end, and ev
 
 ### TVTTS_EXT_WORDS
 
-For English, French and Spanish, and for one thing in every language.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
+For English, French, Spanish and German, and for one thing in every language.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
 
 With the flag the engine looks in a list of its own first, `lang/eng/data/en_words.txt`, which has some 1,300 entries: everyday words, computer words, initials, names, and British spellings such as *organise* and *paediatric*, which are said as the American ones are.  An ending comes off before the word is looked up, so *closet* does for *closets*.  Fourteen of the words are the ones that Lernout & Hauspie added to the dictionary after they bought the engine.
 
@@ -354,6 +354,19 @@ Spanish has good letter rules, so its list has another spelling for each word in
 * Short words in capitals are words.  *LA CASA DE MI TÍO* had four letters in it.
 
 docs/SPANISH.md has the rest.
+
+German takes a long word to pieces and has rules for the pieces, which it cuts wrong at times.  With the flag:
+
+* Some 2,000 words come from a list, `lang/deu/data/de_words.txt`, with the endings that they can have and as parts of longer words: *zum*, *sofort*, *überall*, *irgendwo*, *Chance*, *Team*, *Idee*, *Restaurant*, and computer words such as *E-Mail* and *Download*.
+* The rules cut and stress better: *Datei* and *passieren* are stressed at the end, *holt* and *sucht* keep their long vowel, *ab-* is a prefix with a stress, and a D or a G before an ending is hard only where it should be.
+* *Seite 1* is "eins", *1 Datei* "eine Datei" and *1 Ordner* "ein Ordner", where all three were "ein".
+* *24.12.2026* and *2026-12-24* are dates, *3. Oktober* is an ordinal at the beginning of a line too, and ordinals have the ending that goes with the words around them.
+* The figures after a comma are said one by one, a point between figures or in an address is said, *20-30* is "zwanzig bis dreißig" and *5 x 3* "fünf mal drei".
+* The euro sign, degrees and units are read, and *5,50 €* is "fünf Euro fünfzig".
+* *Ludwig XIV.* is "der Vierzehnte" and *Kapitel IV* "vier".
+* Short words in capitals are words.  *DER MANN IST DA* had three of them spelled.
+
+Counted by how often each is said, 98.5% of German words now have the sounds and the stress that a dictionary gives them, and 93.5% did.  docs/GERMAN.md has the rest.
 
 British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.  So is the way it reads numbers: 105 is "one hundred and five" and 2,450 "two thousand four hundred and fifty", where American English says "one oh five" and leaves the "and" out.  Pounds are read as money, so £105.50 is "one hundred and five pounds and fifty pence" and £5m "five million pounds".
 
