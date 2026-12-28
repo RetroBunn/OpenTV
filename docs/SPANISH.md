@@ -1161,6 +1161,14 @@ The letters V and W have the names they have in Latin America.  A V that is alon
 
 Foreign words are in `lang/spa/data/es_words.txt`, each with a spelling that Spanish reads right.  To add one, write the word and the spelling, run `python tools/gen_words.py` and build.
 
+### Timing: `TVTTS_EXT_RHYTHM`
+
+The engine works out how long a vowel is by two dozen rules and throws the answer away for one of a dozen fixed lengths, and one consonant is much like the next.  With the flag on every sound has the length that people give it as they read (`lang/spa/engine/rhythm.c`), by what it is, the two sounds on either side of it, the stress of its word, and its place in the word and in the phrase.  No pitch is changed.
+
+The measurements are of Multilingual LibriSpeech, which is LibriVox's volunteers reading books.  The Montreal Forced Aligner put the engine's own sounds on the recordings, and only the 46 readers who say a *z* as an *s* were kept, because the engine's Spanish is Latin American.  That is some 670,000 sounds.  Against readings that the numbers were not made from, the lengths of single sounds went from a correlation of 0.38 to one of 0.60.
+
+The engine is also slow, at 4.8 syllables a second, and now says 6.1, as people do.  Its tracks are read 1.3 times as fast, `RHY_PACE`, and the lengths are set for that.  `lang/spa/data/es_lengths.txt` has the numbers and says what each line is, and `tools/gen_lengths.py` makes the table that is compiled.
+
 ## Where it stands
 
 There are three tests with different reach: `difftest --lang es` asks whether the engine still sounds the same, `unit_es` asks whether a function is the same function, and `es_reftest` asks whether the harness still reproduces a recording made through SAPI.  Work that is not covered by one of them is work that is not finished.
