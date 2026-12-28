@@ -164,7 +164,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0xb688
+struct Engine 0xbb5c
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -486,10 +486,8 @@ struct Engine 0xb688
 0x9c6c int32_t  gl_next           # which slot the next period is, or -1 for none
 0x9c70 int32_t  gl_f1             # the glide's first smoothing, in 256ths, or 0
 0x9c74 int32_t  gl_f2             # and its second, which the periods follow
-# The timing of French (rhythm.c): a phrase's vowels.
-0x9c78 uint8_t  rhy_place[256]    # where each is in its group, RHY_ and up
-0x9d78 int32_t  rhy_at            # the vowel that is next
-0x9d7c int32_t  rhy_vowels
+# The timing of French (rhythm.c).
+0x9c78 int32_t  rhy_since         # vowels since the last silence
 0x9d80 int32_t  rhy_rest          # milliseconds that are left over from the last one
 # The phrase's tune (melody.c, tune.c), and what is drawn of it (track.c).
 0x9d84 int16_t  mel_tune[768]     # three pitches for each vowel, in 16ths of mel_tone's
@@ -502,4 +500,5 @@ struct Engine 0xb688
 0xa4a0 uint16_t mel_curve[1854]   # each node's three pitches, in the same, or noughts
 0xb31c uint8_t  mel_soft[256]     # how much quieter each vowel is, in decibels
 0xb41c uint8_t  mel_hush[620]     # and each node
+0xb688 uint16_t rhy_ms[618]       # how long each is to be (rhythm.c), or nought
 end

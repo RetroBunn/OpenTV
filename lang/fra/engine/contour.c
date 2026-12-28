@@ -323,6 +323,19 @@ static void melody_pause(Engine *self, Node *before)
     n->tv_shout = 1;
 }
 
+/* OpenTV: a stop that the timing has put in a phrase (rhythm.c).  The pitch waits in it
+ * where the last vowel left it. */
+void TV_THISCALL fr_rhythm_stop(Engine *self, Node *n)
+{
+    n->arg = (uint32_t)fr_length_at_speed(self, self->rhy_ms[n - self->node_pool], 0);
+    n->b15 = pause_pitch(fr_v_contour(&self->stage_ctx[2]), 93);
+    if (tv_fr_ext_melody && self->mel_on && self->mel_at > 0) {
+        self->mel_pause = self->mel_tune[3 * self->mel_at - 1] / 16;
+        melody_pause(self, n->prev);
+        self->mel_pause = MEL_NONE;
+    }
+}
+
 /*
  * The pause at a mark of punctuation, in front of it.  How long it is does not
  * come out of the speed: the original looks the length it wants up in the

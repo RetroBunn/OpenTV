@@ -2358,7 +2358,7 @@ static void test_exclaim(void)
     static const struct { const char *lang, *text, *loud, *two, *mark; int plain; } L[] = {
         { "es", "El hombre viejo se fue a la casa", "\xa1" "Cuidado, ni\xf1os!",
           "No, gracias", "Se fue a casa\x1b[33i", 1 },
-        { "fr", "Le vieil homme est parti chez lui", "Attention, les enfants!",
+        { "fr", "Le vieil homme est parti chez lui", "Non, mon grand ami!",
           "Non, merci", "Il est parti\x1b[33i", 1 },
         { "de", "Der alte Mann ging nach Hause", "Vorsicht, Kinder!",
           "Nein, danke", "Er ging nach Hause\x1b[33i", 0 },
@@ -2536,8 +2536,9 @@ static void test_fr_melody(void)
          * end_hz then has the two together for one) */
         say_at("fr", v, tvtts_voice_pitch(v), YIN_EXT, t, &on);
         say_at("fr", v, tvtts_voice_pitch(v), OFF & ~TVTTS_EXT_GLIDE, t, &off);
-        on.n = on.marks > 0 ? on.mark_pos[0] : 0;
-        off.n = off.marks > 0 ? off.mark_pos[0] : 0;
+        /* (a tenth of a second less: the voice begins the next word as the mark goes by) */
+        on.n = on.marks > 0 && on.mark_pos[0] > 1100 ? on.mark_pos[0] - 1100 : 0;
+        off.n = off.marks > 0 && off.mark_pos[0] > 1100 ? off.mark_pos[0] - 1100 : 0;
         high = end_hz(&on);
         low = end_hz(&off);
         printf("    [fr: at a comma %d Hz, %d without]\n", high, low);
@@ -2567,7 +2568,7 @@ static void test_fr_melody(void)
                 hz[i][1] = end_hz(&s);
                 while (s.n > 0 && s.pcm[s.n - 1] < 1500 && s.pcm[s.n - 1] > -1500)
                     s.n--;
-                s.n = s.n > 1100 ? s.n - 1100 : 0;
+                s.n = s.n > 1650 ? s.n - 1650 : 0;      /* 150 ms: the vowel is longer than that */
                 hz[i][0] = end_hz(&s);
                 sink_free(&s);
             }
@@ -2734,9 +2735,28 @@ static uint32_t spoken_for(int v, int wpm, unsigned ext, const char *text)
     return n;
 }
 
+/* The longest that is quiet between the first sound and the last, in milliseconds. */
+static int quiet_ms(const sink *s)
+{
+    size_t i, k, last = 0, most = 0;
+
+    for (i = 0; i + 55 <= s->n; i += 55) {
+        int loud = 0;
+
+        for (k = 0; k < 55; k++)
+            loud |= s->pcm[i + k] > 250 || s->pcm[i + k] < -250;
+        if (!loud)
+            continue;
+        if (last > 0 && i - last > most)
+            most = i - last;
+        last = i;
+    }
+    return (int)(most * 1000 / 11025);
+}
+
 /*
  * TVTTS_EXT_RHYTHM: the silent e inside a word, next to a spelling that has none, the time
- * that a text takes, and that an e written in phonemes is meant.
+ * that a text takes, the stops in it, and that an e written in phonemes is meant.
  */
 static void test_fr_rhythm(void)
 {
@@ -2788,6 +2808,45 @@ static void test_fr_rhythm(void)
         sprintf(what, "fr: %d words a minute is as fast as it was", WPM[i]);
         check(on > 0 && on * 100 > off * 96 && on * 100 < off * 104, what);
         if (!(on * 100 > off * 96 && on * 100 < off * 104))
+            printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
+    }
+    {
+        /* a stop before the verb of a long sentence, and none in a short one */
+        static const struct { const char *text; int stops; } G[] = {
+            { "Le gouvernement de la province a annonc\xe9 une nouvelle r\xe9""forme.", 1 },
+            { "Le gouvernement a annonc\xe9 une r\xe9""forme.", 0 },
+            { "La biblioth\xe8que municipale est ferm\xe9""e le lundi matin.", 1 },
+            { "Il a mang\xe9 une pomme et une poire.", 0 },
+        };
+
+        for (i = 0; i < (int)(sizeof G / sizeof G[0]); i++) {
+            sink off = {0}, on = {0};
+            int was, is;
+
+            say_at("fr", v, tvtts_voice_pitch(v), OFF, G[i].text, &off);
+            say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, G[i].text, &on);
+            was = quiet_ms(&off);
+            is = quiet_ms(&on);
+            sprintf(what, "fr: text %d has %s", i, G[i].stops ? "a stop in it, and had not"
+                                                              : "no stop in it");
+            check(was < 120 && (G[i].stops ? is >= 120 && is < 300 : is < 120), what);
+            if (!(was < 120 && (G[i].stops ? is >= 120 && is < 300 : is < 120)))
+                printf("     %d ms, and %d without\n", is, was);
+            sink_free(&off);
+            sink_free(&on);
+        }
+    }
+    {
+        /* what a menu says is not drawn out */
+        static const char *const WORDS[] = { "a.", "Oui.", "Fichier.", "Annuler.", "Page suivante." };
+        uint32_t off = 0, on = 0;
+
+        for (i = 0; i < (int)(sizeof WORDS / sizeof WORDS[0]); i++) {
+            off += spoken_for(v, 150, OFF, WORDS[i]);
+            on += spoken_for(v, 150, TVTTS_EXT_ALL, WORDS[i]);
+        }
+        check(on > 0 && on * 100 < off * 112, "fr: words by themselves take little longer");
+        if (on * 100 >= off * 112)
             printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
     }
     for (i = 0; i < 2; i++) {           /* and it does not need the melody */
@@ -3343,7 +3402,7 @@ static void test_glide(void)
         }
         {
             /* played faster it slides faster, so that a sentence still ends where it did */
-            static const char *const TELLS[] = { "I am home.", "Ich bin da.", "Je suis l\xc3\xa0.",
+            static const char *const TELLS[] = { "I am home.", "Ich bin da.", "Il est venu.",
                                                  "Estoy en casa.", "Sono a casa.", "I am home." };
             sink a = {0}, b = {0};
             int was, is;

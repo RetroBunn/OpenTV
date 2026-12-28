@@ -36,6 +36,8 @@ Node *TV_THISCALL Engine_NodeAlloc(Engine *self, Node *ref, int32_t after, int32
         self->mel_curve[3 * (n - self->node_pool)] = 0;
         self->mel_hush[n - self->node_pool] = 0;
     }
+    if (tv_fr_ext_rhythm)
+        self->rhy_ms[n - self->node_pool] = 0;
     n->flags &= ~0xf8u;
 
     st = self->stage;

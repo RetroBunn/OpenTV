@@ -189,29 +189,39 @@ The sources are:
 
 **What was wrong.**  The engine works from the accent of each word, as English does.  A consonant that begins an accented syllable was about a third longer than the same one elsewhere, where in French speech the difference is 12 ms (Tzoukermann and Soumoy).  S, F and CH lasted half as long again as the vowels beside them.  The moment of silence after a T, a K or an S was taken out of the vowel that follows, so that vowel was the shorter for it.  And every silent *e* inside a word was spoken, so that *maintenant* and *samedi* had three syllables.
 
-**The lengths.**  Each sound has one of its own, and that is changed by its place in the group and by its neighbours.  These are milliseconds, averaged over forty sentences at 150 words a minute:
+**The reader's lengths.**  They are from the recordings of "The tunes" above.  The Montreal Forced Aligner, with its French model, marked where every sound begins and ends in 3,337 sentences, given the sounds that the engine says in each.  In 3,137 of them its sounds and the engine's could be put side by side, which is 114,000 sounds with their lengths.
 
-| sound | mid-group, with the flag | without | beginning a group's last syllable, with the flag | without |
-| --- | --- | --- | --- | --- |
-| vowels | 105 | 98 | | |
-| nasal vowels | 132 | 104 | | |
-| S, F, CH | 130 | 147 | 129 | 174 |
-| P, T, K | 103 | 95 | 119 | 129 |
-| V, Z, J | 87 | 98 | 102 | 123 |
-| M, N | 89 | 90 | 98 | 114 |
-| L, R | 79 | 85 | 85 | 119 |
+A length is a base of 79 ms, changed by what the sound is, by the sound on either side, by the kinds of the two after it and the two before it, by the place of its syllable in the group of words, by whether it begins or ends a word, by how many vowels the word still has, and by the place in the phrase.  Each of these has a number, 4,255 in all, and they were fitted together by least squares in the logarithm.  `lang/fra/data/fr_lengths.txt` has them, and no sound or text.  Fitted to four fifths of the sentences and tried on the rest, they account for 67% of how the reader's lengths vary, with a correlation of 0.82.  Decision trees, which can find what a sum cannot, did no better: 62% against 61% in an earlier form of the same test.
 
-  * The last vowel of a group is 1.2 to 1.6 times a plain one, by how strong the end is, twice one at a comma and 1.8 times at a full stop.  These are the reader's of "The tunes" above.  Most groups end only a little longer than they go on, and it is the ends that are not all alike that keep the speech from beating time.
-  * It is longer again before a last R, Z, J or V, as in *rouge* and *livre*, and so are the nasal vowels, *eau* and *eu* before any last consonant.
-  * The vowels of small words are 2 hundredths shorter than others.
-  * A consonant that is lent to the next word, as in *les enfants*, has 70 hundredths of its length.  Tzoukermann and Soumoy measured 61 ms against 89.
+`rhythm.c` looks a phrase over before any of it is said, and gives each sound its sum.  Then:
+
+  * Everything is 1.32 times as long as the reader has it, since the reader is that much quicker than the engine's voices.  This keeps texts as long as they were.
+  * The numbers are averages, and averages differ less than what they are taken from.  So they are made a fifth larger, which leaves the correlation where it was.
+  * No sound is longer than nineteen in twenty of the reader's of its kind.  The sum for a letter by itself would be, and the reader never says one.
+  * Phrases of one, two and three vowels are quicker than others, by 28, 18 and 8 hundredths.  Most of them are the words of a menu.
+  * An *e* has 52 hundredths of what the table has for it and the consonant before it together.  The aligner does not part the two well.
   * What is less than a frame is carried to the next sound, so that the total is right at every speed.
 
-The forty sentences take 0.6% less time than they did, and at no speed from 46 to 250 words a minute are they more than 3% off.  Without `TVTTS_EXT_FINE`, some speeds above that are up to 12% slower or 5% faster, because the engine's own shortening there goes in jumps.
+These are milliseconds at 150 words a minute, and how much they vary as a percentage of that, over 349 sentences.  The last two columns are the correlation with the reader, sound by sound, of the engine without the flag and with it:
 
-Two numbers that are used to tell French from English say that the engine was not as far off as it sounds.  Neighbouring vowels differed by 40 hundredths and now do by 32; White and Mattys have 50 for French and 73 for English.  Vowels were 43% of the time and are 48%, where French has 45 and English 38.  What has changed most is which sounds are long.
+| sound | without the flag | with it | the reader | | |
+| --- | --- | --- | --- | --- | --- |
+| vowels | 111, 36% | 122, 50% | 88, 52% | 0.46 | 0.76 |
+| nasal vowels | 125, 37% | 158, 36% | 110, 37% | 0.44 | 0.71 |
+| P, T, K | 107, 28% | 107, 28% | 78, 40% | 0.29 | 0.66 |
+| B, D, G | 96, 29% | 101, 34% | 75, 40% | 0.41 | 0.76 |
+| S, F, CH | 155, 23% | 176, 23% | 119, 31% | 0.38 | 0.69 |
+| Z, V, J | 110, 33% | 128, 32% | 90, 37% | 0.49 | 0.75 |
+| M, N, GN | 104, 28% | 101, 34% | 75, 46% | 0.43 | 0.72 |
+| L | 90, 30% | 100, 47% | 74, 50% | 0.45 | 0.74 |
+| R | 114, 26% | 108, 35% | 78, 38% | 0.26 | 0.72 |
+| glides | 77, 28% | 82, 46% | 64, 50% | 0.39 | 0.81 |
 
-Against 22,888 vowels of the reader's, the lengths are in proportion wherever the vowel is: at the end of a group, at a comma, at a full stop or in the middle, the reader's are 0.73 to 0.79 of these, which is the reader's faster pace.  Consonants are 0.72 to 0.75.  What is left over goes by nothing that was looked for: the sounds beside the vowel, how many consonants follow, how far it is from either end of its group and which vowel it is explain 5% of it together.
+All together the correlation goes from 0.49 to 0.78.  These sentences are among the ones that the table was fitted to.  Neighbouring vowels differed by 34 hundredths and now do by 39, and the reader's by 44.  What is left over is not tied to the pitch of the same vowel, which explains 1% of it, and most of it is likely to be how the reader happened to say that sentence.
+
+**The stops.**  The reader is silent for 50 ms or more 1,840 times where there is no comma, for 130 ms in the middle.  How likely that is depends on what comes next and on how long it has been.  Before a verb or what goes with one, *et*, *mais*, *qui* or *que*, with seven syllables or more since the last stop and four or more to come, it is more than half, 56%, and nowhere else that can be told from the text does it come to half.  Those places have a stop of 160 ms, one in about every six of these sentences.  The sounds beside it have the lengths that the reader's have beside one.  A consonant that is lent across a place like that keeps it from having one.  At a comma the engine is silent for 290 ms, which at its pace is what the reader's 220 come to, so that is as it was.
+
+Twenty-eight sentences take 2% less time than without any of the flags at 150 words a minute, and the timing changes that by 1.2% at the most from 46 to 400.  Without `TVTTS_EXT_FINE`, some speeds above 250 are up to 6% faster, because the engine's own shortening there goes in jumps.  Words by themselves take 4 to 6% longer than without the flag.
 
 **The silent e.**  An *e* inside a word goes if one consonant is before it: *samedi*, *maintenant*, *développement*, *acheter*.  It stays in the first syllable (*petit*), after two consonants (*vendredi*, *appartement*), before L, R or N and a Y (*atelier*), and between two R's (*il adorera*).  Where two in a row could go, the second does (*devenir*).  *Parce que*, and *ce* and *je* after a hyphen (*est-ce que*, *puis-je*), lose theirs too.  An *e* that is written in phonemes is always spoken.
 
@@ -219,11 +229,8 @@ It was checked against the pronunciations in the French Wiktionary, by way of Wi
 
 The sources are:
 
+  * M. McAuliffe, M. Socolof, S. Mihuc, M. Wagner and M. Sonderegger, "Montreal Forced Aligner: trainable text-speech alignment using Kaldi", Interspeech 2017, and its French model, `french_mfa`: <https://montreal-forced-aligner.readthedocs.io>
   * E. Tzoukermann and O. Soumoy, "Segmental duration in French text-to-speech synthesis", Eurospeech 1995: <https://www.isca-archive.org/eurospeech_1995/tzoukermann95_eurospeech.html>
-  * E. Keller and B. Zellner, "A timing model for fast French", York Papers in Linguistics 17, 1996: <https://web-archive.southampton.ac.uk/cogprints.org/885/3/KellerZellnerTimingModel.pdf>
-  * B. Zellner, "Temporal structures for fast and slow speech rate", 1998: <https://web-archive.southampton.ac.uk/cogprints.org/894/3/ZellnerTemporalStr.pdf>
-  * F. Beaugendre and A. Lacheret-Dujour, as for the melody
-  * L. White and S. Mattys, "Calibrating rhythm: first language and second language studies", Journal of Phonetics 35, 2007: <https://psychoprosody.com/wp-content/uploads/2014/07/white-mattys-2007.pdf>
   * WikiPron, French, broad transcription: <https://github.com/CUNY-CL/wikipron>
 
 ## The consonants

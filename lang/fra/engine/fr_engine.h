@@ -635,6 +635,7 @@ void TV_THISCALL fr_melody_pitch(Engine *self, int32_t *tone);
 uint8_t TV_THISCALL fr_melody_soft(const Engine *self);
 void TV_THISCALL fr_melody_length(Engine *self);
 int32_t TV_THISCALL fr_melody_groups(Engine *self, Node *n, uint8_t *place);
+int TV_THISCALL fr_melody_ending(const Engine *self);
 
 /* OpenTV: a group of words, for its tune (tune.c): its vowels, and where it is in the phrase
  * as fr_tunes.txt counts it. */
@@ -655,6 +656,8 @@ enum { RHY_MIDDLE, RHY_SMALL, RHY_FIRST, RHY_ENDS };
 void TV_THISCALL fr_rhythm_elide(Engine *self);
 void TV_THISCALL fr_rhythm_plan(Engine *self, Node *n);
 void TV_THISCALL fr_rhythm_length(Engine *self);
+int TV_THISCALL fr_rhythm_stops(const Engine *self, const Node *n);
+void TV_THISCALL fr_rhythm_stop(Engine *self, Node *n);
 int32_t TV_THISCALL fr_length_at_speed(Engine *self, int32_t ms, int32_t least);
 /* @0x100131a0 */
 int32_t TV_THISCALL Cluster_Index(Engine *self, int32_t n, uint8_t a, uint8_t b,

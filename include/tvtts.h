@@ -660,11 +660,12 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  *
  * The engine times French as English is timed, by the accent of each word: a consonant that
  * begins an accented syllable is a third longer than it is elsewhere, and S and F are half
- * as long again as the vowels beside them.  With this on the syllables of a group of words
- * are much alike, and the last one is longer, the vowel more than what it begins with.  A
- * consonant lent to the next word is short, as in "les enfants", and a last vowel is long
- * before R, Z, J and V.  And an e that is silent inside a word is silent: "samedi" and
- * "maintenant" have two syllables, and "vendredi" and "petit" keep theirs.
+ * as long again as the vowels beside them.  With this on every sound has the length that a
+ * French reader gives it, by what it is, what is around it and where it is in its word, its
+ * group of words and its phrase.  A long phrase with no comma has a short stop before its
+ * verb or an "et", where a reader makes one.  And an e that is silent inside a word is
+ * silent: "samedi" and "maintenant" have two syllables, and "vendredi" and "petit" keep
+ * theirs.
  *
  * A text takes as long as it did, to within about two hundredths at the speed most voices
  * have for their own.  See lang/fra/engine/rhythm.c.

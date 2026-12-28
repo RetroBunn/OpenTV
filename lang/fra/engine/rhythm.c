@@ -1,17 +1,15 @@
 /*
  * OpenTV: TVTTS_EXT_RHYTHM, the timing of French.
  *
- * The engine times French as English is timed (length.c).  A consonant that begins an
- * accented syllable is a third longer than the same one elsewhere, S and F are half as long
- * again as the vowels beside them, and what makes a vowel long is the word it is in.  In
- * French the syllables of a group are much alike, whatever words they are in.  The last one
- * is longer, by three quarters where the group ends strongly, and it is the vowel that has
- * most of that, and a consonant after it, while the one it begins with hardly changes.
+ * The engine times French as English is timed (length.c): what makes a sound long is the
+ * accent of the word it is in, and one consonant is much like the next.  Here every sound has
+ * the length that a French reader gives it, by what it is, by the two sounds on either side
+ * of it, and by where its syllable is in the word, in the group of words and in the phrase.
+ * The groups are the melody's (melody.c).  The numbers are in fr_lengths.txt, and a sound's
+ * are added up, so a phrase is looked at whole before any of it is said (fr_rhythm_plan).
  *
- * So every sound has a length here, and it is changed by where it is in its group, which
- * is the melody's group (melody.c), and by its neighbours.  Two more things are French.  A
- * consonant that is lent to the next word, as in "les enfants", is short, and a vowel is
- * long before a last R, Z, J or V.
+ * A reader also stops in a long phrase that has no comma, before a verb or an "et", and so
+ * does this.
  *
  * The other half of it is the silent e.  The engine says every one inside a word, so that
  * "samedi" and "maintenant" have three syllables.  Those have two, and an e goes wherever
@@ -116,117 +114,288 @@ void TV_THISCALL fr_rhythm_elide(Engine *self)
 
 /* ---- lengths ---------------------------------------------------------------- */
 
+#include "../data/fr_lengths.h"
+
 #define RELEASE 30                      /* the moment of silence after a T, a K or an S */
+#define PACE 132                        /* how much slower than the reader, in hundredths */
+#define WIDER 120                       /* averages differ less than what they are of: this has
+                                         * the lengths differ as much as the reader's do */
+#define SCHWA 52                        /* what an e has of it and the consonant before it */
+#define SCHWA_ALONE 70                  /* one that comes after no consonant */
+#define STOP 160                        /* the silence of a stop in a phrase */
+#define SOUNDS 618                      /* there are no more nodes than that */
 
-/* Each sound's, in milliseconds, in the middle of a group.  That of a stop has its release
- * in it, and so has that of an S. */
-static int32_t own_length(uint8_t v)
+/* What a length goes by, for a sound or for the silence at either end. */
+enum { AT_STOP = 6, AT_COMMA, AT_FULL };
+
+typedef struct {
+    Node *n;
+    uint8_t v;                          /* where it is in length_sounds */
+    uint8_t e;                          /* it is a vowel */
+    uint8_t stop;                       /* there is a stop after it */
+    int16_t word, k;                    /* its word, and how many vowels are before it */
+} Sound;
+
+typedef struct {
+    Sound s[SOUNDS + 4];                /* with two more on either side, for the neighbours */
+    uint8_t place[256];
+    int32_t count, vowels, words;
+    uint8_t mark;                       /* what the phrase ends at, or nought */
+    uint8_t more;                       /* it goes on in the next window */
+} Phrase;
+
+/* Which kind each is, in the order of length_sounds: vowels, the schwa, nasal vowels, stops
+ * without voice and with it, fricatives without and with, nasals, L, R, glides, silence. */
+static const uint8_t kind[LENGTH_SOUNDS + 1] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6,
+    7, 7, 7, 7, 8, 9, 9, 10, 10, 10, 11
+};
+#define SILENCE (LENGTH_SOUNDS - 1)
+
+/* The longest that the reader makes each kind, but for one in twenty: the table adds up to
+ * more than that for a letter by itself, which no sentence has. */
+static const uint8_t longest[LENGTH_KINDS] = {
+    215, 100, 200, 130, 130, 165, 150, 140, 160, 140, 130, 0
+};
+
+static uint8_t which(uint8_t v)
 {
-    static const struct { char v; uint8_t ms; } OWN[] = {
-        { '@',  84 }, { 'A', 104 }, { 'a', 112 }, { 'E', 100 }, { 'e', 104 }, { 'I',  92 },
-        { 'O', 104 }, { 'o', 104 }, { 'U',  92 }, { 'u',  94 }, { 'Q', 106 }, { 'q', 112 },
-        { 'b', 122 }, { 'c', 120 }, { 'd', 118 }, { 'i', 120 },
-        { 'P', 100 }, { 'T', 108 }, { 'K', 112 }, { 'B',  86 }, { 'D',  80 }, { 'G',  84 },
-        { 'F', 124 }, { 'S', 128 }, { 'C', 128 }, { 'V',  90 }, { 'Z',  92 }, { 'J',  96 },
-        { 'M',  90 }, { 'N',  86 }, { 'n',  96 }, { '~', 104 }, { 'L',  76 }, { 'R',  86 },
-        { 'r',  92 }, { 'Y',  74 }, { 'W',  74 }, { 'h',  74 },
-    };
-    int i;
+    const char *at = v != 0 ? strchr(length_sounds, v) : NULL;
 
-    for (i = 0; i < (int)(sizeof OWN / sizeof OWN[0]); i++)
-        if ((uint8_t)OWN[i].v == v)
-            return OWN[i].ms;
-    return 0;
+    return (uint8_t)(at != NULL ? at - length_sounds : SILENCE);
 }
 
-/* What a last vowel gains from the consonants after it that end the word, in hundredths. */
-static int32_t closed(uint8_t v, uint8_t b, uint8_t c)
+/* The base length, changed by so many 64ths of a doubling, and up to the most it can be. */
+static int32_t doubled(int32_t of, int32_t most, int32_t percent)
 {
-    int lengthens = one_of(b, "RrZJV") && (!consonant(c) || (b == 'V' && one_of(c, "Rr")));
+    int32_t whole = 0, part;
 
-    if (one_of(v, "OQabcdi"))
-        return lengthens ? 125 : 115;
-    if (one_of(v, "IUu"))
-        return lengthens ? 120 : 95;
-    return lengthens ? 125 : 105;
+    of = of * WIDER / 100;
+    of = of > 192 ? 192 : of < -192 ? -192 : of;
+    for (; of < 0; of += 64)
+        whole--;
+    for (; of >= 64; of -= 64)
+        whole++;
+    part = 1024 + (of * 10754 + of * of * 88) / 1024;       /* 1024 times 2 to the of/64 */
+    part *= LENGTH_BASE;
+    part = whole < 0 ? part >> (10 - whole) : (part << whole) >> 10;
+    return (part > most ? most : part) * percent / 100;
 }
 
-/* How long the vowel with the accent is, in hundredths of one in the middle of a group, by
- * how much is made of the group's end.  They are a reader's (docs/FRENCH.md): most groups
- * end a little longer and only a real break ends much longer, so that they do not all land
- * alike. */
-static int32_t end_length(int32_t place)
+/* The sounds from this node to the mark that ends the phrase. */
+static void listen(Engine *self, Node *n, Phrase *p)
 {
-    return place <= 65 ? 122 : place <= 85 ? 137 : place <= 100 ? 161 : place <= 120 ? 200 : 176;
+    Node *end = self->stage_ctx[2].scan, *back = n;
+    Sound *s = &p->s[2];
+    int32_t i, beyond = 0;
+
+    p->count = p->vowels = p->mark = p->more = 0;
+    p->words = -1;
+    for (i = 0; i < SOUNDS + 4; i++) {
+        p->s[i].n = NULL;
+        p->s[i].v = SILENCE;
+        p->s[i].e = p->s[i].stop = 0;
+        p->s[i].word = p->s[i].k = -1;
+    }
+    /* what was said last, if the phrase was begun in another window */
+    for (i = 1; i >= 0 && (back = Node_PrevBoundary(self, back)) != NULL;) {
+        if (back->value == '%' || back->value == '&' || one_of(back->value, "xw|"))
+            continue;
+        if (which(back->value) == SILENCE)
+            break;
+        p->s[i--].v = which(back->value);
+    }
+    for (i = 0; n != NULL && i < SOUNDS; n = Engine_StageNext(self, n)) {
+        uint8_t c = n->value;
+
+        if ((n->flags & 7) == 3) {
+            if (F80(c) & 0x40) {
+                if (!beyond)
+                    p->mark = c;
+                break;
+            }
+            if (c == '%' || c == '&') {
+                p->words++;
+            } else if (which(c) != SILENCE && p->words >= 0) {
+                s[i].v = which(c);
+                if (beyond) {
+                    if (beyond++ == 2)
+                        break;
+                    i++;
+                    continue;
+                }
+                s[i].n = n;
+                s[i].e = (F0(c) & 1) != 0;
+                s[i].word = (int16_t)p->words;
+                s[i].k = (int16_t)p->vowels;
+                p->vowels += s[i].e;
+                p->count = ++i;
+            }
+        }
+        if (n == end)
+            beyond = 1;
+    }
+    p->more = p->mark == 0 && !fr_melody_ending(self);
 }
 
+/* The last sound of the word that this one is in. */
+static int32_t word_end(const Phrase *p, int32_t i)
+{
+    const Sound *s = &p->s[2];
+
+    while (i + 1 < p->count && s[i + 1].word == s[i].word)
+        i++;
+    return i;
+}
+
+/*
+ * Where the reader would stop with no comma there: before a verb, "et", "que" and the like,
+ * with seven syllables gone by since the last stop and four or more to come.  The reader stops
+ * at more than half of those, and at no other place that can be told from here at half.
+ */
+static void stops(Engine *self, Phrase *p)
+{
+    Sound *s = &p->s[2];
+    int32_t i, j;
+
+    if (self->stage_ctx[2].rate_index >= 0x13)
+        return;                         /* where a comma has none to speak of */
+    for (i = 0; i < p->count; i++) {
+        if (!s[i].e)
+            continue;
+        self->rhy_since++;
+        if (s[i].k > 255 || p->place[s[i].k] != 100 || self->rhy_since < 7 ||
+            (!p->more && p->vowels - 1 - s[i].k < 4))
+            continue;
+        j = word_end(p, i);
+        if (j + 1 >= p->count || (s[j + 1].n->flags & RHY_LENT) || self->free_nodes < 40)
+            continue;
+        self->rhy_ms[Engine_NodeAlloc(self, s[j].n, 1, 4, ' ') - self->node_pool] = STOP;
+        s[j].stop = 1;
+        p->place[s[i].k] = AT_STOP;
+        self->rhy_since = 0;
+    }
+}
+
+/* What the table has for a vowel's place in its group. */
+static int32_t place_of(const Phrase *p, int32_t k)
+{
+    int32_t at = p->place[k];
+
+    return at < RHY_ENDS || at == AT_STOP ? at
+         : at <= 65 ? 3 : at <= 85 ? 4 : at <= 100 ? 5 : at <= 120 ? AT_COMMA : AT_FULL;
+}
+
+/* A letter or a menu's word does not take the time that a sentence does. */
+static int32_t pace(const Phrase *p)
+{
+    return p->vowels > 3 || p->more || p->mark == ',' || p->mark == ')' ? PACE : 82 + 13 * p->vowels;
+}
+
+static int32_t length_of(const Phrase *p, int32_t i)
+{
+    const Sound *s = &p->s[2], *x = &s[i];
+    int32_t a = x[-1].v, b = x[1].v, aa = x[-2].v, bb = x[2].v, of, k = x->k, to, left = 0;
+    int32_t begins = i == 0 || s[i - 1].word != x->word;
+    int32_t ends = i + 1 == p->count || s[i + 1].word != x->word, coda = 0, j, q = kind[x->v];
+
+    /* a stop is a silence to what is beside it */
+    if (i > 0 && s[i - 1].word != x->word && s[i - 1].stop)
+        a = aa = SILENCE;
+    else if (i > 1 && s[i - 2].word != s[i - 1].word && s[i - 2].stop)
+        aa = SILENCE;
+    if (x->stop)
+        b = bb = SILENCE;
+    else if (x[1].stop)
+        bb = SILENCE;
+
+    /* the vowel it goes with: the next of the word, or else the last before it */
+    for (j = i; j < p->count && s[j].word == x->word; j++)
+        left += s[j].e;
+    if (left > 0) {
+        left--;
+    } else {
+        for (j = i; j >= 0 && s[j].word == x->word; j--)
+            if (s[j].e) {
+                coda = 1;
+                k--;
+                break;
+            }
+    }
+    if (k >= p->vowels)
+        k = p->vowels - 1;
+    if (k > 255)
+        k = 255;
+    left = left > 2 ? 2 : left;
+    to = p->more ? 2 : p->vowels - 1 - k > 2 ? 2 : p->vowels - 1 - k;
+
+    of = length_sound[x->v] + length_next[x->v * LENGTH_SOUNDS + b] +
+         length_prev[x->v * LENGTH_SOUNDS + a] +
+         length_after[(q * LENGTH_KINDS + kind[b]) * LENGTH_KINDS + kind[bb]] +
+         length_before[(q * LENGTH_KINDS + kind[a]) * LENGTH_KINDS + kind[aa]] +
+         length_place[(q * 9 + place_of(p, k)) * 2 + coda] +
+         length_edge[(q * 2 + begins) * 2 + ends] + length_left[q * 3 + left] +
+         length_phrase[((q * 3 + to) * 2 + (k > 0)) * 2 + (p->mark != ',' && p->mark != ')')];
+    return doubled(of, longest[q], pace(p));
+}
+
+/*
+ * Every sound's length in the phrase from this node to the next mark of punctuation, and the
+ * silences that are to be in it.
+ */
 void TV_THISCALL fr_rhythm_plan(Engine *self, Node *n)
 {
-    self->rhy_at = self->rhy_rest = 0;
-    self->rhy_vowels = fr_melody_groups(self, n, self->rhy_place);
+    const uint8_t schwa = which('@');
+    Phrase p;
+    Sound *s = &p.s[2];
+    int32_t i, ms;
+
+    self->rhy_rest = 0;
+    if (n == NULL)
+        return;
+    listen(self, n, &p);
+    memset(p.place, RHY_MIDDLE, sizeof p.place);
+    if (p.vowels == 0 || fr_melody_groups(self, n, p.place) <= 0)
+        return;
+    stops(self, &p);
+    if (p.mark != 0)
+        self->rhy_since = 0;
+    for (i = 0; i < p.count; i++) {
+        if (s[i].v == schwa && i > 0 && !s[i - 1].e)
+            continue;                   /* it was given its own with the one before it */
+        ms = s[i].v == schwa ? SCHWA_ALONE : length_of(&p, i);
+        if (!s[i].e && i + 1 < p.count && s[i + 1].v == schwa) {
+            self->rhy_ms[s[i + 1].n - self->node_pool] = (uint16_t)(ms * SCHWA / 100);
+            ms -= ms * SCHWA / 100;
+        }
+        self->rhy_ms[s[i].n - self->node_pool] = (uint16_t)ms;
+    }
 }
 
-/* How long the phoneme is to be, in place of what length.c has made it.  This is before
- * the count of the word's vowels has gone past one, and it counts them itself. */
+/* Is there a stop after a node? */
+int TV_THISCALL fr_rhythm_stops(const Engine *self, const Node *n)
+{
+    n = tv_fr_ext_rhythm && n != NULL ? n->next : NULL;
+    return n != NULL && (n->flags & 7) == 4 && n->value == ' ' &&
+           self->rhy_ms[n - self->node_pool] != 0;
+}
+
+/* How long the phoneme is to be, in place of what length.c has made it. */
 void TV_THISCALL fr_rhythm_length(Engine *self)
 {
     Node *n = self->d2_cur;
-    uint8_t v = n->value, a = self->d2_p1v, b = self->d2_n1v, c = self->d2_n2v;
-    int32_t d = own_length(v), at = self->rhy_at, place;
-    int coda, last;
+    uint8_t v = n->value;
+    int32_t ms = self->rhy_ms[n - self->node_pool];
 
-    if (vowel(v))
-        self->rhy_at++;
-    if (v == 'x' && b != 'w')
-        d = RELEASE;
-    if (d == 0 || self->rhy_vowels <= 0)
+    if (v == 'x' && self->d2_n1v != 'w')
+        ms = RELEASE;
+    if (ms == 0)
         return;
     if (v == 'x') {
-        n->arg = (uint32_t)fr_length_at_speed(self, d, 0);
+        n->arg = (uint32_t)fr_length_at_speed(self, ms, 0);
         return;
     }
-    if (a == 'x')
-        a = self->d2_p2v;
-    if (b == 'x') {
-        b = c;
-        c = self->d2_n3v;
-    } else if (c == 'x') {
-        c = self->d2_n3v;
-    }
-    /* the consonants after the last vowel of a word are that one's, the others the next's */
-    coda = !vowel(v) && self->d2_left == 0;
-    if (coda)
-        at--;
-    if (at < 0)
-        at = 0;
-    if (at >= self->rhy_vowels)
-        at = self->rhy_vowels - 1;
-    place = self->rhy_place[at];
-    last = place >= RHY_ENDS;
-
-    if (vowel(v)) {
-        if (last) {
-            d = d * end_length(place) / 100;
-            if (self->d2_left == 1 && consonant(b))
-                d = d * closed(v, b, c) / 100;
-        } else if (place == RHY_SMALL) {
-            d = d * 98 / 100;
-        } else if (place == RHY_FIRST) {
-            d = d * 108 / 100;
-        }
-    } else {
-        if (consonant(a) || consonant(b))
-            d = d * (one_of(v, "LRrYWh") && consonant(a) ? 80 : 85) / 100;
-        if (last && coda)
-            d = d * (place > 100 ? 140 : 115) / 100;
-        else if (last)
-            d = d * 110 / 100;
-        else if (place == RHY_SMALL)
-            d = d * 92 / 100;
-        if (n->flags & RHY_LENT)
-            d = d * 70 / 100;
-        if (self->d2_n1v == 'x')
-            d -= RELEASE;
-    }
-    n->arg = (uint32_t)fr_length_at_speed(self, d, !vowel(v) ? 36 : last ? 60 : 45);
+    if (self->d2_n1v == 'x')
+        ms -= RELEASE;
+    n->arg = (uint32_t)fr_length_at_speed(self, ms, F0(v) & 1 ? 45 : 36);
 }

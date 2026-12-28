@@ -352,7 +352,7 @@ static int32_t after(Engine *self, Node *end)
 }
 
 /* Is the window the last of what there is to say, though it has no full stop? */
-static int ending(const Engine *self)
+int TV_THISCALL fr_melody_ending(const Engine *self)
 {
     return (self->d2_1ec4 == 2 ? self->d2_8a34 : self->d2_1ec4) == 1;
 }
@@ -592,7 +592,7 @@ static void tunes(Engine *self, const MelPhrase *p, Node *n, int ruled)
     uint8_t place[MEL_VOWELS], kind[MEL_VOWELS];
     FrTuneGroup g[FR_TUNE_GROUPS];
     int32_t groups = 0, was = self->mel_unit - 1, i, a, last = p->vowels - 1;
-    int more = p->mark == 0 && !ending(self);
+    int more = p->mark == 0 && !fr_melody_ending(self);
 
     for (i = 0; i <= last; i++)
         lead(self, i);
@@ -735,7 +735,7 @@ void TV_THISCALL fr_melody_plan(Engine *self, Node *n, int32_t line)
             /* "Où habitez-vous, Marie ?" */
             group(self, &p, a, j - 1, s, 12, 110, 0);
             self->mel_edge = 16;
-        } else if (k == p.words && (p.mark != 0 || ending(self))) {
+        } else if (k == p.words && (p.mark != 0 || fr_melody_ending(self))) {
             falling(self, &p, a, j - 1, s);
         } else {
             at = k < p.words ? strength(p.w[k].kind, p.w[k].cat) : after(self, end);
@@ -785,7 +785,7 @@ int32_t TV_THISCALL fr_melody_groups(Engine *self, Node *n, uint8_t *place)
             at = strength(p.w[k].kind, p.w[k].cat);
         else if (p.mark == ',' || p.mark == ')')
             at = 120;
-        else if (p.mark != 0 || ending(self))
+        else if (p.mark != 0 || fr_melody_ending(self))
             at = 140;
         else
             at = after(self, end);
@@ -798,7 +798,7 @@ int32_t TV_THISCALL fr_melody_groups(Engine *self, Node *n, uint8_t *place)
 void TV_THISCALL fr_melody_reset(Engine *self)
 {
     self->mel_on = self->mel_said = self->mel_comma = self->mel_ask = 0;
-    self->mel_unit = self->mel_before = self->mel_drawn = 0;
+    self->mel_unit = self->mel_before = self->mel_drawn = self->rhy_since = 0;
     self->mel_pause = MEL_NONE;
 }
 

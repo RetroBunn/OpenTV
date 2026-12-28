@@ -542,7 +542,10 @@ uint8_t TV_THISCALL Stage2_Run(Engine *self)
                 going = 0;
                 break;
             case 2:
-                Engine_RunControl(self);
+                if (fr_rhythm_stops(self, st->ctl->prev))       /* OpenTV */
+                    fr_rhythm_stop(self, st->ctl);
+                else
+                    Engine_RunControl(self);
                 break;
             case 3:
                 Stage2_Word(self);
@@ -624,6 +627,8 @@ void TV_THISCALL Stage2_Releases(Engine *self)
 
         Stage2_Context(self);
         b = self->d2_n1v;
+        if (fr_rhythm_stops(self, st->ctl))         /* OpenTV: as one at a comma is */
+            b = ',';
         switch (self->d2_val) {
         case 'B': case 'D': case 'G':
             if (F80(b) & 0x40)

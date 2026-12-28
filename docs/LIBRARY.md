@@ -364,14 +364,15 @@ The numbers are fractions of the voice's pitch, so the melody has the same shape
 
 ### TVTTS_EXT_RHYTHM
 
-For French.  The engine times French by the accent of each word, as English is timed.  In French the syllables of a group are much alike, and the last one is longer.  With the flag on:
+For French.  The engine times French by the accent of each word, as English is timed, and gives most sounds of a kind much the same length.  With the flag on:
 
-  * a consonant that begins an accented syllable is hardly longer than any other, and S, F and CH are shorter than they were;
-  * the last syllable of a group is longer, and its vowel has most of that: a little longer for most groups, and twice as long at a comma;
-  * a last vowel is long before R, Z, J and V, as in *rouge*, and a consonant lent to the next word is short, as in *les enfants*;
+  * every sound has the length that a French reader gives it, by what it is, by the two sounds on either side of it, and by where it is in its word, its group of words and its phrase.  A consonant is as changeable as a vowel, and a last vowel is up to three times as long as a short one in the middle;
+  * a long phrase with no comma has a short stop before its verb, or before a word such as *et* or *que*, if seven syllables have gone by and four or more are to come: *le gouvernement de la province | a annoncé une nouvelle réforme*;
   * a silent *e* inside a word is silent, so *samedi* and *maintenant* have two syllables, and *est-ce que* has two.  *Vendredi* and *petit* keep theirs.
 
-A text takes as long as it did, to within about two hundredths at the speed most voices have for their own.  It does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for the lengths and where they come from.
+A text takes as long as it did, to within about two hundredths at the speed most voices have for their own.  A word by itself, as in a menu, takes about a twentieth longer.  A stop is 160 ms at a voice's own speed and shorter as speech gets faster.  The flag does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.
+
+The numbers are in `lang/fra/data/fr_lengths.txt`.  They are measurements of the SIWIS French Speech Synthesis Database, which is under CC BY 4.0, and NOTICE has the credit that a copy of the library has to carry.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for how they were made.
 
 ### TVTTS_EXT_CONSONANTS
 
