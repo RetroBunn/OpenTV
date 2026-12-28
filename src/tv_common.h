@@ -95,8 +95,9 @@ static inline int16_t tv_v_kept(int32_t changed, int32_t v)
 /*
  * What a filter of the synthesiser comes to, `twice` twice and `once` over 32768.  The
  * original's sum is of 32 bits, and one that is too much for them comes out with its sign
- * turned over, which a filter goes on answering for good, at the top of its voice.  None of
- * the ten gets there.  One that a caller has changed can, and so has the sum in full.
+ * turned over, which a filter goes on answering for good, at the top of its voice.  Of the
+ * voices the engines came with only Josefa gets there, in Spanish, where TVTTS_EXT_LIMIT has
+ * the sum in full.  One that a caller has changed can, and has it always.
  */
 static inline int32_t tv_v_sum(int32_t changed, int32_t twice, int32_t once)
 {

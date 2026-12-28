@@ -129,7 +129,8 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
     /* The noise generator's state lives in o_2088 between calls: the
      * epilogue writes it out and this reads it back. */
     int16_t noise = (int16_t)self->o_2088;
-    const int32_t own = es_v_changed(self->voice);      /* OpenTV */
+    /* OpenTV: whether a filter that comes to too much is held, and not turned over */
+    const int32_t own = es_v_changed(self->voice) || tv_es_ext_limit;
     int16_t last_t = 0;   /* o_208e gets the last sample's shaped pulse */
     /* OpenTV: the filters of the friction, fifth formant to second, where a voice of our
      * own has some for it: src/tv_own.h */

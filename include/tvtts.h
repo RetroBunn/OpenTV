@@ -558,7 +558,8 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * the voices were set, and not where they have been moved: at a high pitch, or in a
  * sentence that is exclaimed, a harmonic comes to a formant.  With this on the level
  * is down for a fifth of a second from a sample that is over, by as much as it takes
- * (src/tv_limit.h), and nothing that fitted is changed.
+ * (src/tv_limit.h), and nothing that fitted is changed.  In Spanish it keeps the filters
+ * inside 32 bits too, which Josefa's could leave and then roar to the end of the sentence.
  */
 #define TVTTS_EXT_LIMIT 0x800u
 

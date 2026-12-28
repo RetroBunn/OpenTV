@@ -304,7 +304,7 @@ The flag takes English's line for an exclamation over English's line for a state
 
 ### TVTTS_EXT_LIMIT
 
-The Spanish, French, Italian and German engines each end by shifting a sample left by three into sixteen bits, and one that is too loud comes out with its sign turned over, which is a pop.  It is rare in a voice as it was set and common in one that has been moved up, where a harmonic comes to a formant.  The flag turns the level down from the sample that is over, by as much as that one needs, and lets it back over a fifth of a second.  Nothing that fitted is changed.  See `src/tv_limit.h`.
+The Spanish, French, Italian and German engines each end by shifting a sample left by three into sixteen bits, and one that is too loud comes out with its sign turned over, which is a pop.  It is rare in a voice as it was set and common in one that has been moved up, where a harmonic comes to a formant.  The flag turns the level down from the sample that is over, by as much as that one needs, and lets it back over a fifth of a second.  Nothing that fitted is changed.  See `src/tv_limit.h`.  In Spanish the flag also keeps the filters inside 32 bits.  Josefa's could leave them, and from there to the end of the sentence she was a roar at the top of the range; it happened in 2 of 96 texts at one setting or another.
 
 ### TVTTS_EXT_LONG
 
