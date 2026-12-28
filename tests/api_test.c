@@ -3128,6 +3128,68 @@ static void test_best_fit(void)
  * the ligature, and "tous".  Each is spoken next to a spelling that says how it should sound.
  */
 /*
+ * TVTTS_EXT_WORDS in Spanish: numbers, signs and words that the engine reads wrong are written
+ * out for it.
+ */
+static void test_es_words(void)
+{
+    static const struct { const char *is, *as; } SAME[] = {
+        { "1,000 personas", "mil personas" },
+        { "Son 12,500.", "Son doce mil quinientos." },
+        { "Vale $1,250.50 hoy.", "Vale mil doscientos cincuenta pesos con cincuenta centavos hoy." },
+        { "$5.25", "cinco pesos con veinticinco centavos" },
+        { "5,50 \x80 y \x80" "20", "cinco euros con cincuenta c\xe9ntimos y veinte euros" },
+        { "3.14", "tres punto catorce" },
+        { "3/12/2026", "tres de diciembre de dos mil veintis\xe9is" },
+        { "2026-12-28", "veintiocho de diciembre de dos mil veintis\xe9is" },
+        { "1 archivo", "un archivo" },
+        { "Tengo 21 a\xf1os.", "Tengo veinti\xfan a\xf1os." },
+        { "250 p\xe1ginas", "doscientas cincuenta p\xe1ginas" },
+        { "1/2 taza", "media taza" },
+        { "-5 \xb0" "C", "menos cinco grados cent\xedgrados" },
+        { "50 cm x 20 cm", "cincuenta cent\xedmetros por veinte cent\xedmetros" },
+        { "p\xe1g. 5", "p\xe1gina 5" },
+        { "1er piso", "primer piso" },
+        { "EE. UU.", "estados unidos." },
+        { "Eje Y", "Eje i griega" },
+        { "LA CASA DE MI T\xcdO", "la CASA de mi t\xedo" },
+        { "Google", "g\xfaguel" },
+        { "Wi-Fi", "gu\xe1ifai" },
+        { "Texas", "tejas" },
+        { "subrayado", "subrrayado" },
+        { "NVDA", "ene uve de a" },
+        { "Es la O.N.U.", "Es la ONU." },
+    };
+    /* what the engine reads right, and is to stay as it was */
+    static const char *const KEPT[] = {
+        "La reuni\xf3n es a las 10:30.", "a las 3.15", "p\xe1gina 1 de 20", "nivel 1 encabezado",
+        "En 1995 naci\xf3 Ana.", "T\xfa y yo.", "El ID es 5.", "Cap\xedtulo VI", "50 km/h",
+        "MP3 y F12", "Sr. L\xf3pez", "El 50% de 2026.", "Sep. 5",
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    int v = first_voice("es"), i, n = (int)(sizeof SAME / sizeof SAME[0]);
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < n + (int)(sizeof KEPT / sizeof KEPT[0]); i++) {
+        const char *is = i < n ? SAME[i].is : KEPT[i - n], *as = i < n ? SAME[i].as : is;
+        sink was = {0}, a = {0}, b = {0};
+
+        say_at("es", v, tvtts_voice_pitch(v), OFF, is, &was);
+        say_at("es", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, is, &a);
+        say_at("es", v, tvtts_voice_pitch(v), i < n ? TVTTS_EXT_ALL : OFF, as, &b);
+        sprintf(what, "es: text %d is %s", i, i < n ? "said the way it should be, and was not"
+                                                    : "as it was");
+        check(a.n > 0 && same(&a, &b) && same(&a, &was) == (i >= n), what);
+        sink_free(&was);
+        sink_free(&a);
+        sink_free(&b);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_CONSONANTS in Spanish: a consonant goes by the sound beside it, across words too.
  */
 static void test_es_consonants(void)
@@ -5242,6 +5304,8 @@ int main(void)
     test_fr_rhythm();
     test_fr_consonants();
     test_fr_words();
+    test_es_words();
+    test_es_consonants();
     test_hard_spaces();
     test_best_fit();
     test_fr_speakers();
@@ -5258,4 +5322,3 @@ int main(void)
     printf("%s\n", failures ? "FAILED" : "all passed");
     return failures != 0;
 }
-    test_es_consonants();

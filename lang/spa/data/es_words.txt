@@ -1,0 +1,49 @@
+# Words that the Spanish engine reads wrong (TVTTS_EXT_WORDS), and a spelling that it reads right.
+#
+# "google gúguel" says that google is read as if it were written gúguel.  An underscore is a
+# space.  A word in small letters is found in capitals too; one in capitals only in capitals.
+# Several can share a line, with semicolons between them.  After a change: python tools/gen_words.py
+
+# the X that is a J, and other names
+texas tejas; texano tejano; texana tejana; texanos tejanos; texanas tejanas; ximena jimena
+xavier javier; xalapa jalapa; angeles ángeles; miami maiámi; washington guásinton; hollywood jóliud
+broadway bróduey; boston bóston; manhattan manjatan; disney dísney
+
+# short words with their stress
+guion guión; ion ión; prion prión; truhan truhán
+
+# initials that are words, words that are initials, and one that is a month
+nvda ene_uve_de_a; IMSS ims; SEP cep; EUA estados_unidos; ok okéi; okay okéi
+
+# computers and the net
+google gúguel; facebook féisbuk; youtube yutub; whatsapp guatsap; wifi guáifai; wi-fi guáifai
+email iméil; emails iméils; e-mail iméil; e-mails iméils; mail méil; mails méils; gmail yiméil
+hotmail jótmeil; outlook áutluk; online onláin; offline ofláin; on-line onláin; website uébsait
+login loguin; logout logaut; streaming estrímin; podcast pódcast; podcasts pódcasts
+bluetooth blutut; router ráuter; routers ráuters; backup bácap; backups bácaps; password pásguor
+browser bráuser; player pléier; play plei; download dáunloud; update ápdeit; widget uíyet
+widgets uíyets; feedback fídbac; script escript; scripts escripts; spam espam; hacker jáker
+hackers jákers; driver dráiver; drivers dráivers; firmware fírmuer; freeware fríuer
+shareware chéruer; hardware járduer; software sófguer; smartphone esmartfon; smartphones esmartfons
+tablet táblet; tablets táblets; pendrive péndraiv; joystick yóistic; cookie cuki; cookies cukis
+screen escrín; reader ríder; readers ríders; voice vois; voices voises; truvoice truvois
+notebook nóutbuk; netbook nétbuk; bytes báits; byte báit; debug dibág; mouse maus
+
+# companies and programs
+microsoft máicrosoft; office ófis; powerpoint páuerpoint; onedrive uandráiv; onenote uannout
+teams tims; skype eskáip; twitter tuíter; instagram ínstagram; netflix nétflix; spotify espótifai
+yahoo yajú; edge ech; chrome crom; firefox fáirfox; explorer explórer; iphone áifon; iphones áifons
+ipad áipad; ipads áipads; ipod áipod; itunes aitiuns; apple ápel; macbook mácbuk; java yava
+javascript yávascript; python páiton; github guitjab; ebay íbei; amazon ámazon; dropbox drópbox
+steam estim; messenger mésenyer; drive draiv; teamtalk timtok; reaper ríper; jaws yos
+huawei juáguei; xiaomi chaomi; twitch tuích; discord díscord; reddit rédit; linkedin línkedin
+pinterest pínterest; photoshop fótochop; chatgpt chat_ge_pe_te
+
+# everyday words
+hobby jobi; hobbies jobis; pizza pitsa; pizzas pitsas; pizzería pitsería; pizzerías pitserías
+gay guei; gays gueis; shopping chópin; weekend uíkend; friday fráidei; light lait; baby béibi
+baseball béisbol; basketball básquetbol
+
+# people
+john yon; johnny yoni; michael máikel; jackson yacson; smith esmit; steve estiv; jobs yobs
+bill bil; gates gueits; george yorch; harry jarri; potter póter; james yeims; star estar; wars uors

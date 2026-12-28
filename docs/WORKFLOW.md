@@ -27,7 +27,7 @@ The reference binary is `TruVoice/CGRM_EN.DLL` (Centigram TruVoice American Engl
 | `python tools/xsame.py ... --confirm` | reads every differing pair that way and marks in the maps what the clean ones vouch for |
 | `python tools/port_sibling.py work/a_b SRC DST --from es --to it [--add NAME \| --prune \| --rebind]` | starts one sibling engine's tree from another's, then brings single functions across, drops what nothing uses, and binds declarations the maps have become sure of |
 | `python tools/fuzz.py --lang it -n 5000` | Italian, or German or French with `--lang de` or `fr`, against its DLL on made-up inputs; `--hook build/check/tv64.exe` tests the library instead |
-| `python tools/gen_words.py [--check]` | makes the word tables of English, British English and French from `lang/eng/data/en_words.txt`, `gb_words.txt` and `lang/fra/data/fr_words.txt` and `fr_ent.txt`, or says whether they are up to date |
+| `python tools/gen_words.py [--check]` | makes the word tables of English, British English and French from `lang/eng/data/en_words.txt`, `gb_words.txt` and `lang/fra/data/fr_words.txt` and `fr_ent.txt`, and of Spanish from `lang/spa/data/es_words.txt`, or says whether they are up to date |
 | `python tools/gen_tunes.py [--check]` | makes the table of French tunes from `lang/fra/data/fr_tunes.txt`, or says whether it is up to date |
 | `python tools/gen_lengths.py [--check]` | the same for the lengths of French sounds, from `lang/fra/data/fr_lengths.txt` |
 | `python tools/gen_glide.py [--check]` | makes `src/tv_glide_tab.h`, the weights that move a pulse of the voice by a part of a sample (`TVTTS_EXT_GLIDE`); `--report` says how true they are |

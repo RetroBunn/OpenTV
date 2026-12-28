@@ -586,7 +586,7 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 #define TVTTS_EXT_NOISE 0x2000u
 
 /*
- * TVTTS_EXT_WORDS has the English and French engines say right the words they get wrong.
+ * TVTTS_EXT_WORDS has the engines say right the words that they get wrong.
  *
  * The English dictionary is of 1997, and what it does not have it reads by letter rules, which start
  * "closet" with "close", say "dev" as "deaf", and have never met a login or an inbox.
@@ -600,6 +600,12 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * the letter in "c\x9cur" is o and e, and some 1,300 words and forms of verbs come from
  * lang/fra/data/fr_words.txt.  The euro sign, "n°" and "M." are said as words
  * (lang/fra/port/symbols_fr.c).
+ *
+ * In Spanish the letter rules are good, and what goes wrong is numbers and signs: thousands
+ * with a comma, sums of money, dates, units, a number that does not agree with its noun,
+ * abbreviations, and short words in capitals.  They are written out for the engine, and
+ * foreign words have a spelling that it reads right (lang/spa/port/symbols_es.c,
+ * lang/spa/data/es_words.txt).
  *
  * And in every language a space that does not break is a space.  The engines do not know it,
  * and run what is on either side of it together, so that in English "Hello world" with one was
@@ -698,17 +704,17 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * vowel has no burst.  With this on each consonant has the spectrum and the loudness that it
  * has in the others.  And an R is not rolled: the engine has the voice of one before a vowel
  * beat 25 times a second.  See lang/fra/engine/noise.c, and Phone_R in sonorant.c.
+ *
+ * In Spanish it is the consonants that go by the sound beside them.  B, D and G are soft
+ * inside a phrase and hard after a pause or a nasal, and an N before a K or a G is made
+ * where they are; the engine took the beginning of every word for a pause.  See
+ * lang/spa/engine/stage2.c.
  */
 #define TVTTS_EXT_CONSONANTS 0x100000u
 
 #define TVTTS_EXT_ALL   0x1fff5fu
 
 /*
- *
- * In Spanish it is the consonants that go by the sound beside them.  B, D and G are soft
- * inside a phrase and hard after a pause or a nasal, and an N before a K or a G is made
- * where they are; the engine took the beginning of every word for a pause.  See
- * lang/spa/engine/stage2.c.
  * What is on when nothing has said otherwise, which is currently all of it.
  * The two names are kept apart because they have differed before: an
  * extension that is a choice rather than a fix belongs in ALL and not here.

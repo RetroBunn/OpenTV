@@ -24,6 +24,7 @@
 #include <string.h>
 
 #include "es_engine.h"
+#include "symbols_es.h"
 #include "tvtts.h"
 #include "tvtts_port.h"
 #include "tv_custom.h"
@@ -203,8 +204,8 @@ void es_set_extensions(uint32_t mask)
     tv_es_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
     tv_es_ext_long = (mask & TVTTS_EXT_LONG) != 0;
     tv_es_ext_noise = (mask & TVTTS_EXT_NOISE) != 0;
-}
     tv_es_ext_consonants = (mask & TVTTS_EXT_CONSONANTS) != 0;
+}
 
 /* ---- lifetime ------------------------------------------------------------ */
 
@@ -489,8 +490,21 @@ int es_speak_bytes(void *p, const void *text, uint32_t len,
         return -1;
     if (len != 0)
         memcpy(buf, text, len);
-    if (tvtts_get_extensions() & TVTTS_EXT_WORDS)
+    if (tvtts_get_extensions() & TVTTS_EXT_WORDS) {
+        uint32_t n;
+        char *said;
+
         tv_plain_spaces(buf, len, 0);   /* OpenTV: src/port/spaces.c */
+        /* OpenTV: numbers, signs and words that it reads wrong; see symbols_es.c */
+        n = tv_es_symbols(buf, len, NULL);
+        said = (char *)malloc(n + (uint32_t)s->nuls + 1);
+        if (said != NULL) {
+            tv_es_symbols(buf, len, said);
+            free(buf);
+            buf = said;
+            len = n;
+        }
+    }
     /* OpenTV: `CamelCase` read as the words it is made of; see tv_camel_split.
      * Spanish has no phoneme-input command, so there is nothing to run first. */
     if ((tvtts_get_extensions() & TVTTS_EXT_CAMEL) && len != 0) {

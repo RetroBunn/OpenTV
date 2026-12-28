@@ -1118,6 +1118,44 @@ Juanito, Humberto, Pepito, Rita, Timoteo and Wendy come after him.  They are the
 
 With both set to 72, his contour reaches 220 parts per thousand above monotone where Pedro's reaches 296.
 
+## What it said wrong
+
+The letter rules are good.  Of five hundred everyday words, accents, diphthongs and proper names among them, the native ones came out right but for a handful.  What went wrong was at the edges of words, in foreign words, and above all around numbers.  Two flags put it right, and with them off the engine is what it was.
+
+### Sounds: `TVTTS_EXT_CONSONANTS`
+
+A B, a D and a G are hard after a pause and after a nasal, and a D after an L too.  Anywhere else they are soft.  `Stage2_Substitute` knows that, but it takes the mark between two words for a pause, so *la boca* had the B of *boca* said by itself, and every word began as if after a stop.  Now it looks at the sound before the mark.  *En casa* and *un gato* have the N that *encanto* and *tengo* have, for the same reason.  *Caldo* has a hard D (`Stage1_Phoneme`), and the S of *desviar* is voiced as that of *resbalar* was, the letter V being missing from a table.
+
+Nothing else moves.  Over eight sentences no vowel has another length or another pitch.  The consonants themselves differ by 4 to 8 Hz, because the engine's melody takes hard ones a little lower.
+
+### Numbers, signs and words: `TVTTS_EXT_WORDS`
+
+`lang/spa/port/symbols_es.c` writes these out before the engine sees the text:
+
+| text | was | is |
+|---|---|---|
+| 1,000 | uno | mil |
+| 12,500 | doce coma quinientos | doce mil quinientos |
+| 3.14 | las tres y catorce | tres punto catorce |
+| $5.25 | pesos las cinco y veinticinco | cinco pesos con veinticinco centavos |
+| 50 € | cincuenta | cincuenta euros |
+| 3/12/2026 | a fraction, in "avos" | tres de diciembre de dos mil veintiséis |
+| 28-12-2026 | two subtractions | veintiocho de diciembre de dos mil veintiséis |
+| 1 archivo, 21 años | uno archivo, veintiuno años | un archivo, veintiún años |
+| 200 páginas | doscientos páginas | doscientas páginas |
+| 3 m, 30 °C | tres eme, treinta ce | tres metros, treinta grados centígrados |
+| pág. 5 | pag, a pause, cinco | página cinco |
+| 1er, 2do | uno er, dos do | primer, segundo |
+| Y, by itself | the word for *and* | i griega |
+| LA CASA DE MI TÍO | four letters and two words | the words |
+| O.N.U., ending a text | nothing at all | ONU |
+
+Three figures after a comma are thousands, as Mexico and Central America write them, and after a point too.  *0,125* is not.  A date with a day over 12 in second place, as in *12/28/2026*, can only be the other way round and is read so; any other is day and month.
+
+A number agrees with the noun after it, whose gender goes by its ending and by lists of the ones that do not follow it.  It does not agree after a word that it names, as in *página 1* or *nivel 1*, or before a word that is no noun.
+
+Foreign words are in `lang/spa/data/es_words.txt`, each with a spelling that Spanish reads right.  To add one, write the word and the spelling, run `python tools/gen_words.py` and build.
+
 ## Where it stands
 
 There are three tests with different reach: `difftest --lang es` asks whether the engine still sounds the same, `unit_es` asks whether a function is the same function, and `es_reftest` asks whether the harness still reproduces a recording made through SAPI.  Work that is not covered by one of them is work that is not finished.

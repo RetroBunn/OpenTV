@@ -324,7 +324,7 @@ With the flag the sound after the K has that much more noise, at its end, and ev
 
 ### TVTTS_EXT_WORDS
 
-For English and French, and for one thing in every language.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
+For English, French and Spanish, and for one thing in every language.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
 
 With the flag the engine looks in a list of its own first, `lang/eng/data/en_words.txt`, which has some 1,300 entries: everyday words, computer words, initials, names, and British spellings such as *organise* and *paediatric*, which are said as the American ones are.  An ending comes off before the word is looked up, so *closet* does for *closets*.  Fourteen of the words are the ones that Lernout & Hauspie added to the dictionary after they bought the engine.
 
@@ -343,6 +343,17 @@ In French it does seven things:
 * A no-break space is a space, as in the other languages below.  French is typed with one before a question mark and inside *12 500*.
 
 docs/FRENCH.md has the rest.
+
+Spanish has good letter rules, so its list has another spelling for each word in place of phonemes: `lang/spa/data/es_words.txt` says *google gúguel* and *texas tejas*.  Numbers and signs are written out before the engine sees them:
+
+* *1,000* and *12,500* are thousands, as *1.000* and *12.500* are.  The engine read the comma of the first as a decimal one and said "uno".  *3.14* is a number, where it was fourteen minutes past three.
+* *$5.25* is "cinco pesos con veinticinco centavos", where it was a time of day, and euros, dollars, pounds and yen are said the same way.  The euro sign was left out.
+* *3/12/2026*, *28-12-2026* and *2026-12-28* are dates.  The first was a fraction.
+* A number agrees with what it counts: *un archivo*, *veintiún años*, *doscientas páginas*.  It does not after a word that it names, as in *página 1* and *nivel 1*.
+* Units and degrees are said, *pág. 5* is "página cinco", *1er* and *2do* are ordinals, and the letter Y by itself is "i griega" and not the word for *and*.
+* Short words in capitals are words.  *LA CASA DE MI TÍO* had four letters in it.
+
+docs/SPANISH.md has the rest.
 
 British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.  So is the way it reads numbers: 105 is "one hundred and five" and 2,450 "two thousand four hundred and fifty", where American English says "one oh five" and leaves the "and" out.  Pounds are read as money, so £105.50 is "one hundred and five pounds and fifty pence" and £5m "five million pounds".
 
