@@ -1018,6 +1018,9 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
     Node *last = NULL;
     int32_t cat, group, k, i;
     uint8_t c;
+#if !defined(TV_HOOK_BUILD)
+    int32_t ms = 0;                     /* OpenTV: rhythm.c */
+#endif
 
     m = self->s2_8960;
     m2 = self->s2_8964;
@@ -1196,6 +1199,10 @@ decided:
     }
 
     Stage2_Contour(self);
+#if !defined(TV_HOOK_BUILD)
+    if (tv_it_ext_rhythm)
+        ms = it_rhythm_length(self);
+#endif
 
     if (g_100546c8[s2_cls200(self->s2_3e1)] & 0x10) {
         if (Stage2_VowelLength(self)) {
@@ -1222,11 +1229,26 @@ decided:
         if (self->s2_8990 == 0)
             Stage2_SetLength(self);
     }
+#if !defined(TV_HOOK_BUILD)
+    if (ms != 0)
+        st->ctl->arg = it_rhythm_frames(self, ms);
+#endif
 
     if ((g_100546c8[s2_cls0(self->s2_3e1)] & 0x80) && self->s2_8994 == 0 &&
         self->s2_8990 == 0) {
         c = st->ctl->prev->value;
-        if (c == '&' || c == '$')
+        if (c == '&' || c == '$') {
+#if !defined(TV_HOOK_BUILD)
+            uint32_t was = st->ctl->arg, vowel = st->ctl->prev->prev->arg;
+#endif
+
             Stage2_Doubling(self);
+#if !defined(TV_HOOK_BUILD)
+            if (ms != 0) {              /* OpenTV: people make half as much of it */
+                st->ctl->arg = (was + st->ctl->arg + 1) / 2;
+                st->ctl->prev->prev->arg = vowel;
+            }
+#endif
+        }
     }
 }

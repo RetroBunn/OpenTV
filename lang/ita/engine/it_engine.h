@@ -700,6 +700,11 @@ int tv_it_open(const char *word, int n, int at);
 void tv_it_set_open(Engine *self, int open);
 const char *tv_it_word(const char *word);
 void tv_it_put(Engine *self, const char *as);
+
+/* OpenTV: TVTTS_EXT_RHYTHM, the timing of Italian (rhythm.c). */
+int32_t TV_THISCALL it_rhythm_length(Engine *self);
+void TV_THISCALL it_rhythm_pause(Engine *self);
+uint32_t it_rhythm_frames(const Engine *self, int32_t ms);     /* length.c */
 extern int tv_it_ext_clarity;
 extern const TvRateCurve tv_it_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */

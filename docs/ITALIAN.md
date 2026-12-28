@@ -197,6 +197,37 @@ Stage 2 has three percentages that go by the voice: two for a consonant and one 
 
 With `TVTTS_EXT_RHYTHM` a voice that has 0 has Piero's numbers, and takes as long as he does.  See `IT_V_LENGTH` in `lang/ita/engine/voices.c`.
 
+### The timing: `lang/ita/engine/rhythm.c`
+
+The engine has a length and a least length for each sound and takes percentages off for its place.  `TVTTS_EXT_RHYTHM` puts the lengths of people who read aloud in their place.  The melody is not touched: over 464 texts no sound, no stress and no pitch target differs with it on.
+
+The measurements are of Multilingual LibriSpeech, which is LibriVox's volunteers reading books: 50 readers, eight minutes of each, six hours of speech without the pauses.  The Montreal Forced Aligner put the engine's own sounds on the recordings, and the boundaries were then looked for again near where it had them.  Double consonants were checked in a second way, by how long the sound between two vowels is quiet: a P, a T and a K came to 70 to 80 ms and the double ones to 110 to 125, within 10 ms of what the aligner said.
+
+The readers say 5.3 syllables a second between pauses, in the middle, and half of them are between 4.5 and 5.7.  The engine said 5.1 at 150 words a minute and says 5.2, so its speed is what it was.  What it had wrong is how the time is shared out.  In the middle, in milliseconds, over 257 sentences that the model was not fitted to:
+
+| sound | readers | was | is |
+|---|---|---|---|
+| vowel with the stress | 100 | 130 | 120 |
+| vowel without it | 55 | 100 | 60 |
+| P, T, K | 80 | 70 | 90 |
+| the same, double | 120 | 170 | 140 |
+| B, D, G | 60 | 70 | 70 |
+| F, S and the sound of *scena* | 125 | 80 | 140 |
+| the sounds of *ciao* and *gelo* | 115 | 130 | 120 |
+| the same, double | 147 | 190 | 155 |
+| L | 50 | 70 | 60 |
+| M, N and L, double | 90 | 140 | 100 |
+| the sounds of *sogno* and *figlio* | 120 | 160 | 130 |
+| R | 40 | 40 | 40 |
+
+The lengths of single sounds had a correlation of 0.38 with the readers', and now have 0.64.  A sound's length comes from what it is, the two sounds on either side of it, the stress of its word, and its place in the word and in the phrase.  `lang/ita/data/it_lengths.txt` has the numbers and says what each line is, and `tools/gen_lengths.py` makes the table that is compiled.  The model averages logarithms, which made an S too long and an E too short, so the number of each sound was then set to bring its average to the readers', over the same 257 sentences.
+
+Three things are still the engine's:
+
+* After *a*, *è*, *che* or a word with the stress on its last vowel, the next word's first consonant is held, as in *a casa*.  `Stage2_Doubling` makes it up to 85% longer.  The readers do hold it, by about a fifth, so half of what that function adds is kept.
+* Sergio's consonants are longer than the others', and half of that is kept as well, which is what the engine's rules made of it.
+* The rates.  A percentage is taken of what is above the least length, so fast speech is not as short as the percentage says.  A sound here changes with the rate as the engine's do, within three hundredths from 46 to 253 words a minute.
+
 ### The stress: `lang/ita/engine/better.c`
 
 Italian writes an accent only on a last vowel.  Stage 1 has a dictionary of phonemes, a dictionary of stems, a list of 682 words and rules that go by the ending, and three things went wrong after those.

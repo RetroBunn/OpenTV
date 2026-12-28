@@ -694,7 +694,8 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 #define TVTTS_EXT_GLIDE 0x40000u
 
 /*
- * TVTTS_EXT_RHYTHM gives French, Spanish and German the timing that people give them.
+ * TVTTS_EXT_RHYTHM gives French, Spanish, German and Italian the timing that people give
+ * them.
  *
  * The engine times French as English is timed, by the accent of each word: a consonant that
  * begins an accented syllable is a third longer than it is elsewhere, and S and F are half
@@ -720,8 +721,10 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * as they are, so its speed is what it was, and so is its pitch.  See
  * lang/deu/engine/rhythm.c.
  *
- * In Italian eight of the ten voices were left without the lengths of their consonants, and
- * with this on they have those of the first, Piero.
+ * Italian has the lengths that Italian readers give it, in the same way, at the speed and the
+ * pitch that it had.  Eight of its ten voices were left without the lengths of their consonants
+ * and said them as short as could be; they have the same as the others with this on.  See
+ * lang/ita/engine/rhythm.c.
  */
 #define TVTTS_EXT_RHYTHM 0x80000u
 

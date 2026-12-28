@@ -404,7 +404,7 @@ The numbers are fractions of the voice's pitch, so the melody has the same shape
 
 ### TVTTS_EXT_RHYTHM
 
-For French, Spanish and German.  The engine times French by the accent of each word, as English is timed, and gives most sounds of a kind much the same length.  With the flag on:
+For French, Spanish, German and Italian.  The engine times French by the accent of each word, as English is timed, and gives most sounds of a kind much the same length.  With the flag on:
 
   * every sound has the length that a French reader gives it, by what it is, by the two sounds on either side of it, and by where it is in its word, its group of words and its phrase.  A consonant is as changeable as a vowel, and a last vowel is up to three times as long as a short one in the middle;
   * a long phrase with no comma has a short stop before its verb, or before a word such as *et* or *que*, if seven syllables have gone by and four or more are to come: *le gouvernement de la province | a annoncé une nouvelle réforme*;
@@ -418,7 +418,7 @@ The Spanish engine works out how long a vowel is and then throws the answer away
 
 German is timed the same way, and its speed is what it was: the engine says 5.0 syllables a second, and 90 people reading aloud say 4.9.  What was wrong is how that time is shared out.  A long vowel without the stress was nearly as long as one with it, an L, a K or the *e* of an ending was much too long, and an S or a *sch* was too short.  No pitch is changed.  The numbers are in `lang/deu/data/de_lengths.txt`, from Multilingual LibriSpeech too.  See `lang/deu/engine/rhythm.c` and docs/GERMAN.md.
 
-In Italian the eight voices from Giorgio to Licia have no percentages for the lengths of their consonants, where Piero and Sergio do, and said them as short as the engine allows.  With the flag they have Piero's.  See docs/ITALIAN.md.
+Italian is timed the same way too, at the speed it had: the engine says 5.1 syllables a second, and 50 people reading aloud say 5.3.  A vowel without the stress was twice as long as people make it, a double consonant half as long again, and an S or an F too short.  The eight voices from Giorgio to Licia also have no percentages for the lengths of their consonants, where Piero and Sergio do, and said them as short as the engine allows; with the flag they are timed like Piero.  Sergio keeps the longer consonants that the engine gives that voice.  No pitch is changed.  The numbers are in `lang/ita/data/it_lengths.txt`, from Multilingual LibriSpeech.  See `lang/ita/engine/rhythm.c` and docs/ITALIAN.md.
 
 ### TVTTS_EXT_CONSONANTS
 

@@ -717,6 +717,22 @@ void TV_THISCALL Stage2_SetLength(Engine *self)
     n->arg = (uint32_t)ln_rate_scale(self->stage_ctx[2].rate_index, v);
 }
 
+#if !defined(TV_HOOK_BUILD)
+/* OpenTV, TVTTS_EXT_RHYTHM: milliseconds to frames at the voice's rate.  Row 13 is 150 words a
+ * minute, the rate of most of the voices, and the lengths are for that.  The rate is a
+ * percentage of what is above a least length, and the engine's lengths change with it as if
+ * that were a little more than half of each. */
+uint32_t it_rhythm_frames(const Engine *self, int32_t ms)
+{
+    int32_t row = self->stage_ctx[2].rate_index;
+
+    ms = (ms * 53 + ms * 47 * g_len_rate[ln_rate_row(row)] / g_len_rate[13]) / 100;
+    ms = ms < 25 ? 2 : (ms + 5) / 10;
+    ms = ln_rate_scale(row, ms);
+    return ms < 2 ? 2u : (uint32_t)ms;
+}
+#endif
+
 /* So much percent more. */
 static void ln_more(Node *n, uint32_t pct)
 {

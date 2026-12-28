@@ -3493,6 +3493,60 @@ static void test_it_vowels(void)
 }
 
 /*
+ * TVTTS_EXT_RHYTHM in Italian: sounds as long as people make them, and a voice as fast as it was.
+ */
+static void test_it_rhythm(void)
+{
+    static const char TEXT[] =
+        "I bambini giocano nel giardino, ma il padre lavora ancora due ore. "
+        "Il treno da Torino arriva dieci minuti pi\xf9 tardi. Mia sorella ha comprato un "
+        "nuovo computer, e non funziona ancora.";
+    static const int WPM[] = { 80, 120, 150, 200, 300 };
+    static const char *const ONE[] = { "a", "S\xec.", "Ciao!", "Pst.", "Pizza", ", ,", "Rr" };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    int v = first_voice("it"), i, voice;
+    char what[120];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
+        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+        int ok = on > 0 && on != off && on * 100 > off * 92 && on * 100 < off * 108;
+
+        sprintf(what, "it: %d words a minute is as fast as it was, with other lengths", WPM[i]);
+        check(ok, what);
+        if (!ok)
+            printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
+    }
+    {
+        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
+        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+
+        check(cut * 100 > fine * 90 && cut * 100 < fine * 112, "it: and about that without the fine rate");
+    }
+    for (i = 0; i < (int)(sizeof ONE / sizeof ONE[0]); i++) {   /* no sound, or only one, around it */
+        uint32_t on = spoken_for(v, 150, TVTTS_EXT_ALL, ONE[i]), off = spoken_for(v, 150, OFF, ONE[i]);
+
+        sprintf(what, "it: a very short text, %d, is spoken with the timing", i);
+        check(on * 2 >= off && on <= off * 2, what);
+    }
+    for (voice = v; voice < tvtts_voice_count() && strcmp(tvtts_voice_language(voice), "it") == 0; voice++) {
+        sink a = {0};
+        size_t k;
+        int most = 0;
+
+        say_at("it", voice, tvtts_voice_pitch(voice), TVTTS_EXT_ALL, TEXT, &a);
+        for (k = a.n > 400 ? a.n - 400 : 0; k < a.n; k++)
+            if (a.pcm[k] > most || -a.pcm[k] > most)
+                most = a.pcm[k] < 0 ? -a.pcm[k] : a.pcm[k];
+        sprintf(what, "it: %s ends in silence with the timing", tvtts_voice_name(voice));
+        check(a.n > 0 && most < 1000, what);
+        sink_free(&a);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_RHYTHM in Italian: the eight voices after Piero and Sergio, which had the shortest
  * consonants that there are, take as long as Piero does.
  */
@@ -5649,6 +5703,7 @@ int main(void)
     test_de_vowels();
     test_it_words();
     test_it_vowels();
+    test_it_rhythm();
     test_it_voices();
     test_es_consonants();
     test_es_rhythm();

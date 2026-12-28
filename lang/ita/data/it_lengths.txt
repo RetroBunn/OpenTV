@@ -1,0 +1,192 @@
+# How long the sounds of Italian are, by what is around them, as 50 people read them.
+#
+# These are measurements of LibriVox recordings, which are in the public domain, as they are
+# cut into sentences in Multilingual LibriSpeech, by Vineel Pratap, Qiantong Xu, Anuroop
+# Sriram, Gabriel Synnaeve and Ronan Collobert (https://www.openslr.org/94/), which is under
+# the Creative Commons Attribution 4.0 International licence,
+# https://creativecommons.org/licenses/by/4.0/, and so is this file.  What was changed: there
+# is no sound and no text here, only the numbers that come nearest to the lengths of some
+# 230,000 sounds, all taken together.
+# docs/ITALIAN.md says how it was measured.  tools/gen_lengths.py makes it_lengths.h of it.
+#
+# A sound's length is `base`, in milliseconds, changed by a number from each of the lines
+# below that it is on.  The numbers are added up, and 64 of them are twice as long, -64 half.
+# `base` is 13% over what was measured, which makes a voice as fast as it was without this.
+# `sound` goes by the sound itself, and the rest by its kind: a line for each.  The kinds are
+#
+#    0 A and an open E and O, which are a and o here; e is the word for "is"   1 a closed E or O
+#    2 I U   3 the sounds that begin "ieri" and "uomo"   4 P T K   5 the same held, p t k
+#    6 B D G   7 the same held, b d and h   8 F S   9 the same held, f and c, with v for a V,
+#    and s for the sound of "scena"   10 V Z   11 two in one: 1 is the sound of "ciao" and 2
+#    that of "gelo"   12 the same held, 3 and 4, and those of a Z: 5 "azione", 6 "pezzo",
+#    7 "zona", 8 "mezzo"   13 M N L   14 the same held, m u and l, with y for an R, g for the
+#    sound of "sogno" and j for that of "figlio"   15 R   16 silence
+#
+#   next, next2, prev, prev2   the kinds of the two after it, and of the two before it
+#   stress    0 none in its word that it could be before or after, 1 before the stress, 2 after
+#             it, 3 in the syllable that has it; and whether it comes after its vowel
+#   edge      whether it begins a word, and whether it ends one
+#   left      vowels that the word still has, 2 for more
+#   phrase    vowels that the phrase still has, 3 for more; whether after its vowel; whether stressed
+#   first     whether it is in the first syllable of the phrase
+#   longest, shortest   but for one in twenty, of each kind, in milliseconds
+#
+base 79
+
+sound: A+8 a-1 o+2 E+21 O+19 e+11 I+3 U+4 Y+9 W-5 P+0 T-7 K-4 p+5 t-1 k+8 B+2 D-14 G-11 b+7 d+17 h-12 F-3 S+6 f+2 c+11 v-29 s+9 V-26 Z+21 1+6 2-8 3+5 4+0 5-4 6-2 7-7 8-14 M+14 N-2 L-21 m+5 u+4 l-19 y-43 g+16 j+12 r-16
+
+next 0: 5 16 -7 3 11 5 -2 -22 -17 -20 -2 -1 3 -6 -9 2 40
+next 1: -1 14 -11 15 4 9 -8 -9 -25 -29 -5 -10 4 -12 -17 0 78
+next 2: -10 0 -1 -4 8 -1 1 2 -26 -30 -3 -1 4 -11 3 14 53
+next 3: 5 5 3 -13 0 0 0 0 0 0 0 -4 0 3 0 0 -4
+next 4: 2 2 0 -3 4 0 0 0 -20 0 0 0 0 8 0 0 17
+next 5: -5 7 11 -1 0 0 0 0 0 0 0 0 0 2 0 3 0
+next 6: 1 2 0 -8 0 0 0 0 0 0 3 0 0 -5 0 2 3
+next 7: 4 -1 6 -1 0 0 0 0 0 0 0 0 0 -2 0 0 0
+next 8: -1 -1 -1 5 0 0 -11 0 2 0 0 0 1 13 0 1 13
+next 9: 4 1 7 4 0 0 0 0 0 0 0 -1 0 1 0 -2 8
+next 10: -5 -3 -9 -2 0 0 3 0 0 0 7 1 0 13 0 -3 0
+next 11: -4 7 -1 4 0 0 0 0 0 0 0 0 0 0 0 0 0
+next 12: 0 4 6 9 0 0 0 0 0 0 0 0 0 0 0 0 0
+next 13: 0 -1 -5 -8 2 0 16 0 -29 8 15 7 -6 -18 -2 -12 25
+next 14: 8 4 3 -6 0 0 0 0 0 0 0 0 0 0 0 0 0
+next 15: -21 -20 -26 -15 16 0 14 0 -12 0 1 1 4 16 7 -4 32
+
+prev 0: -13 -16 -14 -13 9 -8 7 13 -2 0 2 2 4 4 -5 10 21
+prev 1: 7 -14 -8 -22 5 6 1 1 4 3 5 2 1 -1 -12 11 9
+prev 2: -12 -12 -11 -26 5 7 8 11 -2 -3 12 -13 -2 1 2 11 20
+prev 3: 24 13 1 -5 -5 -8 2 -8 -17 -7 17 1 -29 -9 -4 3 25
+prev 4: 9 3 1 0 4 0 0 0 -36 0 0 0 0 6 0 27 -4
+prev 5: 6 8 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+prev 6: 3 1 -7 0 0 0 0 0 7 0 -17 -4 0 -29 0 25 18
+prev 7: 5 6 -3 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+prev 8: 9 9 5 0 -10 0 0 0 -35 0 0 0 0 14 0 19 12
+prev 9: 9 5 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+prev 10: 0 6 -6 0 0 0 6 0 0 0 -13 0 0 -8 0 24 -7
+prev 11: 2 0 0 0 0 0 0 0 0 -4 0 0 0 -6 0 19 -6
+prev 12: 6 8 1 0 0 0 0 0 -6 0 0 0 0 -6 0 13 2
+prev 13: 14 12 5 0 -17 -2 1 -4 -18 0 -4 0 0 9 0 22 -29
+prev 14: 20 6 4 0 0 0 0 0 0 0 0 0 0 -6 0 -12 -4
+prev 15: -7 -2 -10 0 -7 -4 5 12 -10 1 9 0 0 9 0 -4 2
+
+next2 0: 1 0 1 6 -3 7 -1 5 -10 -13 -5 -2 -2 -1 -9 2 22
+next2 1: -2 0 0 -2 -5 0 2 5 -6 -4 -4 -3 6 -4 -8 0 24
+next2 2: 1 2 8 6 -4 -13 2 -3 -7 5 0 -1 -8 -3 -9 6 16
+next2 3: -2 0 -2 6 -1 -2 3 -2 -9 -2 -4 2 -6 -5 3 11 4
+next2 4: 4 1 6 -4 -2 -4 -3 2 -4 -4 4 1 0 2 4 4 4
+next2 5: -2 -2 -5 -4 0 2 -4 0 5 3 -2 -1 6 3 9 2 8
+next2 6: 0 2 -1 8 -4 -4 0 8 -4 -4 -3 -5 3 -2 -4 2 5
+next2 7: -3 3 2 1 -2 3 -5 1 -6 7 -3 0 0 3 4 7 -2
+next2 8: 2 1 7 4 1 -3 3 -2 -3 -3 4 -6 -3 5 6 5 4
+next2 9: -4 5 0 0 0 -6 3 0 -3 4 4 -7 4 6 3 1 14
+next2 10: 2 2 1 3 -3 1 -3 0 -4 0 -4 -7 1 0 2 7 4
+next2 11: -30 -17 -2 1 3 10 2 0 -1 -1 10 2 -1 14 13 4 -3
+next2 12: 1 9 3 2 3 -6 -2 0 -3 -7 1 -1 4 2 2 0 11
+next2 13: 4 8 7 4 -5 -2 -2 -4 -4 -3 0 -1 -1 -1 1 2 -12
+next2 14: 1 3 -4 -7 -1 7 -2 2 -8 0 -1 2 -4 0 8 8 8
+next2 15: 0 1 1 0 -1 -2 4 -3 -3 6 0 -1 -4 2 -1 -3 -3
+
+prev2 0: 6 7 10 4 -7 -3 -1 1 -3 -4 3 -44 2 7 7 5 6
+prev2 1: 4 4 9 2 -15 -13 6 10 0 3 -1 -16 4 5 -7 2 2
+prev2 2: 5 4 9 -12 -5 -10 -2 -7 2 -14 4 0 -2 5 1 2 15
+prev2 3: -3 -2 -1 1 -4 -3 7 1 -6 0 6 -6 2 -4 8 -2 0
+prev2 4: 10 3 4 7 0 -1 -4 -5 -6 0 2 -5 -3 -1 -2 1 8
+prev2 5: 8 10 -20 -8 6 3 -2 1 -6 1 0 -4 11 -2 -2 2 18
+prev2 6: 3 3 4 -1 -1 -5 0 -1 -5 -12 -2 -1 -2 2 5 2 9
+prev2 7: -5 -1 7 0 -6 0 3 1 -1 0 2 0 0 5 9 -5 -1
+prev2 8: 2 2 2 -4 2 -2 3 0 1 -2 4 0 5 0 3 1 7
+prev2 9: 3 -5 3 0 2 4 -1 6 -2 8 3 3 -4 1 1 0 1
+prev2 10: 1 4 4 0 -1 -3 -3 0 -1 0 2 -1 -6 1 2 -1 5
+prev2 11: -7 4 1 -2 4 -7 4 0 -3 -3 6 -2 2 4 3 3 0
+prev2 12: 1 0 2 5 -2 0 3 0 3 0 0 -1 -1 2 5 2 -1
+prev2 13: 1 -4 -3 1 -3 -3 0 3 -5 2 0 1 -1 0 1 3 -1
+prev2 14: -13 -16 -23 -6 6 9 1 6 1 2 10 10 8 8 11 1 -6
+prev2 15: 3 5 4 4 -4 0 -4 -2 -2 -5 -4 -9 -3 0 7 -1 3
+
+stress 0: -13 0 -15 0 -7 0 34 0
+stress 1: -11 0 -6 0 -9 0 25 0
+stress 2: -15 0 -8 0 -3 0 23 0
+stress 3: 5 -5 -11 0 4 0 0 0
+stress 4: 4 10 -1 0 -2 0 0 0
+stress 5: 14 2 -1 0 2 0 0 0
+stress 6: 4 -2 -4 0 0 0 0 0
+stress 7: 5 1 -5 0 7 0 0 0
+stress 8: 7 4 -6 0 6 10 0 0
+stress 9: 6 4 -3 0 8 8 0 0
+stress 10: 1 -1 -4 0 6 0 0 0
+stress 11: 14 -1 0 0 5 -11 0 0
+stress 12: 8 5 0 0 5 0 0 0
+stress 13: -4 7 -15 0 3 2 0 0
+stress 14: 1 17 -11 0 10 -9 0 0
+stress 15: -4 2 -7 0 -1 3 0 0
+
+edge 0: -6 7 -5 1
+edge 1: -10 -2 -1 12
+edge 2: -2 3 -6 2
+edge 3: -9 -4 7 0
+edge 4: -2 2 6 4
+edge 5: 15 2 0 0
+edge 6: -7 -11 4 11
+edge 7: 7 1 0 0
+edge 8: 5 5 8 4
+edge 9: 4 11 7 0
+edge 10: -5 -2 9 0
+edge 11: 10 -11 9 -1
+edge 12: 16 5 -2 0
+edge 13: -4 -14 6 4
+edge 14: 10 8 -9 0
+edge 15: -8 -1 2 0
+
+left 0: -12 6 4
+left 1: -1 0 -1
+left 2: 0 -1 -2
+left 3: -8 -1 3
+left 4: 2 6 2
+left 5: 11 2 4
+left 6: -7 2 3
+left 7: 6 1 0
+left 8: 3 7 11
+left 9: 8 7 8
+left 10: -3 2 3
+left 11: 11 3 -7
+left 12: 4 6 8
+left 13: -11 2 1
+left 14: -7 5 10
+left 15: -4 -2 -1
+
+phrase 0: 10 19 0 0 -4 25 0 0 -20 1 0 0 -22 -12 0 0
+phrase 1: 14 9 0 0 -6 33 0 0 -16 -4 0 0 -19 -13 0 0
+phrase 2: 9 -1 0 0 -8 29 0 0 -9 0 0 0 -17 -6 0 0
+phrase 3: 6 0 -4 0 8 0 0 0 -5 0 0 0 -10 0 -1 0
+phrase 4: 10 0 17 0 -2 0 1 0 -4 0 8 0 -4 0 -16 0
+phrase 5: 14 0 0 0 9 0 0 0 -5 0 -1 0 -3 0 3 0
+phrase 6: 5 0 3 0 1 0 0 0 -3 0 -7 0 -3 0 3 0
+phrase 7: 11 0 0 0 2 0 0 0 -1 0 0 0 -5 0 1 0
+phrase 8: 13 0 13 0 1 0 -4 0 -2 0 6 0 -5 0 -1 0
+phrase 9: 6 0 8 0 4 0 0 0 1 0 2 0 -1 0 2 0
+phrase 10: 4 0 0 0 1 0 0 0 -1 0 1 0 -2 0 -2 0
+phrase 11: 7 0 0 0 5 0 -4 0 9 0 0 0 -2 0 -8 0
+phrase 12: 4 0 0 0 10 0 0 0 0 0 2 0 -1 0 4 0
+phrase 13: 10 0 19 0 -6 0 0 0 -10 0 -1 0 -11 0 -9 0
+phrase 14: 10 0 0 0 6 0 0 0 -7 0 13 0 -8 0 -5 0
+phrase 15: 8 0 32 0 -2 0 0 0 -9 0 -6 0 -9 0 -21 0
+
+first 0: 1 -3
+first 1: -2 0
+first 2: 0 -3
+first 3: -1 -5
+first 4: 0 10
+first 5: 6 11
+first 6: -2 0
+first 7: 7 1
+first 8: 10 12
+first 9: 24 -2
+first 10: 4 -2
+first 11: 5 1
+first 12: 14 4
+first 13: -1 -6
+first 14: 8 1
+first 15: -1 -5
+
+longest: 225 255 200 130 175 245 125 175 215 250 135 181 225 135 195 100
+shortest: 25 25 25 25 35 50 25 45 70 85 25 40 75 25 25 25

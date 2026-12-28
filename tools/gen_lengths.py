@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Compile the lengths of the sounds of three languages into the tables that the engines read:
+"""Compile the lengths of the sounds of four languages into the tables that the engines read:
 
     lang/fra/data/fr_lengths.txt -> fr_lengths.h, for lang/fra/engine/rhythm.c
     lang/spa/data/es_lengths.txt -> es_lengths.h, for lang/spa/engine/rhythm.c
     lang/deu/data/de_lengths.txt -> de_lengths.h, for lang/deu/engine/rhythm.c
+    lang/ita/data/it_lengths.txt -> it_lengths.h, for lang/ita/engine/rhythm.c
 
-    python tools/gen_lengths.py            write all three
+    python tools/gen_lengths.py            write all four
     python tools/gen_lengths.py --check    only say whether they are up to date
 
 The text files say themselves what is on each line.
@@ -99,14 +100,15 @@ def table(base, tables):
 
 SPANISH = Path(__file__).resolve().parent.parent / 'lang' / 'spa' / 'data'
 GERMAN = Path(__file__).resolve().parent.parent / 'lang' / 'deu' / 'data'
-# the kinds of sound that Spanish and German both have sixteen of, besides silence
+ITALIAN = Path(__file__).resolve().parent.parent / 'lang' / 'ita' / 'data'
+# the kinds of sound that Spanish, German and Italian each have sixteen of, besides silence
 KINDS_16 = 16
 SHAPES_16 = {'next': (17,), 'prev': (17,), 'next2': (17,), 'prev2': (17,), 'stress': (4, 2),
              'edge': (2, 2), 'left': (3,), 'phrase': (4, 2, 2), 'first': (2,)}
 
 
 def rows_of_kinds(path):
-    """The Spanish or the German tables, a line of the file to a row of each."""
+    """The Spanish, the German or the Italian tables, a line of the file to a row of each."""
     base, sounds, rows, ends = None, [], {name: {} for name in SHAPES_16}, {}
     for number, line in enumerate(path.read_text(encoding='ascii').splitlines(), 1):
         where = '%s:%d' % (path.name, number)
@@ -155,7 +157,8 @@ def main():
     stale = 0
     for path, make in ((DATA / 'fr_lengths.h', lambda p: table(*read(p))),
                        (SPANISH / 'es_lengths.h', rows_of_kinds),
-                       (GERMAN / 'de_lengths.h', rows_of_kinds)):
+                       (GERMAN / 'de_lengths.h', rows_of_kinds),
+                       (ITALIAN / 'it_lengths.h', rows_of_kinds)):
         text = make(path.with_suffix('.txt'))
         if '--check' not in sys.argv[1:]:
             path.write_text(text, encoding='ascii', newline='\n')

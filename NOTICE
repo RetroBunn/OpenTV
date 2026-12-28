@@ -179,8 +179,9 @@ the vowels of 2,561 groups of words, rounded to an eighth of a semitone, and how
 reader's sounds are on average by what is around them.  The authors do not endorse OpenTV.
 docs/FRENCH.md says how both were measured.
 
-**`lang/spa/data/es_lengths.txt` and `lang/deu/data/de_lengths.txt`, and `es_lengths.h` and
-`de_lengths.h` which are made from them, are not MIT licensed.**  They are built into
+**`lang/spa/data/es_lengths.txt`, `lang/deu/data/de_lengths.txt` and
+`lang/ita/data/it_lengths.txt`, and `es_lengths.h`, `de_lengths.h` and `it_lengths.h` which are
+made from them, are not MIT licensed.**  They are built into
 the library, and they are measurements of the recordings in
 
     Multilingual LibriSpeech (MLS), by Vineel Pratap, Qiantong Xu, Anuroop Sriram, Gabriel
@@ -188,11 +189,11 @@ the library, and they are measurements of the recordings in
     https://www.openslr.org/94/
 
 which is licensed under the Creative Commons Attribution 4.0 International License,
-https://creativecommons.org/licenses/by/4.0/.  The four files are under the same.  The
+https://creativecommons.org/licenses/by/4.0/.  The six files are under the same.  The
 recordings were made by volunteers of LibriVox and are in the public domain.  What was changed:
 no sound and no text of the corpus is here, only how long the readers' sounds are on average by
-what is around them.  The authors do not endorse OpenTV.  docs/SPANISH.md and
-docs/GERMAN.md say how it was measured.
+what is around them.  The authors do not endorse OpenTV.  docs/SPANISH.md,
+docs/GERMAN.md and docs/ITALIAN.md say how it was measured.
 
 Borrowed from Panthera Speech
 -----------------------------
