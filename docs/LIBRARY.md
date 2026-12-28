@@ -406,6 +406,8 @@ The Spanish engine works out how long a vowel is and then throws the answer away
 
 German is timed the same way, and its speed is what it was: the engine says 5.0 syllables a second, and 90 people reading aloud say 4.9.  What was wrong is how that time is shared out.  A long vowel without the stress was nearly as long as one with it, an L, a K or the *e* of an ending was much too long, and an S or a *sch* was too short.  No pitch is changed.  The numbers are in `lang/deu/data/de_lengths.txt`, from Multilingual LibriSpeech too.  See `lang/deu/engine/rhythm.c` and docs/GERMAN.md.
 
+In Italian the eight voices from Giorgio to Licia have no percentages for the lengths of their consonants, where Piero and Sergio do, and said them as short as the engine allows.  With the flag they have Piero's.  See docs/ITALIAN.md.
+
 ### TVTTS_EXT_CONSONANTS
 
 For French and Spanish.  In French an S or a T is noise, and most of it is over 4,000 Hz.  The French tables have nothing up there, as if the engine were for the telephone, so an S is some twenty decibels under the vowel beside it and sounds soft and far away.  In the other languages it is level with the vowel or up to eight under.  The noise itself is the same in every engine, made by the same code.  With the flag on:

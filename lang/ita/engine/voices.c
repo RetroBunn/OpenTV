@@ -237,9 +237,30 @@ IT_V_SCALAR(it_v_p19,        p19,        g_1004c710,         uint8_t)
 IT_V_SCALAR(it_v_p20,        p20,        g_1004c720,         uint8_t)
 IT_V_SCALAR(it_v_p21,        p21,        g_1004c730,         uint8_t)
 IT_V_SCALAR(it_v_voice_c,    voice_c,    g_voice_c,          int32_t)
-IT_V_SCALAR(it_v_len_a,      len_a,      g_len_voice_a,      int32_t)
-IT_V_SCALAR(it_v_len_b,      len_b,      g_len_voice_b,      int32_t)
-IT_V_SCALAR(it_v_len_c,      len_c,      g_len_voice_c,      int32_t)
+
+/*
+ * Stage 2's three percentages.  They were filled in for Piero and Sergio, and are 0 for the
+ * eight voices after them, from Giorgio to Licia.  A length is a least one and a percentage of
+ * what is above that, so those eight say most consonants as short as they can be said, and the
+ * vowel with the strongest stress too: a K is 30 ms where Piero's is 90.
+ *
+ * OpenTV, TVTTS_EXT_RHYTHM: a voice that has 0 has Piero's.
+ */
+int tv_it_ext_rhythm = 0;
+
+#define IT_V_LENGTH(fn, field, table)                           \
+    int32_t fn(int32_t v)                                       \
+    {                                                           \
+        const ItVoiceDef *d = def_of(v);                        \
+        int32_t of = table[d ? d->base : v];                    \
+        if (d != NULL && d->field != IT_V_INHERIT)              \
+            return d->field;                                    \
+        return of == 0 && tv_it_ext_rhythm ? table[0] : of;     \
+    }
+
+IT_V_LENGTH(it_v_len_a, len_a, g_len_voice_a)
+IT_V_LENGTH(it_v_len_b, len_b, g_len_voice_b)
+IT_V_LENGTH(it_v_len_c, len_c, g_len_voice_c)
 
 /* The row to speak at, of the rate's (src/tv_rate.h). */
 int32_t it_v_rate_row(int32_t v, int32_t row, int32_t wpm)

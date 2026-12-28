@@ -192,6 +192,7 @@ void it_set_extensions(uint32_t mask)
     tv_it_ext_glide = tv_it_ext_fine && (mask & TVTTS_EXT_GLIDE) != 0;
     tv_it_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
     tv_it_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
+    tv_it_ext_rhythm = (mask & TVTTS_EXT_RHYTHM) != 0;
     tv_it_ext_long = (mask & TVTTS_EXT_LONG) != 0;
 }
 

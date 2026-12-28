@@ -189,9 +189,17 @@ Three in a hundred of the fuzzer's inputs crash `CGRM_IT.DLL`.  A screen reader 
 | a long *From:* line in mode 4 | can overrun a 276-byte buffer | likewise |
 | a word of more than 52 phonemes | overwrites stage 2's state; no effect that has been seen | a buffer of its own |
 
+## What was put right
+
+### The consonants of eight voices
+
+Stage 2 has three percentages that go by the voice: two for a consonant and one for the vowel with the strongest stress (`g_len_voice_a`, `_b` and `_c`).  Piero has 100 for all three and Sergio 116, 156 and 79.  The other eight, from Giorgio to Licia, have 0, as if nobody had come back to fill them in.  A length is a least one and a percentage of what is above that, so those voices said most consonants as short as they can be said: a K was 30 ms where Piero's is 90, and a double B 50 where his is 150.  A sentence that takes Piero 4.9 seconds took them 3.9.
+
+With `TVTTS_EXT_RHYTHM` a voice that has 0 has Piero's numbers, and takes as long as he does.  See `IT_V_LENGTH` in `lang/ita/engine/voices.c`.
+
 ## In the library
 
-Italian is code `it`, voices 44 to 54, SAPI LCID 410.  `lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.
+Italian is code `it`, voices 68 to 84, SAPI LCID 410.  `lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.
 
 The eleventh voice, Federico, is Frank's definition over Piero.  `Franco`, the obvious Italian for Frank, is the DLL's name for its Alex.  Italian has three tables by voice that Spanish does not, in stage 2, of which only the first two of ten entries are not zero, and he takes Piero's.  So do Rico, Umberto, Gianni, Rita, Timoteo and Wendy, who come after him, the rest of TextAssist's voices; docs/VOICES.md has who they are.
 

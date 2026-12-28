@@ -3404,6 +3404,40 @@ static void test_de_rhythm(void)
 }
 
 /*
+ * TVTTS_EXT_RHYTHM in Italian: the eight voices after Piero and Sergio, which had the shortest
+ * consonants that there are, take as long as Piero does.
+ */
+static void test_it_voices(void)
+{
+    static const char TEXT[] = "Tutti i gatti della contessa bevono il latte dal piatto.";
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    int v = first_voice("it"), i;
+    sink piero = {0};
+    char what[96];
+
+    if (v < 0)
+        return;
+    say_rate("it", v, 150, TVTTS_EXT_ALL, TEXT, &piero);
+    for (i = 2; i < 10; i++) {
+        sink off = {0}, on = {0};
+        int ok;
+
+        say_rate("it", v + i, 150, OFF, TEXT, &off);
+        say_rate("it", v + i, 150, TVTTS_EXT_ALL, TEXT, &on);
+        ok = on.n * 100 > piero.n * 98 && on.n * 100 < piero.n * 102 && off.n * 100 < on.n * 92;
+        sprintf(what, "it: %s takes as long as Piero, and was quicker", tvtts_voice_name(v + i));
+        check(ok, what);
+        if (!ok)
+            printf("     %u samples, %u before and %u for Piero\n", (unsigned)on.n, (unsigned)off.n,
+                   (unsigned)piero.n);
+        sink_free(&off);
+        sink_free(&on);
+    }
+    sink_free(&piero);
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_CONSONANTS in Spanish: a consonant goes by the sound beside it, across words too.
  */
 static void test_es_consonants(void)
@@ -5524,6 +5558,7 @@ int main(void)
     test_de_words();
     test_de_rhythm();
     test_de_vowels();
+    test_it_voices();
     test_es_consonants();
     test_es_rhythm();
     test_hard_spaces();

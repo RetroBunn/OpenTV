@@ -711,6 +711,9 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * German has the lengths that German readers give it, in the same way.  The engine is as fast
  * as they are, so its speed is what it was, and so is its pitch.  See
  * lang/deu/engine/rhythm.c.
+ *
+ * In Italian eight of the ten voices were left without the lengths of their consonants, and
+ * with this on they have those of the first, Piero.
  */
 #define TVTTS_EXT_RHYTHM 0x80000u
 
