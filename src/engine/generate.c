@@ -274,8 +274,8 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
                     self->o_2076 = (int16_t)(self->o_2076 + tv_tap_latch(self));
                 /* and when the pitch glides, a sample more as its fractions make one
                    (src/tv_glide.h) */
-                if (tv_ext_glide && n_left > 0)
-                    self->o_2076 = (int16_t)(self->o_2076 + tv_gl_latch(self));
+                if (tv_ext_glide)
+                    self->o_2076 = (int16_t)(self->o_2076 + tv_gl_latch(self, n_left));
                 w = n_left;
                 n_left = te;
                 te = w;
@@ -298,6 +298,10 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
             self->o_207e = t4;
             self->o_20dc = (int32_t)t16;
             dx = 0;
+            /* OpenTV: and it begins where its period does, between two samples
+               (src/tv_glide.h) */
+            if (tv_ext_glide)
+                tv_gl_begin(self, g_synth_pulse);
         } else if (self->o_2082 == 0) {
             dx = 0;
         } else if (self->o_207a & 1) {
@@ -360,6 +364,9 @@ void TV_THISCALL Synth_Generate(Engine *self, int16_t sample_rate, int16_t *coef
         }
 
 have_source:
+        /* OpenTV: the pulses, each moved on to where its period begins (src/tv_glide.h) */
+        if (tv_ext_glide)
+            dx = tv_gl_source(self, g_synth_pulse);
         /* ---- pre-emphasis and the first cascade resonator ------------ */
         ax = (int32_t)(int16_t)dx - (int32_t)self->o_208c;
         self->o_208c = (int16_t)dx;

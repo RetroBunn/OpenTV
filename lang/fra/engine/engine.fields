@@ -164,7 +164,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0xbb5c
+struct Engine 0xbbb8
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -501,4 +501,18 @@ struct Engine 0xbb5c
 0xb31c uint8_t  mel_soft[256]     # how much quieter each vowel is, in decibels
 0xb41c uint8_t  mel_hush[620]     # and each node
 0xb688 uint16_t rhy_ms[618]       # how long each is to be (rhythm.c), or nought
+# and the pulses, each begun where its period begins, between two samples.
+0xbb5c int32_t  gl_at             # where in its sample the period now beginning begins, in 256ths
+0xbb60 int32_t  gl_live           # samples to go before nothing of a pulse is left in gl_ring
+0xbb64 int32_t  gl_pos            # where in gl_ring the sample now being made is
+0xbb68 int32_t  gl_speed          # the pulse that is being made ahead: o_207e,
+0xbb6c int32_t  gl_amp            # o_20e4,
+0xbb70 int32_t  gl_gain           # o_20dc
+0xbb74 int32_t  gl_big            # and the 0x4000 of o_2080, as they were when it began
+0xbb78 int32_t  gl_phase          # its o_20e0
+0xbb7c int32_t  gl_state          # and its o_207a
+0xbb80 int32_t  gl_left           # how many samples of its period are still to be made
+0xbb84 int32_t  gl_row            # the gl_at of its period
+0xbb88 int16_t  gl_ring[16]       # the voice's source as the engine makes it, to seven samples ahead
+0xbba8 uint8_t  gl_tag[16]        # and the gl_at of the period each sample is of
 end

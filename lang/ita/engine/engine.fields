@@ -146,7 +146,7 @@ struct TextIn 0xac
 0xa8 int32_t  err_count        # how many have been reported
 end
 
-struct Engine 0x8aa4
+struct Engine 0x8b00
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007730, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -672,4 +672,18 @@ struct Engine 0x8aa4
 0x8a98 int32_t  gl_next           # which slot the next period is, or -1 for none
 0x8a9c int32_t  gl_f1             # the glide's first smoothing, in 256ths, or 0
 0x8aa0 int32_t  gl_f2             # and its second, which the periods follow
+# and the pulses, each begun where its period begins, between two samples.
+0x8aa4 int32_t  gl_at             # where in its sample the period now beginning begins, in 256ths
+0x8aa8 int32_t  gl_live           # samples to go before nothing of a pulse is left in gl_ring
+0x8aac int32_t  gl_pos            # where in gl_ring the sample now being made is
+0x8ab0 int32_t  gl_speed          # the pulse that is being made ahead: o_207e,
+0x8ab4 int32_t  gl_amp            # o_20e4,
+0x8ab8 int32_t  gl_gain           # o_20dc
+0x8abc int32_t  gl_big            # and the 0x4000 of o_2080, as they were when it began
+0x8ac0 int32_t  gl_phase          # its o_20e0
+0x8ac4 int32_t  gl_state          # and its o_207a
+0x8ac8 int32_t  gl_left           # how many samples of its period are still to be made
+0x8acc int32_t  gl_row            # the gl_at of its period
+0x8ad0 int16_t  gl_ring[16]       # the voice's source as the engine makes it, to seven samples ahead
+0x8af0 uint8_t  gl_tag[16]        # and the gl_at of the period each sample is of
 end

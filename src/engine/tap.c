@@ -22,6 +22,7 @@
  *                    jitter on it either way.
  *   tv_tap_fraction  and what is left of each of the frame's two periods past
  *                    their whole samples, in 256ths, when it was given them.
+ *                    With TVTTS_EXT_GLIDE the engine keeps them (tv_gl_given).
  *   tv_tap_latch     Synth_Generate is starting a period: a sample to add to
  *                    it, 0 or 1, as the fractions handed over add up -- so that
  *                    over any stretch the periods are as long as asked.

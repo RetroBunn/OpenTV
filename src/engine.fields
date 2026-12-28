@@ -74,7 +74,7 @@ struct S3Param 0x1c
 0x18 int32_t  target           # and where it settles
 end
 
-struct Engine 0x9290
+struct Engine 0x92ec
 0x0000 uint8_t  synth_busy
 0x0004 int32_t  trk_04
 0x0008 int32_t  trk_08
@@ -378,6 +378,20 @@ struct Engine 0x9290
 0x9284 int32_t  gl_next           # which slot the next period is, or -1 for none
 0x9288 int32_t  gl_f1             # the glide's first smoothing, in 256ths, or 0
 0x928c int32_t  gl_f2             # and its second, which the periods follow
+# and the pulses, each begun where its period begins, between two samples.
+0x9290 int32_t  gl_at             # where in its sample the period now beginning begins, in 256ths
+0x9294 int32_t  gl_live           # samples to go before nothing of a pulse is left in gl_ring
+0x9298 int32_t  gl_pos            # where in gl_ring the sample now being made is
+0x929c int32_t  gl_speed          # the pulse that is being made ahead: o_207e,
+0x92a0 int32_t  gl_amp            # o_20e4,
+0x92a4 int32_t  gl_gain           # o_20dc
+0x92a8 int32_t  gl_big            # and the 0x4000 of o_2080, as they were when it began
+0x92ac int32_t  gl_phase          # its o_20e0
+0x92b0 int32_t  gl_state          # and its o_207a
+0x92b4 int32_t  gl_left           # how many samples of its period are still to be made
+0x92b8 int32_t  gl_row            # the gl_at of its period
+0x92bc int16_t  gl_ring[16]       # the voice's source as the engine makes it, to seven samples ahead
+0x92dc uint8_t  gl_tag[16]        # and the gl_at of the period each sample is of
 end
 
 # A token of the TextIn front end (malloc'd, 0x3c bytes).  `bits` is a

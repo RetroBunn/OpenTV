@@ -23,6 +23,7 @@
 #define TV_FEED_STOP  " ."
 #define TV_FEED_WORD(t) ((t)->head->next)
 #include "tv_feed.h"
+#include "tv_glide.h"
 
 /* Engine_Construct writes up to 0x895c; the struct wins where a wider pointer
  * has made it larger than the original's. */
@@ -506,9 +507,7 @@ int de_speak_bytes(void *p, const void *text, uint32_t len,
     s->started = 1;
     E->rate_st[TV_RATE_ACC] = 0;
     E->rs_frac = E->rs_pos = E->rs_left = E->rs_step = 0;   /* src/tv_retime.h */
-    E->gl_sum = E->gl_part0 = E->gl_part1 = 0;            /* src/tv_glide.h */
-    E->gl_next = -1;
-    E->gl_f1 = E->gl_f2 = 0;
+    tv_gl_clear(E);                     /* src/tv_glide.h */
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     memset(E->excl_st, 0, sizeof E->excl_st);

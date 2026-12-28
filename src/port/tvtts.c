@@ -35,6 +35,7 @@
 #define TV_FEED_WORD(t) ((t)->head)
 #define TV_FEED_TIDY
 #include "tv_feed.h"
+#include "tv_glide.h"
 
 /* Which OpenTV extensions are on; see tvtts_set_extensions.
  * Process-wide, which is why it is not in tvtts_synth. */
@@ -125,7 +126,8 @@ struct en_synth {
     int            trace_stop, trace_failed;
     /* valid only for the duration of one tvtts_speak_frames_periods call: the
      * periods, in 256ths of a sample, and what is left of the frame's two
-     * past their whole samples, which tap_latch adds up into a sample more */
+     * past their whole samples, which tap_latch adds up into a sample more
+     * (with TVTTS_EXT_GLIDE the engine adds them up itself: src/tv_glide.h) */
     const uint16_t *periods;
     uint32_t       nperiods;
     int32_t        frac[2], frac_sum;
@@ -990,9 +992,7 @@ static void begin_utterance(struct en_synth *s)
     /* which reads a frame many times over or passes it by, and tvtts_phonemes_to_frames
      * promises every one of them once */
     E->rs_off = s->fcb != NULL;
-    E->gl_sum = E->gl_part0 = E->gl_part1 = 0;            /* smooth glides (src/tv_glide.h) */
-    E->gl_next = -1;
-    E->gl_f1 = E->gl_f2 = 0;
+    tv_gl_clear(E);                     /* smooth glides (src/tv_glide.h) */
     s->first = E->trk_0c;
 }
 

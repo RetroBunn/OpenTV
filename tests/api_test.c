@@ -435,8 +435,8 @@ static int excursion(const sink *s, int pitch)
 
 /*
  * What the contours are measured with: everything but TVTTS_EXT_GLIDE.  YIN here counts a
- * period in whole samples, and a glide's are given in fractions, a sample more now and
- * then, which this reads as spread -- by more in one voice than another.  Measured in
+ * period in whole samples, and a glide's are fractions of one, now nearer one whole number
+ * and now the next, which this reads as spread -- by more in one voice than another.  Measured in
  * fractions of a sample the glides leave IntonLevel's ratios as they were (Frank's to
  * Peter's, 0.77 and 0.78) and every contour a little narrower.
  */
@@ -2450,7 +2450,16 @@ static void test_exclaim(void)
  * yin_taus will look at. */
 #define END_LOOKS 9
 
+static int end_hz_under(const sink *s, int least);
+
 static int end_hz(const sink *s)
+{
+    return end_hz_under(s, 20);
+}
+
+/* The same, taking no period of under `least` samples for the pitch: a vowel's first formant
+ * repeats too, and in a sound this short it can be what is found. */
+static int end_hz_under(const sink *s, int least)
 {
     int found[END_LOOKS], i, j, k, tau, n = 0;
     size_t end = s->n;
@@ -2473,7 +2482,7 @@ static int end_hz(const sink *s)
                 d += t * t;
             }
             run += d;
-            if (tau >= 20 && run > 0 && d * tau / run < low * 0.8) {
+            if (tau >= least && run > 0 && d * tau / run < low * 0.8) {
                 low = d * tau / run;
                 at = tau;
             }
@@ -2534,8 +2543,8 @@ static void test_fr_melody(void)
 
         tvtts_mark_sequence(m, sizeof m, 1);
         sprintf(t, "%s,%s%s", IS, m, REST);
-        /* (a glide holds a pitch between two whole periods by taking turns with them, and
-         * end_hz then has the two together for one) */
+        /* (a glide holds a pitch between two whole periods, and end_hz, which counts in
+         * whole ones, then has the two together for one) */
         say_at("fr", v, tvtts_voice_pitch(v), YIN_EXT, t, &on);
         say_at("fr", v, tvtts_voice_pitch(v), OFF & ~TVTTS_EXT_GLIDE, t, &off);
         /* (a tenth of a second less: the voice begins the next word as the mark goes by) */
@@ -3484,6 +3493,7 @@ static void test_long(void)
 }
 
 static int end_hz(const sink *s);
+static int end_hz_under(const sink *s, int least);
 
 /*
  * TVTTS_EXT_GLIDE: the pitch slides, and nothing else changes.
@@ -3538,7 +3548,10 @@ static void test_glide(void)
             sink_free(&b);
         }
         {
-            /* played faster it slides faster, so that a sentence still ends where it did */
+            /* played faster it slides faster, so that a sentence still ends where it did:
+             * within a tenth, which is what the reading of a pitch is good for in a sound
+             * of a third of a second.  These are low voices, and no pitch of theirs is
+             * over 250 Hz, where a first formant is. */
             static const char *const TELLS[] = { "I am home.", "Ich bin da.", "Il est venu.",
                                                  "Estoy en casa.", "Sono a casa.", "I am home." };
             sink a = {0}, b = {0};
@@ -3546,11 +3559,11 @@ static void test_glide(void)
 
             say_rate(L[l].lang, voice, 450, OFF, TELLS[l], &a);
             say_rate(L[l].lang, voice, 450, TVTTS_EXT_ALL, TELLS[l], &b);
-            was = end_hz(&a);
-            is = end_hz(&b);
+            was = end_hz_under(&a, 44);
+            is = end_hz_under(&b, 44);
             printf("    [%s at 450 wpm ends at %d Hz, and with the glides at %d]\n", L[l].lang, was, is);
             sprintf(what, "%s: fast speech ends as low as it did", L[l].lang);
-            check(was > 0 && is <= was + was / 20, what);
+            check(was > 0 && is <= was + was / 10, what);
             sink_free(&a);
             sink_free(&b);
         }
@@ -3561,6 +3574,105 @@ static void test_glide(void)
         sprintf(what, "%s: and is not there without the fine rate", L[l].lang);
         check(ok_old, what);
     }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
+ * How far what repeats from one period to the next stands over what does not, in decibels,
+ * between two frequencies: in `n` samples from `from`, which are a whole number of periods,
+ * `periods` of them.  A voice that is hoarse has much that does not repeat.
+ */
+static double repeats_db(const sink *s, size_t from, int n, int periods, double lo, double hi)
+{
+    double in = 0, out = 0;
+    int b, k;
+
+    if (from + (size_t)n > s->n)
+        return -99;
+    for (b = (int)(lo * n / 11025.0) + 1; b <= (int)(hi * n / 11025.0); b++) {
+        /* how much there is at b turns in the n samples, as Goertzel has it */
+        double turn = 2 * cos(6.283185307179586 * b / n), one = 0, two = 0, power;
+
+        for (k = 0; k < n; k++) {
+            double next = s->pcm[from + (size_t)k] + turn * one - two;
+
+            two = one;
+            one = next;
+        }
+        power = one * one + two * two - turn * one * two;
+        if (b % periods == 0)
+            in += power;
+        else
+            out += power;
+    }
+    return 10 * log10((in + 1) / (out + 1));
+}
+
+static void steady(uint8_t *fr, int n, int voiced);
+
+/*
+ * TVTTS_EXT_GLIDE: a pitch that lies between two whole periods is as smooth as one that is on
+ * one.  The generator begins a period on a sample, so such a pitch was held by periods that
+ * took turns at two lengths, and the voice was hoarse for it, a high one most.
+ */
+static void test_glide_smooth(void)
+{
+    enum { N = 120 };
+    static uint8_t fr[N * TVTTS_FRAME_TRACKS];
+    static uint16_t half[N], whole[N];
+    static const char HELD[] = "\x1b[17;42l\x1b[150g";
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE;
+    sink a = {0}, b = {0};
+    tvtts_synth *s;
+    double on, off;
+    int i, k;
+
+    /* A pitch of 84 held.  The engine makes that 130 samples to the period; with the glides
+     * it is 131.25 and the engine's half a sample more, so that four periods are 527
+     * samples.  Thirty-two periods of each. */
+    say_at("en", 0, 0, OFF, HELD, &a);
+    say_at("en", 0, 0, TVTTS_EXT_ALL, HELD, &b);
+    off = repeats_db(&a, 6000, 130 * 32, 32, 1000, 3000);
+    on = repeats_db(&b, 6000, 527 * 8, 32, 1000, 3000);
+    printf("    [a held pitch from 1 to 3 kHz: %.1f dB on a whole period, %.1f dB between two]\n",
+           off, on);
+    check(on > 30 && on > off - 6,
+          "a pitch between two whole periods is as smooth as one on a whole period");
+    sink_free(&a);
+    sink_free(&b);
+
+    /* Periods given, of 50.5 samples, so that two are 101.  With the glides every other one
+     * begins half a sample on; without, they take turns at 50 and 51 as they always have. */
+    steady(fr, N, 1);
+    for (i = 0; i < N; i++) {
+        half[i] = 101 * TVTTS_PERIOD_UNIT / 2;
+        whole[i] = 50 * TVTTS_PERIOD_UNIT;
+    }
+    for (k = 0; k < 2; k++) {
+        tvtts_set_extensions(k ? OFF : TVTTS_EXT_ALL);
+        s = tvtts_create(11025);
+        tvtts_speak_frames_periods(s, fr, half, N, on_event, k ? &b : &a);
+        tvtts_destroy(s);
+    }
+    on = repeats_db(&a, 5720, 101 * 40, 80, 1000, 3000);
+    off = repeats_db(&b, 5720, 101 * 40, 80, 1000, 3000);
+    printf("    [periods of 50.5 from 1 to 3 kHz: %.1f dB with the glides, %.1f dB without]\n", on,
+           off);
+    check(a.n == b.n && on > 30, "periods given between two samples are as smooth");
+    check(off < on - 10, "and without the glides they take turns, as they did");
+    sink_free(&a);
+    sink_free(&b);
+
+    /* A period that begins on a sample has the engine's own pulse, to the last bit. */
+    for (k = 0; k < 2; k++) {
+        tvtts_set_extensions(k ? OFF : TVTTS_EXT_ALL);
+        s = tvtts_create(11025);
+        tvtts_speak_frames_periods(s, fr, whole, N, on_event, k ? &b : &a);
+        tvtts_destroy(s);
+    }
+    check(a.n > 0 && same(&a, &b), "and a period on a sample is the engine's own, to the bit");
+    sink_free(&a);
+    sink_free(&b);
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
@@ -5075,6 +5187,7 @@ int main(void)
     test_rate_extension();
     test_fine_rate();
     test_glide();
+    test_glide_smooth();
     test_sample_rate();
     test_clarity();
     test_pitch_ceiling();

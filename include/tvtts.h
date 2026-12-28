@@ -252,13 +252,15 @@ TVTTS_API int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s,
  * period its pitch would make, in TVTTS_PERIOD_UNIT to the sample; 0 leaves a
  * frame to its pitch.
  *
- * The generator plays whole samples, so a period with a fraction in it is
- * played as whole periods, each one a sample longer whenever the fractions
- * have added up to a sample, and over any stretch they last as long as asked.
- * That is the pitch exactly, and nothing else is touched -- which on a voice
- * with no jitter of its own, at a high pitch, is a pattern of periods a sample
- * apart that can be heard as roughness.  A caller that minds can give whole
- * periods instead and retune afterwards.
+ * The generator begins a period on a sample, so a period with a fraction in
+ * it is played as whole periods, each one a sample longer whenever the
+ * fractions have added up to a sample, and over any stretch they last as long
+ * as asked.  That is the pitch exactly.  With TVTTS_EXT_GLIDE on, the pulse of
+ * each period is moved on to where its period begins, between two samples, and
+ * the voice is as smooth as it is at a whole period.  With it off every pulse
+ * begins on a sample, which on a voice with no jitter of its own, at a high
+ * pitch, is a pattern of periods a sample apart that can be heard as
+ * roughness.
  *
  * A period counts on a voiced frame, one whose voicing (track 0) and pitch
  * (track 17) are both above 0, and it carries the voice's jitter: the engine
@@ -656,7 +658,15 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * and the periods are given in 256ths of a sample (src/tv_glide.h): a staircase is a
  * slope, a step a slide of about 40 ms, and a pitch held is held exactly.  Speech that is
  * faster than the voice's own rate has shorter slides, by as much as it is faster.  Nothing
- * is read ahead, so the timing is as it was.  It needs TVTTS_EXT_FINE to be on as well.
+ * is read ahead, so the timing is as it was.
+ *
+ * A period that is not a whole number of samples begins between two of them, and the
+ * pulse of each is moved on by that part of a sample.  It is the engine's own pulse, and
+ * one that begins on a sample is not changed, so a voice sounds as it did and is as smooth
+ * at any pitch as at one of a whole period.  The periods that tvtts_speak_frames_periods
+ * is given, and Mandarin's, begin between samples in the same way.
+ *
+ * It needs TVTTS_EXT_FINE to be on as well.
  */
 #define TVTTS_EXT_GLIDE 0x40000u
 

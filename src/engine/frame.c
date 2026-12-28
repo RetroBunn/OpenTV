@@ -547,11 +547,11 @@ void TV_THISCALL Synth_Frame(Engine *self)
          * each with the voice's jitter on it, as the engine has just drawn it
          * for this frame's own pitch (with_jitter), so a creaky voice keeps its
          * creak.  The whole samples go in the slots, each a period less one as
-         * Synth_Generate counts it, and what is left over goes to the port,
-         * which adds a sample at the start of a period (tv_tap_latch) whenever
-         * the leftovers make one.  w, which the open phase is worked out from
-         * below, follows the slots.  The draws are the ones speech makes, so
-         * the shimmer drawn after them is too.
+         * Synth_Generate counts it, and what is left over is added up, to make
+         * a period a sample longer whenever it comes to one: by the port
+         * (tv_tap_latch), or with the glides on by the engine.  w, which the
+         * open phase is worked out from below, follows the slots.  The draws
+         * are the ones speech makes, so the shimmer drawn after them is too.
          */
         if (tv_tap_period != NULL) {
             int32_t q = tv_tap_period(self);
@@ -566,7 +566,11 @@ void TV_THISCALL Synth_Frame(Engine *self)
                 self->filt_coef[31] = (int16_t)((q31 >> 8) - 1);
                 w = self->filt_coef[30];
                 given = 1;
-                if (tv_tap_fraction != NULL)
+                /* with the glides on the engine adds the leftovers up itself, and each
+                 * period begins where they put it, between two samples (src/tv_glide.h) */
+                if (tv_ext_glide)
+                    tv_gl_given(self, q30 & 0xff, q31 & 0xff);
+                else if (tv_tap_fraction != NULL)
                     tv_tap_fraction(self, q30 & 0xff, q31 & 0xff);
             }
         }

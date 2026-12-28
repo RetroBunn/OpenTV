@@ -188,8 +188,8 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
                  * here instead alternates once and then sticks. */
                 self->o_2076 = c30;
                 /* OpenTV: a sample more as a glide's fractions make one (src/tv_glide.h) */
-                if (tv_es_ext_glide && c30 > 0)
-                    self->o_2076 = (int16_t)(self->o_2076 + tv_gl_latch(self));
+                if (tv_es_ext_glide)
+                    self->o_2076 = (int16_t)(self->o_2076 + tv_gl_latch(self, c30));
                 {
                     int16_t sw = c30;
                     c30 = c31;
@@ -216,6 +216,9 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
             self->o_207e = scaled1;
             self->o_20dc = gain;
             exc = 0;
+            /* OpenTV: and it begins where its period does (src/tv_glide.h) */
+            if (tv_es_ext_glide)
+                tv_gl_begin(self, g_pulse_shape);
         } else if (self->o_2082 == 0 || (self->o_207a & 1) != 0) {
             exc = 0;
         } else {
@@ -272,6 +275,9 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
             }
         }
 have_exc:
+        /* OpenTV: the pulses, each moved on to where its period begins (src/tv_glide.h) */
+        if (tv_es_ext_glide)
+            exc = tv_gl_source(self, g_pulse_shape);
         /* ---- differentiate, add the noise */
         t = ((int32_t)(int16_t)exc - self->o_208c) * 8;
         self->o_208c = (int16_t)exc;
