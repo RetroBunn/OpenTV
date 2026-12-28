@@ -1,11 +1,37 @@
-; The four exports a COM in-process server has, and nothing else: the engine
-; is linked into this DLL statically, and none of its symbols are anyone's
-; business from outside.  The names must be undecorated, which is what this
-; file is for -- at 32 bits __stdcall would otherwise export them as
-; _DllGetClassObject@12 and regsvr32 would not find them.
-LIBRARY tvsapi
+; The four exports a COM in-process server has, undecorated, which is what this file is
+; for: at 32 bits __stdcall would otherwise export them as _DllGetClassObject@12, and
+; regsvr32 would not find them.
+;
+; After them is as much of the library (include/tvtts.h) as OpenTV Settings needs to list
+; the voices and what there is to change in one, and to let a person hear it.  It is
+; installed next to this DLL, so it has no engine of its own to carry, and what it offers
+; is what these voices have.  The engine's other symbols are nobody's business outside.
+;
+; There is no LIBRARY line, so that each width is known by its own file's name.
 EXPORTS
     DllCanUnloadNow PRIVATE
     DllGetClassObject PRIVATE
     DllRegisterServer PRIVATE
     DllUnregisterServer PRIVATE
+    tvtts_create
+    tvtts_define_voice
+    tvtts_destroy
+    tvtts_get_sample_rate
+    tvtts_get_voice_params
+    tvtts_language
+    tvtts_language_count
+    tvtts_language_name
+    tvtts_sample_rate_hz
+    tvtts_set_pitch
+    tvtts_set_rate
+    tvtts_set_sample_rate
+    tvtts_set_voice
+    tvtts_speak_utf16
+    tvtts_text_to_phonemes
+    tvtts_voice_count
+    tvtts_voice_language
+    tvtts_voice_name
+    tvtts_voice_param
+    tvtts_voice_param_count
+    tvtts_voice_pitch
+    tvtts_voice_rate

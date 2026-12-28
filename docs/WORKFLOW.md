@@ -9,7 +9,7 @@ The engine and the library run anywhere, and are in `src/`, `lang/` and `include
 | where | what it is |
 |---|---|
 | `platform/windows/nvda/` | the NVDA add-on (docs/NVDA.md) |
-| `platform/windows/sapi5/` | the SAPI 5 voices and their installer (docs/SAPI5.md) |
+| `platform/windows/sapi5/` | the SAPI 5 voices, OpenTV Settings and their installer (docs/SAPI5.md) |
 | `platform/windows/speakwin/` | the speak window (docs/SPEAKWIN.md) |
 | `platform/windows/tvtts.def` | the list of what `tvtts.dll` exports |
 | `platform/linux/speech-dispatcher/` | the Speech Dispatcher module and its install script (docs/SPEECHD.md) |
@@ -32,6 +32,8 @@ The engine and the library run anywhere, and are in `src/`, `lang/` and `include
 | `build/check/api_test.exe`, `api_test_dll.exe` | the library tests, statically linked and across the DLL boundary |
 | `build/check/sapi_test.exe <dll>` | drives the SAPI 5 server through its own DllGetClassObject (no registry, no administrator) |
 | `build/check/sapi_test32.exe <dll>` | the same at 32 bits, where the COM decoration differs |
+| `build/check/sapi_real_test64.exe <dll>`, `sapi_real_test32.exe <dll>` | speaks with the SAPI 5 voices through SAPI itself, in a registry of the test's own: the list of voices, the sample rates, custom voices and the dictionary, each compared with what the library says; needs `build/bin` in the PATH |
+| `build/check/config_test.exe [folder]` | works OpenTV Settings on a desktop that is not shown, with a registry, a sound card and file dialogs of the test's own, and checks that every control has a name; needs `build/bin` in the PATH, and leaves pictures of the windows in the folder if it is given one |
 | `python tools/difftest.py [--full]` | byte-exact comparison of `tvh_hook.exe` against `tvh.exe` over the corpus |
 | `python tools/difftest.py --port [--full]` | the same comparison for `tv.exe`, the standalone build |
 | `python tools/difftest.py --port64 [--full]` | the same comparison for `tv64.exe`, the 64-bit build |

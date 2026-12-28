@@ -234,6 +234,27 @@ static void frag_init(SPVTEXTFRAG *f, const WCHAR *text, SPVACTIONS action)
     f->ulTextLen = text ? (ULONG)wcslen(text) : 0;
 }
 
+/* ---- a registry of our own ----------------------------------------------- */
+
+/*
+ * What the test writes, and what the person has chosen in OpenTV Settings, are both in
+ * HKEY_CURRENT_USER.  So that the one is not written to and the other makes no
+ * difference, this process has a file of its own in its place.
+ */
+static int own_registry(void)
+{
+    const WCHAR *file = sizeof(void *) == 8 ? L"build\\check\\sapi_test64.hive"
+                                            : L"build\\check\\sapi_test32.hive";
+    WCHAR path[MAX_PATH];
+    HKEY mine;
+
+    if (!GetFullPathNameW(file, MAX_PATH, path, NULL))
+        return 0;
+    DeleteFileW(path);
+    return RegLoadAppKeyW(path, &mine, KEY_ALL_ACCESS, 0, 0) == ERROR_SUCCESS
+        && RegOverridePredefKey(HKEY_CURRENT_USER, mine) == ERROR_SUCCESS;
+}
+
 /* ---- reading back what was registered ------------------------------------ */
 
 #define TEST_ROOT L"Software\\OpenTV\\RegistrationTest\\"
@@ -393,6 +414,10 @@ int main(int argc, char **argv)
     ULONG plain, with_mark;
     HRESULT hr;
 
+    if (!own_registry()) {
+        printf("no registry of our own to be had, so nothing was tried\n");
+        return 1;
+    }
     CoInitializeEx(NULL, COINIT_MULTITHREADED);
 
     mod = LoadLibraryA(dll);
@@ -644,6 +669,21 @@ int main(int argc, char **argv)
                 ok(isdll, "  and its server is a DLL, not the caller's EXE");
             }
         }
+        /* the voices that people have made, which SAPI asks another class for */
+        {
+            static const WCHAR list[] = L"{5A791D58-4970-4D8C-88AB-3307A1E9B930}";
+            WCHAR path[256];
+
+            ok(reg_is(L"SOFTWARE\\Microsoft\\Speech\\Voices\\TokenEnums\\OpenTV", L"CLSID", list),
+               "  SAPI is told which class has any custom voices");
+            path[0] = 0;
+            wcsncat(path, L"SOFTWARE\\Classes\\CLSID\\", 200);
+            wcsncat(path, list, 200);
+            ok(reg_is(path, NULL, L"OpenTV custom voices"), "  and that class is registered");
+            wcsncat(path, L"\\InprocServer32", 200);
+            ok(reg_is(path, L"ThreadingModel", L"Both") && reg_str(path, NULL) != NULL,
+               "  with its server");
+        }
         ok(reg_is(TOKENS L"OpenTV Peter 409\\Attributes", L"Name",
                   L"OpenTV Peter (American English)"),
            "  its Name attribute matches");
@@ -803,6 +843,9 @@ int main(int argc, char **argv)
         ok(SUCCEEDED(unreg()), "DllUnregisterServer succeeds");
         ok(reg_str(TOKENS L"OpenTV Peter 409", NULL) == NULL,
            "  and takes the tokens out again");
+        ok(reg_str(L"SOFTWARE\\Microsoft\\Speech\\Voices\\TokenEnums\\OpenTV", L"CLSID") == NULL
+           && reg_str(L"SOFTWARE\\Classes\\CLSID\\{5A791D58-4970-4D8C-88AB-3307A1E9B930}", NULL) == NULL,
+           "  and the class for custom voices");
         SetEnvironmentVariableW(L"OPENTV_SAPI_TEST_HIVE", NULL);
     }
 

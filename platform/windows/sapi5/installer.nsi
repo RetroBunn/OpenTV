@@ -2,7 +2,7 @@
 ;
 ; Build it with:  makensis platform/windows/sapi5/installer.nsi
 ; from the top of the repository, after sh harness/build.sh has produced
-; build/bin/tvsapi.dll and build/bin/tvsapi64.dll.
+; build/bin/tvsapi.dll, build/bin/tvsapi64.dll and build/bin/OpenTVSettings.exe.
 ;
 ; Both word widths are installed, because SAPI voices are not shared between
 ; them: a 32-bit application can only load a 32-bit voice and a 64-bit one only
@@ -21,6 +21,11 @@
 ; Their codes go in Languages under HKLM\SOFTWARE\OpenTV, in the 64-bit view,
 ; where both DLLs read it (chosen_languages in tvsapi.c).  Running the installer
 ; again with another choice registers that one instead.
+;
+; OpenTV Settings is a 32-bit program that has its engine from tvsapi.dll, which
+; is why it is beside it.  What it keeps is each person's own, under
+; HKCU\SOFTWARE\OpenTV, and uninstalling leaves it: the person who uninstalls may
+; not be the one whose voices and dictionary they are.
 
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -102,12 +107,13 @@ Section "-OpenTV SAPI 5 voices" SecMain
   SetOverwrite try
   File "/oname=tvsapi64.dll" "..\..\..\build\bin\tvsapi64.dll"
   File "/oname=tvsapi.dll"   "..\..\..\build\bin\tvsapi.dll"
+  File "/oname=OpenTVSettings.exe" "..\..\..\build\bin\OpenTVSettings.exe"
   ${If} ${Errors}
     DetailPrint "Could not replace the voice files."
     ${If} ${FileExists} "$INSTDIR\tvsapi.dll"
       Call RegisterBoth
     ${EndIf}
-    MessageBox MB_OK|MB_ICONSTOP "A program is using the OpenTV voices.$\n$\nClose anything that speaks -- a screen reader, a book reader, the Speech control panel -- and run this installer again.  Until then the voices that were there go on working." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "A program is using the OpenTV voices.$\n$\nClose OpenTV Settings and anything that speaks -- a screen reader, a book reader, the Speech control panel -- and run this installer again.  Until then the voices that were there go on working." /SD IDOK
     Abort
   ${EndIf}
 
@@ -117,6 +123,10 @@ Section "-OpenTV SAPI 5 voices" SecMain
   Delete "$INSTDIR\jadic.bin"
   File "/oname=LICENSE.txt" "..\..\..\LICENSE"
   File "/oname=NOTICE.txt"  "..\..\..\NOTICE"
+
+  ; for everyone who uses the computer, as the voices are
+  SetShellVarContext all
+  CreateShortCut "$SMPROGRAMS\OpenTV Settings.lnk" "$INSTDIR\OpenTVSettings.exe" "" "" 0 SW_SHOWNORMAL "" "Sample rate, custom voices and dictionary of the OpenTV voices"
 
   WriteRegStr HKLM "${REGKEY}" "DisplayName"     "${PRODUCT}"
   WriteRegStr HKLM "${REGKEY}" "DisplayVersion"  "${VERSION}"
@@ -198,6 +208,9 @@ Section "Uninstall"
 
   Delete /REBOOTOK "$INSTDIR\tvsapi64.dll"
   Delete /REBOOTOK "$INSTDIR\tvsapi.dll"
+  Delete /REBOOTOK "$INSTDIR\OpenTVSettings.exe"
+  SetShellVarContext all
+  Delete "$SMPROGRAMS\OpenTV Settings.lnk"
   ; left by a version that spoke Japanese, if this one was installed over it
   Delete "$INSTDIR\jadic.bin"
   Delete "$INSTDIR\LICENSE.txt"

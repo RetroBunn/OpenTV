@@ -1,0 +1,111 @@
+/*
+ * OpenTV Settings: its dialogs (config.c).
+ *
+ * Only the controls that Windows has, each right after the text that names it, which is
+ * how a screen reader knows what a control is for.
+ */
+#include <windows.h>
+#include <commctrl.h>
+#include "config.h"
+
+#ifndef IDC_STATIC
+#define IDC_STATIC (-1)
+#endif
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "config.manifest"
+
+1 VERSIONINFO
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "040904b0"
+        {
+            VALUE "CompanyName", "OpenTV"
+            VALUE "FileDescription", "OpenTV Settings"
+            VALUE "OriginalFilename", "OpenTVSettings.exe"
+            VALUE "ProductName", "OpenTV"
+            VALUE "FileVersion", "1.1"
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x409, 1200
+    }
+}
+
+IDD_GENERAL DIALOGEX 0, 0, 270, 190
+STYLE DS_SHELLFONT | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "General"
+FONT 8, "MS Shell Dlg 2"
+{
+    LTEXT           "&Sample rate:", IDC_STATIC, 7, 10, 60, 8
+    COMBOBOX        IDC_RATE, 70, 8, 90, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Test", IDC_TEST, 170, 7, 50, 14
+    LTEXT           "The voices were made at 11 kHz.  At 16 kHz and above they are brighter.  Programs that are open use a new rate from the next thing they say.",
+                    IDC_STATIC, 7, 32, 250, 28
+}
+
+IDD_VOICES DIALOGEX 0, 0, 270, 190
+STYLE DS_SHELLFONT | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Voices"
+FONT 8, "MS Shell Dlg 2"
+{
+    LTEXT           "Custom &voices:", IDC_STATIC, 7, 7, 250, 8
+    LISTBOX         IDC_LIST, 7, 18, 256, 146, LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+    PUSHBUTTON      "&New...", IDC_NEW, 7, 169, 48, 14
+    PUSHBUTTON      "&Edit...", IDC_EDIT, 59, 169, 48, 14
+    PUSHBUTTON      "&Delete", IDC_DELETE, 111, 169, 48, 14
+    PUSHBUTTON      "E&xport...", IDC_EXPORT, 163, 169, 48, 14
+    PUSHBUTTON      "&Import...", IDC_IMPORT, 215, 169, 48, 14
+}
+
+IDD_WORDS DIALOGEX 0, 0, 270, 190
+STYLE DS_SHELLFONT | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Dictionary"
+FONT 8, "MS Shell Dlg 2"
+{
+    LTEXT           "&Words that are said another way:", IDC_STATIC, 7, 7, 250, 8
+    LISTBOX         IDC_LIST, 7, 18, 256, 146, LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_BORDER | WS_TABSTOP
+    PUSHBUTTON      "&Add...", IDC_NEW, 7, 169, 48, 14
+    PUSHBUTTON      "&Edit...", IDC_EDIT, 59, 169, 48, 14
+    PUSHBUTTON      "&Delete", IDC_DELETE, 111, 169, 48, 14
+}
+
+/* The settings go between the base voice and the buttons; config.c makes them and
+ * finds the size. */
+IDD_VOICE DIALOGEX 0, 0, 380, 60
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg 2"
+{
+    LTEXT           "&Name:", IDC_STATIC, 7, 9, 48, 8
+    EDITTEXT        IDC_NAME, 58, 7, 200, 13, ES_AUTOHSCROLL
+    LTEXT           "&Base voice:", IDC_STATIC, 7, 26, 48, 8
+    COMBOBOX        IDC_BASE, 58, 24, 200, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Test", IDC_TEST, 7, 42, 50, 14
+    DEFPUSHBUTTON   "OK", IDOK, 269, 42, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 323, 42, 50, 14
+}
+
+IDD_WORD DIALOGEX 0, 0, 260, 138
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg 2"
+{
+    LTEXT           "&Word:", IDC_STATIC, 7, 9, 60, 8
+    EDITTEXT        IDC_WORD, 70, 7, 183, 13, ES_AUTOHSCROLL
+    LTEXT           "&Language:", IDC_STATIC, 7, 27, 60, 8
+    COMBOBOX        IDC_LANGUAGE, 70, 25, 183, 150, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Say it as:", IDC_STATIC, 7, 45, 60, 8
+    EDITTEXT        IDC_SAY, 70, 43, 183, 13, ES_AUTOHSCROLL
+    LTEXT           "W&ritten in:", IDC_STATIC, 7, 63, 60, 8
+    COMBOBOX        IDC_KIND, 70, 61, 100, 60, CBS_DROPDOWNLIST | WS_TABSTOP
+    PUSHBUTTON      "Show &phonemes", IDC_PHONEMES, 177, 60, 76, 14
+    AUTOCHECKBOX    "Only with the same &capital letters", IDC_CASE, 70, 80, 183, 10
+    LTEXT           "Phonemes can be used in American and British English.", IDC_NOTE, 7, 97, 246, 8
+    PUSHBUTTON      "&Test", IDC_TEST, 7, 117, 50, 14
+    DEFPUSHBUTTON   "OK", IDOK, 149, 117, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 203, 117, 50, 14
+}

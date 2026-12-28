@@ -53,11 +53,12 @@ PATH="$PATH:$BIN64"; export PATH
 # Windows locks a DLL while anything has it loaded, and an executable
 # while it is running, so a build with the speak window open dies in the
 # linker with "cannot open output file".  Say what actually happened.
-for f in "$OUT/tvtts.dll" "$OUT/tvtts64.dll" "$OUT/speakwin.exe"; do
+for f in "$OUT/tvtts.dll" "$OUT/tvtts64.dll" "$OUT/speakwin.exe" \
+         "$OUT/tvsapi.dll" "$OUT/tvsapi64.dll" "$OUT/OpenTVSettings.exe"; do
   # opening for append writes nothing, but still fails on a locked file
   if [ -e "$f" ] && ! ( true >> "$f" ) 2>/dev/null; then
     echo "Cannot write $f: it is in use, or not writable." >&2
-    echo "Close the speak window, or whatever else has it open, and" >&2
+    echo "Close the speak window, OpenTV Settings, or whatever else has it open, and" >&2
     echo "build again.  Nothing has been changed." >&2
     exit 1
   fi
@@ -393,10 +394,16 @@ echo "built $CHECK/api_test_dll.exe"
 # A COM in-process server with the engine linked into it rather than beside it:
 # a COM DLL is loaded by full path and its own directory is not searched for
 # dependents, so one that needed tvtts.dll next to it would load in some hosts
-# and not others.  Only the four COM entry points are exported.
-cc32 $CFLAGS -Iplatform/windows/sapi5 -Iinclude -c platform/windows/sapi5/tvsapi.c -o "$PORT/obj/tvsapi.o"
-cc32 $LD32 -shared -Wl,--enable-stdcall-fixup -o "$OUT/tvsapi.dll" \
-  "$PORT/obj/tvsapi.o" $LIB_OBJS platform/windows/sapi5/tvsapi.def -lole32 -ladvapi32
+# and not others.  The four COM entry points are exported, and what OpenTV
+# Settings has of the library, so that it needs no engine of its own.
+SAPI=platform/windows/sapi5
+mkdir -p "$OBJ/sapi"
+for f in tvsapi settings voicelist; do
+  cc32 $CFLAGS -Wextra -I$SAPI -Iinclude -c $SAPI/$f.c -o "$OBJ/sapi/${f}32.o"
+done
+SAPI32="$OBJ/sapi/tvsapi32.o $OBJ/sapi/settings32.o $OBJ/sapi/voicelist32.o"
+cc32 $LD32 -shared -Wl,--enable-stdcall-fixup -Wl,--out-implib,"$OBJ/sapi/libtvsapi.a" \
+  -o "$OUT/tvsapi.dll" $SAPI32 $LIB_OBJS $SAPI/tvsapi.def -lole32 -ladvapi32
 echo "built $OUT/tvsapi.dll"
 
 # The same server test as at 64 bits.  32 bits is where a COM vtable can go wrong on its own --
@@ -405,6 +412,29 @@ echo "built $OUT/tvsapi.dll"
 cc32 $CFLAGS -Iplatform/windows/sapi5 -c platform/windows/sapi5/sapi_test.c -o "$PORT/obj/sapi_test.o"
 link "$CHECK/sapi_test32.exe" "$PORT/obj/sapi_test.o" -lole32 -ladvapi32
 echo "built $CHECK/sapi_test32.exe"
+
+# --- OpenTV Settings -----------------------------------------------------------
+# The sample rate, the custom voices and the dictionary of the SAPI voices.  It
+# is a 32-bit program so that there is one for every Windows, and what it keeps
+# in the registry is read by the voices of both widths.
+( PATH="$BIN32:$PATH"; windres -F pe-i386 -I$SAPI -Iinclude $SAPI/config.rc -o "$OBJ/sapi/config.res.o" )
+SETTINGS="$SAPI/settings.c $SAPI/voicefile.c $OBJ/sapi/config.res.o $OBJ/sapi/libtvsapi.a $FP53"
+SETTINGS_LIBS="-lcomctl32 -lcomdlg32 -lwinmm -lgdi32 -ladvapi32"
+cc32 -std=gnu11 -O2 -Wall -Wextra -municode -mwindows -static-libgcc -I$SAPI -Iinclude \
+  -o "$OUT/OpenTVSettings.exe" $SAPI/config.c $SETTINGS $SETTINGS_LIBS
+echo "built $OUT/OpenTVSettings.exe"
+
+# Two tests that need Windows' own parts, and keep out of the computer's
+# registry with one of their own: the settings program pressed and typed into on
+# a desktop that is not shown, and the voices spoken with through SAPI itself.
+cc32 -std=gnu11 -O2 -Wall -Wextra -municode -static-libgcc -I$SAPI -Iinclude \
+  -o "$CHECK/config_test.exe" $SAPI/config_test.c $SETTINGS $SETTINGS_LIBS \
+  -lole32 -loleacc -loleaut32 -luuid
+echo "built $CHECK/config_test.exe"
+cc32 -std=gnu11 -O2 -Wall -Wextra -static-libgcc -I$SAPI -Iinclude \
+  -o "$CHECK/sapi_real_test32.exe" $SAPI/sapi_real_test.c $SAPI/settings.c \
+  "$OBJ/sapi/libtvsapi.a" $FP53 -lole32 -luuid -ladvapi32
+echo "built $CHECK/sapi_real_test32.exe"
 
 # --- 64-bit ---------------------------------------------------------------
 # The first 64-bit TruVoice.  The data comes out of the image with eight-byte pointers
@@ -583,14 +613,22 @@ echo "built $OUT/tvtts64.dll"
 # --- the SAPI 5 voice, 64-bit, and the test that drives it ------------------
 # 64-bit SAPI applications need a 64-bit voice and 32-bit ones a 32-bit voice,
 # so both are built; each registers tokens naming a server of its own width.
-cc64 $CF64 -Iplatform/windows/sapi5 -c platform/windows/sapi5/tvsapi.c -o "$P64/obj/tvsapi.o"
-cc64 -shared -o "$OUT/tvsapi64.dll" "$P64/obj/tvsapi.o" $LIB64   platform/windows/sapi5/tvsapi.def -lole32 -ladvapi32
+for f in tvsapi settings voicelist; do
+  cc64 $CF64 -Wextra -I$SAPI -c $SAPI/$f.c -o "$OBJ/sapi/${f}64.o"
+done
+SAPI64="$OBJ/sapi/tvsapi64.o $OBJ/sapi/settings64.o $OBJ/sapi/voicelist64.o"
+cc64 -shared -Wl,--out-implib,"$OBJ/sapi/libtvsapi64.a" -o "$OUT/tvsapi64.dll" \
+  $SAPI64 $LIB64 $SAPI/tvsapi.def -lole32 -ladvapi32
 echo "built $OUT/tvsapi64.dll"
 
 # The server driven through its own DllGetClassObject, with a site and a token
 # of the test's own -- so it needs no registry entries and no administrator.
 cc64 -std=gnu11 -O2 -Wall -Wextra -Iplatform/windows/sapi5 -o "$CHECK/sapi_test.exe"   platform/windows/sapi5/sapi_test.c -lole32 -luuid -ladvapi32
 echo "built $CHECK/sapi_test.exe"
+cc64 -std=gnu11 -O2 -Wall -Wextra -I$SAPI -Iinclude \
+  -o "$CHECK/sapi_real_test64.exe" $SAPI/sapi_real_test.c $SAPI/settings.c \
+  "$OBJ/sapi/libtvsapi64.a" -lole32 -luuid -ladvapi32
+echo "built $CHECK/sapi_real_test64.exe"
 
 # --- the speak window ---------------------------------------------------------
 # A Win32 GUI over the library: type text, pick a voice, hear it, save a WAV.
@@ -654,7 +692,7 @@ fi
 # back.  This is the part worth reading: what exists now and where.
 echo
 echo "Ready to use, in $OUT:"
-for f in tvtts.dll tvtts64.dll tvsapi.dll tvsapi64.dll speakwin.exe; do
+for f in tvtts.dll tvtts64.dll tvsapi.dll tvsapi64.dll OpenTVSettings.exe speakwin.exe; do
   [ -f "$OUT/$f" ] && echo "    $f"
 done
 echo "  link against it with $OUT/libtvtts.a or $OUT/libtvtts64.a"

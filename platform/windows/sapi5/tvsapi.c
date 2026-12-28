@@ -16,6 +16,10 @@
  *
  * Threading is "Both", and every engine object owns its own tvtts_synth, which
  * is what tvtts.h asks of a caller that uses one from more than one thread.
+ *
+ * What the person has chosen in OpenTV Settings -- the sample rate, voices of their
+ * own, words to say another way -- comes from settings.c, and voicelist.c is how SAPI
+ * hears of those voices.
  */
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
@@ -24,9 +28,13 @@
 #include <initguid.h>
 #include <olectl.h>   /* SELFREG_E_CLASS */
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "sapi_ddk.h"
 #include "tvtts.h"
+#include "settings.h"
+#include "voicelist.h"
 
 /* {C9B0B616-4C0F-45AC-B435-DE5866E75B2E} -- OpenTV's own, generated for it. */
 DEFINE_GUID(CLSID_OpenTVEngine,
@@ -37,19 +45,19 @@ DEFINE_GUID(CLSID_OpenTVEngine,
  * form SAPI's own token API takes rather than the one RegCreateKeyEx wants. */
 #define TV_TOKENS_KEY   L"SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens"
 
+/* ...and where it has the classes to ask for more (voicelist.c) */
+#define TV_ENUM_KEY     L"SOFTWARE\\Microsoft\\Speech\\Voices\\TokenEnums\\OpenTV"
+#define TV_ENUM_NAME    L"OpenTV custom voices"
+
 #define TV_TOKEN_VALUE  L"OpenTVVoice"   /* our own value in each token */
-#define TV_VENDOR       L"OpenTV"
 #define TV_SERVER_NAME  L"OpenTV speech engine"
 
 static LONG      g_objects;
 static HINSTANCE g_instance;
 
-/* ---- small helpers, so the CRT is not needed ------------------------------ */
-/*
- * Everything here comes from kernel32 or is written out.
- */
+/* ---- small helpers -------------------------------------------------------- */
 
-static int guid_eq(const GUID *a, const GUID *b)
+int tv_guid_eq(const GUID *a, const GUID *b)
 {
     const BYTE *p = (const BYTE *)a, *q = (const BYTE *)b;
     int i;
@@ -57,6 +65,11 @@ static int guid_eq(const GUID *a, const GUID *b)
         if (p[i] != q[i])
             return 0;
     return 1;
+}
+
+void tv_objects(LONG by)
+{
+    InterlockedExchangeAdd(&g_objects, by);
 }
 
 static void *tv_alloc(SIZE_T n)
@@ -301,10 +314,105 @@ struct Engine {
     tvtts_synth        *synth;
     int                 voice;        /* index in the library's numbering */
     int                 base_pitch;
+    TvCustom            custom;       /* number 0 for a voice of the library's own */
+    TvDict              dict;
+    uint32_t            changed;      /* the settings these were read from */
 };
 
 #define ENGINE_FROM_TTS(p)   ((Engine *)((char *)(p) - offsetof(Engine, engine)))
 #define ENGINE_FROM_TOKEN(p) ((Engine *)((char *)(p) - offsetof(Engine, with_token)))
+
+/* ---- the person's own settings -------------------------------------------- */
+
+/* Read them all again if anything has changed since, or for the first time.  A voice
+ * that has been deleted goes on as it was in a program that is using it. */
+static void settings_read(Engine *e, int first)
+{
+    uint32_t now = tv_settings_changed();
+    TvCustom v;
+    TvDict d;
+
+    if (!first && now == e->changed)
+        return;
+    e->changed = now;
+    if (e->custom.number > 0 && tv_voice_read(e->custom.number, &v)) {
+        e->custom = v;
+        e->voice = v.like;
+    }
+    if (tv_dict_load(&d)) {
+        tv_dict_free(&e->dict);
+        e->dict = d;
+    }
+}
+
+/*
+ * The library has room for a few voices of a person's own in each language at a time,
+ * for the whole process, and one is not to be changed while something is speaking with
+ * it.  So a voice has a slot for as long as it speaks: one that has it already, or one
+ * that nothing is using.
+ */
+typedef struct {
+    int     users;
+    int     made;                       /* the library's number for it; 0 for none yet */
+    int     like;
+    int32_t values[TV_VALUES_MAX];
+} Slot;
+
+#define LANGUAGES 16
+
+static Slot    g_slot[LANGUAGES][TVTTS_CUSTOM_VOICES];
+static SRWLOCK g_slots = SRWLOCK_INIT;
+
+/* NULL with *busy set if there will be one when something has done speaking, and without
+ * it if the library will not have the voice at all. */
+static Slot *slot_take(const TvCustom *v, int *busy)
+{
+    const char *code = tvtts_voice_language(v->like);
+    Slot *row, *take = NULL;
+    int i, n = tvtts_voice_param_count();
+
+    *busy = 0;
+    for (i = 0; i < LANGUAGES && tvtts_language(i) != NULL; i++)
+        if (code_is(tvtts_language(i), code))
+            break;
+    if (i == LANGUAGES || tvtts_language(i) == NULL || n > TV_VALUES_MAX)
+        return NULL;
+    row = g_slot[i];
+
+    AcquireSRWLockExclusive(&g_slots);
+    for (i = 0; i < TVTTS_CUSTOM_VOICES; i++) {
+        if (row[i].made && row[i].like == v->like
+            && memcmp(row[i].values, v->values, (size_t)n * sizeof *v->values) == 0) {
+            take = &row[i];
+            break;
+        }
+        if (row[i].users == 0 && (take == NULL || (take->made && !row[i].made)))
+            take = &row[i];
+    }
+    *busy = take == NULL;
+    if (take != NULL && i == TVTTS_CUSTOM_VOICES) {
+        int made = tvtts_define_voice((int)(take - row), v->like, v->values, n);
+
+        if (made > 0) {
+            take->made = made;
+            take->like = v->like;
+            memcpy(take->values, v->values, sizeof take->values);
+        } else {
+            take = NULL;
+        }
+    }
+    if (take != NULL)
+        take->users++;
+    ReleaseSRWLockExclusive(&g_slots);
+    return take;
+}
+
+static void slot_give(Slot *s)
+{
+    AcquireSRWLockExclusive(&g_slots);
+    s->users--;
+    ReleaseSRWLockExclusive(&g_slots);
+}
 
 /*
  * One utterance in flight.  The callback the library drives is the only place
@@ -434,6 +542,17 @@ static ULONG mark_add(Speaking *sp, const WCHAR *text, ULONG len)
     return sp->mark_count;
 }
 
+/* Some of the text, with the person's own words said as they have them. */
+static void add_text(Engine *e, WBuf *out, const WCHAR *t, ULONG n, int *phonemes)
+{
+    ULONG got = 0;
+    WCHAR *said = tv_dict_apply(&e->dict, tvtts_voice_language(e->voice), t, n, &got,
+                                phonemes);
+
+    wbuf_add(out, said != NULL ? said : t, said != NULL ? got : n);
+    free(said);
+}
+
 /*
  * Turn the fragment list into one string for the engine.
  *
@@ -451,7 +570,8 @@ static ULONG mark_add(Speaking *sp, const WCHAR *text, ULONG len)
  * NOTICE.)
  */
 static void build_utterance(Engine *e, const SPVTEXTFRAG *frags, DWORD flags,
-                            long site_rate, WBuf *out, Speaking *sp)
+                            long site_rate, WBuf *out, Speaking *sp,
+                            int *phonemes)
 {
     const SPVTEXTFRAG *f;
     int gap = 0;
@@ -513,7 +633,7 @@ static void build_utterance(Engine *e, const SPVTEXTFRAG *frags, DWORD flags,
             if (gap && out->len && out->p[out->len - 1] != ' ' &&
                 n && t[0] != ' ')
                 wbuf_add_ch(out, ' ');
-            wbuf_add(out, t, n);
+            add_text(e, out, t, n, phonemes);
             gap = 0;
             break;
 
@@ -535,9 +655,9 @@ static HRESULT STDMETHODCALLTYPE eng_QueryInterface(ISpTTSEngine *This,
     if (!ppv)
         return E_POINTER;
     *ppv = NULL;
-    if (guid_eq(riid, &IID_IUnknown) || guid_eq(riid, &IID_ISpTTSEngine))
+    if (tv_guid_eq(riid, &IID_IUnknown) || tv_guid_eq(riid, &IID_ISpTTSEngine))
         *ppv = &e->engine;
-    else if (guid_eq(riid, &IID_ISpObjectWithToken))
+    else if (tv_guid_eq(riid, &IID_ISpObjectWithToken))
         *ppv = &e->with_token;
     else
         return E_NOINTERFACE;
@@ -559,6 +679,7 @@ static ULONG STDMETHODCALLTYPE eng_Release(ISpTTSEngine *This)
             tvtts_destroy(e->synth);
         if (e->token)
             e->token->lpVtbl->Release(e->token);
+        tv_dict_free(&e->dict);
         tv_free(e);
         InterlockedDecrement(&g_objects);
     }
@@ -566,27 +687,23 @@ static ULONG STDMETHODCALLTYPE eng_Release(ISpTTSEngine *This)
 }
 
 /*
- * The format the engine renders in.  SAPI converts whatever it is handed, so
- * the honest answer is this engine's own rate rather than an attempt to match
- * what was asked for: 11025 Hz, mono, signed 16-bit, which is what TruVoice
- * shipped as its desktop rate and what the voices are known to sound like.
+ * The format the engine renders in, mono and signed 16-bit.  SAPI converts whatever
+ * it is handed, so the answer is the rate that the person has chosen rather than an
+ * attempt to match what was asked for.  With nothing chosen that is 11025 Hz, which is
+ * what TruVoice shipped as its desktop rate and what the voices are known to sound like.
  */
 static HRESULT STDMETHODCALLTYPE eng_GetOutputFormat(
     ISpTTSEngine *This, const GUID *target, const WAVEFORMATEX *target_wf,
     GUID *id, WAVEFORMATEX **wf)
 {
-    Engine *e = ENGINE_FROM_TTS(This);
     WAVEFORMATEX f;
-    uint32_t hz = 11025;
+    uint32_t hz = tvtts_sample_rate_hz(tv_settings_rate());
 
+    (void)This;
     (void)target;
     (void)target_wf;
     if (!id || !wf)
         return E_POINTER;
-    if (e->synth)
-        hz = tvtts_sample_rate_hz(tvtts_get_sample_rate(e->synth));
-    if (hz == 0)
-        hz = 11025;
 
     f.wFormatTag = WAVE_FORMAT_PCM;
     f.nChannels = 1;
@@ -604,6 +721,29 @@ static HRESULT STDMETHODCALLTYPE eng_GetOutputFormat(
     return S_OK;
 }
 
+/*
+ * The rate to speak at: the one of the format this call is told to write in, which is
+ * what GetOutputFormat answered whenever SAPI last asked.  The person may have chosen
+ * another since, and audio at that one would be played at the wrong speed.
+ */
+static int rate_of(REFGUID format, const WAVEFORMATEX *wf)
+{
+    int i;
+
+    if (format != NULL && wf != NULL && tv_guid_eq(format, &SPDFID_WaveFormatEx))
+        for (i = 0; i < TV_RATES; i++)
+            if (tvtts_sample_rate_hz(i) == wf->nSamplesPerSec)
+                return i;
+    return tv_settings_rate();
+}
+
+static int TVTTS_CALL on_nothing(const tvtts_event *ev, void *user)
+{
+    (void)ev;
+    (void)user;
+    return 0;
+}
+
 static HRESULT STDMETHODCALLTYPE eng_Speak(
     ISpTTSEngine *This, DWORD flags, REFGUID format, const WAVEFORMATEX *wf,
     const SPVTEXTFRAG *frags, ISpTTSEngineSite *site)
@@ -614,12 +754,29 @@ static HRESULT STDMETHODCALLTYPE eng_Speak(
     long site_rate = 0;
     USHORT site_volume = 100;
     ULONG i;
-    int rc = 0;
+    int rc = 0, number, rate, phonemes = 0;
+    Slot *slot = NULL;
 
-    (void)format;
-    (void)wf;
     if (!site || !e->synth)
         return E_UNEXPECTED;
+
+    settings_read(e, 0);
+    number = e->voice;
+    if (e->custom.number > 0) {
+        int busy;
+
+        /* With every slot speaking, wait for one, for as long as this is wanted. */
+        while ((slot = slot_take(&e->custom, &busy)) == NULL && busy) {
+            if (ISpTTSEngineSite_GetActions(site) & SPVES_ABORT)
+                return S_OK;
+            Sleep(20);
+        }
+        if (slot != NULL)
+            number = slot->made;        /* or else the voice it was made from */
+    }
+    rate = rate_of(format, wf);
+    if (rate != tvtts_get_sample_rate(e->synth))
+        tvtts_set_sample_rate(e->synth, rate);
 
     ZeroMemory(&sp, sizeof sp);
     ZeroMemory(&text, sizeof text);
@@ -634,16 +791,23 @@ static HRESULT STDMETHODCALLTYPE eng_Speak(
     if (site_volume > 100)
         site_volume = 100;
 
-    tvtts_set_voice(e->synth, e->voice);
+    e->base_pitch = tvtts_voice_pitch(number);
+    tvtts_set_voice(e->synth, number);
     tvtts_set_volume(e->synth, (uint32_t)(site_volume * 0xffffu / 100u));
     tvtts_set_rate(e->synth, map_rate(e->voice, site_rate));
     tvtts_set_pitch(e->synth, e->base_pitch);
 
-    build_utterance(e, frags, flags, site_rate, &text, &sp);
+    build_utterance(e, frags, flags, site_rate, &text, &sp, &phonemes);
 
     if (text.len && !text.bad)
         rc = tvtts_speak_utf16(e->synth, (const uint16_t *)text.p,
                                on_event, &sp);
+    /* Stopped, and it may not have come to where some phonemes end: what is said next
+     * would be read as more of them. */
+    if (rc > 0 && phonemes)
+        tvtts_speak_bytes(e->synth, "\x1b[0I", 4, on_nothing, NULL);
+    if (slot != NULL)
+        slot_give(slot);
 
     for (i = 0; i < sp.mark_count; i++)
         tv_free(sp.marks[i]);
@@ -691,24 +855,30 @@ static ULONG STDMETHODCALLTYPE tok_Release(ISpObjectWithToken *This)
 /*
  * Which voice this engine is.  SAPI creates the object from a token, and the
  * token is the only thing that says which of the voices it stands for: the
- * value written at registration under OpenTVVoice.  A token without it, or
- * naming a voice this build does not carry, is refused here rather than left
- * to render silence later.
+ * value written at registration under OpenTVVoice, or OpenTVCustom for one that
+ * somebody has made.  A token without either, or naming a voice that there is not,
+ * is refused here rather than left to render silence later.
  */
 static HRESULT STDMETHODCALLTYPE tok_SetObjectToken(ISpObjectWithToken *This,
                                                     ISpObjectToken *token)
 {
     Engine *e = ENGINE_FROM_TOKEN(This);
     WCHAR *value = NULL;
+    TvCustom custom;
     int voice;
 
     if (!token)
         return E_INVALIDARG;
-    if (FAILED(token->lpVtbl->GetStringValue(token, TV_TOKEN_VALUE, &value))
-        || !value)
+    custom.number = 0;
+    if (SUCCEEDED(token->lpVtbl->GetStringValue(token, TV_TOKEN_VALUE, &value))
+        && value) {
+        voice = (int)tv_wtol(value);
+    } else if (SUCCEEDED(token->lpVtbl->GetStringValue(token, TV_CUSTOM_VALUE, &value))
+               && value) {
+        voice = tv_voice_read((int)tv_wtol(value), &custom) ? custom.like : -1;
+    } else {
         return SPERR_NOT_FOUND;
-
-    voice = (int)tv_wtol(value);
+    }
     CoTaskMemFree(value);
     if (voice < 0 || voice >= tvtts_voice_count())
         return E_INVALIDARG;
@@ -719,8 +889,10 @@ static HRESULT STDMETHODCALLTYPE tok_SetObjectToken(ISpObjectWithToken *This,
             return E_OUTOFMEMORY;
     }
     e->voice = voice;
+    e->custom = custom;
     e->base_pitch = tvtts_voice_pitch(voice);
     tvtts_set_voice(e->synth, voice);
+    settings_read(e, 1);
 
     token->lpVtbl->AddRef(token);
     if (e->token)
@@ -751,7 +923,8 @@ static const ISpObjectWithTokenVtbl g_token_vtbl = {
     tok_GetObjectToken
 };
 
-/* ---- the class factory --------------------------------------------------- */
+/* ---- the class factories -------------------------------------------------- */
+/* One for the engine and one for the list of voices that people have made. */
 
 static ULONG STDMETHODCALLTYPE cf_AddRef(IClassFactory *This);
 
@@ -760,7 +933,7 @@ static HRESULT STDMETHODCALLTYPE cf_QueryInterface(IClassFactory *This,
 {
     if (!ppv)
         return E_POINTER;
-    if (guid_eq(riid, &IID_IUnknown) || guid_eq(riid, &IID_IClassFactory)) {
+    if (tv_guid_eq(riid, &IID_IUnknown) || tv_guid_eq(riid, &IID_IClassFactory)) {
         *ppv = This;
         cf_AddRef(This);
         return S_OK;
@@ -814,6 +987,19 @@ static HRESULT STDMETHODCALLTYPE cf_CreateInstance(IClassFactory *This,
     return hr;
 }
 
+static HRESULT STDMETHODCALLTYPE cf_CreateList(IClassFactory *This,
+                                               IUnknown *outer,
+                                               REFIID riid, void **ppv)
+{
+    (void)This;
+    if (!ppv)
+        return E_POINTER;
+    *ppv = NULL;
+    if (outer)
+        return CLASS_E_NOAGGREGATION;
+    return tv_voicelist_create(riid, ppv);
+}
+
 static HRESULT STDMETHODCALLTYPE cf_LockServer(IClassFactory *This, BOOL lock)
 {
     (void)This;
@@ -829,7 +1015,16 @@ static const IClassFactoryVtbl g_factory_vtbl = {
     cf_LockServer
 };
 
+static const IClassFactoryVtbl g_list_factory_vtbl = {
+    cf_QueryInterface,
+    cf_AddRef,
+    cf_Release,
+    cf_CreateList,
+    cf_LockServer
+};
+
 static IClassFactory g_factory = { (IClassFactoryVtbl *)&g_factory_vtbl };
+static IClassFactory g_list_factory = { (IClassFactoryVtbl *)&g_list_factory_vtbl };
 
 /* ---- registration -------------------------------------------------------- */
 /*
@@ -843,19 +1038,9 @@ static IClassFactory g_factory = { (IClassFactoryVtbl *)&g_factory_vtbl };
 
 static void wide_of(const char *s, WCHAR *out, int cap)
 {
-    int i = 0;
-    if (cap <= 0)
-        return;
-    /* UTF-8, as far as two bytes a letter: the French voices' accents */
-    while (s && *s && i < cap - 1) {
-        unsigned char c = (unsigned char)*s++;
-
-        if ((c & 0xe0) == 0xc0 && ((unsigned char)*s & 0xc0) == 0x80)
-            out[i++] = (WCHAR)((c & 0x1f) << 6 | ((unsigned char)*s++ & 0x3f));
-        else
-            out[i++] = (WCHAR)c;
-    }
-    out[i] = 0;
+    /* UTF-8: the French voices have accents */
+    if (s == NULL || MultiByteToWideChar(CP_UTF8, 0, s, -1, out, cap) == 0)
+        out[0] = 0;
 }
 
 static void wide_num(WCHAR *out, int v)
@@ -941,56 +1126,41 @@ static void token_key(WCHAR *key, int cap, int voice)
 }
 
 /*
+ * "OpenTV Peter (American English)".  SAPI puts every vendor's voices in one list, so
+ * the name has to say whose it is -- which is why Microsoft's own read "Microsoft David
+ * Desktop".  The speak window and the NVDA driver leave the prefix off, because there a
+ * voice is already listed under OpenTV.
+ */
+void tv_describe(int voice, const WCHAR *name, TvDescribed *d)
+{
+    WCHAR lang[96];
+
+    wide_of(tvtts_language_name(tvtts_voice_language(voice)), lang, 96);
+    d->label[0] = 0;
+    wide_cat(d->label, 192, TV_VENDOR);
+    wide_cat(d->label, 192, L" ");
+    wide_cat(d->label, 192, name);
+    wide_cat(d->label, 192, L" (");
+    wide_cat(d->label, 192, lang);
+    wide_cat(d->label, 192, L")");
+    d->language = voice_langid(voice);
+    d->gender = voice_gender(voice);
+    d->age = voice_age(voice);
+}
+
+/*
  * The languages to register, as the installer was told them: codes separated by
  * spaces, "en de en-GB", in Languages under this key.  Both widths read it from
  * the 64-bit view, so the two servers register the same languages from the one
  * value.  With no value every language is registered, as a bare regsvr32 does.
  */
-#define TV_SETTINGS_KEY  L"SOFTWARE\\OpenTV"
-#define TV_LANGUAGES     L"Languages"
-
-/* Reads the list into `list` and answers 1, or 0 if there is none. */
 static int chosen_languages(WCHAR *list, DWORD cap)
 {
     WCHAR key[192];
-    HKEY h;
-    DWORD size = (cap - 1) * sizeof(WCHAR), type = 0;
-    LONG rc;
 
     reg_prefix(key, 192);
-    wide_cat(key, 192, TV_SETTINGS_KEY);
-    if (RegOpenKeyExW(reg_hive(), key, 0, KEY_READ | KEY_WOW64_64KEY, &h)
-        != ERROR_SUCCESS)
-        return 0;
-    rc = RegQueryValueExW(h, TV_LANGUAGES, NULL, &type, (BYTE *)list, &size);
-    RegCloseKey(h);
-    if (rc != ERROR_SUCCESS || type != REG_SZ)
-        return 0;
-    list[size / sizeof(WCHAR)] = 0;
-    return 1;
-}
-
-/*
- * Whether a language's code is in that list.  MATCHED WHOLE, for the reason
- * voice_langid is: "en" must not take British English in with it.
- */
-static int language_listed(const WCHAR *list, const char *code)
-{
-    while (*list) {
-        const char *c = code;
-
-        while (*list == L' ')
-            list++;
-        while (*c != '\0' && (WCHAR)(unsigned char)*c == *list) {
-            c++;
-            list++;
-        }
-        if (*c == '\0' && (*list == L' ' || *list == L'\0'))
-            return 1;
-        while (*list && *list != L' ')
-            list++;
-    }
-    return 0;
+    wide_cat(key, 192, TV_USER_KEY);
+    return tv_languages_chosen(reg_hive(), key, list, cap);
 }
 
 /* ASCII case folding is all a CLSID string needs. */
@@ -1108,12 +1278,13 @@ static HMODULE self_module(void)
     return g_instance;
 }
 
-static HRESULT register_class(void)
+/* A class that this DLL has. */
+static HRESULT register_class(const GUID *which, const WCHAR *called)
 {
     WCHAR clsid[64], key[192], path[MAX_PATH];
     HKEY h;
 
-    if (!StringFromGUID2(&CLSID_OpenTVEngine, clsid, 64))
+    if (!StringFromGUID2(which, clsid, 64))
         return SELFREG_E_CLASS;
     if (!GetModuleFileNameW(self_module(), path, MAX_PATH))
         return SELFREG_E_CLASS;
@@ -1124,7 +1295,7 @@ static HRESULT register_class(void)
     if (RegCreateKeyExW(reg_hive(), key, 0, NULL, 0, KEY_WRITE, NULL,
                         &h, NULL) != ERROR_SUCCESS)
         return SELFREG_E_CLASS;
-    set_sz(h, NULL, TV_SERVER_NAME);
+    set_sz(h, NULL, called);
     RegCloseKey(h);
 
     wide_cat(key, 192, L"\\InprocServer32");
@@ -1133,6 +1304,37 @@ static HRESULT register_class(void)
         return SELFREG_E_CLASS;
     set_sz(h, NULL, path);
     set_sz(h, L"ThreadingModel", L"Both");
+    RegCloseKey(h);
+    return S_OK;
+}
+
+static void unregister_class(const GUID *which)
+{
+    WCHAR clsid[64], key[256];
+
+    if (!StringFromGUID2(which, clsid, 64))
+        return;
+    reg_prefix(key, 256);
+    wide_cat(key, 256, L"SOFTWARE\\Classes\\CLSID\\");
+    wide_cat(key, 256, clsid);
+    RegDeleteTreeW(reg_hive(), key);
+}
+
+/* Where SAPI finds the list of voices that people have made. */
+static HRESULT register_list(void)
+{
+    WCHAR clsid[64], key[192];
+    HKEY h;
+
+    if (!StringFromGUID2(&CLSID_OpenTVVoices, clsid, 64))
+        return SELFREG_E_CLASS;
+    reg_prefix(key, 192);
+    wide_cat(key, 192, TV_ENUM_KEY);
+    if (RegCreateKeyExW(reg_hive(), key, 0, NULL, 0, KEY_WRITE, NULL,
+                        &h, NULL) != ERROR_SUCCESS)
+        return SELFREG_E_CLASS;
+    set_sz(h, NULL, TV_ENUM_NAME);
+    set_sz(h, SPTOKENVALUE_CLSID, clsid);
     RegCloseKey(h);
     return S_OK;
 }
@@ -1151,62 +1353,49 @@ static HRESULT register_tokens(void)
      * chosen, so running the installer again can take one out. */
     remove_our_tokens();
     for (i = 0; i < count; i++) {
-        WCHAR key[256], label[192], name[64], lang[96], num[16];
+        WCHAR key[256], name[64], num[16];
+        TvDescribed is;
         HKEY h, attrs;
         const char *code = tvtts_voice_language(i);
 
-        if (some && code && !language_listed(chosen, code))
+        if (some && code && !tv_language_listed(chosen, code))
             continue;
         wide_of(tvtts_voice_name(i), name, 64);
-        wide_of(tvtts_language_name(tvtts_voice_language(i)), lang, 96);
+        tv_describe(i, name, &is);
         wide_num(num, i);
-
-        /* "OpenTV Peter (American English)".  SAPI puts every vendor's voices
-         * in one list, so the name has to say whose it is -- which is why
-         * Microsoft's own read "Microsoft David Desktop".  The speak window
-         * and the NVDA driver leave the prefix off, because there a voice is
-         * already listed under OpenTV. */
-        label[0] = 0;
-        wide_cat(label, 192, TV_VENDOR);
-        wide_cat(label, 192, L" ");
-        wide_cat(label, 192, name);
-        wide_cat(label, 192, L" (");
-        wide_cat(label, 192, lang);
-        wide_cat(label, 192, L")");
 
         token_key(key, 256, i);
         if (RegCreateKeyExW(reg_hive(), key, 0, NULL, 0, KEY_WRITE,
                             NULL, &h, NULL) != ERROR_SUCCESS)
             return SELFREG_E_CLASS;
-        set_sz(h, NULL, label);
+        set_sz(h, NULL, is.label);
         set_sz(h, SPTOKENVALUE_CLSID, clsid);
         set_sz(h, TV_TOKEN_VALUE, num);
 
         if (RegCreateKeyExW(h, SPTOKENKEY_ATTRIBUTES, 0, NULL, 0, KEY_WRITE,
                             NULL, &attrs, NULL) == ERROR_SUCCESS) {
-            set_sz(attrs, L"Name", label);
-            set_sz(attrs, L"Language", voice_langid(i));
-            set_sz(attrs, L"Gender", voice_gender(i));
-            set_sz(attrs, L"Age", voice_age(i));
+            set_sz(attrs, L"Name", is.label);
+            set_sz(attrs, L"Language", is.language);
+            set_sz(attrs, L"Gender", is.gender);
+            set_sz(attrs, L"Age", is.age);
             set_sz(attrs, L"Vendor", TV_VENDOR);
             RegCloseKey(attrs);
         }
         RegCloseKey(h);
     }
-    return S_OK;
+    return register_list();
 }
 
 static void unregister_all(void)
 {
-    WCHAR clsid[64], key[256];
+    WCHAR key[192];
 
     remove_our_tokens();
-    if (StringFromGUID2(&CLSID_OpenTVEngine, clsid, 64)) {
-        reg_prefix(key, 256);
-        wide_cat(key, 256, L"SOFTWARE\\Classes\\CLSID\\");
-        wide_cat(key, 256, clsid);
-        RegDeleteTreeW(reg_hive(), key);
-    }
+    reg_prefix(key, 192);
+    wide_cat(key, 192, TV_ENUM_KEY);
+    RegDeleteTreeW(reg_hive(), key);
+    unregister_class(&CLSID_OpenTVVoices);
+    unregister_class(&CLSID_OpenTVEngine);
     /* The test root is ours entirely, so it goes as a whole. */
     if (use_test_hive())
         RegDeleteTreeW(HKEY_CURRENT_USER, TV_TEST_ROOT);
@@ -1219,9 +1408,11 @@ HRESULT __stdcall DllGetClassObject(REFCLSID clsid, REFIID riid, void **ppv)
     if (!ppv)
         return E_POINTER;
     *ppv = NULL;
-    if (!guid_eq(clsid, &CLSID_OpenTVEngine))
-        return CLASS_E_CLASSNOTAVAILABLE;
-    return cf_QueryInterface(&g_factory, riid, ppv);
+    if (tv_guid_eq(clsid, &CLSID_OpenTVEngine))
+        return cf_QueryInterface(&g_factory, riid, ppv);
+    if (tv_guid_eq(clsid, &CLSID_OpenTVVoices))
+        return cf_QueryInterface(&g_list_factory, riid, ppv);
+    return CLASS_E_CLASSNOTAVAILABLE;
 }
 
 HRESULT __stdcall DllCanUnloadNow(void)
@@ -1231,7 +1422,9 @@ HRESULT __stdcall DllCanUnloadNow(void)
 
 HRESULT __stdcall DllRegisterServer(void)
 {
-    HRESULT hr = register_class();
+    HRESULT hr = register_class(&CLSID_OpenTVEngine, TV_SERVER_NAME);
+    if (SUCCEEDED(hr))
+        hr = register_class(&CLSID_OpenTVVoices, TV_ENUM_NAME);
     if (SUCCEEDED(hr))
         hr = register_tokens();
     return hr;

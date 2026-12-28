@@ -51,6 +51,12 @@
 extern "C" {
 #endif
 
+/* What reading past the end of a key's names answers.  mingw's sperror.h leaves it out;
+ * the value is from Include/um/sperror.h:328. */
+#ifndef SPERR_NO_MORE_ITEMS
+#define SPERR_NO_MORE_ITEMS MAKE_SAPI_ERROR(0x0039)
+#endif
+
 /* ---- types ---------------------------------------------------------------- */
 
 typedef enum SPVSKIPTYPE {
