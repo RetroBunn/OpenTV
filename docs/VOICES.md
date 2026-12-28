@@ -566,7 +566,9 @@ Those reproduce all 2120 values of both sets exactly, in CGRM_EN and in CGRM_ES,
 
 The tables do not cover three things.  `filt_coef[12]`, `[13]` and `[33]` are a fixed resonator, at 242 Hz with a 102 Hz bandwidth, that `Synth_Frame` never rewrites, and `syn_2038` implies the same 102 Hz independently.  Tables 0 to 5 are not per-rate but wideband against narrowband (the 8 kHz set substitutes in its first few entries), and tables 3, 4 and 5 and the constants `syn_203c`/`syn_2040` are set and never read at all.  Table 9 is mildly rate-dependent, 0.25% across the octave, with no exact formula found.
 
-All of this was worked out for a 16 kHz rate that OpenTV computed from these formulas, and has since removed after listeners found it did not sound good.  The generator that checked the formulas against both DLLs, `tools/gen_synth_hifi.py`, went with it and is in the history.
+All of this was worked out for a 16 kHz rate that OpenTV computed from these formulas and then removed, after listeners found it did not sound good.  The generator that checked the formulas against both DLLs, `tools/gen_synth_hifi.py`, went with it and is in the history.
+
+Measured since, the reason is that nothing but the resonators had been moved.  The last stage of the output, the tilt of a voice and the noise were all still tuned for 11 kHz, which left 3 to 5 kHz, where speech is clearest, 7 to 8 dB weaker than at 11 kHz.  The rates over 11 kHz that there are now leave the engine at 11025: docs/LIBRARY.md, "The wide-band filter".
 
 ## The other English builds
 

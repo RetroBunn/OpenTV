@@ -556,6 +556,10 @@ have_source:
         di = sat16((int32_t)TVO(6, (long long)ax * 8));
 
         n_samp = (int16_t)(n_samp - 1);
+#if !defined(TV_HOOK_BUILD)
+        /* OpenTV: what it was made of, for the top of the wide-band rates */
+        TV_TOP_TAP(self, coef, fric, 0, t10, tv_v_breath(self->cur_voice), self->fmt_2104 * 32768);
+#endif
         self->o_20e8 = si;
         *(int16_t *)(self->out_buf + (self->out_count & ~1u)) = (int16_t)di;
         self->out_count += 2;

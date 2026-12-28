@@ -493,7 +493,7 @@ def binding_tests(_opentv):
 		t = time.perf_counter() - t
 		player.feed = orig_feed
 		check(got == b"".join(mine), "%s: every byte is the library's" % what)
-		check(len(fed) > 10 and max(fed) < _opentv.HOLD * 2,
+		check(len(fed) > 10 and max(fed) < _opentv._hold * 2,
 			"and it comes in pieces, the biggest %d bytes" % max(fed))
 		check([m for m, _ in heard if m] == [m for m, _ in at] and
 			all(abs(b - c) < 1 for (_m, b), (_n, c) in zip(heard, at)),
@@ -501,9 +501,10 @@ def binding_tests(_opentv):
 		check(t < 10, "and it does not take for ever (%.2f s)" % t)
 
 	# --- output rate ---
-	# The engine has the original's two, each with its own resonator tables.
-	check(_opentv.sampleRateHz(0) == 8000 and _opentv.sampleRateHz(1) == 11025
-		and _opentv.sampleRateHz(2) == 0, "two output rates")
+	# The original's two, and five that the wide-band filter makes.
+	check(all(_opentv.sampleRateHz(i) == hz for i, hz, _label in _opentv.SAMPLE_RATES)
+		and _opentv.sampleRateHz(len(_opentv.SAMPLE_RATES)) == 0,
+		"the output rates are the library's, %d of them" % len(_opentv.SAMPLE_RATES))
 	check(_opentv.getSampleRate() == 1, "11 kHz is the default")
 	before = len(player.data)
 	# Reopened as an NVDA older than 2025.1 would, whose device is in speech.
@@ -519,6 +520,12 @@ def binding_tests(_opentv):
 	_opentv.speak("Hello world.")
 	_opentv.bgQueue.join()
 	check(len(_opentv.player.data) > 0, "and it still speaks")
+	for i, hz, label in _opentv.SAMPLE_RATES[2:]:
+		check(_opentv.setSampleRate(i) and _opentv.getSampleRate() == i
+			and _opentv.player.kw.get("samplesPerSec") == hz, "%s, and the player with it" % label)
+		_opentv.speak("Hello world.")
+		_opentv.bgQueue.join()
+		check(len(_opentv.player.data) > hz, "and it speaks")
 	check(_opentv.setSampleRate(1), "switching back is accepted")
 	check(_opentv.player.kw.get("samplesPerSec") == 11025, "player follows back")
 	player = _opentv.player
@@ -726,14 +733,17 @@ def driver_tests(_opentv, commands):
 	synth.voice = "zz:99"
 	check(synth.voice == "en:0", "an unknown voice falls back to the first")
 
-	# A sample rate saved while there was a 16 kHz option is "2", which is no
-	# longer one of the rates.  Loading it has to leave the rate alone rather
-	# than fail, so the setting drops back to 11 kHz.
-	check("2" not in synth.availableSamplerates, "16 kHz is not offered")
+	# The seven rates are in the list, and the setting keeps to them.
+	check([v.displayName for v in synth.availableSamplerates.values()] ==
+		["8 kHz", "11 kHz", "16 kHz", "22 kHz", "32 kHz", "44.1 kHz", "48 kHz"],
+		"seven sample rates are offered")
+	synth.samplerate = "5"
+	check(synth.samplerate == "5" and
+		_opentv.player.kw.get("samplesPerSec") == 44100, "44.1 kHz can be chosen")
+	synth.samplerate = "7"
+	check(synth.samplerate == "5", "one that there is not leaves it in place")
 	synth.samplerate = "1"
-	synth.samplerate = "2"
-	check(synth.samplerate == "1",
-		"a rate saved as 2, from when there was 16 kHz, leaves 11 kHz in place")
+	check(synth.samplerate == "1", "and back to 11 kHz")
 
 	# The rate slider is even in speed, in every language: a third of the
 	# voice's own at 0%, its own at 50% and five times it at 100%.

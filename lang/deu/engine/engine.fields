@@ -162,7 +162,7 @@ struct Cell 0x4
                                # the dictionary says of its stress
 end
 
-struct Engine 0x8a3c
+struct Engine 0x8a40
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007730, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -708,4 +708,6 @@ struct Engine 0x8a3c
 0x8a30 int32_t  rhy_vowels        # its vowels,
 0x8a34 int32_t  rhy_accent        # and which of them has the stress, or -1
 0x8a38 int32_t  rhy_rest          # milliseconds of the second node of a sound that is two
+# The wide-band filter (src/tv_top.h): the synthesiser of its top, or NULL.
+0x8a3c TvTop  *top
 end

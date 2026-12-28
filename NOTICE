@@ -195,6 +195,19 @@ no sound and no text of the corpus is here, only how long the readers' sounds ar
 what is around them.  The authors do not endorse OpenTV.  docs/SPANISH.md,
 docs/GERMAN.md and docs/ITALIAN.md say how it was measured.
 
+Borrowed from OpenEVV
+---------------------
+
+How the wide-band filter (`src/port/wide.c`, `src/port/wide_top.c`) makes the higher output
+rates, and the numbers of its curve and its levels in `tools/gen_wide.py`, were learned from
+OpenEVV by Stanislaw Przedzinkowski and its contributors, which is MIT licensed:
+
+    https://github.com/mudb0y/OpenEVV
+
+It leaves its engine at 11025 samples a second, raises the rate afterwards with a windowed sinc,
+and has a second synthesiser at 22050 make what is above the engine's band.  Its
+docs/notes/sample-rates.md says what else was tried and how it sounded.  No code of it is here.
+
 Borrowed from Panthera Speech
 -----------------------------
 

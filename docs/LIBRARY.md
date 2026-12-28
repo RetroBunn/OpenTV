@@ -111,17 +111,43 @@ None of it changes speech.  The engine reports through six hook pointers (`src/e
 
 ## Output rate
 
-There are two output rates, chosen by an index rather than in hertz, because each needs its own resonator tables and nothing between them is available:
+There are seven output rates, chosen by an index rather than in hertz, because nothing between them is available:
 
 ```c
-tvtts_set_sample_rate(s, TVTTS_SR_8K);    /* 0 = 8k, 1 = 11k */
+tvtts_set_sample_rate(s, TVTTS_SR_44K);
 ```
 
-11 kHz is the default and is what the voices are known to sound like; 8 kHz is the original's narrowband set.  A rate the engine has no tables for is refused, at creation as well as here.
+| index | name | hertz | |
+|---|---|---|---|
+| 0 | `TVTTS_SR_8K` | 8000 | the original's narrowband set, for telephony |
+| 1 | `TVTTS_SR_11K` | 11025 | the default, and what the voices are known to sound like |
+| 2 | `TVTTS_SR_16K` | 16000 | this and the rest have the wide-band filter |
+| 3 | `TVTTS_SR_22K` | 22050 | |
+| 4 | `TVTTS_SR_32K` | 32000 | |
+| 5 | `TVTTS_SR_44K` | 44100 | |
+| 6 | `TVTTS_SR_48K` | 48000 | |
 
-Changing rate re-initialises the filters and the output stage, so it is refused part way through an utterance; call it between them.  Going out to 8 kHz and back returns byte for byte to where it was.
+`tvtts_create` takes the same rates in hertz.  Any other is refused, at creation as well as here.
+
+Changing rate re-initialises the filters and the output stage, so it is refused part way through an utterance; call it between them.  Going out to another rate and back returns byte for byte to where it was.
 
 Voice, pitch, rate and volume survive the change.  They have to be put back deliberately: the re-initialisation restores the engine's own defaults, and the values the library caches to avoid redundant work would otherwise say they were still applied.  Note that the getters report what was asked for rather than what the engine holds, so they cannot themselves detect the two drifting apart.
+
+### The wide-band filter
+
+The engines have resonator tables for 8000 and 11025 samples a second and no others.  Over 11 kHz they go on at 11025, with the sound they have at that rate, and what is over 5.5 kHz is made beside them.  So a voice is the same one at 48 kHz up to about 5.4 kHz, what it says takes exactly as long, and marks come at the same moments.  8000 and 11025 have none of this.
+
+The engine's sound is raised to the rate by `src/port/wide.c`.  Each new sample is a weighted sum of the 192 of the engine's around it, which lets the speech through as it is and leaves out the mirror image of it that samples have when they are only repeated or joined up by lines.
+
+The top is made by a second synthesiser, `src/port/wide_top.c`, which goes at 22050 with the engine's own pulses and noise, sample by sample.  Only what it has over the engine's band is kept.  Friction goes through the engine's filters for it, moved to the new rate, and an s goes on from the level it has under the join.  The voice goes through three formants above its own, so that a vowel has a top as well as a consonant: just over the join a vowel is some 5 dB weaker than just under it, and by 9 kHz some 20 dB weaker.
+
+The voice's own formants are left out of the top on purpose.  The engine changes them where a pulse begins, while the filters are ringing, and each change is a small jump that has as much at 6 kHz as anywhere.  Under the voice it cannot be heard, and in a top by itself it was a click, most of all in Wendy.  The breath of a voice, which Wendy and Harry have most of, is left out as well: its own formants would leave nothing of it up there, and without them it was a hiss behind the vowels.  The noise stops at 8 kHz, which is all that 16000 Hz has room for.
+
+This is how OpenEVV makes its wideband voice, which has an engine at 11025 as well.  The numbers of the curve, the end of the noise and the levels are the ones it settled on by ear, and the three formants are placed so that the seventeen English voices, taken together, come to those levels (`tools/gen_wide.py`, NOTICE).
+
+The filter needs 96 samples after the one it is making, so what the engine hands over reaches the caller 9 ms of speech later, and the end of an utterance waits for nothing.  Thirty seconds of speech take under a second to make at 48000 Hz.
+
+Frames and periods are still the engine's.  A frame given to `tvtts_speak_frames` is a hundredth of a second at any rate, and at 16000 Hz and up a period given to `tvtts_speak_frames_periods` is in 256ths of a sample at 11025 Hz.
 
 ## Voices
 

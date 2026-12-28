@@ -185,7 +185,7 @@ struct TextIn 0xac
 0xa8 int32_t  err_count        # how many have been reported
 end
 
-struct Engine 0x8924
+struct Engine 0x8928
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007810, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -691,4 +691,6 @@ struct Engine 0x8924
 0x8918 int32_t  rhy_accent        # and which of them has the stress, or -1
 0x891c int32_t  rhy_left          # nodes still to come of an R,
 0x8920 int32_t  rhy_piece         # and how long each is, in milliseconds
+# The wide-band filter (src/tv_top.h): the synthesiser of its top, or NULL.
+0x8924 TvTop  *top
 end

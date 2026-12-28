@@ -531,6 +531,11 @@ static void build_controls(void)
     h = mk(L"COMBOBOX", L"", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, ID_SRATE);
     SendMessageW(h, CB_ADDSTRING, 0, (LPARAM)L"8 kHz");
     SendMessageW(h, CB_ADDSTRING, 0, (LPARAM)L"11 kHz");
+    SendMessageW(h, CB_ADDSTRING, 0, (LPARAM)L"16 kHz");
+    SendMessageW(h, CB_ADDSTRING, 0, (LPARAM)L"22 kHz");
+    SendMessageW(h, CB_ADDSTRING, 0, (LPARAM)L"32 kHz");
+    SendMessageW(h, CB_ADDSTRING, 0, (LPARAM)L"44.1 kHz");
+    SendMessageW(h, CB_ADDSTRING, 0, (LPARAM)L"48 kHz");
     SendMessageW(h, CB_SETCURSEL, DEF_SRATE, 0);
 
     mk(L"BUTTON", L"&Speak (F5)", WS_TABSTOP | BS_PUSHBUTTON, ID_SPEAK);

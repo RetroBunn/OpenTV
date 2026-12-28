@@ -799,6 +799,16 @@ uint32_t en_get_rate_hz(const void *vs)
     return s != NULL ? s->rate : 0u;
 }
 
+/* The top of the wide-band rates is made in `w`, or not at all: src/tv_top.h. */
+void en_set_top(void *vs, TvTop *w)
+{
+    struct en_synth *s = (struct en_synth *)vs;
+
+    if (w != NULL)
+        w->base = (const int16_t *)s->outbuf;
+    s->eng->top = w;
+}
+
 int en_set_rate_hz(void *vs, uint32_t hz)
 {
     struct en_synth *s = (struct en_synth *)vs;

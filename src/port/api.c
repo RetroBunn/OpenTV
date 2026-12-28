@@ -23,6 +23,7 @@
 #include "tvtts.h"
 #include "tvtts_port.h"
 #include "tv_custom.h"
+#include "wide.h"
 
 /*
  * What each language calls itself, for a person to read.  Centigram's own strings
@@ -43,7 +44,7 @@
     { "en", "American English", en_create, en_destroy,                    \
       en_set_voice, en_set_rate, en_set_pitch, en_set_volume,                 \
       en_get_voice, en_get_rate, en_get_pitch,                                \
-      en_get_rate_hz, en_set_rate_hz, en_set_compat, en_set_textin_mode,      \
+      en_get_rate_hz, en_set_rate_hz, en_set_top, en_set_compat, en_set_textin_mode,      \
       en_voice_count, en_voice_name, en_voice_rate, en_voice_pitch,           \
       en_rate_time, en_speak_bytes, en_set_extensions,                        \
       tv_v_defined, tv_v_value, tv_v_define, CUSTOM_AT(0) }
@@ -52,7 +53,7 @@
     { "de", "German", de_create, de_destroy,                             \
       de_set_voice, de_set_rate, de_set_pitch, de_set_volume,                 \
       de_get_voice, de_get_rate, de_get_pitch,                                \
-      de_get_rate_hz, de_set_rate_hz, de_set_compat, de_set_textin_mode,      \
+      de_get_rate_hz, de_set_rate_hz, de_set_top, de_set_compat, de_set_textin_mode,      \
       de_voice_count, de_voice_name, de_voice_rate, de_voice_pitch,           \
       de_rate_time, de_speak_bytes, de_set_extensions,                        \
       de_v_defined, de_v_value, de_v_define, CUSTOM_AT(0) }
@@ -61,7 +62,7 @@
     { "fr", "French", fr_create, fr_destroy,                             \
       fr_set_voice, fr_set_rate, fr_set_pitch, fr_set_volume,                 \
       fr_get_voice, fr_get_rate, fr_get_pitch,                                \
-      fr_get_rate_hz, fr_set_rate_hz, fr_set_compat, fr_set_textin_mode,      \
+      fr_get_rate_hz, fr_set_rate_hz, fr_set_top, fr_set_compat, fr_set_textin_mode,      \
       fr_voice_count, fr_voice_name, fr_voice_rate, fr_voice_pitch,           \
       fr_rate_time, fr_speak_bytes, fr_set_extensions,                        \
       fr_v_defined, fr_v_value, fr_v_define, CUSTOM_AT(0) }
@@ -70,7 +71,7 @@
     { "es", "Latin American Spanish", es_create, es_destroy,              \
       es_set_voice, es_set_rate, es_set_pitch, es_set_volume,                 \
       es_get_voice, es_get_rate, es_get_pitch,                                \
-      es_get_rate_hz, es_set_rate_hz, es_set_compat, es_set_textin_mode,      \
+      es_get_rate_hz, es_set_rate_hz, es_set_top, es_set_compat, es_set_textin_mode,      \
       es_voice_count, es_voice_name, es_voice_rate, es_voice_pitch,           \
       es_rate_time, es_speak_bytes, es_set_extensions,                        \
       es_v_defined, es_v_value, es_v_define, CUSTOM_AT(0) }
@@ -79,7 +80,7 @@
     { "it", "Italian", it_create, it_destroy,                             \
       it_set_voice, it_set_rate, it_set_pitch, it_set_volume,                 \
       it_get_voice, it_get_rate, it_get_pitch,                                \
-      it_get_rate_hz, it_set_rate_hz, it_set_compat, it_set_textin_mode,      \
+      it_get_rate_hz, it_set_rate_hz, it_set_top, it_set_compat, it_set_textin_mode,      \
       it_voice_count, it_voice_name, it_voice_rate, it_voice_pitch,           \
       it_rate_time, it_speak_bytes, it_set_extensions,                        \
       it_v_defined, it_v_value, it_v_define, CUSTOM_AT(0) }
@@ -93,7 +94,7 @@
     { "en-GB", "British English", engb_create, en_destroy,                  \
       en_set_voice, en_set_rate, en_set_pitch, en_set_volume,         \
       en_get_voice, en_get_rate, en_get_pitch,                          \
-      en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
+      en_get_rate_hz, en_set_rate_hz, en_set_top, en_set_compat,                    \
       en_set_textin_mode,                                                   \
       engb_voice_count, engb_voice_name, en_voice_rate, en_voice_pitch,   \
       en_rate_time, en_speak_bytes, en_set_extensions,                        \
@@ -107,7 +108,7 @@
     { "zh", "Mandarin Chinese", en_create, en_destroy,                      \
       en_set_voice, en_set_rate, en_set_pitch, en_set_volume,         \
       en_get_voice, en_get_rate, en_get_pitch,                          \
-      en_get_rate_hz, en_set_rate_hz, en_set_compat,                    \
+      en_get_rate_hz, en_set_rate_hz, en_set_top, en_set_compat,                    \
       en_set_textin_mode,                                                   \
       zh_voice_count, zh_voice_name, en_voice_rate, en_voice_pitch,     \
       en_rate_time, zh_speak_bytes, en_set_extensions,                        \
@@ -175,7 +176,15 @@ struct tvtts_synth {
     uint32_t          rate_hz, volume;
     int               preformat, textin, nuls, compat_set;
     int               textin_mode;
+    tv_wide          *wide;     /* for a rate that no engine has: src/port/wide.c */
+    int               saying;
 };
+
+/* The rate an engine goes at for one of the synth's. */
+static uint32_t engine_hz(uint32_t hz)
+{
+    return tv_wide_has(hz) ? 11025u : hz;
+}
 
 /* ---- extensions ---------------------------------------------------------- */
 
@@ -424,12 +433,21 @@ tvtts_synth *TVTTS_CALL tvtts_create_lang(uint32_t sample_rate, const char *lang
     s = (tvtts_synth *)calloc(1, sizeof *s);
     if (s == NULL)
         return NULL;
-    s->impl = l->create(sample_rate);
+    if (tv_wide_has(sample_rate)) {
+        s->wide = tv_wide_new(sample_rate);
+        if (s->wide == NULL) {
+            free(s);
+            return NULL;
+        }
+    }
+    s->impl = l->create(engine_hz(sample_rate));
     if (s->impl == NULL) {
+        tv_wide_free(s->wide);
         free(s);
         return NULL;
     }
     s->lang = l;
+    l->set_top(s->impl, tv_wide_top(s->wide));
     s->rate_hz = sample_rate;
     s->volume = 0xffffu;
     s->preformat = 1;
@@ -448,6 +466,7 @@ void TVTTS_CALL tvtts_destroy(tvtts_synth *s)
     if (s == NULL)
         return;
     s->lang->destroy(s->impl);
+    tv_wide_free(s->wide);
     free(s);
 }
 
@@ -476,7 +495,7 @@ int TVTTS_CALL tvtts_set_language(tvtts_synth *s, const char *lang)
         return 0;
     rate = s->lang->get_rate(s->impl);
     pitch = s->lang->get_pitch(s->impl);
-    impl = l->create(s->rate_hz);
+    impl = l->create(engine_hz(s->rate_hz));
     if (impl == NULL) {
         /* the new language may not have this output rate; 11025 always works */
         impl = l->create(11025u);
@@ -487,6 +506,7 @@ int TVTTS_CALL tvtts_set_language(tvtts_synth *s, const char *lang)
     s->lang->destroy(s->impl);
     s->lang = l;
     s->impl = impl;
+    l->set_top(impl, tv_wide_top(s->wide));
     if (s->compat_set)
         l->set_compat(impl, s->preformat, s->textin, s->nuls);
     if (s->textin_mode != 0)
@@ -588,12 +608,14 @@ void TVTTS_CALL tvtts_set_textin_mode(tvtts_synth *s, int mode)
 
 /*
  * The original's two rates, 8 kHz and 11.025, each with the resonator tables it
- * shipped for them.  An engine still gets to refuse a rate, and the answer is
- * passed through rather than assumed here: resampling instead would not be that
- * engine's own sound.
+ * shipped for them, and five that the wide-band filter makes of the second
+ * (src/port/wide.c).  An engine still gets to refuse a rate, and the answer is
+ * passed through rather than assumed here.
  */
-#define NRATES 2
-static const uint32_t g_sr_hz[NRATES] = { 8000u, 11025u };
+#define NRATES 7
+static const uint32_t g_sr_hz[NRATES] = {
+    8000u, 11025u, 16000u, 22050u, 32000u, 44100u, 48000u
+};
 
 uint32_t TVTTS_CALL tvtts_sample_rate_hz(int which)
 {
@@ -607,7 +629,7 @@ int TVTTS_CALL tvtts_get_sample_rate(const tvtts_synth *s)
 
     if (s == NULL)
         return -1;
-    hz = s->lang->get_rate_hz(s->impl);
+    hz = s->wide != NULL ? s->rate_hz : s->lang->get_rate_hz(s->impl);
     for (i = 0; i < NRATES; i++)
         if (g_sr_hz[i] == hz)
             return i;
@@ -616,14 +638,45 @@ int TVTTS_CALL tvtts_get_sample_rate(const tvtts_synth *s)
 
 int TVTTS_CALL tvtts_set_sample_rate(tvtts_synth *s, int which)
 {
+    tv_wide *wide = NULL;
+    uint32_t hz;
     int r;
 
-    if (s == NULL || which < 0 || which >= NRATES)
+    if (s == NULL || s->saying || which < 0 || which >= NRATES)
         return -1;
-    r = s->lang->set_rate_hz(s->impl, g_sr_hz[which]);
-    if (r == 0)
-        s->rate_hz = g_sr_hz[which];
+    hz = g_sr_hz[which];
+    if (tv_wide_has(hz)) {
+        wide = tv_wide_new(hz);
+        if (wide == NULL)
+            return -1;
+    }
+    r = s->lang->set_rate_hz(s->impl, engine_hz(hz));
+    if (r != 0) {
+        tv_wide_free(wide);
+        return r;
+    }
+    s->lang->set_top(s->impl, tv_wide_top(wide));
+    tv_wide_free(s->wide);
+    s->wide = wide;
+    s->rate_hz = hz;
+    return 0;
+}
+
+/* Before anything is said: the filter hears it first, where there is one.  And after. */
+static int heard(tvtts_synth *s, int r)
+{
+    s->saying = 0;
     return r;
+}
+
+static void listen(tvtts_synth *s, tvtts_callback *cb, void **user)
+{
+    s->saying = 1;
+    if (s->wide == NULL)
+        return;
+    tv_wide_begin(s->wide, *cb, *user);
+    *cb = tv_wide_event;
+    *user = s->wide;
 }
 
 /* ---- synthesis ----------------------------------------------------------- */
@@ -638,7 +691,8 @@ int TVTTS_CALL tvtts_speak_bytes(tvtts_synth *s, const void *text, uint32_t len,
 {
     if (s == NULL)
         return -1;
-    return s->lang->speak_bytes(s->impl, text, len, cb, user);
+    listen(s, &cb, &user);
+    return heard(s, s->lang->speak_bytes(s->impl, text, len, cb, user));
 }
 
 /*
@@ -666,7 +720,8 @@ int TVTTS_CALL tvtts_speak_phonemes(tvtts_synth *s, const char *phonemes,
 {
     if (!en_row(s))
         return -1;
-    return en_speak_phonemes(s->impl, phonemes, cb, user);
+    listen(s, &cb, &user);
+    return heard(s, en_speak_phonemes(s->impl, phonemes, cb, user));
 }
 
 int en_speak_frames(void *vs, const uint8_t *frames, uint32_t n_frames,
@@ -678,7 +733,8 @@ int TVTTS_CALL tvtts_speak_frames(tvtts_synth *s, const uint8_t *frames,
 {
     if (!en_row(s))
         return -1;
-    return en_speak_frames(s->impl, frames, n_frames, cb, user);
+    listen(s, &cb, &user);
+    return heard(s, en_speak_frames(s->impl, frames, n_frames, cb, user));
 }
 
 int en_speak_frames_periods(void *vs, const uint8_t *frames,
@@ -692,7 +748,8 @@ int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s, const uint8_t *frames,
 {
     if (!en_row(s))
         return -1;
-    return en_speak_frames_periods(s->impl, frames, periods, n_frames, cb, user);
+    listen(s, &cb, &user);
+    return heard(s, en_speak_frames_periods(s->impl, frames, periods, n_frames, cb, user));
 }
 
 int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s, const char *phonemes,

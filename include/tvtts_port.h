@@ -24,6 +24,7 @@
 #include <stdint.h>
 
 #include "tvtts.h"
+#include "tv_top.h"
 
 /*
  * OpenTV: `CamelCase` split into `Camel Case`, gated on TVTTS_EXT_CAMEL.
@@ -61,6 +62,8 @@ typedef struct {
      * the engine's answer to give and not the dispatcher's to assume. */
     uint32_t    (*get_rate_hz)(const void *s);
     int         (*set_rate_hz)(void *s, uint32_t hz);
+    /* Where it makes the top of the wide-band rates, or NULL for nowhere. */
+    void        (*set_top)(void *s, TvTop *w);
 
     void        (*set_compat)(void *s, int preformat, int textin,
                               int terminators);
@@ -116,6 +119,7 @@ int         en_get_rate(const void *s);
 int         en_get_pitch(const void *s);
 uint32_t    en_get_rate_hz(const void *s);
 int         en_set_rate_hz(void *s, uint32_t hz);
+void        en_set_top(void *s, TvTop *w);
 void        en_set_compat(void *s, int preformat, int textin, int terminators);
 void        en_set_textin_mode(void *s, int mode);
 void        en_set_extensions(uint32_t mask);
@@ -204,6 +208,7 @@ int         es_get_rate(const void *s);
 int         es_get_pitch(const void *s);
 uint32_t    es_get_rate_hz(const void *s);
 int         es_set_rate_hz(void *s, uint32_t hz);
+void        es_set_top(void *s, TvTop *w);
 void        es_set_compat(void *s, int preformat, int textin, int terminators);
 void        es_set_textin_mode(void *s, int mode);
 void        es_set_extensions(uint32_t mask);
@@ -230,6 +235,7 @@ int         it_get_rate(const void *s);
 int         it_get_pitch(const void *s);
 uint32_t    it_get_rate_hz(const void *s);
 int         it_set_rate_hz(void *s, uint32_t hz);
+void        it_set_top(void *s, TvTop *w);
 void        it_set_compat(void *s, int preformat, int textin, int terminators);
 void        it_set_textin_mode(void *s, int mode);
 void        it_set_extensions(uint32_t mask);
@@ -256,6 +262,7 @@ int         de_get_rate(const void *s);
 int         de_get_pitch(const void *s);
 uint32_t    de_get_rate_hz(const void *s);
 int         de_set_rate_hz(void *s, uint32_t hz);
+void        de_set_top(void *s, TvTop *w);
 void        de_set_compat(void *s, int preformat, int textin, int terminators);
 void        de_set_textin_mode(void *s, int mode);
 void        de_set_extensions(uint32_t mask);
@@ -282,6 +289,7 @@ int         fr_get_rate(const void *s);
 int         fr_get_pitch(const void *s);
 uint32_t    fr_get_rate_hz(const void *s);
 int         fr_set_rate_hz(void *s, uint32_t hz);
+void        fr_set_top(void *s, TvTop *w);
 void        fr_set_compat(void *s, int preformat, int textin, int terminators);
 void        fr_set_textin_mode(void *s, int mode);
 void        fr_set_extensions(uint32_t mask);

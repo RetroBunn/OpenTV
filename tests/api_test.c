@@ -2269,7 +2269,7 @@ static void test_edges(void)
     sink out;
     char buf[8];
 
-    check(tvtts_create(44100) == NULL, "an unsupported rate is refused");
+    check(tvtts_create(12345) == NULL, "an unsupported rate is refused");
     check(tvtts_speak_utf8(NULL, "x", on_event, NULL) < 0,
           "speaking through a null synth is refused");
     memset(&out, 0, sizeof out);
@@ -4558,16 +4558,184 @@ static void test_rate_extension(void)
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
-/* Two output rates, the original's: 8 kHz and 11.025. */
+/* How strong a sound is from `from` hertz to `to`, as a part of all of it, at any rate: every
+ * 25 Hz of it, over stretches of 40 ms that fade in and out, so that what is loud at one
+ * frequency is not taken for something at another. */
+static double part_of_band(const sink *s, uint32_t hz, int from, int to)
+{
+    size_t w = hz / 25, at, i;
+    double *x = (double *)malloc(w * sizeof *x), in = 0, all = 0;
+    int f;
+
+    for (at = 0; at + w <= s->n; at += w / 2) {
+        for (i = 0; i < w; i++) {
+            double turn = 2 * 3.14159265358979 * (double)i / (double)w;
+
+            x[i] = s->pcm[at + i] * (0.42 - 0.5 * cos(turn) + 0.08 * cos(2 * turn));
+            all += x[i] * x[i] * (double)w / 2;
+        }
+        for (f = from; f < to; f += 25) {
+            double c = 2 * cos(2 * 3.14159265358979 * f / hz), a = 0, b = 0, t;
+
+            for (i = 0; i < w; i++) {
+                t = x[i] + c * a - b;
+                b = a;
+                a = t;
+            }
+            in += a * a + b * b - c * a * b;
+        }
+    }
+    free(x);
+    return all > 0 ? in / all : 0;
+}
+
+/*
+ * The rates over 11 kHz, which the wide-band filter makes (src/port/wide.c).  The engine's
+ * own sound is to come through them as it was, with nothing put in over it; and the events
+ * come as they do without the filter.
+ */
+#define WIDE_VOICE 17           /* Dieter, whose s goes up to where the engine ends */
+static void test_wide(void)
+{
+    static const char MARKED[] = "One\x1b[1i two, three\x1b[2i. She sells six fresh fish.\x1b[3i";
+    static const int which[] = { TVTTS_SR_16K, TVTTS_SR_22K, TVTTS_SR_32K, TVTTS_SR_44K, TVTTS_SR_48K };
+    static const uint32_t hertz[] = { 16000, 22050, 32000, 44100, 48000 };
+    char what[128];
+    int i, k, lang;
+
+    for (i = 0; i < 5; i++) {
+        tvtts_synth *s = tvtts_create(11025), *t = tvtts_create(hertz[i]);
+        sink a, b, c;
+        int ok;
+
+        check(t != NULL && tvtts_get_sample_rate(t) == which[i] &&
+              tvtts_sample_rate_hz(which[i]) == hertz[i], "a synth can be made at a wide rate");
+        say(s, MARKED, &a);
+        say(t, MARKED, &b);
+        _snprintf(what, sizeof what, "%u Hz takes exactly as long", hertz[i]);
+        check(b.ended && b.n == (size_t)((unsigned long long)a.n * hertz[i] / 11025), what);
+        ok = a.marks == 3 && b.marks == 3 && b.out_of_order == 0;
+        for (k = 0; k < 3; k++)
+            ok = ok && a.mark[k] == b.mark[k] &&
+                 b.mark_pos[k] == (uint32_t)((unsigned long long)a.mark_pos[k] * hertz[i] / 11025);
+        check(ok, "and its marks are where they were");
+        check(tvtts_set_sample_rate(s, which[i]) == 0 &&
+              tvtts_get_sample_rate(s) == which[i], "a synth can be put at it");
+        say(s, MARKED, &c);
+        check(same(&b, &c), "which is the same as being made at it");
+        sink_free(&c);
+        say(s, MARKED, &c);
+        check(same(&b, &c), "and every time is the same");
+        sink_free(&c);
+
+        /* stopped in the middle, and then said again */
+        memset(&c, 0, sizeof c);
+        c.stop_after = 5000;
+        check(tvtts_speak_bytes(s, MARKED, (uint32_t)strlen(MARKED), on_event, &c) == 1 &&
+              !c.ended && c.n >= 5000 && c.n < b.n, "it can be stopped");
+        sink_free(&c);
+        say(s, MARKED, &c);
+        check(same(&b, &c), "and nothing of that is left over");
+        sink_free(&c);
+
+        check(tvtts_set_sample_rate(s, TVTTS_SR_11K) == 0, "and back");
+        say(s, MARKED, &c);
+        check(same(&a, &c), "to what it was, sample for sample");
+        sink_free(&c);
+
+        /* an s goes on over the engine's band, more quietly, and stops at 8 kHz; and what is
+         * under is the engine's */
+        sink_free(&a);
+        sink_free(&b);
+        tvtts_set_voice(t, WIDE_VOICE);
+        tvtts_set_voice(s, WIDE_VOICE);
+        say(t, "ein sassi s", &a);
+        say(s, "ein sassi s", &b);
+        {
+            double x = part_of_band(&a, hertz[i], 4000, 5200) / part_of_band(&a, hertz[i], 200, 4000);
+            double y = part_of_band(&b, 11025, 4000, 5200) / part_of_band(&b, 11025, 200, 4000);
+            double top = part_of_band(&a, hertz[i], 5700, 7700) / part_of_band(&a, hertz[i], 4000, 5200);
+
+            _snprintf(what, sizeof what, "what is under is as it was: %.3f and %.3f", x, y);
+            check(y > 0.05 && x > y * 0.98 && x < y * 1.02, what);
+            _snprintf(what, sizeof what, "and an s has a top: %.4f of what is under it", top);
+            check(top > 0.02 && top < 0.5, what);
+        }
+        if (hertz[i] > 16000) {
+            double past = part_of_band(&a, hertz[i], 9500, 11000);
+
+            _snprintf(what, sizeof what, "which stops: %.6f of it is over 9.5 kHz", past);
+            check(past < 0.002, what);
+        }
+        if (hertz[i] > 22050) {
+            double past = part_of_band(&a, hertz[i], 12000, 15900);
+
+            _snprintf(what, sizeof what, "and there is nothing over 12 kHz: %.10f", past);
+            check(past < 0.0000001, what);
+        }
+        sink_free(&a);
+        sink_free(&b);
+        tvtts_destroy(s);
+        tvtts_destroy(t);
+    }
+
+    /* Every language, one after another on one synth, as a screen reader has it. */
+    {
+        tvtts_synth *s = tvtts_create(44100);
+
+        for (lang = 0; lang < tvtts_language_count(); lang++) {
+            const char *code = tvtts_language(lang);
+            tvtts_synth *t = tvtts_create_lang(44100, code), *u = tvtts_create_lang(11025, code);
+            sink a, b, c;
+
+            tvtts_set_language(s, code);
+            say(s, TEXT, &a);
+            say(t, TEXT, &b);
+            say(u, TEXT, &c);
+            _snprintf(what, sizeof what, "%s at 44100 Hz, after the one before it",
+                      tvtts_language_name(code));
+            check(tvtts_get_sample_rate(s) == TVTTS_SR_44K && a.n == c.n * 4 && same(&a, &b), what);
+            sink_free(&a);
+            sink_free(&b);
+            sink_free(&c);
+            tvtts_destroy(t);
+            tvtts_destroy(u);
+        }
+        tvtts_destroy(s);
+    }
+
+    /* The other ways of speaking go through it too, and an empty text is as it was. */
+    {
+        tvtts_synth *s = tvtts_create(22050), *t = tvtts_create(11025);
+        sink a, b;
+
+        memset(&a, 0, sizeof a);
+        memset(&b, 0, sizeof b);
+        tvtts_speak_phonemes(s, "hE'lo", on_event, &a);
+        tvtts_speak_phonemes(t, "hE'lo", on_event, &b);
+        check(b.n > 0 && a.n == b.n * 2 && a.ended == b.ended, "phonemes at 22050 Hz");
+        sink_free(&a);
+        sink_free(&b);
+        say(s, "", &a);
+        say(t, "", &b);
+        check(a.n == b.n * 2 && a.ended == b.ended, "nothing at 22050 Hz");
+        sink_free(&a);
+        sink_free(&b);
+        tvtts_destroy(s);
+        tvtts_destroy(t);
+    }
+}
+
+/* The original's two output rates, 8 kHz and 11.025. */
 static void test_sample_rate(void)
 {
     tvtts_synth *s = tvtts_create(11025);
     sink a, b;
 
     check(tvtts_sample_rate_hz(TVTTS_SR_8K) == 8000 &&
-          tvtts_sample_rate_hz(TVTTS_SR_11K) == 11025, "two rates");
-    check(tvtts_sample_rate_hz(-1) == 0 && tvtts_sample_rate_hz(2) == 0,
-          "and nothing else");
+          tvtts_sample_rate_hz(TVTTS_SR_11K) == 11025, "the original's two rates");
+    check(tvtts_sample_rate_hz(-1) == 0 && tvtts_sample_rate_hz(TVTTS_SR_48K + 1) == 0,
+          "and none past the last");
     check(tvtts_get_sample_rate(s) == TVTTS_SR_11K, "11 kHz by default");
 
     say(s, TEXT, &a);
@@ -4583,13 +4751,12 @@ static void test_sample_rate(void)
     say(s, TEXT, &b);
     check(same(&a, &b), "and returns byte for byte to where it was");
 
-    /* 2 is where 16 kHz was, so it is the index a stale setting would ask for. */
-    check(tvtts_set_sample_rate(s, 2) < 0 && tvtts_set_sample_rate(s, -1) < 0,
+    check(tvtts_set_sample_rate(s, TVTTS_SR_48K + 1) < 0 && tvtts_set_sample_rate(s, -1) < 0,
           "an unknown rate is refused");
     check(tvtts_set_sample_rate(NULL, TVTTS_SR_8K) < 0, "so is a null synth");
 
     /*
-     * Every language has both rates.  A rate that were quietly refused would
+     * Every language has every rate.  A rate that were quietly refused would
      * leave the setting doing nothing, which is worse than failing.
      */
     {
@@ -4599,7 +4766,7 @@ static void test_sample_rate(void)
             const char *code = tvtts_language(lang);
             char what[96];
 
-            for (which = TVTTS_SR_8K; which <= TVTTS_SR_11K; which++) {
+            for (which = TVTTS_SR_8K; which <= TVTTS_SR_48K; which++) {
                 tvtts_synth *t = tvtts_create_lang(11025, code);
                 sink c = {0}, d = {0};
                 int ok;
@@ -4666,21 +4833,21 @@ static void test_sample_rate(void)
         sink_free(&here); sink_free(&there); sink_free(&back);
     }
 
-    /* A rate the engine has no tables for is refused outright, in every
+    /* A rate there is no way to make is refused outright, in every
      * language, rather than spoken through 11 kHz filters at the wrong rate:
      * anything but 8000 selects the 11 kHz set inside the engine. */
     {
         int lang, refused = 1;
 
         for (lang = 0; lang < tvtts_language_count(); lang++) {
-            tvtts_synth *t = tvtts_create_lang(16000, tvtts_language(lang));
+            tvtts_synth *t = tvtts_create_lang(12000, tvtts_language(lang));
 
             if (t != NULL) {
                 refused = 0;
                 tvtts_destroy(t);
             }
         }
-        check(refused, "16000 is refused at creation, in every language");
+        check(refused, "12000 is refused at creation, in every language");
     }
     sink_free(&a); sink_free(&b);
 }
@@ -5728,6 +5895,7 @@ int main(void)
     test_glide();
     test_glide_smooth();
     test_sample_rate();
+    test_wide();
     test_clarity();
     test_pitch_ceiling();
     test_contour();

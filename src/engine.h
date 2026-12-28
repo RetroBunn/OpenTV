@@ -8,6 +8,7 @@
 #include "tv_common.h"
 #include "tv_ref.h"
 #include "tv_rate.h"
+#include "tv_top.h"
 #include "engine_struct.h" /* generated from engine.fields */
 
 #define TV_RING_SIZE 0x1000

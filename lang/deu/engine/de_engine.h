@@ -32,6 +32,7 @@
 #include "tv_ref.h"
 #include "tv_rate.h"
 #include "tv_own.h"
+#include "tv_top.h"
 
 #include "de_engine_struct.h" /* generated from lang/deu/engine/engine.fields */
 

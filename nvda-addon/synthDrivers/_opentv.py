@@ -40,9 +40,8 @@ from typing import NamedTuple
 import nvwave
 from logHandler import log
 
-#: The engine's native sample rate.  It can also run at 8000, which is what
-#: the "phone optimised" voices of the original were, but 11025 is what a
-#: desktop wants.
+#: The engine's native sample rate, and the one the driver begins at.  See
+#: SAMPLE_RATES for the others.
 SAMPLE_RATE = 11025
 
 #: NVDA has been a 64-bit process since 2026.1 and was a 32-bit one before that,
@@ -92,7 +91,8 @@ isSpeaking = False
 _pending = bytearray()
 #: And how much of it before the player has it, mark or no mark: two seconds, in
 #: bytes.  What is longer is heard while the rest of it is made.
-HOLD = SAMPLE_RATE * 2 * 2
+HOLD_SECONDS = 2
+_hold = SAMPLE_RATE * 2 * HOLD_SECONDS
 #: Marks the driver could not put in the text, because an escape after the
 #: last word changes how the engine reads it.  Reported at the end instead.
 _trailingMarks = ()
@@ -138,7 +138,7 @@ def _callback(evPtr, user):  # noqa: ARG001
 		ev = evPtr.contents
 		if ev.type == TVTTS_AUDIO:
 			# Never all of it: a mark that is next has to have some to go on the end of.
-			if len(_pending) >= HOLD:
+			if len(_pending) >= _hold:
 				_flush()
 			_pending += string_at(cast(ev.samples, c_void_p), ev.count * 2)
 		elif ev.type == TVTTS_MARK:
@@ -351,11 +351,18 @@ def voices() -> list:
 	return out
 
 
-#: The two output rates the engine has, as (index, hertz, label).  They are
-#: not interchangeable with arbitrary rates: each needs its own resonator
-#: tables.  A setting saved as 2 is from when there was a 16 kHz rate, and the
-#: driver ignores it, leaving the default.
-SAMPLE_RATES = ((0, 8000, '8 kHz'), (1, 11025, '11 kHz'))
+#: The output rates the library has, as (index, hertz, label), and there are no
+#: others.  The first two are the engine's own.  The rest are the second of them
+#: with a wide-band filter after it, which gives the voice a top above 5.5 kHz.
+SAMPLE_RATES = (
+	(0, 8000, '8 kHz'),
+	(1, 11025, '11 kHz'),
+	(2, 16000, '16 kHz'),
+	(3, 22050, '22 kHz'),
+	(4, 32000, '32 kHz'),
+	(5, 44100, '44.1 kHz'),
+	(6, 48000, '48 kHz'),
+)
 
 
 def sampleRateHz(which: int) -> int:
@@ -372,7 +379,7 @@ def setSampleRate(which: int) -> bool:
 	The engine rebuilds its filters for the new rate, so this cannot be done
 	part way through an utterance; anything still speaking is stopped first.
 	"""
-	global player
+	global player, _hold
 	if which == getSampleRate():
 		return True
 	stop()
@@ -381,6 +388,7 @@ def setSampleRate(which: int) -> bool:
 		log.error('TruVoice: could not change sample rate to %r' % (which,))
 		return False
 	hz = sampleRateHz(which)
+	_hold = hz * 2 * HOLD_SECONDS
 	old = player
 	player = nvwave.WavePlayer(
 		channels=1,
@@ -573,9 +581,10 @@ def initialize(indexCallback):
 	"""@param indexCallback: called with a mark index, or None at the end of
 	an utterance.  It runs on the audio player's thread, not NVDA's main one.
 	"""
-	global dll, player, bgThread, bgQueue, synth, onIndexReached
+	global dll, player, bgThread, bgQueue, synth, onIndexReached, _hold
 
 	dll = _library()
+	_hold = SAMPLE_RATE * 2 * HOLD_SECONDS
 	_defined.clear()
 	synth = dll.tvtts_create(SAMPLE_RATE)
 	if not synth:

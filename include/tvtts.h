@@ -75,7 +75,8 @@ typedef struct {
 /* Return non-zero to abort synthesis immediately. */
 typedef int (TVTTS_CALL *tvtts_callback)(const tvtts_event *ev, void *user);
 
-/* rate is 11025 (the engine's native rate) or 8000.  NULL on failure. */
+/* rate is 11025 (the engine's native rate) or another of those that
+ * tvtts_sample_rate_hz has, in hertz.  NULL on failure. */
 TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create(uint32_t sample_rate);
 /* The same, in a given language: "en", "de", "fr", "es", "it", "en-GB", "zh".
  * tvtts_create is this with the first language the library carries, which is English. */
@@ -83,30 +84,41 @@ TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create_lang(uint32_t sample_rate,
                                                     const char *lang);
 
 /*
- * Output rate, as an index rather than a number of hertz, because the
- * engine has exactly two and they are not interchangeable with arbitrary
- * rates: each needs its own resonator tables.
+ * Output rate, as an index rather than a number of hertz, because there are
+ * these and no others.
  *
  *   TVTTS_SR_8K    8000 Hz, the original's narrowband set, for telephony
  *   TVTTS_SR_11K  11025 Hz, what TruVoice shipped as its desktop rate
+ *   TVTTS_SR_16K  16000 Hz, and the rest are OpenTV's own
+ *   TVTTS_SR_22K  22050 Hz
+ *   TVTTS_SR_32K  32000 Hz
+ *   TVTTS_SR_44K  44100 Hz
+ *   TVTTS_SR_48K  48000 Hz
  *
  * 11 kHz is the default and is what people know the voices to sound like;
  * 8 kHz is the same voices resampled by the synthesiser itself rather than
- * afterwards.
+ * afterwards.  From 16 kHz up the synthesiser goes on at 11 kHz, so the
+ * voices are the same ones, and a second synthesiser beside it makes what is
+ * over 5.5 kHz (docs/LIBRARY.md, "The wide-band filter").
  *
  * Changing rate re-initialises the filters and the output stage, so it is
  * refused part way through an utterance: call it between them.  Voice,
  * pitch, rate and volume are preserved across it.  Returns 0, or -1 if the
- * synth is null, the index is not one of the two, or an utterance is in
+ * synth is null, the index is not one of these, or an utterance is in
  * progress.
  */
 #define TVTTS_SR_8K   0
 #define TVTTS_SR_11K  1
+#define TVTTS_SR_16K  2
+#define TVTTS_SR_22K  3
+#define TVTTS_SR_32K  4
+#define TVTTS_SR_44K  5
+#define TVTTS_SR_48K  6
 
 TVTTS_API int TVTTS_CALL tvtts_set_sample_rate(tvtts_synth *s, int which);
 TVTTS_API int TVTTS_CALL tvtts_get_sample_rate(const tvtts_synth *s);
-/* The output rates in hertz, as tvtts_set_sample_rate indexes them: 8000 and
- * 11025, the original's two.  0 for any other index. */
+/* The output rates in hertz, as tvtts_set_sample_rate indexes them.  0 for
+ * any other index. */
 TVTTS_API uint32_t TVTTS_CALL tvtts_sample_rate_hz(int which);
 TVTTS_API void TVTTS_CALL tvtts_destroy(tvtts_synth *s);
 
@@ -276,8 +288,9 @@ TVTTS_API int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s,
  * glottal pulse shorter than any in the engine's table, and gets the
  * shortest there is, 6.3 samples; the voicing keeps its level to about 9
  * samples, D6 at 11025 Hz, and under 8 the source's own scaling by the period
- * halves it.  `periods` may be NULL, which is tvtts_speak_frames.  English
- * only.
+ * halves it.  At 16000 Hz and up the engine is still at 11025, and it is
+ * samples of that which a period is given in.  `periods` may be NULL, which
+ * is tvtts_speak_frames.  English only.
  */
 #define TVTTS_PERIOD_UNIT 256
 TVTTS_API int TVTTS_CALL tvtts_speak_frames_periods(tvtts_synth *s,

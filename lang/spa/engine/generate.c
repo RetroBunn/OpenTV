@@ -419,6 +419,12 @@ have_exc:
              * that is taken up in pitch is, where a harmonic comes to a formant. */
             if (tv_es_ext_limit)
                 d = tv_limit(&self->excl_st[TV_EX_GAIN], d);
+#if !defined(TV_HOOK_BUILD)
+            /* OpenTV: what it was made of, for the top of the wide-band rates */
+            TV_TOP_TAP(self, coef, fr, 1, mutebit != 0, self->own_tilt,
+                      tv_es_ext_limit && self->excl_st[TV_EX_GAIN] != 0
+                          ? self->excl_st[TV_EX_GAIN] : 32768);
+#endif
             *(int16_t *)(self->out_buf + (self->out_count & ~1u)) =
                 (int16_t)((int16_t)d << 3);
             self->out_count += 2;

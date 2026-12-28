@@ -31,6 +31,7 @@ The reference binary is `TruVoice/CGRM_EN.DLL` (Centigram TruVoice American Engl
 | `python tools/gen_tunes.py [--check]` | makes the table of French tunes from `lang/fra/data/fr_tunes.txt`, or says whether it is up to date |
 | `python tools/gen_lengths.py [--check]` | the same for the lengths of French, Spanish, German and Italian sounds, from `lang/fra/data/fr_lengths.txt`, `lang/spa/data/es_lengths.txt`, `lang/deu/data/de_lengths.txt` and `lang/ita/data/it_lengths.txt` |
 | `python tools/gen_glide.py [--check]` | makes `src/tv_glide_tab.h`, the weights that move a pulse of the voice by a part of a sample (`TVTTS_EXT_GLIDE`); `--report` says how true they are |
+| `python tools/gen_wide.py [--check]` | makes `src/port/wide_tab.h` and `src/port/wide_top_tab.h`, the numbers of the wide-band filter, which makes the rates over 11 kHz |
 | `build/check/gb_check.exe` | the British accent: its /r/, its /t/, its words, numbers and weak forms |
 | `python tools/reftest.py` | reproduces the recordings of the real Italian, German and French engines, with and without the decompiled C hooked in |
 | `build/check/tvh_hook_it.exe -H none -U all TruVoice/CGRM_IT.DLL x x` | Italian's unit suite: the original and the C on the same state (`tvh_hook_es.exe` for Spanish's, `tvh_hook_de.exe` and `tvh_hook_fr.exe` for German's and French's) |

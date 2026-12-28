@@ -164,7 +164,7 @@ struct Track 0x2c
 0x28 int32_t  f28              # written and never read
 end
 
-struct Engine 0xbbb8
+struct Engine 0xbbbc
 0x1b7c int32_t  mode_I           # ESC[..I, clamped 0..1; -> StageCtx.p_1c
 0x1b80 int32_t  mode_P           # default 1; -> StageCtx.p_20
 0x1b84 int32_t  rate_index       # default 0xd; -> StageCtx.rate_index
@@ -515,4 +515,6 @@ struct Engine 0xbbb8
 0xbb84 int32_t  gl_row            # the gl_at of its period
 0xbb88 int16_t  gl_ring[16]       # the voice's source as the engine makes it, to seven samples ahead
 0xbba8 uint8_t  gl_tag[16]        # and the gl_at of the period each sample is of
+# The wide-band filter (src/tv_top.h): the synthesiser of its top, or NULL.
+0xbbb8 TvTop  *top
 end
