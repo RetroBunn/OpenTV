@@ -38,8 +38,12 @@ extern int tv_es_ext_long;
 extern int tv_es_ext_noise;
 extern int tv_es_ext_consonants;
 extern int tv_es_ext_words;
+extern int tv_es_ext_rhythm;
 extern int tv_es_ext_clarity;
 extern const TvRateCurve tv_es_rate_curve;
+extern const TvRateCurve tv_es_rate_curve_paced;
+const TvRateCurve *tv_es_curve(void);   /* which of them goes with the timing */
+#define RHY_PACE 130                    /* how much faster the tracks are read, in hundredths */
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define ES_RATE_ROW_MAX_PUBLIC 44
 
@@ -550,6 +554,10 @@ void TV_THISCALL Stage2_Substitute(Engine *self);
 /* Works out how long the phoneme lasts and writes it to the control node. */
 /* @0x10018aa0 */
 void TV_THISCALL Stage2_Duration(Engine *self);
+
+/* OpenTV: TVTTS_EXT_RHYTHM, the timing of Spanish (rhythm.c). */
+int32_t TV_THISCALL es_rhythm_length(Engine *self);
+void TV_THISCALL es_rhythm_pause(Engine *self);
 /* Merges the boundary node behind the control node into it. */
 /* @0x10018a10 */
 void TV_THISCALL Stage2_MergeBack(Engine *self);

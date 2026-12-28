@@ -1,0 +1,189 @@
+# How long the sounds of Latin American Spanish are, by what is around them, as 46 people read
+# them.
+#
+# These are measurements of LibriVox recordings, which are in the public domain, as they are
+# cut into sentences in Multilingual LibriSpeech, by Vineel Pratap, Qiantong Xu, Anuroop
+# Sriram, Gabriel Synnaeve and Ronan Collobert (https://www.openslr.org/94/), which is under
+# the Creative Commons Attribution 4.0 International licence,
+# https://creativecommons.org/licenses/by/4.0/, and so is this file.  What was changed: there
+# is no sound and no text here, only the numbers that come nearest to the lengths of some
+# 670,000 sounds, all taken together.  The readers are the ones who say a z as an s.
+# docs/SPANISH.md says how it was measured.  tools/gen_lengths.py makes es_lengths.h of it.
+#
+# A sound's length is `base`, in milliseconds, changed by a number from each of the lines
+# below that it is on.  The numbers are added up, and 64 of them are twice as long, -64 half.
+# `sound` goes by the sound itself, and the rest by its kind: a line for each.  The kinds are
+#
+#    0 A E O     1 I U       2 a diphthong   3 P T K     4 B D G hard   5 and soft
+#    6 F S J     7 CH        8 a voiced S    9 M N       10 L           11 Y
+#   12 an R said with one tap, 13 after a consonant, 14 at the end of a syllable, 15 rolled
+#   16 silence
+#
+#   next, next2, prev, prev2   the kinds of the two after it, and of the two before it
+#   stress    0 none in its word that it could be before or after, 1 before the stress, 2 after
+#             it, 3 in the syllable that has it; and whether it comes after its vowel
+#   edge      whether it begins a word, and whether it ends one
+#   left      vowels that the word still has, 2 for more
+#   phrase    vowels that the phrase still has, 3 for more; whether after its vowel; whether stressed
+#   first     whether it is in the first syllable of the phrase
+#   longest, shortest   but for one in twenty, of each kind, in milliseconds
+#
+base 69
+
+sound: A+4 E+1 O+5 I+0 U+1 h+10 i-3 j+2 k+13 m-5 p-10 q+4 t-4 a+8 e+7 o+11 v+11 w+5 u-14 P-2 T-7 K+1 B-5 D-18 G+22 b-9 d-24 g+10 F+1 S+11 X-5 C+9 Z+5 M-3 N-16 n+31 ~-16 L+2 y+0 Y+0 r-8 1-7 2+0 3+3
+
+next 0: -1 -4 -6 11 -2 1 -7 7 4 -10 -14 4 -7 0 -12 -1 45
+next 1: 11 -10 -8 1 3 11 -10 -9 2 -10 -9 -3 -1 0 -3 6 32
+next 2: 4 0 -5 9 -4 2 -1 1 1 -4 0 8 -7 0 -1 0 31
+next 3: 16 26 21 -3 -5 -14 -32 0 0 -14 9 0 0 3 0 -5 -10
+next 4: 5 6 1 13 2 1 -5 0 0 0 -9 -4 0 -14 0 1 2
+next 5: 15 14 -9 -14 -5 6 -15 4 -1 -1 17 -5 0 -18 0 4 -15
+next 6: 21 25 23 -7 -16 -14 -33 -1 0 -5 -7 -14 0 10 -3 -12 39
+next 7: -3 10 3 2 0 0 -3 0 0 0 0 0 0 0 -8 0 8
+next 8: 0 0 0 0 0 5 -15 0 0 5 9 0 0 0 0 0 0
+next 9: -9 -10 -15 12 6 10 0 -2 -3 5 -8 -6 0 0 0 4 28
+next 10: -14 -9 -14 16 4 9 -6 11 0 -6 -5 -12 0 0 0 -5 33
+next 11: 15 21 -26 9 -3 0 -3 0 0 -5 -5 0 0 0 -2 0 -1
+next 12: -1 -5 -2 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+next 13: 5 4 -16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+next 14: -21 -14 -7 16 2 19 -12 9 0 -3 -24 -2 0 0 0 4 33
+next 15: 11 17 8 -8 0 -8 0 0 0 -5 0 -14 0 0 0 0 0
+
+prev 0: -18 8 -15 -1 -3 -9 0 -3 0 2 2 0 4 -2 4 3 38
+prev 1: 7 -4 -3 -6 -3 0 -8 -14 0 -1 2 5 8 -5 -3 -1 27
+prev 2: -5 -1 -9 -3 4 11 -6 5 0 4 7 -9 12 -22 17 13 19
+prev 3: 1 15 5 -16 -8 -2 0 0 0 -1 -3 -3 0 0 2 5 -4
+prev 4: 4 -3 2 17 -6 12 -12 0 0 -15 -7 6 0 0 -8 0 8
+prev 5: 20 4 -13 -2 -8 0 13 0 -5 -2 -8 0 0 0 -11 -10 0
+prev 6: 1 6 0 0 -2 10 -19 -2 -24 -2 8 5 0 0 4 0 23
+prev 7: 6 5 -2 0 1 -1 3 0 0 1 -2 0 0 0 5 0 -6
+prev 8: 5 1 -3 0 0 1 0 0 0 1 0 0 0 0 0 0 0
+prev 9: 2 5 -3 0 -3 18 2 0 -10 -26 4 -7 0 0 11 -2 23
+prev 10: 4 7 9 -12 -4 9 6 0 -9 -38 -23 1 0 0 19 0 34
+prev 11: -3 1 -1 -1 -2 0 -3 0 0 -16 -4 0 0 0 15 12 3
+prev 12: -5 7 -10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+prev 13: 0 0 0 1 -7 2 -3 0 0 0 0 0 0 0 0 0 0
+prev 14: 0 5 -6 0 0 0 0 3 0 0 0 -3 0 0 0 0 0
+prev 15: 4 10 6 -1 -4 15 -9 0 -5 -2 3 0 0 0 -22 0 6
+
+next2 0: -4 -2 -1 -8 -1 -2 -8 5 -3 -6 -7 8 13 0 10 -1 16
+next2 1: 3 0 2 -3 0 4 1 6 13 -4 0 -3 7 -38 -12 8 17
+next2 2: 2 5 3 -3 -1 1 -1 7 -1 3 -4 2 7 10 -4 2 7
+next2 3: -2 0 -3 -7 -3 -1 -2 1 1 -2 1 -3 0 8 -1 1 3
+next2 4: -2 2 -7 0 1 2 0 -1 2 -1 1 -2 1 -1 -2 3 4
+next2 5: -3 1 -7 2 3 -17 9 -20 0 0 -1 4 -3 0 0 5 4
+next2 6: 4 8 5 -4 1 1 -6 -1 -2 0 2 1 1 -1 0 -2 0
+next2 7: 2 3 2 -2 4 6 -6 -6 -2 2 0 -5 4 0 -5 4 7
+next2 8: -2 7 -5 0 0 0 0 0 0 0 0 0 0 -1 0 3 3
+next2 9: 4 2 0 -2 -1 2 0 5 1 0 -2 -1 2 -5 3 5 -1
+next2 10: 2 0 5 -1 -1 -2 -4 -7 -2 1 5 0 4 1 0 2 -1
+next2 11: 4 6 -2 -4 0 -5 -2 -5 1 -5 7 -4 7 1 4 -10 7
+next2 12: -2 -5 -1 -1 -1 2 -1 -3 1 -5 2 1 6 0 2 -1 1
+next2 13: -2 1 -2 -2 -1 -3 -3 -3 0 -2 -1 -3 2 0 1 4 6
+next2 14: 5 2 3 -6 0 -9 -1 6 0 -5 -7 -1 5 0 1 3 3
+next2 15: 5 6 -4 -2 2 -2 -5 2 3 -1 0 -3 -2 0 1 -2 4
+
+prev2 0: 1 6 -30 -6 0 -8 -1 -2 5 2 4 6 4 2 4 12 9
+prev2 1: -1 3 2 -4 -4 -9 1 -1 2 -1 0 2 -5 6 0 3 7
+prev2 2: 2 5 3 17 27 -41 1 1 1 -1 4 2 6 -1 1 -2 10
+prev2 3: 0 -1 -1 1 5 -22 1 1 0 -1 -2 -1 0 0 4 7 0
+prev2 4: 0 4 -4 -2 0 -20 0 7 0 -3 -2 4 4 -3 2 5 8
+prev2 5: -1 0 -8 -4 -8 2 0 12 0 -6 10 -3 7 -32 1 3 2
+prev2 6: 0 2 1 2 3 -9 -1 -1 0 1 -2 4 3 1 1 1 2
+prev2 7: -7 2 5 1 5 -5 2 -8 0 4 4 9 3 -1 -5 0 1
+prev2 8: 6 4 1 2 -14 -12 2 3 0 4 6 2 4 -5 0 -3 5
+prev2 9: -4 -1 -3 0 -1 -6 2 2 0 0 4 4 2 1 1 8 3
+prev2 10: -6 -2 -9 0 -4 -19 -1 4 0 -1 8 11 9 3 -1 7 2
+prev2 11: -5 11 10 -4 2 -11 -2 -9 0 -2 7 9 12 -13 -6 -8 9
+prev2 12: -2 -2 2 -3 -4 -1 -2 0 0 0 3 -2 3 0 -1 3 -2
+prev2 13: 2 -12 7 2 -3 2 3 0 -14 0 10 -1 0 0 -2 0 -1
+prev2 14: 1 -3 -1 -1 4 4 0 -3 0 -1 2 6 3 -2 -9 9 -10
+prev2 15: -8 4 -1 0 4 -31 -1 3 -5 3 4 -3 3 6 4 7 14
+
+stress 0: -10 0 -2 0 0 0 22 0
+stress 1: -7 0 -3 0 -8 0 20 0
+stress 2: 7 0 4 0 3 0 21 0
+stress 3: -5 2 -5 0 1 -1 1 0
+stress 4: -1 13 -6 0 -1 -6 1 0
+stress 5: -4 -21 -5 0 5 7 -4 0
+stress 6: -1 0 -4 0 7 -2 8 0
+stress 7: 0 7 -7 0 7 -5 6 0
+stress 8: 8 0 -4 0 -2 3 -1 0
+stress 9: 0 2 -5 0 7 2 6 0
+stress 10: -4 -3 -3 0 1 7 6 0
+stress 11: -1 -13 -2 0 6 0 10 0
+stress 12: -6 0 -2 0 1 0 -1 0
+stress 13: -12 0 3 0 -4 0 6 0
+stress 14: 2 -10 3 0 8 -11 8 0
+stress 15: -4 -3 -4 0 6 0 8 0
+
+edge 0: 0 -7 0 16
+edge 1: 6 15 -3 -16
+edge 2: 4 1 21 9
+edge 3: -4 -8 3 0
+edge 4: -3 7 -4 0
+edge 5: -9 -21 8 0
+edge 6: -4 12 -1 0
+edge 7: 5 2 2 0
+edge 8: 5 0 0 0
+edge 9: -4 12 4 0
+edge 10: -1 4 -1 0
+edge 11: 4 -7 2 0
+edge 12: -8 0 0 0
+edge 13: -7 0 0 0
+edge 14: -19 19 0 0
+edge 15: 2 0 0 0
+
+left 0: 7 3 -1
+left 1: 2 1 -2
+left 2: 17 11 8
+left 3: -3 -2 -3
+left 4: -2 2 0
+left 5: -10 -7 -6
+left 6: 1 4 3
+left 7: 0 3 6
+left 8: 0 2 3
+left 9: 2 4 5
+left 10: 0 1 1
+left 11: -1 1 0
+left 12: -3 -2 -2
+left 13: 3 -3 -7
+left 14: -1 1 -1
+left 15: 0 2 0
+
+phrase 0: -3 13 0 0 0 15 0 0 -5 -4 0 0 -5 -3 0 0
+phrase 1: -2 17 0 0 -5 12 0 0 -3 -6 0 0 -8 -3 0 0
+phrase 2: 9 12 0 0 8 14 0 0 -3 -3 0 0 0 -3 0 0
+phrase 3: 7 6 0 0 -5 2 -3 0 -5 -5 -1 0 -7 -2 4 0
+phrase 4: -1 1 2 0 -1 1 1 0 -3 0 0 0 -3 -1 4 0
+phrase 5: 2 -7 -12 0 7 6 -2 0 -5 -3 1 0 -8 1 -1 0
+phrase 6: 11 9 20 0 0 2 1 0 -3 -1 -9 0 -6 -2 -14 0
+phrase 7: 7 5 8 0 0 2 -3 0 -6 2 0 0 0 -2 -3 0
+phrase 8: 11 5 3 0 -3 -7 0 0 2 4 0 0 -7 -4 0 0
+phrase 9: 13 9 24 0 -1 3 -1 0 -5 -7 -4 0 -4 0 -15 0
+phrase 10: 6 8 27 0 -2 2 -4 0 -7 -5 -9 0 -5 1 -10 0
+phrase 11: 7 3 -9 0 3 2 4 0 -3 2 0 0 -3 3 -7 0
+phrase 12: 3 0 0 0 -3 1 0 0 -4 -1 0 0 -3 -1 0 0
+phrase 13: 3 0 0 0 -6 12 0 0 -3 4 0 0 -8 -10 0 0
+phrase 14: 11 3 6 0 4 1 -6 0 -3 3 -9 0 1 1 -12 0
+phrase 15: 5 -1 0 0 3 4 0 0 -6 3 0 0 -5 2 -3 0
+
+first 0: 6 3
+first 1: 0 1
+first 2: 21 14
+first 3: -1 -7
+first 4: -8 8
+first 5: -22 -1
+first 6: 4 3
+first 7: 16 -6
+first 8: 5 0
+first 9: 7 4
+first 10: 0 2
+first 11: -3 3
+first 12: -8 0
+first 13: -7 -1
+first 14: 2 -2
+first 15: -3 6
+
+longest: 170 170 240 120 110 100 190 160 150 140 120 150 70 90 150 150
+shortest: 30 30 60 40 30 20 30 70 30 30 30 30 30 20 30 30

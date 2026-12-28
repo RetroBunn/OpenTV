@@ -379,7 +379,7 @@ The numbers are fractions of the voice's pitch, so the melody has the same shape
 
 ### TVTTS_EXT_RHYTHM
 
-For French.  The engine times French by the accent of each word, as English is timed, and gives most sounds of a kind much the same length.  With the flag on:
+For French and Spanish.  The engine times French by the accent of each word, as English is timed, and gives most sounds of a kind much the same length.  With the flag on:
 
   * every sound has the length that a French reader gives it, by what it is, by the two sounds on either side of it, and by where it is in its word, its group of words and its phrase.  A consonant is as changeable as a vowel, and a last vowel is up to three times as long as a short one in the middle;
   * a long phrase with no comma has a short stop before its verb, or before a word such as *et* or *que*, if seven syllables have gone by and four or more are to come: *le gouvernement de la province | a annoncé une nouvelle réforme*;
@@ -388,6 +388,8 @@ For French.  The engine times French by the accent of each word, as English is t
 A voice also speaks as fast as French people do.  The engine was slow in French, at 3.8 syllables a second at a voice's own rate where people say between five and a half and six, and now it says 5.65.  Every other rate is faster by the same 1.55 times, and `tvtts_voice_rate`, `tvtts_rate_of_speed` and the number a caller sets are what they were.  Pauses are shorter to match.  A stop is 120 ms at a voice's own speed, and shorter as speech gets faster.  The flag does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.
 
 The numbers are in `lang/fra/data/fr_lengths.txt`.  They are measurements of the SIWIS French Speech Synthesis Database, which is under CC BY 4.0, and NOTICE has the credit that a copy of the library has to carry.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for how they were made.
+
+The Spanish engine works out how long a vowel is and then throws the answer away for one of a dozen fixed lengths.  With the flag on every sound has the length that people give it as they read, by what it is, by the two sounds on either side of it, by the stress of its word, and by where it is in the word and the phrase.  A voice speaks at 6.1 syllables a second where it had 4.8, which makes every rate about a quarter faster; a comma is as long as it was.  No pitch is changed.  The numbers are in `lang/spa/data/es_lengths.txt`, measured on 46 Latin American readers in Multilingual LibriSpeech, which is under CC BY 4.0 as well, and NOTICE has that credit too.  See `lang/spa/engine/rhythm.c`, and docs/SPANISH.md for how they were made.
 
 ### TVTTS_EXT_CONSONANTS
 

@@ -678,7 +678,7 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 #define TVTTS_EXT_GLIDE 0x40000u
 
 /*
- * TVTTS_EXT_RHYTHM gives French the timing of French.
+ * TVTTS_EXT_RHYTHM gives French and Spanish the timing that people give them.
  *
  * The engine times French as English is timed, by the accent of each word: a consonant that
  * begins an accented syllable is a third longer than it is elsewhere, and S and F are half
@@ -693,6 +693,12 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * at a voice's own rate, and with this on it is 5.65, pauses left out.  Every rate is as much
  * faster, 1.55 times, and the numbers for rates are what they were.  See
  * lang/fra/engine/rhythm.c.
+ *
+ * The Spanish engine has a dozen lengths for its vowels and few more for the rest.  With this
+ * on every sound has the length that people from Latin America give it as they read, by what
+ * it is, what is around it, the stress of its word and its place in the word and the phrase.
+ * It is a quarter faster, at 6.1 syllables a second, which is as fast as people speak.  No
+ * pitch is changed.  See lang/spa/engine/rhythm.c.
  */
 #define TVTTS_EXT_RHYTHM 0x80000u
 

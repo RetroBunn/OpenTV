@@ -921,8 +921,9 @@ static void test_es_custom_voices(void)
         sink f = {0}, p = {0};
         int ef, ep;
 
-        say_at("es", fran, 72, YIN_EXT, TXT, &f);
-        say_at("es", pedro, 72, YIN_EXT, TXT, &p);
+        /* (at the engine's own timing, where a vowel is long enough for YIN's window) */
+        say_at("es", fran, 72, YIN_EXT & ~TVTTS_EXT_RHYTHM, TXT, &f);
+        say_at("es", pedro, 72, YIN_EXT & ~TVTTS_EXT_RHYTHM, TXT, &p);
         ef = yin_excursion(&f);
         ep = yin_excursion(&p);
         printf("    [inton, contour in parts per thousand of period: Francisco "
@@ -3128,6 +3129,65 @@ static void test_best_fit(void)
  * the ligature, and "tous".  Each is spoken next to a spelling that says how it should sound.
  */
 /*
+ * TVTTS_EXT_RHYTHM in Spanish: sounds as long as people make them, and a voice as fast.
+ */
+static void test_es_rhythm(void)
+{
+    static const char TEXT[] =
+        "Los ni\xf1os juegan en el jard\xedn de la casa. El tren de la ma\xf1" "ana llega a la "
+        "estaci\xf3n con diez minutos de retraso. Mi hermano compr\xf3 una computadora nueva y "
+        "todav\xed" "a no funciona.";
+    static const int WPM[] = { 80, 120, 150, 200, 300 };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    int v = first_voice("es"), i, josefa;
+    char what[120];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
+        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+
+        sprintf(what, "es: %d words a minute is a quarter faster than it was", WPM[i]);
+        check(on > 0 && on * 100 > off * 72 && on * 100 < off * 86, what);
+        if (!(on * 100 > off * 72 && on * 100 < off * 86))
+            printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
+    }
+    {
+        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
+        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+
+        check(cut * 100 > fine * 90 && cut * 100 < fine * 112, "es: and about that without the fine rate");
+        if (!(cut * 100 > fine * 90 && cut * 100 < fine * 112))
+            printf("     %u samples, and %u with it\n", (unsigned)cut, (unsigned)fine);
+    }
+    /* TVTTS_EXT_LIMIT: Josefa's filters came to more than 32 bits hold in this one, and went on
+     * at the top of their voice from there to the end */
+    josefa = v + 8;
+    for (i = 0; i < 2; i++) {
+        sink a = {0};
+        size_t k;
+        int most = 0;
+
+        tvtts_set_extensions(i ? OFF : TVTTS_EXT_ALL);
+        {
+            tvtts_synth *s = tvtts_create_lang(11025, "es");
+
+            tvtts_set_voice(s, josefa);
+            tvtts_set_pitch(s, 180);
+            tvtts_set_rate(s, 200);
+            say(s, "\xbfQuiere abrir el archivo otra vez, o debo cerrar la ventana?", &a);
+            tvtts_destroy(s);
+        }
+        for (k = a.n > 400 ? a.n - 400 : 0; k < a.n; k++)
+            if (a.pcm[k] > most || -a.pcm[k] > most)
+                most = a.pcm[k] < 0 ? -a.pcm[k] : a.pcm[k];
+        check(a.n > 0 && most < 1000, i ? "es: Josefa ends in silence" : "es: and with the timing too");
+        sink_free(&a);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_WORDS in Spanish: numbers, signs and words that the engine reads wrong are written
  * out for it.
  */
@@ -3404,8 +3464,9 @@ static void test_es_noise(void)
             sink off = {0}, on = {0};
             size_t n;
 
-            say_at("es", es, tvtts_voice_pitch(es), OFF, W[k], &off);
-            say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL, W[k], &on);
+            /* (at the engine's own timing, which is when the S is) */
+            say_at("es", es, tvtts_voice_pitch(es), OFF & ~TVTTS_EXT_RHYTHM, W[k], &off);
+            say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM, W[k], &on);
             for (n = 0; n < off.n && n < on.n && off.pcm[n] == on.pcm[n]; n++)
                 ;
             printf("    [%d samples of %d are the same]\n", (int)n, (int)off.n);
@@ -3796,10 +3857,11 @@ static void test_fine_rate(void)
     check((tvtts_get_extensions() & TVTTS_EXT_FINE) != 0,
           "the fine rate is on by default");
     for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
-        /* the French timing has a pace of its own, which the fine rate makes by playing the
-         * same sounds faster: test_fr_rhythm */
+        /* the French and the Spanish timing have a pace of their own, which the fine rate
+         * makes by playing the same sounds faster: test_fr_rhythm, test_es_rhythm */
         const unsigned NEW = TVTTS_EXT_ALL &
-                             ~(strcmp(L[l].lang, "fr") == 0 ? TVTTS_EXT_RHYTHM : 0);
+                             ~(strcmp(L[l].lang, "fr") == 0 || strcmp(L[l].lang, "es") == 0
+                                   ? TVTTS_EXT_RHYTHM : 0);
         const unsigned OLD = NEW & ~TVTTS_EXT_FINE;
         int voice = -1, slow = -1, ok = 1, own;
         char what[100];
@@ -5312,6 +5374,7 @@ int main(void)
     test_fr_words();
     test_es_words();
     test_es_consonants();
+    test_es_rhythm();
     test_hard_spaces();
     test_best_fit();
     test_fr_speakers();

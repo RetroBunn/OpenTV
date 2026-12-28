@@ -185,7 +185,7 @@ struct TextIn 0xac
 0xa8 int32_t  err_count        # how many have been reported
 end
 
-struct Engine 0x8904
+struct Engine 0x8924
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007810, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -682,4 +682,13 @@ struct Engine 0x8904
 0x88d0 int32_t  gl_row            # the gl_at of its period
 0x88d4 int16_t  gl_ring[16]       # the voice's source as the engine makes it, to seven samples ahead
 0x88f4 uint8_t  gl_tag[16]        # and the gl_at of the period each sample is of
+# The timing of Spanish (rhythm.c): what has been said of the word and of the phrase.
+0x8904 int32_t  rhy_prev          # the kind of the last sound,
+0x8908 int32_t  rhy_prev2         # and of the one before it
+0x890c int32_t  rhy_said          # vowels of the phrase so far
+0x8910 int32_t  rhy_word          # sounds of the word so far,
+0x8914 int32_t  rhy_vowels        # its vowels,
+0x8918 int32_t  rhy_accent        # and which of them has the stress, or -1
+0x891c int32_t  rhy_left          # nodes still to come of an R,
+0x8920 int32_t  rhy_piece         # and how long each is, in milliseconds
 end

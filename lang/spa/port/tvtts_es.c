@@ -206,6 +206,7 @@ void es_set_extensions(uint32_t mask)
     tv_es_ext_noise = (mask & TVTTS_EXT_NOISE) != 0;
     tv_es_ext_consonants = (mask & TVTTS_EXT_CONSONANTS) != 0;
     tv_es_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
+    tv_es_ext_rhythm = (mask & TVTTS_EXT_RHYTHM) != 0;
 }
 
 /* ---- lifetime ------------------------------------------------------------ */
@@ -325,7 +326,7 @@ int es_get_voice(const void *p)
 
 int32_t es_rate_time(int wpm)
 {
-    return tv_rate_time(&tv_es_rate_curve, wpm);
+    return tv_rate_time(tv_es_curve(), wpm);
 }
 
 int es_get_rate(const void *p)
@@ -534,6 +535,7 @@ int es_speak_bytes(void *p, const void *text, uint32_t len,
     E->rate_st[TV_RATE_ACC] = 0;
     E->rs_frac = E->rs_pos = E->rs_left = E->rs_step = 0;   /* src/tv_retime.h */
     tv_gl_clear(E);                     /* src/tv_glide.h */
+    es_rhythm_pause(E);
     E->preformat = (uint8_t)s->preformat;
     E->textin_on = (uint8_t)s->textin;
     memset(E->excl_st, 0, sizeof E->excl_st);

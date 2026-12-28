@@ -1328,6 +1328,19 @@ static int32_t dur_pct(int32_t v, int32_t num)
  * Last, the rate table scales it again, a duration of two is the floor, and an
  * e or an i followed by an N is cut to four fifths.
  */
+/* OpenTV, TVTTS_EXT_RHYTHM: milliseconds to frames at the voice's rate.  The tracks are read
+ * RHY_PACE hundredths as fast, or without TVTTS_EXT_FINE as they are. */
+static uint32_t rhythm_frames(const Engine *self, int32_t ms)
+{
+    int32_t row = self->stage_ctx[2].rate_index;
+
+    if (tv_es_ext_fine)
+        ms = ms * RHY_PACE / 100;
+    ms = ms * g_rate_phone[es_rate_row(row, ES_RATE_PHONE_ROWS)] / 100;
+    ms = es_rate_scale(row, ms);
+    return ms < 25 ? 2u : (uint32_t)(ms + 5) / 10u;
+}
+
 /* @0x10018aa0 */
 void TV_THISCALL Stage2_Duration(Engine *self)
 {
@@ -1338,6 +1351,18 @@ void TV_THISCALL Stage2_Duration(Engine *self)
     int mode = 'c';
     uint8_t c, nx, clsb, nb;
 
+    if (tv_es_ext_rhythm) {
+        c = self->s2_3e1;
+        if (c == ' ' || c == ',' || c == '.' || c == '?' || c == ')') {
+            es_rhythm_pause(self);
+        } else if (self->s2_3d8 != 0 && (v = es_rhythm_length(self)) != 0) {
+            /* two vowels that were one word's last and the next one's first */
+            if (arg0 == 1 && (g_10058618[s2_cls100(c)] & 2))
+                v = v * 5 / 4;
+            ctl->arg = rhythm_frames(self, v);
+            return;
+        }
+    }
     if (self->s2_3d8 == 0) {
         ctl->arg = 0;
         goto tail;
@@ -1906,6 +1931,9 @@ void TV_THISCALL Stage2_Punctuation(Engine *self)
     len = (int32_t)((uint32_t)((g_rate_pause[rate] / 4) * want) / 100u) * 4;
     if (len > 0x12c)
         len = 0x12c;
+    /* OpenTV: a comma keeps its time where the tracks are read faster */
+    if (tv_es_ext_rhythm && tv_es_ext_fine && !shape)
+        len = len * RHY_PACE / 100;
 
     while (len >= 1) {
         if (shape && len < 0xff) {
