@@ -190,6 +190,7 @@ void de_set_extensions(uint32_t mask)
     tv_de_ext_rate = (mask & TVTTS_EXT_RATE) != 0;
     tv_de_ext_clarity = (mask & TVTTS_EXT_CLARITY) != 0;
     tv_de_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
+    tv_de_ext_vowels = (mask & TVTTS_EXT_VOWELS) != 0;
     tv_de_ext_rhythm = (mask & TVTTS_EXT_RHYTHM) != 0;
     tv_de_ext_fine = tv_de_ext_rate && (mask & TVTTS_EXT_FINE) != 0;
     tv_de_ext_glide = tv_de_ext_fine && (mask & TVTTS_EXT_GLIDE) != 0;

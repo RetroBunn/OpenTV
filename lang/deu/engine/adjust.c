@@ -28,12 +28,6 @@ extern const uint8_t g_10051b18[8];
 extern const uint8_t g_10051b68[8];
 /* @0x10051b70 */
 extern const uint8_t g_10051b70[8];
-/* @0x10051b90 */
-extern const uint8_t g_10051b90[32];
-/* @0x10051bb0 */
-extern const uint8_t g_10051bb0[32];
-/* @0x10051bd0 */
-extern const uint8_t g_10051bd0[32];
 /* @0x10051cd8 */
 extern const uint8_t g_10051cd8[32];
 /* the phonemes' lengths; see length.c */
@@ -325,11 +319,9 @@ static void toward(Engine *self, int32_t t, int32_t v, int32_t by)
 
 static void toward_vowel(Engine *self, int32_t c, int32_t a, int32_t b)
 {
-    int32_t id = TV_REF(uint8_t, g_100519fcp)[c];
-
-    toward(self, 9, (int32_t)g_10051b90[id] << 2, a);
-    toward(self, 10, ((int32_t)g_10051bb0[id] << 3) + 0x1f4, b);
-    toward(self, 11, (int32_t)g_10051bd0[id] << 4, b);
+    toward(self, 9, tv_de_formant(9, c), a);
+    toward(self, 10, tv_de_formant(10, c), b);
+    toward(self, 11, tv_de_formant(11, c), b);
 }
 
 /* Something open that is not a vowel: the r after a vowel takes a quarter of

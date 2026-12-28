@@ -113,7 +113,7 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_CONSONANTS`: twelve French consonants have the noise that they have in the other engines, where the French tables have none over 4,000 Hz, a P is let go with a burst, and an R is not rolled.  In Spanish B, D, G and N go by the sound beside them across words as they do inside one.  See `lang/fra/engine/noise.c`, `lang/spa/engine/stage2.c`, docs/FRENCH.md, docs/SPANISH.md and docs/LIBRARY.md.
 
-* `TVTTS_EXT_VOWELS`: thirteen French vowels and two glides have the formants that French speakers have.  See `lang/fra/engine/vowel.c` and docs/FRENCH.md.
+* `TVTTS_EXT_VOWELS`: thirteen French vowels and two glides have the formants that French speakers have.  In German the long *ö* is moved forward to where German speakers have it.  See `lang/fra/engine/vowel.c`, docs/FRENCH.md and docs/GERMAN.md.
 
 * `TVTTS_EXT_SPEAKERS`: the ten French voices have the settings of the American ones, as German, Italian and Spanish nearly do, and Fabrice has Frank's.  See `lang/fra/engine/voices.c` and docs/FRENCH.md.
 

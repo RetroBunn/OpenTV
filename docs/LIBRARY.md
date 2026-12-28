@@ -422,6 +422,8 @@ In Spanish it is about B, D, G and N, which go by the sound beside them.  The en
 
 For French.  Some of the engine's vowels are not where French speakers have them.  *Deux* is nearly as open as *neuf*, *tu* leans towards English "too", *si* is an English vowel, and *dans* is too far forward.  The flag gives thirteen vowels, and the sounds that begin *hier* and *huit*, formants from between the published measurements.  The consonants, the lengths and the pitch are as they were, and so is how loud each vowel is, to within about a decibel.  The numbers are for a man's voice, and each voice scales them as it scaled the engine's.  See `fr_vowel_formant` in `lang/fra/engine/vowel.c`, and docs/FRENCH.md for the numbers.
 
+In German it is one vowel, the long *ö* of *schön*.  The engine has its second formant at 1,300 Hz, and forty men who read aloud have it at 1,500.  Their other vowels are where the engine has them.  See docs/GERMAN.md.
+
 ### TVTTS_EXT_SPEAKERS
 
 For French.  German, Italian and Spanish have the American voices under other names, all but a column or two of them, and French was tuned apart.  The flag gives its ten voices every setting of the American voice of the same number, so that Didier is Peter, Madeleine is Wanda and François is Alex.  That covers the formants, the pulse, the pitch and the speed, and also the tilt and the fifth formant, which the engine of 1995 has numbers for and does not read.  Fabrice has every setting of Frank's in the same way.

@@ -534,6 +534,8 @@ extern int tv_de_ext_long;
 extern int tv_de_ext_clarity;
 extern int tv_de_ext_words;
 extern int tv_de_ext_rhythm;
+extern int tv_de_ext_vowels;
+int32_t tv_de_formant(int32_t track, int32_t c);        /* phone.c */
 extern const TvRateCurve tv_de_rate_curve;
 extern int tv_de_ext_voice;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */

@@ -194,6 +194,23 @@ The readers say 4.9 syllables a second between pauses, in the middle, and half o
 
 The lengths of single sounds had a correlation of 0.34 with the readers', and now have 0.70.  A sound's length comes from what it is, the two sounds on either side of it, the stress of its word, and its place in the word and in the phrase.  `lang/deu/data/de_lengths.txt` has the numbers and says what each line is, and `tools/gen_lengths.py` makes the table that is compiled.  Pauses are what they were.
 
+## The vowels and the R
+
+The recordings that the timing is from also say where the vowels are.  Forty of the readers are men, and their first two formants were measured in the middle of each vowel by linear prediction, and Dieter's in the same way.  All of Dieter's but the long *ö* are within two standard deviations of theirs (the long *u* only where it is steady, because it takes long to get there after a consonant), and the first formant is mostly within 15%.  In Hz, in the middle of the forty:
+
+| vowel | readers | Dieter |
+|---|---|---|
+| *ie* | 290, 2174 | 325, 1997 |
+| long *e* | 376, 2013 | 357, 1903 |
+| long *a* | 721, 1276 | 659, 1170 |
+| long *o* | 400, 843 | 390, 888 |
+| long *ü* | 303, 1736 | 285, 1593 |
+| long *ö* | 375, 1508 | 370, 1321, and now 1511 |
+
+The table has the second formant of the long *ö* at 1,300 Hz.  `TVTTS_EXT_VOWELS` puts it at 1,500 and the third at 2,224 (`tv_de_formant` in `lang/deu/engine/phone.c`).  The rest are left alone.
+
+So is the R.  `Track_Trill` makes it flutter, as it does in French, where that was taken out.  Here it swells by 2 to 4 dB, and in the middle reader more than a third of the R's of 60 ms or longer have two beats or more in them.
+
 ## In the library
 
 German is code `de`, voices 17 to 33, SAPI LCID 407.  `lang/deu/data/engine.tvdata` is its data, `lang/deu/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `de_`.

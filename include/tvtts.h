@@ -641,6 +641,9 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * is an English one, and its "dans" is too far forward.  With this on thirteen vowels, and
  * the sounds that begin "hier" and "huit", have formants from between the published
  * measurements.  The consonants, the lengths and the pitch are as they were.
+ *
+ * In German it is one vowel, the long one of "schoen", which the engine has most of the way
+ * back to that of "schon".
  */
 #define TVTTS_EXT_VOWELS 0x10000u
 

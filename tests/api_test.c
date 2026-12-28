@@ -3318,6 +3318,38 @@ static void test_de_words(void)
 }
 
 /*
+ * TVTTS_EXT_VOWELS in German: the vowel of "schoen" is further forward, and no other is.
+ */
+static void test_de_vowels(void)
+{
+    static const char *const W[] = { "H\xf6he.", "B\xf6se.", "\xd6l." };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    int v = first_voice("de"), i;
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < 4; i++) {
+        const char *text = i < 3 ? W[i] : "Kommt der Zug am Abend sp\xe4ter? K\xfc" "che, Buch, sieben Tage.";
+        sink off = {0}, on = {0};
+        int was, is;
+
+        say_at("de", v, tvtts_voice_pitch(v), OFF, text, &off);
+        say_at("de", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        was = (int)(100 * band(&off, 1470, 1590) / (band(&off, 1240, 1360) + 1));
+        is = (int)(100 * band(&on, 1470, 1590) / (band(&on, 1240, 1360) + 1));
+        if (i < 3)
+            printf("    [de, text %d, 1530 Hz against 1300: %d%% as it was, %d%%]\n", i, was, is);
+        sprintf(what, i < 3 ? "de: the vowel of text %d has moved, and nothing is longer"
+                            : "de: a text with no such vowel is as it was", i);
+        check(on.n == off.n && (i < 3 ? is * 2 > was * 3 : same(&on, &off)), what);
+        sink_free(&off);
+        sink_free(&on);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_RHYTHM in German: sounds as long as people make them, and a voice as fast as it was.
  */
 static void test_de_rhythm(void)
@@ -5491,6 +5523,7 @@ int main(void)
     test_es_words();
     test_de_words();
     test_de_rhythm();
+    test_de_vowels();
     test_es_consonants();
     test_es_rhythm();
     test_hard_spaces();

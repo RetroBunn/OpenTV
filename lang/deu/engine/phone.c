@@ -76,6 +76,26 @@ static int by_vowel(int32_t c)
     return (g_10048f08[c] & 2) && !(g_10048f08[c] & 0x10);
 }
 
+/*
+ * Where a vowel has its first three formants, tracks 9 to 11, in hertz for a man's voice.
+ *
+ * OpenTV, TVTTS_EXT_VOWELS: the vowel of "schoen" has the second at 1300, which is most of the
+ * way back to that of "schon".  Forty men who read aloud have it at 1500, and the third at
+ * 2220.  Their other vowels are where the engine has them.  docs/GERMAN.md has the numbers.
+ */
+int tv_de_ext_vowels = 0;
+
+int32_t tv_de_formant(int32_t track, int32_t c)
+{
+    int32_t id = (int8_t)TV_REF(uint8_t, g_100519fcp)[c];
+
+    if (tv_de_ext_vowels && c == 'p' && track > 9)
+        return track == 10 ? 1500 : 2224;
+    return track == 9    ? (int32_t)g_10051b90[id] << 2
+           : track == 10 ? ((int32_t)g_10051bb0[id] << 3) + 0x1f4
+                         : (int32_t)g_10051bd0[id] << 4;
+}
+
 /* @0x10016b10 */
 void TV_THISCALL Stage3_LoadPhone(Engine *self)
 {
@@ -127,9 +147,8 @@ void TV_THISCALL Stage3_LoadPhone(Engine *self)
     if (by_vowel(cc)) {
         id = (int8_t)vowel[cc];
         self->s3_454 = g_10051a00[id];
-        self->trk_param[9][6] = (int32_t)g_10051b90[id] << 2;
-        self->trk_param[10][6] = ((int32_t)g_10051bb0[id] << 3) + 0x1f4;
-        self->trk_param[11][6] = (int32_t)g_10051bd0[id] << 4;
+        for (t = 9; t < 12; t++)
+            self->trk_param[t][6] = tv_de_formant(t, cc);
         self->trk_param[13][6] = (int32_t)g_10051bf0[id] * 2;
         self->trk_param[14][6] = (int32_t)g_10051c10[id] * 2;
         self->trk_param[15][6] = (int32_t)g_10051c30[id] * 2;
@@ -144,10 +163,8 @@ void TV_THISCALL Stage3_LoadPhone(Engine *self)
         self->trk_param[15][6] = (int32_t)g_10051b88[id] * 2;
     }
     if (by_vowel(sc)) {
-        id = (int8_t)vowel[sc];
-        self->trk_55c[9] = (int32_t)g_10051b90[id] << 2;
-        self->trk_55c[10] = ((int32_t)g_10051bb0[id] << 3) + 0x1f4;
-        self->trk_55c[11] = (int32_t)g_10051bd0[id] << 4;
+        for (t = 9; t < 12; t++)
+            self->trk_55c[t] = tv_de_formant(t, sc);
     } else {
         id = (int8_t)place[sc];
         self->trk_55c[9] = (int32_t)g_10051b60[id] << 2;
