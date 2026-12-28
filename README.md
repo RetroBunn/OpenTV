@@ -23,7 +23,13 @@ As far as we know, the 64-bit build is the first time TruVoice has ever run as 6
 
 ## Building
 
-The build needs an `x86_64` mingw-w64 toolchain (used in `-m32` freestanding mode for the 32-bit side), `dlltool`, and Python 3. Only the tools that read a DLL need `pefile`; an ordinary build does not.
+The build needs Python 3 and two mingw-w64 compilers, one for 32-bit programs and one for 64-bit ones. In [MSYS2](https://www.msys2.org) they are these two packages, and the build finds them there by itself:
+
+```sh
+pacman -S mingw-w64-i686-gcc mingw-w64-x86_64-gcc
+```
+
+With others, put `i686-w64-mingw32-gcc` and `x86_64-w64-mingw32-gcc` on the path, or name them in `CC32` and `CC64`. Only the tools that read a DLL need `pefile`; an ordinary build does not.
 
 ```sh
 sh harness/build.sh

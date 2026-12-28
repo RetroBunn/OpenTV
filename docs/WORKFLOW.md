@@ -6,12 +6,12 @@ The reference binary is `TruVoice/CGRM_EN.DLL` (Centigram TruVoice American Engl
 
 The engine and the library run anywhere, and are in `src/`, `lang/` and `include/`.  What belongs to one system is in `platform/`:
 
-| folder | what it is |
+| where | what it is |
 |---|---|
 | `platform/windows/nvda/` | the NVDA add-on (docs/NVDA.md) |
 | `platform/windows/sapi5/` | the SAPI 5 voices and their installer (docs/SAPI5.md) |
 | `platform/windows/speakwin/` | the speak window (docs/SPEAKWIN.md) |
-| `platform/windows/rt/` | the start-up code and import lists of the 32-bit build, which has no C library of its own, and the list of what `tvtts.dll` exports |
+| `platform/windows/tvtts.def` | the list of what `tvtts.dll` exports |
 | `platform/linux/speech-dispatcher/` | the Speech Dispatcher module and its install script (docs/SPEECHD.md) |
 
 `harness/` has the two build scripts and the programs that run the original DLLs, `tests/` the tests, and `tools/` the Python.
@@ -73,7 +73,7 @@ Every line of the `.txt` is one utterance: `--ref` renders each line as its own 
 
 ## The oracle
 
-`harness/tvh.c` is a 32-bit program (built freestanding with `gcc -m32`) that maps the DLL with its own PE loader (`harness/peload.c`).  Every import goes through a sandbox thunk (`harness/sandbox.c`): the registry and file system are stubbed to "not found" (so the engine sees factory defaults and never touches the installed engine's settings), window/COM calls trap.  It then replicates what the SAPI engine thread (`sub_1002e240`) does for one `ITTSCentral::TextData` call: construct the engine object, feed text, step until idle, collect PCM.
+`harness/tvh.c` is a 32-bit program that maps the DLL with its own PE loader (`harness/peload.c`).  Every import goes through a sandbox thunk (`harness/sandbox.c`): the registry and file system are stubbed to "not found" (so the engine sees factory defaults and never touches the installed engine's settings), window/COM calls trap.  It then replicates what the SAPI engine thread (`sub_1002e240`) does for one `ITTSCentral::TextData` call: construct the engine object, feed text, step until idle, collect PCM.
 
 ## Hooking decompiled code into the original
 

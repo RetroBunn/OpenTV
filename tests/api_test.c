@@ -276,8 +276,8 @@ static void test_text(void)
  *
  * A proper pitch tracker is not wanted here -- only whether the contour
  * reaches further with the extension than without -- so this is plain
- * autocorrelation over the loud windows, in integers so that the freestanding
- * 32-bit build needs no soft-float.  The period is taken as the earliest lag
+ * autocorrelation over the loud windows, in integers so that both
+ * widths get the same answer.  The period is taken as the earliest lag
  * that is nearly as good as the best one, because a multiple of the true
  * period correlates just as well and would otherwise be picked instead.
  */
@@ -416,8 +416,8 @@ static int excursion(const sink *s, int pitch)
  * apart: a period is accepted only when its difference function is small
  * *relative to the running mean of every shorter lag*, so an octave-high pick
  * is rejected for being no better than its own subharmonics.  Kept in
- * integers, with the threshold as a fraction, so the freestanding 32-bit build
- * needs no maths library.
+ * integers, with the threshold as a fraction, so both widths get the
+ * same answer.
  */
 #define YIN_FRAME  1024
 #define YIN_LO     (11025 / 700)        /* 15 samples, 700 Hz */

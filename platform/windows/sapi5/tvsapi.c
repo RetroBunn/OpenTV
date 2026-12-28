@@ -46,8 +46,7 @@ static HINSTANCE g_instance;
 
 /* ---- small helpers, so the CRT is not needed ------------------------------ */
 /*
- * The 32-bit build of this project is freestanding -- there is no 32-bit libc
- * in the toolchain -- so everything here comes from kernel32 or is written out.
+ * Everything here comes from kernel32 or is written out.
  */
 
 static int guid_eq(const GUID *a, const GUID *b)
@@ -256,8 +255,7 @@ static const WCHAR *voice_langid(int voice)
  *
  * Twenty logarithmic steps from 50 to 500 is a ratio of 10^(1/20) each, so
  * each SAPI step multiplies the pitch by about 1.122.  The table is that
- * ratio per step in thousandths, which keeps this integer -- there is no libm
- * in the freestanding 32-bit build.
+ * ratio per step in thousandths, which keeps this integer.
  */
 static const int k_pitch_step[21] = {
      316,  355,  398,  447,  501,  562,  631,
@@ -1088,15 +1086,13 @@ static void remove_our_tokens(void)
 /*
  * This module, however the DLL was entered.
  *
- * g_instance is set by the DllMain below, and the 32-BIT BUILD NEVER RUNS IT:
- * it links platform/windows/rt/dllmain.c for its entry point, which exists only to
- * succeed and never calls DllMain, so g_instance stays NULL there.
+ * g_instance is set by the DllMain below, and the 32-bit build once had an entry
+ * point of its own that never called it, so g_instance stayed NULL there.
  * GetModuleFileNameW(NULL, ...) then answers with the EXE that called
  * DllRegisterServer -- regsvr32 in a real install -- and InprocServer32 ends
  * up naming a file with no DllGetClassObject in it.  Registration reports
  * success, every voice appears in the list, and not one of them can be
- * created: SAPI says "This voice cannot be played."  Only the 32-bit server
- * was affected, which is the half that screen readers use.
+ * created: SAPI says "This voice cannot be played."
  *
  * Asking which module contains this function needs no entry point at all, so
  * it cannot drift apart from however the DLL happens to be linked.
@@ -1109,7 +1105,7 @@ static HMODULE self_module(void)
                            | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                            (LPCSTR)(const void *)&self_module, &h) && h)
         return h;
-    return g_instance;          /* 64-bit, where DllMain does run */
+    return g_instance;
 }
 
 static HRESULT register_class(void)
