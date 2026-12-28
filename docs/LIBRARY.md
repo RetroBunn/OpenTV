@@ -373,6 +373,15 @@ For French.  The engine times French by the accent of each word, as English is t
 
 A text takes as long as it did, to within about two hundredths at the speed most voices have for their own.  It does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for the lengths and where they come from.
 
+### TVTTS_EXT_CONSONANTS
+
+For French.  An S or a T is noise, and most of it is over 4,000 Hz.  The French tables have nothing up there, as if the engine were for the telephone, so an S is some twenty decibels under the vowel beside it and sounds soft and far away.  In the other languages it is level with the vowel or up to eight under.  The noise itself is the same in every engine, made by the same code.  With the flag on:
+
+  * S, F, CH, T, K, P, Z, V, J, B, D and G each have about the loudness that they have in the other languages, and it is spread over the same frequencies;
+  * a P before a vowel or an L is let go with a burst, as a T and a K are.  It had none.
+
+The vowels, the other consonants and the pitch are as they were.  A P's burst adds 30 ms to it when `TVTTS_EXT_RHYTHM` is off, and with that on it comes out of the P.  See `lang/fra/engine/noise.c`, and docs/FRENCH.md for the numbers.
+
 ### TVTTS_EXT_VOWELS
 
 For French.  Some of the engine's vowels are not where French speakers have them.  *Deux* is nearly as open as *neuf*, *tu* leans towards English "too", *si* is an English vowel, and *dans* is too far forward.  The flag gives thirteen vowels, and the sounds that begin *hier* and *huit*, formants from between the published measurements.  The consonants, the lengths and the pitch are as they were, and so is how loud each vowel is, to within about a decibel.  The numbers are for a man's voice, and each voice scales them as it scaled the engine's.  See `fr_vowel_formant` in `lang/fra/engine/vowel.c`, and docs/FRENCH.md for the numbers.

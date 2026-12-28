@@ -39,6 +39,12 @@ static int32_t phone_target(Engine *self, int track, uint8_t v)
     return track >= 9 && track <= 12 ? fr_vowel_formant(track, v, hz) : hz;
 }
 
+/* OpenTV: what the table has for a phoneme's noise, for noise.c */
+int32_t fr_noise_was(int track, uint8_t v)
+{
+    return Synth_ScaleParam(track, TV_REF(uint8_t, g_phone_target[track])[phone_index(v)]);
+}
+
 /*
  * What the phoneme wants, and how it is to be drawn if nothing about its neighbours
  * says otherwise.  For x, the formants are a quarter of the way on to the next
@@ -336,6 +342,7 @@ void TV_THISCALL Phone_Meet(Engine *self)
     uint8_t v = CUR;
     int32_t i, less, breath;
 
+    fr_noise(self);                     /* OpenTV */
     for (i = 9; i <= 11; i++) {
         meet(self, i);
         t[i].back = t[i].fwd;

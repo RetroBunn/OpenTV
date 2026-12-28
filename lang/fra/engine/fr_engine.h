@@ -481,6 +481,7 @@ extern int tv_fr_ext_vowels;
 extern int tv_fr_ext_words;
 extern int tv_fr_ext_speakers;
 extern int tv_fr_ext_rhythm;
+extern int tv_fr_ext_consonants;
 
 /* OpenTV: the words the engine gets wrong (words.c); see tvtts.h. */
 const char *TV_THISCALL tv_fr_own(Engine *self);
@@ -890,6 +891,10 @@ void TV_THISCALL Stop_RaiseF1(Engine *self);
 void TV_THISCALL Stop_Breathe(Engine *self);
 /* @0x10020350 */
 void TV_THISCALL Stop_Burst(Engine *self);
+
+/* OpenTV: TVTTS_EXT_CONSONANTS; see noise.c. */
+void TV_THISCALL fr_noise(Engine *self);
+int32_t fr_noise_was(int track, uint8_t v);
 /* @0x10020420 */
 void TV_THISCALL Stop_AfterVoice(Engine *self);
 /* @0x10020450 */

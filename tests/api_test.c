@@ -2804,6 +2804,89 @@ static void test_fr_rhythm(void)
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
+/* How much noise a text's consonants have, in ten thousandths of the energy of its loudest
+ * vowel: what is left after four differences, which is what is over 3,000 Hz or so. */
+static int hiss(const sink *s)
+{
+    double most = 0, high = 0;
+    size_t i, k;
+
+    for (i = 4; i + 220 <= s->n; i += 55) {
+        double all = 0, top = 0;
+
+        for (k = i; k < i + 220; k++) {
+            const int16_t *x = &s->pcm[k];
+            double d = (x[0] - 4.0 * x[-1] + 6.0 * x[-2] - 4.0 * x[-3] + x[-4]) / 16;
+
+            all += (double)x[0] * x[0];
+            top += d * d;
+        }
+        most = all > most ? all : most;
+        high = top > high ? top : high;
+    }
+    return most > 0 ? (int)(10000 * high / most) : 0;
+}
+
+/*
+ * TVTTS_EXT_CONSONANTS: French consonants have noise at the top, as the English ones have,
+ * and a P is let go with some.
+ */
+static void test_fr_consonants(void)
+{
+    /* the same consonant between vowels in both, and how many times the noise it had */
+    static const struct { const char *fr, *en; int times; } T[] = {
+        { "Assis.", "Assess.", 10 },
+        { "Attaque.", "Attack.", 10 },
+        { "\xc9""cart.", "A car.", 4 },
+        { "App\xe2t.", "A pan.", 2 },
+        { "Oser.", "Easy.", 6 },
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_CONSONANTS;
+    int v = first_voice("fr"), e = first_voice("en"), i;
+    char what[96];
+
+    if (v < 0)
+        return;
+    check((tvtts_get_extensions() & TVTTS_EXT_CONSONANTS) != 0,
+          "the noise of the French consonants is on by default");
+    for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
+        sink off = {0}, on = {0}, en = {0};
+        int was, is, other;
+
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, T[i].fr, &off);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].fr, &on);
+        was = hiss(&off);
+        is = hiss(&on);
+        sprintf(what, "fr: consonant %d has the noise that it lacked", i);
+        check(is > 0 && is >= T[i].times * was, what);
+        if (!(is > 0 && is >= T[i].times * was))
+            printf("     %d, and it was %d\n", is, was);
+        if (e >= 0) {
+            say_at("en", e, tvtts_voice_pitch(e), TVTTS_EXT_ALL, T[i].en, &en);
+            other = hiss(&en);
+            sprintf(what, "fr: consonant %d has about what the English one has", i);
+            check(is * 6 > other && is < other * 6, what);
+            if (!(is * 6 > other && is < other * 6))
+                printf("     %d, and the English one %d\n", is, other);
+        }
+        sink_free(&off);
+        sink_free(&on);
+        sink_free(&en);
+    }
+    for (i = 0; i < 2; i++) {           /* nothing else is changed */
+        const char *text = i ? "Lyon a une \xe2me, il y mourra." : "O\xf9 ai-je mis sa laine ?";
+        sink off = {0}, on = {0};
+
+        say_at("fr", v, tvtts_voice_pitch(v), OFF, text, &off);
+        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        check(on.n > 0 && on.n == off.n && same(&on, &off) == i,
+              i ? "fr: a text with none of them is as it was" : "fr: a J and an S take no longer");
+        sink_free(&off);
+        sink_free(&on);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
 /* Characters that cp1252 does not have become what Windows makes them. */
 static void test_best_fit(void)
 {
@@ -4809,6 +4892,7 @@ int main(void)
     test_fr_melody();
     test_fr_vowels();
     test_fr_rhythm();
+    test_fr_consonants();
     test_fr_words();
     test_best_fit();
     test_fr_speakers();

@@ -642,6 +642,11 @@ void TV_THISCALL Stage2_Releases(Engine *self)
             }
             /* fall through */
         case 'P':
+            /* OpenTV: a P is let go like the other two (noise.c) */
+            if (tv_fr_ext_consonants && ((F100(b) & 2) || (F180(b) & 0x40) || b == 'L')) {
+                gap = 1;
+                break;
+            }
             if (F80(b) & 0x40)
                 Engine_NodeAlloc(self, st->ctl, 1, 3, 'w');
             else

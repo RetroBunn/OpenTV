@@ -671,7 +671,18 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_RHYTHM 0x80000u
 
-#define TVTTS_EXT_ALL   0xfff5fu
+/*
+ * TVTTS_EXT_CONSONANTS gives French consonants as much noise as the other engines have.
+ *
+ * The noise of an S or a T is mostly over 4,000 Hz, and the French tables have nothing up
+ * there, as if they were for the telephone, so an S is twenty decibels under the vowel beside
+ * it.  In the other languages it is level with the vowel, or a little under.  And a P before a
+ * vowel has no burst.  With this on each consonant has the spectrum and the loudness that it
+ * has in the others.  See lang/fra/engine/noise.c.
+ */
+#define TVTTS_EXT_CONSONANTS 0x100000u
+
+#define TVTTS_EXT_ALL   0x1fff5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

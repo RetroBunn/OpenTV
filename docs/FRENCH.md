@@ -226,6 +226,37 @@ The sources are:
   * L. White and S. Mattys, "Calibrating rhythm: first language and second language studies", Journal of Phonetics 35, 2007: <https://psychoprosody.com/wp-content/uploads/2014/07/white-mattys-2007.pdf>
   * WikiPron, French, broad transcription: <https://github.com/CUNY-CL/wikipron>
 
+## The consonants
+
+`TVTTS_EXT_CONSONANTS` changes how much noise twelve consonants have, and where it is.  It is in `lang/fra/engine/noise.c`.  With the flag off, and in the hook build, none of it runs.
+
+**What was wrong.**  The noise comes from one generator, which is the same code in every engine, and goes through six filters, from one at the second formant to one at about 4,900 Hz, with a way past them all.  Each phoneme has a level for the noise and one for each filter.  In the English, German, Italian and Spanish tables S, Z, T and D have the most in the filter at the top.  In the French ones it is off for them, and for everything else that is not CH or J, so nothing is left of an S but its lowest part.  The DLL does the same.  An engine for the telephone would have levels like these, since a telephone has no sound over 3,400 Hz to lose, but nothing in the files says that this is where they are from.
+
+The stops were quiet for another reason too.  T and K are followed by a short phoneme, `x`, that has the burst and the breath after it.  `stop.c` has a case for a P with every vowel after it, and `Stage2_Releases` never puts an `x` after a P in front of a vowel, so none of them was reached.
+
+**With the flag.**  These are the loudest 20 ms of each consonant between vowels, in decibels under the vowel, all frequencies together:
+
+| consonant | the other engines | the engine's | with the flag |
+| --- | --- | --- | --- |
+| S | 3 | 22 | 3 |
+| F | 16 | 19 | 17 |
+| CH | 7 | 12 | 7 |
+| T | 12 | 26 | 13 |
+| K | 16 | 26 | 16 |
+| P | 18 | 25 | 17 |
+| Z | 8 | 8 | 8 |
+| V | 11 | 13 | 10 |
+| J | 12 | 8 | 12 |
+| B | 10 | 21 | 13 |
+| D | 16 | 23 | 18 |
+| G | 14 | 15 | 12 |
+
+"The other engines" is the average of the English, German, Italian and Spanish ones, of those that have the sound.  A Z has as much as it had, but 9 dB under the vowel at the top where it had 40.  No other engine but the English has a J, so its spectrum is half way from that of a French CH.  What the engine does to a level for the sounds beside it, such as less for a T before an *é*, it does to these.
+
+A person's S is not this strong below 5,500 Hz, which is all that the synthesiser has.  In the recordings of "The tunes" above it is 19 under the vowel there, and has most of itself higher up.  The other engines put that part between 4,000 and 5,500 Hz, where it can be heard, and so does this.  An R after a P, a T or a K was 24 under, and is 16 now that what is before it has its noise; the reader's is 16.
+
+Fabrice and the voices from TextAssist have a filter for hiss of their own, and it is applied to these levels as it is in the other languages.
+
 ## The vowels
 
 `TVTTS_EXT_VOWELS` changes what `Phone_Targets` reads for the formants of thirteen vowels and two glides.  The engine's own numbers are in the table at 0x10055c58, and `fr_vowel_formant` in `lang/fra/engine/vowel.c` has the ones that replace them.  All are in hertz, for a man's voice.
