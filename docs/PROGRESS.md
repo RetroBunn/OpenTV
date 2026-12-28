@@ -105,7 +105,7 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_NOISE`: in Spanish, a K after a pause leaves the noise of every later sound a frame early, and the end of a long paragraph cut.  The sound after it makes it up.  See docs/LIBRARY.md.
 
-* `TVTTS_EXT_WORDS`: in English, words that the 1997 dictionary does not have and the letter rules get wrong are said from a list, `lang/eng/data/en_words.txt`, and "Log in." is no longer "log inches".  In French, verbs in *-ent* have a silent ending, words in *-ente* have their T, `lang/fra/data/fr_words.txt` has the single words, and the euro sign, *n°* and *M.* are read out.  See `src/engine/words.c`, `lang/fra/engine/words.c`, `lang/fra/port/symbols_fr.c` and docs/LIBRARY.md.
+* `TVTTS_EXT_WORDS`: in English, words that the 1997 dictionary does not have and the letter rules get wrong are said from a list, `lang/eng/data/en_words.txt`, and "Log in." is no longer "log inches".  In French, verbs in *-ent* have a silent ending, words in *-ente* have their T, `lang/fra/data/fr_words.txt` has the single words, and the euro sign, *n°* and *M.* are read out.  In every language a no-break space is a space.  See `src/engine/words.c`, `lang/fra/engine/words.c`, `lang/fra/port/symbols_fr.c`, `src/port/spaces.c` and docs/LIBRARY.md.
 
 * `TVTTS_EXT_MELODY`: French has the melody of French: each group of words has a tune that a reader gave to one like it, drawn as a curve through every vowel, and questions go by what asks them.  See `lang/fra/engine/melody.c` and `tune.c`, docs/FRENCH.md and docs/LIBRARY.md.
 

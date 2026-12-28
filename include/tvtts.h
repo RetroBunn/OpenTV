@@ -596,8 +596,13 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  *
  * In French a verb in -ent has a silent ending, as in "les gens peuvent", "vente" has its T,
  * the letter in "c\x9cur" is o and e, and some 1,300 words and forms of verbs come from
- * lang/fra/data/fr_words.txt.  The euro sign, "n°" and "M." are said as words, and a space
- * that does not break is a space (lang/fra/port/symbols_fr.c).
+ * lang/fra/data/fr_words.txt.  The euro sign, "n°" and "M." are said as words
+ * (lang/fra/port/symbols_fr.c).
+ *
+ * And in every language a space that does not break is a space.  The engines do not know it,
+ * and run what is on either side of it together, so that in English "Hello world" with one was
+ * a single word.  Where it keeps the thousands of a number together, as in 12 500, the number
+ * is read as one (src/port/spaces.c).
  */
 #define TVTTS_EXT_WORDS 0x4000u
 

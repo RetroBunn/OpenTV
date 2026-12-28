@@ -322,7 +322,7 @@ With the flag the sound after the K has that much more noise, at its end, and ev
 
 ### TVTTS_EXT_WORDS
 
-For English and French.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
+For English and French, and for one thing in every language.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
 
 With the flag the engine looks in a list of its own first, `lang/eng/data/en_words.txt`, which has some 1,300 entries: everyday words, computer words, initials, names, and British spellings such as *organise* and *paediatric*, which are said as the American ones are.  An ending comes off before the word is looked up, so *closet* does for *closets*.  Fourteen of the words are the ones that Lernout & Hauspie added to the dictionary after they bought the engine.
 
@@ -338,11 +338,13 @@ In French it does seven things:
 * *Tous* has its S in *ils sont tous là* and not in *tous les jours*, and *tel* is a word unless a number or a colon follows, where it is still *téléphone*.
 * The ligature in *cœur* and *œuvre* is read as o and e.  It was passed over.
 * The euro sign is read, as French says it: 12,50 € is "douze euros cinquante", 0,50 € "cinquante centimes", 5 M€ "cinq millions d'euros" and 25 €/mois "vingt-cinq euros par mois".  *n° 5* is "numéro cinq", and *M. Dupont* and *M. et Mme Dupont* begin with "monsieur".
-* A no-break space is a space.  French is typed with one before a question mark and inside *12 500*, and the engine ran the words on either side of it together.
+* A no-break space is a space, as in the other languages below.  French is typed with one before a question mark and inside *12 500*.
 
 docs/FRENCH.md has the rest.
 
 British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.  So is the way it reads numbers: 105 is "one hundred and five" and 2,450 "two thousand four hundred and fifty", where American English says "one oh five" and leaves the "and" out.  Pounds are read as money, so £105.50 is "one hundred and five pounds and fifty pence" and £5m "five million pounds".
+
+In every language a no-break space is a space.  Web pages and word processors put one wherever a line should not end, and none of the engines knew it.  They ran what was on either side of it together.  In English "Hello world" with one in it was a single word, "10 am" had the word *am* in it, and "12 500" was "one two five zero zero".  It is now a plain space to all of them, and *12 500* is one number.  The English engine would say "twelve five hundred" for that, so there the space becomes a comma where it keeps thousands apart, and stays a space in a telephone number.  See `src/port/spaces.c`.
 
 After a change to any of the lists, run `python tools/gen_words.py` and build.
 

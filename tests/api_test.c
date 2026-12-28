@@ -3032,6 +3032,57 @@ static void test_fr_consonants(void)
     tvtts_set_extensions(TVTTS_EXT_ALL);
 }
 
+/*
+ * TVTTS_EXT_WORDS: a space that does not break is a space in every language.  In English it is a
+ * comma between the thousands of a number, which the other engines do not need.
+ */
+static void test_hard_spaces(void)
+{
+    static const struct { const char *lang, *is, *as; int differed; } T[] = {
+        { "en", "Hello\xa0world.", "Hello world.", 1 },
+        { "en", "It is 10\xa0""am.", "It is 10 am.", 1 },
+        { "en", "\xa0Yes.\xa0\xa0No.\xa0", " Yes.  No. ", 1 },
+        { "en", "It costs 12\xa0""500 dollars.", "It costs 12,500 dollars.", 1 },
+        { "en", "It costs $1\xa0""250\xa0""000.", "It costs $1,250,000.", 1 },
+        { "en", "Call +1\xa0""555\xa0""123\xa0""456.", "Call +1 555 123 456.", 1 },
+        { "en", "Call 555\xa0""123\xa0""4567.", "Call 555 123 4567.", 1 },
+        { "en", "Call 0\xa0""800\xa0""123.", "Call 0 800 123.", 1 },
+        { "en", "In 2027\xa0""500 came.", "In 2027 500 came.", 1 },
+        { "en-GB", "Hello\xa0world.", "Hello world.", 1 },
+        { "en-GB", "It costs \xa3""12\xa0""500.", "It costs \xa3""12,500.", 1 },
+        { "de", "Dr\xfc""cken Sie die\xa0""Eingabetaste.", "Dr\xfc""cken Sie die Eingabetaste.", 1 },
+        { "de", "Das kostet 12\xa0""500 Euro.", "Das kostet 12 500 Euro.", 1 },
+        { "es", "Pulse\xa0Intro para abrir.", "Pulse Intro para abrir.", 1 },
+        { "es", "Cuesta 12\xa0""500 pesos.", "Cuesta 12 500 pesos.", 1 },
+        { "it", "Premi\xa0Invio per aprire.", "Premi Invio per aprire.", 1 },
+        { "it", "Costa 12\xa0""500 euro.", "Costa 12 500 euro.", 1 },
+        { "fr", "Vous\xa0venez\xa0?", "Vous venez ?", 1 },
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    int i;
+
+    for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
+        int v = first_voice(T[i].lang), was;
+        sink a = {0}, b = {0}, c = {0}, d = {0};
+        char what[80];
+
+        if (v < 0)
+            continue;
+        say_at(T[i].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].is, &a);
+        say_at(T[i].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].as, &b);
+        say_at(T[i].lang, v, tvtts_voice_pitch(v), OFF, T[i].is, &c);
+        say_at(T[i].lang, v, tvtts_voice_pitch(v), OFF, T[i].as, &d);
+        was = !same(&c, &d);
+        sprintf(what, "%s: a space that does not break is one, text %d", T[i].lang, i);
+        check(a.n > 0 && same(&a, &b) && was == T[i].differed, what);
+        sink_free(&a);
+        sink_free(&b);
+        sink_free(&c);
+        sink_free(&d);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
 /* Characters that cp1252 does not have become what Windows makes them. */
 static void test_best_fit(void)
 {
@@ -5046,6 +5097,7 @@ int main(void)
     test_fr_rhythm();
     test_fr_consonants();
     test_fr_words();
+    test_hard_spaces();
     test_best_fit();
     test_fr_speakers();
     test_es_noise();

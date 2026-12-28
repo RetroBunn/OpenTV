@@ -487,6 +487,8 @@ int es_speak_bytes(void *p, const void *text, uint32_t len,
         return -1;
     if (len != 0)
         memcpy(buf, text, len);
+    if (tvtts_get_extensions() & TVTTS_EXT_WORDS)
+        tv_plain_spaces(buf, len, 0);   /* OpenTV: src/port/spaces.c */
     /* OpenTV: `CamelCase` read as the words it is made of; see tv_camel_split.
      * Spanish has no phoneme-input command, so there is nothing to run first. */
     if ((tvtts_get_extensions() & TVTTS_EXT_CAMEL) && len != 0) {

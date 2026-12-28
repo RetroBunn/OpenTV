@@ -32,6 +32,12 @@
  */
 size_t tv_camel_split(const char *t, size_t len, char *buf);
 
+/*
+ * TVTTS_EXT_WORDS: the spaces that do not break made plain ones, in place; and with commas, a
+ * comma where one keeps the thousands of a number together.  See src/port/spaces.c.
+ */
+void tv_plain_spaces(char *t, size_t len, int commas);
+
 /* One language's engine, as the dispatcher sees it.  Every function takes the
  * synth its own create returned. */
 typedef struct {
