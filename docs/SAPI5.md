@@ -43,7 +43,7 @@ Each token also carries the attributes SAPI filters on:
 | | |
 |---|---|
 | `Name` | `OpenTV Peter (American English)` |
-| `Language` | `409`, `407`, `40c` or `410`, the LANGID each original DLL states in its own version resource; `80a`, Mexico, for Spanish, whose DLL says Spain and speaks Latin American; `809` for British |
+| `Language` | `409`, `407`, `40c` or `410`, the LANGID each original DLL states in its own version resource; `80a`, Mexico, for Spanish, whose DLL says Spain and speaks Latin American; `809` for British; `804`, China, for Mandarin |
 | `Gender` | `Female` for voices 8 and 9 of every language, `Male` for the rest |
 | `Age` | `Senior` for voice 5, the elderly one (Grandpa Amos, Ezequiel) |
 | `Vendor` | `OpenTV` |

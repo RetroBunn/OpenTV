@@ -154,6 +154,10 @@ Section "British English" SecEnGB
   StrCpy $Languages "$Languages en-GB"
 SectionEnd
 
+Section "Mandarin Chinese" SecZh
+  StrCpy $Languages "$Languages zh"
+SectionEnd
+
 Section "-Register"
   StrCpy $Languages $Languages "" 1    ; the space before the first
   ${If} ${RunningX64}
@@ -183,6 +187,7 @@ Function LanguagesLeave
   ${AndIfNot} ${SectionIsSelected} ${SecEs}
   ${AndIfNot} ${SectionIsSelected} ${SecIt}
   ${AndIfNot} ${SectionIsSelected} ${SecEnGB}
+  ${AndIfNot} ${SectionIsSelected} ${SecZh}
     MessageBox MB_OK|MB_ICONEXCLAMATION "Choose at least one language."
     Abort
   ${EndIf}
