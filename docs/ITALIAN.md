@@ -229,7 +229,7 @@ This runs on the text before the engine has it, and writes out what the engine r
 * Units, and degrees, which the engine took for ordinals: *20 °C*.
 * Roman numerals before *secolo* and *guerra* and after a king.
 * Abbreviations that the engine does not have, such as *S.p.A.*
-* The sign in an e-mail address, *www*, *e-mail* and *Wi-Fi*, and the *.it* at the end of an address, which was "italiano".
+* The sign and the points in an e-mail address and in the name of a file, *www*, *e-mail* and *Wi-Fi*, and the *.it* at the end of an address, which was "italiano".
 * Short words in capitals.  The engine spells them, or finds the code of a province in them: *COME VA* ended in "Varese".  *TV* and *PC* are Treviso and Piacenza only in parentheses or after a comma.
 
 The abbreviation table also has *sa* as the initials of a company, so "lui sa" ended in two letters.  `Rule_MatchAbbrev` passes over that one.

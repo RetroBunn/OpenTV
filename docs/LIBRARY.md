@@ -375,7 +375,7 @@ Italian writes neither where the stress of a word is nor, on most words, anythin
 * Some 500 endings and single words have the stress where a dictionary has it: *tartufo*, *cinesi*, *uccide*, *triciclo*.
 * Some 600 words come from a list, `lang/ita/data/it_words.txt`: *weekend*, *team*, *mouse*, *password*, *Facebook*, English names, and a few Italian ones.
 * *sa* is a word and no longer "S A", and *TV* and *PC* are not Treviso and Piacenza.
-* *1 pagina* is "una pagina" and *1 file* "un file".  The figures after a comma, dates, times, sums, units, degrees, Roman numerals, *www* and the sign in an e-mail address are read.
+* *1 pagina* is "una pagina" and *1 file* "un file".  The figures after a comma, dates, times, sums, units, degrees, Roman numerals, *www*, the sign in an e-mail address and the points in one are read.
 * Short words in capitals are words: *COME SI FA*.
 
 Counted by how often each is said, 98.9% of Italian words now have the sounds and the stress that a dictionary gives them, and 96.4% did.  Part of that is `TVTTS_EXT_VOWELS`.  docs/ITALIAN.md has the rest.

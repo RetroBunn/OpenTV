@@ -1022,6 +1022,37 @@ static uint32_t word(Text *t, uint32_t i)
     return 0;
 }
 
+/* Is the point at i one in an address or in the name of a file?  "esempio.it", "nota.txt". */
+static int is_dot(const Text *t, uint32_t i)
+{
+    static const char *const AFTER[] = {
+        "bat", "biz", "cfg", "com", "de", "dll", "doc", "docx", "edu", "es", "eu", "exe", "fr", "gov",
+        "htm", "html", "info", "ini", "it", "jpg", "log", "mp", "net", "org", "pdf", "php", "png", "py",
+        "rar", "tv", "txt", "uk", "wav", "xls", "xlsx", "xml", "zip"
+    };
+    char w[WORD_ROOM];
+    uint32_t a = i, k;
+
+    if (word_at(t, i + 1, w, 0) == 0 || is_upper(at(t, i + 1)))
+        return 0;
+    while (a > 0 && (is_letter(t->in[a - 1]) || is_digit(t->in[a - 1]) || t->in[a - 1] == '-'))
+        a--;
+    if (i - a > 1 && among(w, AFTER, COUNT(AFTER)))
+        return 1;
+    /* and those before it in the same address */
+    if (a == i)
+        return 0;
+    for (; a > 0 && !is_space(t->in[a - 1]); a--)
+        if (t->in[a - 1] == '@')
+            return 1;
+    if (t->in[a] == 'w' && at(t, a + 1) == 'w' && at(t, a + 2) == 'w' && at(t, a + 3) == '.')
+        return 1;
+    for (k = i + 1; k < t->len && !is_space(t->in[k]); k++)
+        if (t->in[k] == '@')
+            return 1;
+    return 0;
+}
+
 /* ---- the text ------------------------------------------------------------------- */
 
 /* The text with all of it written out, and how long it is; `out` may be NULL. */
@@ -1083,6 +1114,12 @@ uint32_t tv_it_symbols(const char *in, uint32_t len, char *out)
                 j = letters(&t, i);
                 put(&t, in + i, j - i);
             }
+        }
+        if (j == 0 && c == '.' && (is_letter(before) || is_digit(before)) && is_dot(&t, i)) {
+            say(&t, " punto ");
+            before = ' ';
+            i++;
+            continue;
         }
         if (j == 0 && c == '@' && (is_letter(before) || is_digit(before)) &&
             is_letter(at(&t, i + 1))) {

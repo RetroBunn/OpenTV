@@ -3426,7 +3426,7 @@ static void test_it_words(void)
         { "guardo la TV", "guardo la tiv\xf9" },
         { "premi CTRL", "premi control" },
         { "e-mail", "email" },
-        { "mario@esempio.it", "mario chiocciola esempio.it" },
+        { "mario@esempio.it", "mario chiocciola esempio punto itt" },
         { "chip", "cip" },
         { "team", "tim" },
     };
