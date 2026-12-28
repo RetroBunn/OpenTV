@@ -1127,7 +1127,7 @@ static const char *lone_v(const Text *t, uint32_t i)
         b += 2;
     if (b > i + 1 && is_roman(t, b, letters(t, b)))
         return "cinco";
-    return "ve corta";
+    return "ve";
 }
 
 /* "O.N.U.": three initials or more, each with its point.  The engine says nothing at all for
@@ -1174,7 +1174,7 @@ static uint32_t word(Text *t, uint32_t i)
     }
     if (n == 1 && (w[0] == 'v' || w[0] == 'w')) {
         if (!is_digit(at(t, i + 1)))
-            say(t, w[0] == 'w' ? "doble \372" : t->in[i] == 'V' ? lone_v(t, i) : "ve corta");
+            say(t, w[0] == 'w' ? "doble \372" : t->in[i] == 'V' ? lone_v(t, i) : "ve");
         else {
             j = digits(t, i + 1);
             say(t, w[0] == 'w' ? "doble \372 " : t->in[i] == 'v' && at(t, j) == '.' &&
