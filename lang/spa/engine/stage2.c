@@ -716,6 +716,31 @@ int tv_es_ext_exclaim = 0;
 int tv_es_ext_limit = 0;        /* TVTTS_EXT_LIMIT; see src/tv_limit.h */
 int tv_es_ext_noise = 0;        /* TVTTS_EXT_NOISE; see Stage3_Build in stage3.c */
 
+/*
+ * OpenTV: TVTTS_EXT_CONSONANTS, the consonants that go by the sound before or after them.
+ *
+ * A B, a D and a G are hard after a pause and after a nasal, and the D after an L as well;
+ * anywhere else they are soft.  The engine knows that inside a word, all but the L, and takes
+ * the beginning of every word for a pause: "la boca" had the B of "boca" said by itself.  An
+ * N is made at the back of the mouth before a K, a G or a J, and it knew that only inside a
+ * word too, so that "en casa" had another N than "encanto".
+ */
+int tv_es_ext_consonants = 0;
+
+/* The sound that ends the word before, `mark` being what is between the two; 0 if there is
+ * none, or a pause. */
+static uint8_t sound_before(Engine *self, Node *mark)
+{
+    Node *n;
+
+    if (mark == NULL || mark->value != '&')
+        return 0;
+    n = Node_PrevBoundary(self, mark);
+    if (n == NULL || n->value == ' ' || !(g_10058618[s2_cls0(n->value)] & 0x80))
+        return 0;
+    return n->value;
+}
+
 #define TV_EX_SPEECH(p)  (g_10058618[s2_cls0((p)->value)] & 0x80)
 #define TV_EX_SHOUT(p)   ((p)->tv_shout)
 #define TV_EX_STRESS     0x10u
@@ -1690,7 +1715,9 @@ void TV_THISCALL Stage2_Substitute(Engine *self)
     if (f80 & 0x20) {
         int lower = 0;
 
-        if (c == 'N' && (g_10058618[s2_cls100(self->s2_882d)] & 0x80)) {
+        if (c == 'N' && ((g_10058618[s2_cls100(self->s2_882d)] & 0x80) ||
+                         (tv_es_ext_consonants && self->s2_882d == '&' &&
+                          self->s2_8830 != 0 && strchr("KGgX", self->s2_8830) != NULL))) {
             ctl->value = '~';
             Stage2_Cache(self);
             return;
@@ -1725,6 +1752,14 @@ void TV_THISCALL Stage2_Substitute(Engine *self)
         }
 
         nb = self->s2_882c;
+        if (tv_es_ext_consonants) {
+            uint8_t before = sound_before(self, self->s2_881c);
+
+            if (before != 0)
+                nb = before;
+            if (c == 'D' && nb == 'L')
+                return;
+        }
         if ((g_10058618[s2_cls80(nb)] & 0x40) || nb == '&' ||
             (g_10058618[s2_cls0(nb)] & 0x10) || nb == ' ' ||
             self->s2_881c == NULL)

@@ -188,7 +188,8 @@ uint8_t TV_THISCALL Stage1_Phoneme(Engine *self)
         break;
 
     case 'D':
-        if (self->s1_8834 > 1)
+        /* OpenTV, TVTTS_EXT_CONSONANTS: it is hard after an L, as in "caldo" */
+        if (self->s1_8834 > 1 && !(tv_es_ext_consonants && self->s1_8834 == 2))
             ctl->value = 'd';
         break;
 
@@ -383,6 +384,10 @@ uint8_t TV_THISCALL Stage1_Phoneme(Engine *self)
             (g_10058618[s1_cls0(nb)] & 4) &&
             (g_10058618[s1_cls80(nb)] & 0x20) &&
             ctl->next->value != '&')
+            ctl->value = 'Z';
+        /* OpenTV, TVTTS_EXT_CONSONANTS: a V is a B, which the table does not know */
+        if (tv_es_ext_consonants && r == 2 && nb == 'V' &&
+            (g_10058618[s1_cls0(st->cur->value)] & 4))
             ctl->value = 'Z';
         break;
 

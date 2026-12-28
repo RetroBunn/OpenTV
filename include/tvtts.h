@@ -704,6 +704,11 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 #define TVTTS_EXT_ALL   0x1fff5fu
 
 /*
+ *
+ * In Spanish it is the consonants that go by the sound beside them.  B, D and G are soft
+ * inside a phrase and hard after a pause or a nasal, and an N before a K or a G is made
+ * where they are; the engine took the beginning of every word for a pause.  See
+ * lang/spa/engine/stage2.c.
  * What is on when nothing has said otherwise, which is currently all of it.
  * The two names are kept apart because they have differed before: an
  * extension that is a choice rather than a fix belongs in ALL and not here.

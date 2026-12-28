@@ -3127,6 +3127,38 @@ static void test_best_fit(void)
  * TVTTS_EXT_WORDS in French: the verbs in -ent, the words in -ente, the ones in the list,
  * the ligature, and "tous".  Each is spoken next to a spelling that says how it should sound.
  */
+/*
+ * TVTTS_EXT_CONSONANTS in Spanish: a consonant goes by the sound beside it, across words too.
+ */
+static void test_es_consonants(void)
+{
+    /* changed with the flag, or not */
+    static const struct { const char *text; int changed; } T[] = {
+        { "caldo", 1 }, { "La boca.", 1 }, { "Mi gato.", 1 }, { "Los dedos.", 1 },
+        { "En casa.", 1 }, { "Un gato.", 1 }, { "Desviar.", 1 },
+        { "Boca.", 0 }, { "Un dedo.", 0 }, { "Lago.", 0 }, { "Hola. Dame.", 0 }, { "Banco.", 0 },
+        { "Un vaso.", 0 }, { "Desde.", 0 }, { "El d\xed" "a.", 0 },
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_CONSONANTS;
+    int v = first_voice("es"), i;
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
+        sink on = {0}, off = {0};
+
+        say_at("es", v, tvtts_voice_pitch(v), OFF, T[i].text, &off);
+        say_at("es", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].text, &on);
+        sprintf(what, "es: the consonants of text %d %s", i, T[i].changed ? "have changed"
+                                                                          : "are as they were");
+        check(on.n > 0 && same(&on, &off) == !T[i].changed, what);
+        sink_free(&on);
+        sink_free(&off);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
 static void test_fr_words(void)
 {
     static const struct { const char *is, *as; } SAME[] = {
@@ -5226,3 +5258,4 @@ int main(void)
     printf("%s\n", failures ? "FAILED" : "all passed");
     return failures != 0;
 }
+    test_es_consonants();
