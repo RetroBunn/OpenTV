@@ -3318,6 +3318,60 @@ static void test_de_words(void)
 }
 
 /*
+ * TVTTS_EXT_RHYTHM in German: sounds as long as people make them, and a voice as fast as it was.
+ */
+static void test_de_rhythm(void)
+{
+    static const char TEXT[] =
+        "Die Kinder spielen heute im Garten, aber der Vater arbeitet noch zwei Stunden. "
+        "Der Zug aus K\xf6ln kommt zehn Minuten sp\xe4ter an. Mein Bruder hat einen neuen "
+        "Rechner gekauft, und er funktioniert noch nicht.";
+    static const int WPM[] = { 80, 120, 150, 200, 300 };
+    static const char *const ONE[] = { "a", "Ja.", "Tsch\xfc\xdf!", "Pst.", "K\xf6pfe", ", ,", "Hm" };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    int v = first_voice("de"), i, voice;
+    char what[120];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
+        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+        int ok = on > 0 && on != off && on * 100 > off * 92 && on * 100 < off * 108;
+
+        sprintf(what, "de: %d words a minute is as fast as it was, with other lengths", WPM[i]);
+        check(ok, what);
+        if (!ok)
+            printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
+    }
+    {
+        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
+        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+
+        check(cut * 100 > fine * 90 && cut * 100 < fine * 112, "de: and about that without the fine rate");
+    }
+    for (i = 0; i < (int)(sizeof ONE / sizeof ONE[0]); i++) {   /* no sound, or only one, around it */
+        uint32_t on = spoken_for(v, 150, TVTTS_EXT_ALL, ONE[i]), off = spoken_for(v, 150, OFF, ONE[i]);
+
+        sprintf(what, "de: a very short text, %d, is spoken with the timing", i);
+        check(on * 2 >= off && on <= off * 2, what);
+    }
+    for (voice = v; voice < tvtts_voice_count() && strcmp(tvtts_voice_language(voice), "de") == 0; voice++) {
+        sink a = {0};
+        size_t k;
+        int most = 0;
+
+        say_at("de", voice, tvtts_voice_pitch(voice), TVTTS_EXT_ALL, TEXT, &a);
+        for (k = a.n > 400 ? a.n - 400 : 0; k < a.n; k++)
+            if (a.pcm[k] > most || -a.pcm[k] > most)
+                most = a.pcm[k] < 0 ? -a.pcm[k] : a.pcm[k];
+        sprintf(what, "de: %s ends in silence with the timing", tvtts_voice_name(voice));
+        check(a.n > 0 && most < 1000, what);
+        sink_free(&a);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_CONSONANTS in Spanish: a consonant goes by the sound beside it, across words too.
  */
 static void test_es_consonants(void)
@@ -5436,6 +5490,7 @@ int main(void)
     test_fr_words();
     test_es_words();
     test_de_words();
+    test_de_rhythm();
     test_es_consonants();
     test_es_rhythm();
     test_hard_spaces();

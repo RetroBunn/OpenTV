@@ -772,6 +772,7 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
 {
     Node *pv = self->d2_8948;
     Node *nx = self->d2_894c;
+    int32_t ms = 0;
 
     self->d2_8944 = NULL;
     self->d2_8940 = NULL;
@@ -791,6 +792,10 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
     }
     Stage2_Contour(self);
     Stage2_Context(self);
+#if !defined(TV_HOOK_BUILD)
+    if (tv_de_ext_rhythm)
+        ms = de_rhythm_length(self);
+#endif
     if (Stage2_Length(self)) {
         pv = self->d2_8940;
         nx = self->d2_8944;
@@ -801,6 +806,8 @@ void TV_THISCALL Stage2_Phoneme(Engine *self)
         self->s2_3de = g_10048f08[s2_cls0(self->d2_8950)] & 1;
         self->s2_3e0 = g_10048f08[s2_cls0(self->d2_8951)] & 1;
         Stage2_SetLength(self);
+        if (ms != 0)
+            self->stage_ctx[2].ctl->arg = de_rhythm_frames(self, ms);
     }
     if (g_10048f08[s2_cls0(self->s2_3e1)] & 0x80)
         Stage2_MergeBack(self);

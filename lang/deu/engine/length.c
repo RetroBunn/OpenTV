@@ -55,6 +55,17 @@ static int32_t rate_scale(int32_t i, int32_t v)
     return v * pct / 100;
 }
 
+/* OpenTV, TVTTS_EXT_RHYTHM: milliseconds to frames at the voice's rate.  Row 13 is 150
+ * words a minute, the rate of most of the voices, and the lengths are for that. */
+uint32_t de_rhythm_frames(const Engine *self, int32_t ms)
+{
+    int32_t row = self->stage_ctx[2].rate_index;
+
+    ms = ms * g_rate_pct[rate_row(row)] / g_rate_pct[13];
+    ms = rate_scale(row, ms);
+    return ms < 25 ? 2u : (uint32_t)(ms + 5) / 10u;
+}
+
 /* How many of the phonemes ahead are in a class: no more than `limit` of them
  * are looked at, and one in `stop` ends the search. */
 /* @0x10015830 */

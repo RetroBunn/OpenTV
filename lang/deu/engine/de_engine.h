@@ -533,6 +533,7 @@ extern int tv_de_ext_limit;
 extern int tv_de_ext_long;
 extern int tv_de_ext_clarity;
 extern int tv_de_ext_words;
+extern int tv_de_ext_rhythm;
 extern const TvRateCurve tv_de_rate_curve;
 extern int tv_de_ext_voice;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
@@ -730,6 +731,11 @@ void tv_de_stress(Engine *self);
 int tv_de_word(Engine *self, char *word);
 int tv_de_own(Engine *self, const char *word);
 void tv_de_parts(Engine *self);         /* and the same for the parts of a longer word */
+
+/* OpenTV: TVTTS_EXT_RHYTHM, the timing of German (rhythm.c). */
+int32_t TV_THISCALL de_rhythm_length(Engine *self);
+void TV_THISCALL de_rhythm_pause(Engine *self);
+uint32_t de_rhythm_frames(const Engine *self, int32_t ms);     /* length.c */
 /* @0x10010450 */
 void TV_THISCALL Stage1_Stress(Engine *self);
 /* @0x100125d0 */

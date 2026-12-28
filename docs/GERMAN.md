@@ -170,11 +170,35 @@ To add a word, write it with its phonemes, run `python tools/gen_words.py` and b
 
 A *1* agrees with the noun after it, by its ending and by lists.  After a word that it names, such as *Seite* or *Kapitel*, and where no noun follows, it is "eins".  A number with a point at the beginning of a line is an ordinal only before a month or a word that is usually numbered, such as *Kapitel* or *Klasse*, because it is more often the number of an item in a list.  Years, times, fractions and the abbreviations that the engine knows are left to it.
 
+## The timing
+
+The engine has a length and a least length for each sound and takes percentages off for its place.  `TVTTS_EXT_RHYTHM` puts the lengths of people who read aloud in their place (`lang/deu/engine/rhythm.c`).  The melody is not touched: over 429 sentences no sound, no stress and no pitch target differs with it on.
+
+The measurements are of Multilingual LibriSpeech, which is LibriVox's volunteers reading books: 90 readers, eight minutes of each, nine hours of speech without the pauses.  The Montreal Forced Aligner put the engine's own sounds on the recordings.  Its German model lets a V, an H, a D, an R and the sound of *ach* be a single step of 10 ms, and most of these except the D came out at that, which no one can say.  So the boundaries were looked for again within 120 ms of where it had them, with 25 ms or more to a sound.  Those then came to between 45 and 100 ms, and the boundaries between all the other sounds stayed where they were, in the middle, and moved 12 ms on average.
+
+The readers say 4.9 syllables a second between pauses, in the middle, and half of them are between 4.5 and 5.5.  The engine says 5.0 at 150 words a minute.  So nothing is made faster here, as it is in French and Spanish.  What the engine had wrong is how the time is shared out.  In the middle, in milliseconds, over 472 sentences that the numbers were not made from:
+
+| sound | readers | was | is |
+|---|---|---|---|
+| long vowel with the stress | 120 | 120 | 130 |
+| long vowel without it | 70 | 110 | 70 |
+| short vowel with the stress | 80 | 90 | 80 |
+| short vowel without it | 55 | 70 | 60 |
+| diphthong with the stress | 150 | 110 | 170 |
+| the last vowel of *bitte* | 40 | 60 | 40 |
+| the last vowel of *Vater* | 75 | 120 | 70 |
+| P, T, K | 70 | 110 | 70 |
+| F, S, *sch*, *ch* | 110 | 70 | 120 |
+| Z | 120 | 160 | 140 |
+| L | 45 | 80 | 40 |
+
+The lengths of single sounds had a correlation of 0.34 with the readers', and now have 0.70.  A sound's length comes from what it is, the two sounds on either side of it, the stress of its word, and its place in the word and in the phrase.  `lang/deu/data/de_lengths.txt` has the numbers and says what each line is, and `tools/gen_lengths.py` makes the table that is compiled.  Pauses are what they were.
+
 ## In the library
 
-German is code `de`, voices 11 to 21, SAPI LCID 407.  `lang/deu/data/engine.tvdata` is its data, `lang/deu/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `de_`.
+German is code `de`, voices 17 to 33, SAPI LCID 407.  `lang/deu/data/engine.tvdata` is its data, `lang/deu/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `de_`.
 
-The eleventh voice is called Frank here too, because Frank is already a German name, where Francisco, Bernard and Federico had to be found.  So the library has two Franks, told apart by their language: a name is unique within a language but not across languages.  The German Frank is the same definition, over Dieter.  Karsten, Hans, Jonas, Rita, Timo and Wendy come after him, the rest of TextAssist's voices; docs/VOICES.md has who they are.
+The eleventh of them is called Frank here too, because Frank is already a German name, where Francisco, Bernard and Federico had to be found.  So the library has two Franks, told apart by their language: a name is unique within a language but not across languages.  The German Frank is the same definition, over Dieter.  Karsten, Hans, Jonas, Rita, Timo and Wendy come after him, the rest of TextAssist's voices; docs/VOICES.md has who they are.
 
 Of OpenTV's extensions, the rate one holds the row to the 26 there are and scales lengths past it, and the pitch one lifts the line's ceiling from 400 to the 500 that everything else allows.  The contour and floor ones are Spanish's, and the voice one is for Marga.  Each is off in the comparisons above.
 

@@ -162,7 +162,7 @@ struct Cell 0x4
                                # the dictionary says of its stress
 end
 
-struct Engine 0x8a20
+struct Engine 0x8a3c
 # --- what the preformat pass keeps -----------------------------------------
 # All of this comes from sub_10007730, the ESC [ parser, and above all from
 # its reset-to-defaults handler, which writes every one of these and then
@@ -700,4 +700,12 @@ struct Engine 0x8a20
 0x89ec int32_t  gl_row            # the gl_at of its period
 0x89f0 int16_t  gl_ring[16]       # the voice's source as the engine makes it, to seven samples ahead
 0x8a10 uint8_t  gl_tag[16]        # and the gl_at of the period each sample is of
+# The timing of German (rhythm.c): what has been said of the word and of the phrase.
+0x8a20 int32_t  rhy_prev          # the kind of the last sound,
+0x8a24 int32_t  rhy_prev2         # and of the one before it
+0x8a28 int32_t  rhy_said          # vowels of the phrase so far
+0x8a2c int32_t  rhy_word          # sounds of the word so far,
+0x8a30 int32_t  rhy_vowels        # its vowels,
+0x8a34 int32_t  rhy_accent        # and which of them has the stress, or -1
+0x8a38 int32_t  rhy_rest          # milliseconds of the second node of a sound that is two
 end
