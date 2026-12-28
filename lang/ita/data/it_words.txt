@@ -1,0 +1,111 @@
+# The words the Italian engine gets wrong (TVTTS_EXT_WORDS).  lang/ita/engine/better.c looks them up.
+#
+# How they are said is written as in Italian where that says it, with ' after the vowel that has the
+# stress.  E and O are open, e and o closed; j and w are the I of "ieri" and the U of "uomo".  k and g
+# are always hard; C is the sound of "ciao" and G of "gelo", S of "scena", L of "figlio", N of
+# "sogno", Z the French J of "garage"; ts and dz are the two sounds of a Z, and z is the S of "rosa".  A sound that is held is
+# written twice, CC and tts too.
+#
+# A star stands for the four endings: "desert*" is deserto, deserta, deserti and deserte.
+
+# keys and other words of a computer
+ctrl kontrO'l; control kontrO'l; backspace bEkspe'js; escape eske'jp; esc e'sk; enter E'nter; tab ta'b
+screenshot skri'nSOt; screen skri'n; touchscreen taCskri'n; touchpad ta'Cpad; touch ta'C; desktop dE'sktop
+laptop lE'ptop; notebook nO'tbuk; netbook nE'tbuk; tablet ta'blet; smartphone zma'rtfon; phone fo'n
+iphone a'jfon; ipad a'jpad; ipod a'jpod; android a'ndrojd; mouse ma'ws; joystick GO'jstik; monitor mO'nitor
+file fa'jl; files fa'jls; email ime'jl; mail me'jl; mailing me'jling; gmail Gime'jl; hotmail Otme'jl
+website wE'bsajt; site sa'jt; webcam wE'bkam; home O'm; homepage Ompe'jG; page pe'jG; pages pe'jGes
+google gu'gol; youtube jutu'b; facebook fe'jsbuk; twitter twi'tter; instagram i'nstagram; whatsapp wo'tsap
+skype ska'jp; windows wi'ndows; microsoft ma'jkrosoft; apple E'ppol; excel E'ksel; word wO'rd; outlook a'wtluk
+explorer eksplO'rer; firefox fa'jrfoks; chrome krO'm; edge E'dG; thunderbird ta'nderberd; reader ri'der
+powerpoint pawerpO'jnt; access a'kses; office O'ffis; power pa'wer; adobe adO'be; photoshop fotoSO'p
+java Ga'va; javascript Gavaskri'pt; linux li'nuks; unix ju'niks; bluetooth blu'tut; wifi wa'jfaj; wireless wa'jrles
+online onla'jn; offline offla'jn; update apde'jt; upgrade apgre'jd; upload aplO'd; download dawnlO'd
+input i'nput; output a'wtput; default defO'lt; account akka'wnt; username juzerne'jm; user ju'zer
+nickname nikne'jm; name ne'jm; password pa'sword; login logi'n; logout loga'wt; log lO'g; computer kompju'ter
+scanner ska'nner; router ru'ter; switch zwi'C; layout le'jawt; freeware fri'wer; shareware SE'rwer
+software sO'ftwer; hardware a'rdwer; firmware fE'rmwer; malware ma'lwer; source sO'rs; cloud kla'wd
+streaming stri'ming; stream stri'm; feedback fi'dbek; display displE'j; toolbar tu'lbar; tool tu'l; tools tu'ls
+browser bra'wzer; plugin plagi'n; plug pla'g; addon addO'n; template te'mplejt; database databe'jz; data da'ta
+blogger blO'gger; cookie ku'ki; cookies ku'kis; firewall fa'jrwol; hacker a'ker; hackerare akera're; font fO'nt
+backup bEka'p; bug ba'g; bugs ba'gs; debug diba'g; byte ba'jt; bytes ba'jts; kilobyte kiloba'jt; megabyte megaba'jt
+gigabyte Gigaba'jt; terabyte teraba'jt; preview privju'; server sE'rver; provider prova'jder; driver dra'jver
+drive dra'jv; device deva'js; newsletter njuzlE'tter; chat CE't; chattare Catta're; chatta Ca'tta; emoji emO'Gi
+playlist plE'jlist; player plE'jer; play plE'j; pause pO'z; playback ple'jbek; game ge'jm; games ge'jms
+gamer ge'jmer; gaming ge'jming; videogame videoge'jm; videogames videoge'jms; open O'pen; free fri'; live la'jv
+ebook ibu'k; book bu'k; kindle ki'ndol; amazon a'mazon
+braille bra'jl; speaker spi'ker; speakers spi'kers; copyright kOpira'jt; netflix nE'tfliks
+wikipedia wikipE'dja; bitcoin bi'tkojn; startup starta'p; podcast pO'dkast; hashtag a'Stag; link li'nk
+
+patch pE'C; frame fre'jm; frames fre'jms; callout kolla'wt; mirror mi'rror; system si'stem; timeout ta'jmawt
+beep bi'p; thread trE'd; checksum CE'ksum; tooltip tu'ltip; python pa'jton; unicode ju'nikod; store stO'r
+crowdin kra'wdin; publisher pa'bliSer; scratchpad skrE'Cpad; add E'd; logging lO'gging; search sE'rC; type ta'jp
+language lE'ngwiG; main me'jn; help E'lp; public pa'blik; license la'jsens; project prO'Gekt; invalid i'nvalid
+portable pO'rtabol; automation Otome'jSon; tech tE'k; zoom dzu'm; script skri'pt
+
+# other words from abroad
+airbag erbE'g; apartheid aparta'jd; atelier ateljE'; audience O'djens; baby bE'bi; background bE'kgrawnd
+backstage bEkste'jG; bacon bE'kon; baseball be'zbol; basketball ba'sketbol; beach bi'C; bestseller bestsE'ller
+big bi'g; bike ba'jk; biker ba'jker; black blE'k; blackout blEka'wt; blitz bli'ts; blue blu'; blues blu'z
+body bO'di; bordeaux bordO'; boss bO's; boulevard buleva'r; bouquet bukE'; boutique buti'k; boy bO'j; boys bO'js
+brainstorming brejnstO'rming; break brE'k; bridge bri'G; brioche briO'S; brochure broSu'r; browning bra'wning
+budget ba'dGet; business bi'znes; bye ba'j; cabaret kabarE'; cameraman ka'meramen; cashmere ka'Smir
+catering kE'tering; caveau kavO'; chalet Sale'; chance Sa'ns; charme Sa'rm; cheesecake Cizke'jk; chef SE'f
+chic Si'k; chip Ci'p; chips Ci'ps; choc SO'k; city si'ti; cliché kliSE'; cliche kliSE'; clown kla'un; club kla'b
+coach kO'C; cocktail kO'ktel; container konte'jner; cool ku'l; country ka'wntri; cracker krE'ker; croissant krwassa'n
+cross krO's; crunch kra'nC; curry ke'rri; dancing dE'nsing; day de'j; design deza'jn; designer deza'jner
+detective detE'ktiv; diesel di'zel; élite eli't; elite eli't; elettroshock elettroSO'k; entourage antura'Z
+escalation eskale'jSon; fashion fE'Son; feeling fi'ling; fiction fi'kSon; first fE'rst; flash flE'S
+flashback flE'Sbek; food fu'd; forfait forfE'; gadget ga'dGet; gag gE'g; gang gE'ng; gangster ga'ngster
+garage gara'Z; geisha ge'jSa; girl gE'rl; girls gE'rls; good gu'd; green gri'n; hall O'l; hamburger ambu'rger
+handicap a'ndikap; hashish a'SiS; heavy E'vi; hertz E'rts; hockey O'kej; holding O'lding; hostess O'stes; how a'w
+humour ju'mor; impeachment impi'Cment; intelligence intE'lliGens; jazz GE'ts; jeans Gi'ns; jihad Gia'd
+jogging GO'gging; joule Gu'l; jumbo Gu'mbo; junior ju'njor; ketchup kE'Cap; know nO'; lady lE'di; leader li'der
+leadership li'derSip; leasing li'zing; light la'jt; line la'jn; lingerie lanZeri'; look lu'k; love la'v
+machete maCE'te; macho ma'Co; madame mada'm; magazine ma'gazin; management ma'naGment; marijuana mariwa'na
+match mE'C; meeting mi'ting; mojito moi'to; mountain ma'wntin; musical mju'zikol; news nju'z; new nju'
+newyorkese njujorke'se; night na'jt; ninja ni'nGa; nursery nE'rseri; optional O'pSonal; outfit a'wtfit
+outsider awtsa'jder; paella paE'lja; partnership pa'rtnerSip; passepartout paspartu'; pearl pE'rl; people pi'pol
+performance perfO'rmans; piercing pi'rsing; please pli'z; privacy pra'jvasi; pub pa'b; punk pa'nk; pusher pu'Ser
+race re'js; reality rea'liti; reception resE'pSon; recital re'Cital; replay riple'j; reportage reporta'Z
+residence rE'zidens; revival riva'jval; roulette rulE't; roulotte rulO't; round ra'wnd; routine ruti'n; rugby rE'gbi
+sandwich sE'ndwiC; sashimi saSi'mi; school sku'l; science sa'jens; scoop sku'p; scooter sku'ter; scotch skO'C
+selfie sE'lfi; service sE'rvis; shake Se'jk; shampoo Sa'mpo; shock SO'k; shopping SO'pping; shot SO't; show SO'
+shuttle Sa'ttol; single si'ngol; skateboard ske'jtbord; sketch skE'C; slogan zlO'gan; smoking zmO'king
+sommelier sommeljE'; sorry sO'rri; sound sa'wnd; souvenir suveni'r; spider spa'jder; spiderman spa'jdermen
+spoiler spO'jler; spray sprE'j; stage sta'Z; stand stE'nd; star sta'r; street stri't; style sta'jl; summit sa'mmit
+superman su'permen; surf sE'rf; surfare serfa're; surfista serfi'sta; suspense sa'spens; sushi su'Si; tabloid tablO'jd
+team ti'm; telethon tE'leton; time ta'jm; times ta'jms; toilet tO'jlet; toilette twalE't; tour tu'r; tournée turnE'
+trash trE'S; triage tria'Z; troupe tru'p; trust tra'st; underground a'ndergrawnd; volley vO'llej; water vO'ter
+walkman wO'kmen; weekend wikE'nd; welfare wE'lfer; white wa'jt; yuppie ju'ppi; zombie dzO'mbi
+zombi dzO'mbi; okay okE'j; happy E'ppi; ictus i'ktus; molotov mO'lotov; premier premjE'; haiku a'jku
+cricket kri'ket; racket ra'ket; ticket ti'ket; stick sti'k; stock stO'k; rock rO'k; stress strE's; staff sta'f
+
+# names
+angeles E'nGeles; charles Ca'rls; charlie Ca'rli; chicago Cika'go; christopher kri'stofer; daniel da'njel
+david de'jvid; dylan di'lan; frank frE'nk; george GO'rG; grace gre'js; harry E'rri; hollywood O'lliwud; jack GE'k
+jackson GE'kson; jake Ge'jk; james Ge'jms; jane Ge'jn; jason Ge'json; jennifer GE'nnifer; jerry GE'rri
+jessica GE'ssika; jim Gi'm; jimmy Gi'mmi; joe GO'; joey GO'j; john GO'n; johnny GO'nni; jonathan GO'natan
+jones GO'ns; joseph GO'zef; joy GO'j; jordan GO'rdan; justin Ga'stin; kate ke'jt; london lO'ndon; louise lui'z
+lucy lu'si; mary mE'ri; michael ma'jkol; mike ma'jk; miles ma'jls; nancy nE'nsi; peter pi'ter; rachel re'jCel
+ryan ra'jan; brian bra'jan; sean SO'n; shakespeare SE'kspir; sherlock SE'rlok; simon sa'jmon; smith zmi't
+steve sti'v; steven sti'ven; washington wO'Sinton; walter va'lter; wayne we'jn; york jO'rk
+
+# Italian words
+ecco E'kko; avrebbe avrE'bbe; avrebbero avrE'bbero; do dO'; esser E'sser; ella E'lla; bisessuale bisesswa'le
+bisessuali bisesswa'li; eterosessuale eterosesswa'le; eterosessuali eterosesswa'li; omosessualità omosesswalita'
+reggiseno reGGise'no; reggiseni reGGise'ni; caposala kaposa'la; mezzosangue mEddzosa'ngwe
+cacasotto kakaso'tto; vicesindaco viCesi'ndako; desert* dezE'rt; cercasi Ce'rkasi
+vendesi ve'ndesi; affittasi affi'ttasi; azienda adzjE'nda; aziende adzjE'nde; aziendale adzjenda'le
+aziendali adzjenda'li; garza ga'rdza; garze ga'rdze; gonz* go'ndz; donzella dondzE'lla; donzelle dondzE'lle
+spermatozoo spermatodzO'o; spermatozoi spermatodzO'i; zaffiro dzaffi'ro; zaffiri dzaffi'ri; garzone gardzo'ne
+garzoni gardzo'ni; bazar badza'r; eczema ekdzE'ma; ribrezzo ribre'ddzo; facendosi faCE'ndosi; signoria siNori'a; alleluia allelu'ja
+antimateria antimatE'rja; agnellino aNelli'no; agnellini aNelli'ni; caffelatte kaffella'tte; caffellatte kaffella'tte
+ben bE'n; pena pe'na; pene pe'ne; clienti kljE'nti; cliente kljE'nte; bicchiere bikkiE're; orecchie ore'kkie
+orecchio ore'kkio; volere vole're; scopa sko'pa; scope sko'pe; parecchie pare'kkie; saggezza saGGe'ttsa
+apparecchio appare'kkio; begli be'Li; colleghe kollE'ge; posseggo possE'ggo; rispecchia rispE'kkia; tenue tE'nue
+cocomero koko'mero; cocomeri koko'meri; smorfia zmO'rfja; smorfie zmO'rfje; perpetua perpE'tua; getti GE'tti
+getto GE'tto; leve lE've; sonore sonO're; sonori sonO'ri; cola ko'la; funziono funtsjo'no; controversia kontrovE'rsja
+cauti ka'wti; caute ka'wte; torti tO'rti; attenua attE'nua; effettua effE'ttua; effettuano effE'ttuano; copto kO'pto
+lituano litua'no; lituana litua'na; estone E'stone; kazako kaza'ko; uzbeco uzbE'ko; swahili swai'li; yiddish i'ddiS
+punjabi panGa'bi; gujarati guGara'ti

@@ -711,6 +711,11 @@ int32_t TV_CDECL Rule_MatchAbbrev(Token *t)
 
     if (t->text == NULL)
         return 0;
+#if !defined(TV_HOOK_BUILD)
+    /* OpenTV: "sa" is "knows" long before it is a company */
+    if (tv_it_ext_words && strcmp(t->text, "sa") == 0)
+        return 0;
+#endif
 
     count = Abbrev_Find(t->text, &index);
     if (count == 0) {

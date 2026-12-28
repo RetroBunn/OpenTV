@@ -1,0 +1,133 @@
+# Endings that settle something the spelling does not say (lang/ita/engine/better.c).
+# After a change: python tools/gen_words.py
+
+# Where the stress is, as a capital letter; only for what the engine's own rules get wrong.
+# ^ is the beginning of the word.  (TVTTS_EXT_WORDS)
+[stress]
+riAca mAca cIca Autica Eutica Edda ffIda corEa drOga ellUia avvIa uvvIa gEla prIma Ana Agena Ulcera
+Ivora prOstata vEgeta Incita bIlita Aspita Assword ddIce tAde cIde mmIde Affe iAche mAche Autiche
+Eutiche Erche Arie irOmane Agene Igene Ogene Ammene Udine iAmine lUtine stErne rOe cEdere iavEre
+fEmore mEntore Ivore avEvate Olve Obi Autici Eutici Adi Odi tAgi vAgi Achi oprIi Icli agAgli igIli
+viOli Atami Atomi agAni Ageni Udini Emini Unni attEri Ivori Atasi nEsi Enesi rEsi Alisi Atisi Insi
+Atosi iEdersi Ursi Apiti Eccovi Etal Unnel Alcol Idem Album Iculum Orum Evan Ivan Amen Olin Acson
+Evon mbelIco Autico Eutico ffIdo mEteo avvIo Iclo signOlo assOlo lavOlo ncUlo Ammo Emmo Immo ericAno
+cEano niAno Ageno mAndino Eggino Alchino Ufolino hiAmino Appino plAtino Altino ivEntino pOrtino
+Evino rOvino Alzino Anzino Ezzino Izzino Acero trovEro Ivoro rmIto cepIto pOsito Adar Angar Acker
+Oker Amper Ipper Uper Orter Oster Atter Etter Oxer Ancreas Icket Asket Obbit Eficit Ogurt
+
+^accadEmia ^accadEmie ^accEttino ^Acida ^Acide ^Acidi ^Acido ^acrObata ^acrObati ^adEmpiere ^afasIa
+^afghAna ^afghAni ^afghAno ^Agata ^agIre ^agIte ^agrOnomo ^Alacre ^Alito ^alUnna ^alUnne ^alUnni
+^alUnno ^Amami ^Amano ^amazzOni ^ambrOsia ^amIgdala ^amIgdale ^Amino ^Ananas ^Anatra ^aprIi ^Argon
+^arpIa ^arpIe ^astrOnomi ^astrOnomo ^Atea ^Atei ^Ateo ^attEsa ^attEsi ^attEso ^autovElox ^balaUstra
+^balaUstre ^baUle ^baUli ^bicIpite ^bicIpiti ^bocciOli ^bocciOlo ^bOmber ^bonIfici ^bonIfico
+^brulichIo ^brusIo ^budIni ^budIno ^bUlgara ^bUlgare ^bUlgari ^bUlgaro ^cAbala ^caffelAtte
+^caffellAtte ^callIope ^cAlmino ^cannIbale ^cannIbali ^canOa ^canOe ^catalAna ^catalAni ^catalAno
+^cErcasi ^cervIce ^cervIci ^ciclOpe ^ciclOpi ^clessIdra ^clessIdre ^colabrOdo ^colpIi ^concEdersi
+^condUrlo ^consIderalo ^consIderami ^contInuino ^cOntrol ^controvErsia ^controvErsie ^cOrnea ^cOrnee
+^corrIda ^cortEse ^cortEsi ^cosmopolIta ^crEmisi ^crocevIa ^dAgliela ^dAgliele ^dAglielo ^dAgliene
+^dAmmela ^dAmmelo ^dEbita ^dEdita ^dEdito ^derUba ^derUbano ^derUbi ^derUbo ^destIni ^destIno ^dIodi
+^dIodo ^disAgi ^disAgio ^disguIdi ^disguIdo ^dissuadEre ^distEsa ^distEse ^distEsi ^distEso ^divOra
+^divOrano ^divOri ^divOro ^dOping ^econOmo ^edIle ^enzIma ^enzImi ^espAndersi ^etanOlo ^etiOpe
+^etiOpi ^etnIa ^etnIe ^eutanasIa ^Evita ^fagiOli ^fagiOlo ^fAtela ^fAtelo ^fAtene ^fAtevi ^fAttela
+^fAttelo ^fAttene ^fenIce ^fenIci ^fiAba ^fiAbe ^fInger ^fIschiano ^foschIa ^fOttersi ^frAssini
+^frAssino ^funziOnino ^gattabUia ^georgiAna ^georgiAni ^georgiAno ^ginEpri ^ginEpro ^girasOle
+^girasOli ^giUralo ^giUrami ^gorgonzOla ^guaIna ^guaIne ^hAiku ^hawaiAna ^hawaiAno ^Idol ^Imita
+^Imitano ^Imiti ^Imito ^Impari ^impArino ^incAvo ^incOgnito ^Indios ^Inguine ^intempErie ^invIa
+^invIi ^invIo ^Iter ^joystIck ^lavavEtri ^lAzzaro ^leccOrnia ^leccOrnie ^lEmure ^lEmuri ^leviatAno
+^liberAtene ^lombrIco ^lucidalAbbra ^macErie ^mAcina ^mAcinano ^mAcino ^mAngialo ^mAngiami ^mAngiane
+^mAngiati ^mAngino ^megEra ^memorAndum ^mEritino ^messEre ^metamOrfosi ^metanOlo ^microspIa
+^microspIe ^mirIade ^mirIadi ^mollIca ^molOtov ^nEon ^oddIo ^Odino ^oltremOdo ^Onere ^Oneri ^Opus
+^otAku ^ozOno ^pantomIma ^pantomIme ^paracetamOlo ^passeggIni ^passeggIno ^patrOni ^patrOno ^paUra
+^paUre ^pedIna ^pedIne ^pErder ^perdIo ^perinEo ^pernIce ^pernIci ^persuadEre ^pIfferi ^pIffero
+^pirOmane ^pirOmani ^plAncton ^pOdcast ^poliEstere ^porcIle ^porcIli ^prEmier ^prendEtene
+^prEnditela ^prEnditelo ^prEnditene ^prepArino ^presAgi ^presAgio ^presEpe ^presEpi ^presiEdere
+^pressappOco ^primAria ^primArie ^probOscide ^propAga ^propAgano ^pulIsciti ^pUzzle ^querEla
+^querEle ^racchiUde ^racchiUdere ^racchiUdi ^racchiUdo ^racchiUdono ^rAcket ^rAdon ^raggiUnse
+^raggiUnsi ^randAgi ^randAgio ^referEndum ^rEnder ^rEquiem ^revOlver ^ricAde ^ricAdi ^ricAdo ^rIcino
+^rIder ^riEcco ^riEccoci ^riEccomi ^ripAga ^ripAghi ^ripAgo ^rOndine ^rOndini ^ronzIo ^rosalIa
+^rOsea ^rOsee ^rOsei ^rOseo ^rUbin ^rubrIca ^rubrIche ^rUllino ^salUbre ^sAnguina ^sAnguini
+^sAnguino ^scansafatIche ^scrIccioli ^scrIcciolo ^scuOlabus ^sEgale ^sEmbrino ^sepOlcri ^sepOlcro
+^sinApsi ^smAnia ^sOgliola ^sOgliole ^solArium ^spEgnersi ^spIfferi ^spIffero ^squarciagOla
+^stagnOla ^stantIa ^stantIo ^stridIo ^subAcquea ^subAcquei ^subAcqueo ^sUdici ^sUdicia ^sUdicio
+^sudOku ^suicIda ^suicIde ^suicIdi ^suicIdo ^supermArket ^svEglino ^tabloId ^talebAna ^talebAni
+^talebAno ^tAndem ^tArtara ^tArtari ^tArtaro ^tartUfi ^tartUfo ^telenovEla ^telenovEle ^tEnder
+^tendOne ^tendOni ^termosifOne ^testimOnial ^texAna ^texAni ^texAno ^tibetAna ^tibetAni ^tibetAno
+^tOner ^tOtem ^trattIni ^trattIno ^trionfAle ^trionfAli ^tsunAmi ^tuOrli ^tuOrlo ^urEtra ^Usino
+^valIda ^vegAna ^vegAni ^vegAno ^vEgeto ^vEnder ^viceprEmier ^videotutOrial ^vittoriAna ^vittoriAne
+^vittoriAni ^vittoriAno ^zafferAno ^zaffIro ^zEfiro ^zIgomi ^zIgomo ^zigzAgo
+
+# An E or an O with the stress is open in words that end like this, and closed in the next ones.
+# The longest ending wins.  Where none fits it is open if two syllables or more come after it.
+# They are sorted by their last letters.  (TVTTS_EXT_VOWELS)
+[open]
+obba oba erba orba occa eca oca orca pesca eda enda oda erda orda ea effa offa ofa orfa omega
+congrega disgrega prega stratega legga regga tegga elga olga enga oga erga boccia roccia ocia
+quercia orcia escia oscia edia custodia ordia egia oggia ogia orgia vecchia occhia elia oglia
+^magnolia emia enia insonnia onia ernia oia opia eria oria opria osia estia evia ^ovvia ezia enzia
+^scozia ^vodka ela ella colla molla ola ^regola isola erla ema emma omma oma erma norma verbena
+scena irachena falena pergamena rumena cancrena quarantena slovena ^renna ^senna onna ^bona erna
+orna oa epa opa oppa erpa espa ebra obra era ^severa ^bora flora implora esplora ^mora sonora spora
+prora aurora erra orra etra estra ostra extra ovra ensa ^osa cosa esplosa posa prosa ersa morsa
+cessa flessa plessa pressa ossa grossa eta elta olta enta ota erta orta esta osta ricetta spetta
+^retta diretta ^setta protetta otta equa longeva leva olva ova erva enza erza orza mezza pezza
+prezza ozza ebbe obbe obe erbe orbe occe erce ^torce esce osce ede oide ende ode orde ee effe offe
+ofe orfe regge tegge volge erge orge ocche eche oche orche oghe ecie ocie edie ^scartoffie vecchie
+elie oglie enie oie opie erie orie oprie ovvie ^ovvie ezie ele elle olle ole erle eme emme ome erme
+norme ene enne onne ^bone ^drone erne orne oe ope oppe erpe ebbre ebre dicembre settembre ^mediocre
+^bicchiere egnere essere etere ^severe ^core ^gore ^more dimore spore epre empre erre estre ostre
+olse ense ^cose dose esplose ^rose erse flesse plesse interesse presse sesse mosse rosse diabete
+complete atlete magnete prete elte olte ente ^demente veemente clemente ^deprimente ote erte orte
+feste ^leste celeste ^reste agreste foreste teste oste ette otte eque breve ^greve olve piove nove
+erve enze forze mezze ozze obbi ebi obi orbi ^greci oci merci esci edi oldi endi odi ei effi orfi
+egi leggi reggi teggi oggi olgi ogi ergi orgi specchi occhi echi ochi boschi preghi strateghi oghi
+erghi eli ogli elli olli oli erli emi omi dormi eni onni erni corni oi opi oppi edri eri ^severi
+^ori ^cori implori esplori mori laboratori ^dormitori erri etri ventri estri nostri vostri mesi olsi
+ensi ^osi trombosi psicosi apoteosi simbiosi tubercolosi esplosi ipnosi necrosi osteoporosi neurosi
+nevrosi ^pepsi versi essi ossi grossi eti elti olti enti ^clienti ^dementi oti erti orti presti
+contesti vesti osti fetti getti ^getti ^petti protetti otti ^passerotti oqui levi brevi previ ovi
+ervi ovvi ^ovvi ezi ozi mezzi pezzi prezzi on ^neon ^western obbo ebo obo erbo orbo ^ecco occo eco
+^greco oico oco erco orco riesco bosco ^chiosco edo oldo endo odo ordo eo effo offo elfo ofo orfo
+ego allego leggo reggo teggo olgo engo ^bongo ogo ergo erbio occio ocio ercio ^rovescio ^conscio
+^subconscio ^inconscio oscio edio endio odio ofio egio oggio ogio specchio vecchio occhio erchio
+orchio elio meglio oglio olio emio omio ^cloroformio enio ennio onio opio oppio obrio erio orio
+^dormitorio oprio ^magnesio osio oquio evio ^ovvio ezio enzio ozio orzio elo ello ollo olo ocolo
+erlo demo blasfemo gemo boemo cremo fremo premo tremo crisantemo sistemo ^pessimo omo ermo ormo osmo
+pregano uotano levano saraceno ceceno osceno iracheno cileno armeno rumeno treno tungsteno sloveno
+nonno ono erno corno porno ^zoo empo opo oppo orpo ospo ero ^severo oro erro orro etro estro
+chiostro nostro vostro ettro enso ^oso ^coso imploso esploso riposo sposo erso morso esso osso
+grosso alfabeto ^ceto feto completo tecneto concreto mansueto consueto olto ento oto erto orto esto
+osto ^etto eccetto precetto concetto fetto getto ^getto letto dialetto ^diletto prediletto
+intelletto ^petto parapetto spetto ^retto ^eretto diretto corretto insetto protetto otto cerotto
+^passerotto trotto risotto ocuo ^superfluo equo ^evo longevo levo coevo medioevo ovo ervo orvo erzo
+orzo mezzo pezzo prezzo er ^perder ^poker ^reporter ^poster ^revolver ^boxer ^ops ^tofu ^hobby
+^lobby ^derby ^body ^pony ^reality ^sexy
+
+[closed]
+bocca domenica ^nevica forca creda veda coda sorda ^frega verga ^goccia ^moscia ^candela ^mela ^tela
+^ragnatela ^vela quella ombola ondola gola egola ongola sola pentola ettola vola gomma somma ferma
+^pena ^vena ^semina femmina colonna scopa ^scopa ^poppa ^nera ^pera ^sera buonasera stasera ^vera
+porpora entra mostra sovra osa rossa cometa pianeta pineta ^moneta ^seta ^crescita vendita celta
+ascolta ^folta molta sepolta ^sepolta menta ^corta ^cesta ^cresta ^questa etta ^bolletta dotta
+^pagnotta rotta voleva vedova ezza ^saggezza ^fermezza ed efice semplice pesce conosce fede crede
+vede ^code bocche ^parecchie ^orecchie moglie ^adempie ^riempie ^vele quelle debole sole evole ^seme
+come ferme giovane ^pene ^vene ordine vergine penne venne scope ^scope soccombere escere conoscere
+credere vendere ondere ^adempiere ^volere cenere ompere correre mettere fottere ricevere polvere
+mostre ese ose ete molte ^sepolte mente nipote ^corte este foste dette iette ^bollette nette strette
+dotte rotte tredici sedici dodici semplici foci noci ^incroci feroci voci pesci credi vedi farei
+quei ^parecchi ^apparecchi ^orecchi dimentichi uochi veli ^mostragli ^begli capelli quelli bolli
+^polli deboli soli evoli ^slegami ^insegnami perdonami ^semi esimi giovani ordini ^doni ^abbandoni
+^noi ^voi empi doppi ^neri ceneri ^veri ^doveri ^amori entri osi ^dessi ^leggessi messi spessi tessi
+^vivessi rossi ^reti crediti mettiti molti ^sepolti menti nipoti ^corti esti etti dotti rotti volevi
+^nel ^pel ^quel ^col ^nol en ^con ^non sbocco tocco dimentico cerco esco credo vedo bordo lordo
+sordo tordo lego ^frego sego ^goccio ^incrocio ^moscio ^parecchio ^apparecchio ^orecchio cerchio
+empio doppio pelo velo capello quello bollo midollo ^pollo satollo colo ciondolo solo volo evamo
+esimo essimo fossimo emmo fermo schermo formo ^stormo ^beccano escano ^conoscano credano vedano
+ondano egano eggiano ^sorvegliano ^svegliano ^volano ^fermano egnano ^insegnano ognano ^sognano
+sembrano ^sperano comprano incontrano pesano otano ^fottano evano volevano ordino conoscono ^dono
+credono vedono ^abbandono ^vendono ondono ^riempiono corrono sono mettono bevono ricevono ^fecero
+nero essero fossero ^vero avvero ovvero zenzero ^loro coloro costoro lavoro corro vetro entro oso
+^esso messo rosso fegato lecito credito gomito ^seguito ascolto ^folto molto sepolto ^sepolto mento
+^corto ^cesto pesto ^questo agosto mosto etto ^viaggetto aletto iletto lletto oletto uletto dotto
+ghiotto rotto sotto ^sognavo volevo ^covo vescovo vedovo scherzo veder soler voler temer tener ^per
+saper poter aver dover
+^nome ^nomi ^cognome ^cognomi

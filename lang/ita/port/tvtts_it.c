@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include "it_engine.h"
+#include "symbols_it.h"
 #include "tvtts.h"
 #include "tvtts_port.h"
 #include "tv_custom.h"
@@ -192,6 +193,8 @@ void it_set_extensions(uint32_t mask)
     tv_it_ext_glide = tv_it_ext_fine && (mask & TVTTS_EXT_GLIDE) != 0;
     tv_it_ext_exclaim = (mask & TVTTS_EXT_EXCLAIM) != 0;
     tv_it_ext_limit = (mask & TVTTS_EXT_LIMIT) != 0;
+    tv_it_ext_words = (mask & TVTTS_EXT_WORDS) != 0;
+    tv_it_ext_vowels = (mask & TVTTS_EXT_VOWELS) != 0;
     tv_it_ext_rhythm = (mask & TVTTS_EXT_RHYTHM) != 0;
     tv_it_ext_long = (mask & TVTTS_EXT_LONG) != 0;
 }
@@ -478,8 +481,21 @@ int it_speak_bytes(void *p, const void *text, uint32_t len,
         return -1;
     if (len != 0)
         memcpy(buf, text, len);
-    if (tvtts_get_extensions() & TVTTS_EXT_WORDS)
+    if (tvtts_get_extensions() & TVTTS_EXT_WORDS) {
+        uint32_t n;
+        char *said;
+
         tv_plain_spaces(buf, len, 0);   /* OpenTV: src/port/spaces.c */
+        /* OpenTV: numbers, signs and short words that it reads wrong; see symbols_it.c */
+        n = tv_it_symbols(buf, len, NULL);
+        said = (char *)malloc(n + (uint32_t)s->nuls + 1);
+        if (said != NULL) {
+            tv_it_symbols(buf, len, said);
+            free(buf);
+            buf = said;
+            len = n;
+        }
+    }
     /* OpenTV: `CamelCase` read as the words it is made of; see tv_camel_split.
      * Italian has no phoneme-input command, so there is nothing to run first. */
     if ((tvtts_get_extensions() & TVTTS_EXT_CAMEL) && len != 0) {

@@ -613,6 +613,11 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * numbers, dates, sums, units, addresses, Roman numerals and short words in capitals are
  * written out (lang/deu/port/symbols_de.c).
  *
+ * In Italian the stress of verbs with a pronoun, "mettersi", and of many other words is where
+ * it belongs (lang/ita/engine/better.c, lang/ita/data/it_endings.txt), some 600 words come from
+ * lang/ita/data/it_words.txt, and numbers, sums, units, dates, Roman numerals, addresses and
+ * short words in capitals are written out (lang/ita/port/symbols_it.c).
+ *
  * And in every language a space that does not break is a space.  The engines do not know it,
  * and run what is on either side of it together, so that in English "Hello world" with one was
  * a single word.  Where it keeps the thousands of a number together, as in 12 500, the number
@@ -644,6 +649,9 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  *
  * In German it is one vowel, the long one of "schoen", which the engine has most of the way
  * back to that of "schon".
+ *
+ * In Italian an E and an O with the stress are open or closed as people say them, which the
+ * spelling does not show and the engine guessed.  The two sounds of each letter are its own.
  */
 #define TVTTS_EXT_VOWELS 0x10000u
 

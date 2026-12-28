@@ -688,6 +688,18 @@ extern int tv_it_ext_exclaim;
 extern int tv_it_ext_limit;
 extern int tv_it_ext_long;
 extern int tv_it_ext_rhythm;
+extern int tv_it_ext_words;
+extern int tv_it_ext_vowels;
+
+/* better.c: OpenTV's own, of words */
+#define TV_IT_WORD 27
+int tv_it_letters(const Engine *self, char *word);
+int tv_it_stress(const char *w, int n);
+int tv_it_beside(const char *w, int n, int at);
+int tv_it_open(const char *word, int n, int at);
+void tv_it_set_open(Engine *self, int open);
+const char *tv_it_word(const char *word);
+void tv_it_put(Engine *self, const char *as);
 extern int tv_it_ext_clarity;
 extern const TvRateCurve tv_it_rate_curve;
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */

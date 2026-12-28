@@ -197,6 +197,43 @@ Stage 2 has three percentages that go by the voice: two for a consonant and one 
 
 With `TVTTS_EXT_RHYTHM` a voice that has 0 has Piero's numbers, and takes as long as he does.  See `IT_V_LENGTH` in `lang/ita/engine/voices.c`.
 
+### The stress: `lang/ita/engine/better.c`
+
+Italian writes an accent only on a last vowel.  Stage 1 has a dictionary of phonemes, a dictionary of stems, a list of 682 words and rules that go by the ending, and three things went wrong after those.
+
+`Stage1_VerbEnding` works out where an infinitive, a gerund or an imperative with a pronoun has its stress, and its caller then tests the answer for being negative, which it never is.  So *mettersi* was "mettèrsi" and *andarsene* "andarsène".  `with_pronoun` does that work again, and its answer is used.  It has a short list of the verbs in *-ere* with the stress on the ending, and leaves a word alone that could be something else, such as *diversi* and *offerti*.
+
+The rules count vowels from the end and take every vowel letter for one.  *Chiudi*, *squalo* and *audio* had the stress on a letter that only colours the sound beside it.  `tv_it_beside` moves it to that sound, but not in *paura* and *baule*, where the U is a vowel.
+
+And many words simply have to be known.  `lang/ita/data/it_endings.txt` has the endings and words where the engine's rules are wrong, with a capital letter for the vowel that has the stress.  An ending is there if it puts right much more than it spoils, counted by how often each word is said.
+
+The numbers here come from comparing the engine's phonemes with the pronunciations in Wiktionary, for the 20,000 of the 50,000 most frequent words that have one there.  Nothing was copied from it.  By how often each is said, 96.4% of them were right and 98.9% are; of different words, 86% and 98%.  Of all 81,000 words that have a pronunciation there, most of them rare, 79% were right and 92% are.
+
+### Open and closed vowels
+
+An E and an O with the stress are each two sounds, and no letter says which: *pesca* is a peach with one and fishing with the other.  `Stage1_Letters` has about twenty endings that make one open, and all else is closed, which was wrong in 10,200 of the 32,200 words of Wiktionary that have such a vowel.  Now it is in 1,500.  Some 1,000 endings and words in `it_endings.txt` settle it, and the longest that fits wins.  Without one the vowel is open when two or more syllables follow it (*telefono*, *medico*) or after the first letter of *uo* and *ie*, and closed otherwise.  The endings were found by counting.  Speakers from different parts of Italy differ on this, and what is here is the standard of the dictionaries.
+
+Between two vowels the engine voices an S, *casa* with a Z, as the north does.  Dictionaries differ word by word, so that is left alone, except in words such as *reggiseno* where the S begins a part.
+
+### Words: `lang/ita/data/it_words.txt`
+
+These are mostly English words as Italians say them, and English names.  A pronunciation is written nearly as Italian is, and `tools/gen_words.py` makes the engine's phonemes of it.  A word is looked up after the engine's own dictionaries, because they also say what kind of word it is, and the melody goes by that.
+
+### Numbers and signs: `lang/ita/port/symbols_it.c`
+
+This runs on the text before the engine has it, and writes out what the engine read wrong:
+
+* *1* before a noun is "un", "uno", "una" or "un'".
+* The figures of a decimal after a comma, versions and addresses such as *192.168.1.1*, dates in figures, times after *ore* and *alle*, and fractions.
+* Sums in euros, dollars and pounds, with their cents.
+* Units, and degrees, which the engine took for ordinals: *20 °C*.
+* Roman numerals before *secolo* and *guerra* and after a king.
+* Abbreviations that the engine does not have, such as *S.p.A.*
+* The sign in an e-mail address, *www*, *e-mail* and *Wi-Fi*, and the *.it* at the end of an address, which was "italiano".
+* Short words in capitals.  The engine spells them, or finds the code of a province in them: *COME VA* ended in "Varese".  *TV* and *PC* are Treviso and Piacenza only in parentheses or after a comma.
+
+The abbreviation table also has *sa* as the initials of a company, so "lui sa" ended in two letters.  `Rule_MatchAbbrev` passes over that one.
+
 ## In the library
 
 Italian is code `it`, voices 68 to 84, SAPI LCID 410.  `lang/ita/data/engine.tvdata` is its data, `lang/ita/port/` the layer that owns an engine, and `harness/build.sh` compiles it all with every name prefixed `it_`.

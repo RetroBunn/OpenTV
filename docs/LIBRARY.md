@@ -324,7 +324,7 @@ With the flag the sound after the K has that much more noise, at its end, and ev
 
 ### TVTTS_EXT_WORDS
 
-For English, French, Spanish and German, and for one thing in every language.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
+For English, French, Spanish, German and Italian, and for one thing in every language.  The English engine has a dictionary of six thousand words, of 1997, and reads the rest by letter rules.  The rules are good, but they start *closet* with "close", put a T in the middle of *headaches*, say *dev* as "deaf", and read *USB* and *DNA* as words.
 
 With the flag the engine looks in a list of its own first, `lang/eng/data/en_words.txt`, which has some 1,300 entries: everyday words, computer words, initials, names, and British spellings such as *organise* and *paediatric*, which are said as the American ones are.  An ending comes off before the word is looked up, so *closet* does for *closets*.  Fourteen of the words are the ones that Lernout & Hauspie added to the dictionary after they bought the engine.
 
@@ -367,6 +367,18 @@ German takes a long word to pieces and has rules for the pieces, which it cuts w
 * Short words in capitals are words.  *DER MANN IST DA* had three of them spelled.
 
 Counted by how often each is said, 98.5% of German words now have the sounds and the stress that a dictionary gives them, and 93.5% did.  docs/GERMAN.md has the rest.
+
+Italian writes neither where the stress of a word is nor, on most words, anything that says so.  With the flag:
+
+* A verb with a pronoun on it keeps its own stress: *mettersi*, *andarsene*, *prendetelo*.  The engine worked that out and then did not use the answer.
+* An I or a U that is not a vowel of its own does not have the stress: *chiudi*, *squalo*, *audio*.
+* Some 500 endings and single words have the stress where a dictionary has it: *tartufo*, *cinesi*, *uccide*, *triciclo*.
+* Some 600 words come from a list, `lang/ita/data/it_words.txt`: *weekend*, *team*, *mouse*, *password*, *Facebook*, English names, and a few Italian ones.
+* *sa* is a word and no longer "S A", and *TV* and *PC* are not Treviso and Piacenza.
+* *1 pagina* is "una pagina" and *1 file* "un file".  The figures after a comma, dates, times, sums, units, degrees, Roman numerals, *www* and the sign in an e-mail address are read.
+* Short words in capitals are words: *COME SI FA*.
+
+Counted by how often each is said, 98.9% of Italian words now have the sounds and the stress that a dictionary gives them, and 96.4% did.  Part of that is `TVTTS_EXT_VOWELS`.  docs/ITALIAN.md has the rest.
 
 British English has a second list, `lang/eng/data/gb_words.txt`, with some 3,900 words that it says its own way.  That one belongs to the accent and is there whatever the flag.  So is the way it reads numbers: 105 is "one hundred and five" and 2,450 "two thousand four hundred and fifty", where American English says "one oh five" and leaves the "and" out.  Pounds are read as money, so £105.50 is "one hundred and five pounds and fifty pence" and £5m "five million pounds".
 
@@ -425,6 +437,8 @@ In Spanish it is about B, D, G and N, which go by the sound beside them.  The en
 For French.  Some of the engine's vowels are not where French speakers have them.  *Deux* is nearly as open as *neuf*, *tu* leans towards English "too", *si* is an English vowel, and *dans* is too far forward.  The flag gives thirteen vowels, and the sounds that begin *hier* and *huit*, formants from between the published measurements.  The consonants, the lengths and the pitch are as they were, and so is how loud each vowel is, to within about a decibel.  The numbers are for a man's voice, and each voice scales them as it scaled the engine's.  See `fr_vowel_formant` in `lang/fra/engine/vowel.c`, and docs/FRENCH.md for the numbers.
 
 In German it is one vowel, the long *ö* of *schön*.  The engine has its second formant at 1,300 Hz, and forty men who read aloud have it at 1,500.  Their other vowels are where the engine has them.  See docs/GERMAN.md.
+
+In Italian an E and an O that have the stress can each be open or closed, and the spelling does not say which.  The engine has a small dictionary and about twenty endings for it, and made the rest closed.  With the flag some 1,000 endings and words decide: *oggi*, *dopo*, *lettera* and *esercito* are open.  The sounds themselves are the engine's own.  See docs/ITALIAN.md.
 
 ### TVTTS_EXT_SPEAKERS
 

@@ -3404,6 +3404,95 @@ static void test_de_rhythm(void)
 }
 
 /*
+ * TVTTS_EXT_WORDS in Italian: what the signs become, the words of the list, and where the stress
+ * is.  A text that is said like another one is the same samples.
+ */
+static void test_it_words(void)
+{
+    static const struct { const char *is, *as; } SAME[] = {
+        { "1 amica", "un'amica" },
+        { "1 pagina", "una pagina" },
+        { "2.5.1", "2 punto 5 punto 1" },
+        { "192.168.1.1", "192 punto 168 punto 1 punto 1" },
+        { "3 m\xb2", "3 metri quadrati" },
+        { "20 \xb0" "C", "20 gradi" },
+        { "5,50 \x80", "cinque euro e cinquanta" },
+        { "0,99 \x80", "novantanove centesimi" },
+        { "$5.25", "cinque dollari e venticinque" },
+        { "ore 9:30", "ore nove e trenta" },
+        { "Luigi XIV", "Luigi quattordicesimo" },
+        { "II guerra mondiale", "seconda guerra mondiale" },
+        { "COME SI FA", "come si fa" },
+        { "guardo la TV", "guardo la tiv\xf9" },
+        { "premi CTRL", "premi control" },
+        { "e-mail", "email" },
+        { "mario@esempio.it", "mario chiocciola esempio.it" },
+        { "chip", "cip" },
+        { "team", "tim" },
+    };
+    static const char *const KEPT[] = {
+        "La casa \xe8 grande.", "Oggi piove molto.", "Varese (VA)", "Dott. Rossi", "10 libri",
+        "1995", "il 25% della gente", "ecc.", "21 libri", "12.500 persone",
+    };
+    /* the vowel with the stress is longer than it was */
+    static const char *const MOVED[] = {
+        "mettersi", "andarsene", "chiudi", "riavvio", "chiedersi", "uccide", "tartufo", "lui sa",
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~(TVTTS_EXT_WORDS | TVTTS_EXT_VOWELS);
+    const unsigned ON = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    int v = first_voice("it"), i, n = (int)(sizeof SAME / sizeof SAME[0]);
+    int m = n + (int)(sizeof KEPT / sizeof KEPT[0]), all = m + (int)(sizeof MOVED / sizeof MOVED[0]);
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < all; i++) {
+        const char *is = i < n ? SAME[i].is : i < m ? KEPT[i - n] : MOVED[i - m];
+        sink was = {0}, a = {0}, b = {0};
+
+        say_at("it", v, tvtts_voice_pitch(v), OFF, is, &was);
+        say_at("it", v, tvtts_voice_pitch(v), ON, is, &a);
+        if (i < n)
+            say_at("it", v, tvtts_voice_pitch(v), ON, SAME[i].as, &b);
+        sprintf(what, "it: text %d is %s", i, i < n || i >= m
+                ? "said the way it should be, and was not" : "as it was");
+        check(a.n > 0 && (i >= n || same(&a, &b)) && same(&a, &was) == (i >= n && i < m), what);
+        sink_free(&was);
+        sink_free(&a);
+        sink_free(&b);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
+ * TVTTS_EXT_VOWELS in Italian: an E and an O with the stress are open or closed as they are said,
+ * and nothing happens to a word that was right.
+ */
+static void test_it_vowels(void)
+{
+    static const char *const PUT[] = { "dopo", "lettera", "era", "oggi", "vostro", "esercito" };
+    static const char *const RIGHT[] = { "sera", "mese", "casa", "finestra", "verde" };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    int v = first_voice("it"), i, n = (int)(sizeof PUT / sizeof PUT[0]);
+    char what[96];
+
+    if (v < 0)
+        return;
+    for (i = 0; i < n + (int)(sizeof RIGHT / sizeof RIGHT[0]); i++) {
+        const char *text = i < n ? PUT[i] : RIGHT[i - n];
+        sink off = {0}, on = {0};
+
+        say_at("it", v, tvtts_voice_pitch(v), OFF, text, &off);
+        say_at("it", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        sprintf(what, "it: the vowel of word %d %s", i, i < n ? "is open, and was closed" : "is as it was");
+        check(on.n > 0 && same(&on, &off) == (i >= n), what);
+        sink_free(&off);
+        sink_free(&on);
+    }
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+}
+
+/*
  * TVTTS_EXT_RHYTHM in Italian: the eight voices after Piero and Sergio, which had the shortest
  * consonants that there are, take as long as Piero does.
  */
@@ -5558,6 +5647,8 @@ int main(void)
     test_de_words();
     test_de_rhythm();
     test_de_vowels();
+    test_it_words();
+    test_it_vowels();
     test_it_voices();
     test_es_consonants();
     test_es_rhythm();

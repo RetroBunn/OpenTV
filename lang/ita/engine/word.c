@@ -228,6 +228,50 @@ uint8_t TV_THISCALL Stage1_Ahead(Engine *self)
 }
 
 /*
+ * The spelling rules, on a word that has its stress.  OpenTV: with what better.c knows about
+ * where the stress is and about the vowel that has it.  `word` is as it was read, and n is how
+ * long it is, or 0 for the rules by themselves.
+ */
+static void s1_letters(Engine *self, const char *word, int n)
+{
+#if !defined(TV_HOOK_BUILD)
+    int at = 0, to, open = -1;
+    Node *p = self->s1_334->next, *q;
+
+    if (n != 0) {
+        while (p != NULL && p->value != '1' && p != self->s1_33c) {
+            p = p->next;
+            at++;
+        }
+        if (p != NULL && p->value == '1' && p != self->s1_33c && at < n && word[n - 1] != '`') {
+            to = tv_it_ext_words ? tv_it_beside(word, n, at) : at;
+            for (; at < to; at++) {             /* the mark changes places with its vowel */
+                p->value = p->next->value;
+                p = p->next;
+                p->value = '1';
+            }
+            for (; at > to; at--) {
+                q = p->prev;
+                p->value = q->value;
+                q->value = '1';
+                p = q;
+            }
+        }
+        if (tv_it_ext_vowels && at < n && p != NULL && p->value == '1' &&
+            (word[at] == 'E' || word[at] == 'O'))
+            open = tv_it_open(word, n, at);
+    }
+    Stage1_Letters(self);
+    if (open >= 0)
+        tv_it_set_open(self, open);
+#else
+    (void)word;
+    (void)n;
+    Stage1_Letters(self);
+#endif
+}
+
+/*
  * Read the word at the scan cursor.
  *
  * A type 2 node is a word's mark, and what follows is its letters: they are
@@ -244,6 +288,8 @@ uint8_t TV_THISCALL Stage1_Word(Engine *self)
     Node *f, *p;
     uint32_t type;
     int8_t c;
+    char word[TV_IT_WORD + 1];
+    int letters = 0;
 
     if (n == NULL)
         return 0;
@@ -336,15 +382,27 @@ uint8_t TV_THISCALL Stage1_Word(Engine *self)
     self->s1_d1 = 0;
     self->s1_d2 = 0;
     self->s1_d3 = 0;
+#if !defined(TV_HOOK_BUILD)
+    if (tv_it_ext_words || tv_it_ext_vowels)
+        letters = tv_it_letters(self, word);
+#endif
     if (!Stage1_Lookup(self)) {
         if (Stage1_StressWord(self, self->s1_338) == 0)
             Stage1_Stress(self);
-        Stage1_Letters(self);
+        s1_letters(self, word, letters);
     } else if (self->s1_found == 0) {
         if (self->s1_321 != 0)
             Stage1_Stress(self);
-        Stage1_Letters(self);
+        s1_letters(self, word, letters);
     }
+#if !defined(TV_HOOK_BUILD)
+    if (tv_it_ext_words && letters != 0) {
+        const char *as = tv_it_word(word);
+
+        if (as != NULL)
+            tv_it_put(self, as);
+    }
+#endif
     self->s1_334->b15 = self->s1_324;
     Stage1_Marks(self);
     return 1;

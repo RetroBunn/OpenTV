@@ -388,6 +388,19 @@ void TV_THISCALL Stage1_Stress(Engine *self)
         sx_mark(self, &self->s1_vowel[self->s1_321 - 1]);
         return;
     }
+#if !defined(TV_HOOK_BUILD)
+    if (tv_it_ext_words) {              /* OpenTV: better.c */
+        char word[TV_IT_WORD + 1];
+        int n = tv_it_letters(self, word), k = n != 0 ? tv_it_stress(word, n) : -1;
+
+        if (k >= 0) {
+            for (at = self->s1_334->next; k > 0; k--)
+                at = at->next;
+            sx_mark(self, &at);
+            return;
+        }
+    }
+#endif
     if (Stage1_StressFinal(self) == 1)
         return;
     if (Stage1_StressPattern(self) == 1)
