@@ -6,7 +6,9 @@ TVTTS_EXT_FINE (src/tv_rate.h) needs to know, for each of the 26 rows, how long 
 engine takes to say something with every frame a hundredth of a second, against ten
 thousand for row 13, which is 150 words a minute.  This measures it with the library
 that is built and that extension off, and prints it; --write puts it in the source,
-and then the library has to be built again.
+and then the library has to be built again.  The French timing (TVTTS_EXT_RHYTHM) is off
+as well, since it shortens what the fine rate would have played faster; its curve has the
+same rows, and they are written to both.
 
 --check measures instead how fast each rate comes out, against what it is meant to
 be, and what a slider that goes evenly by speed would feel: how many of its hundred
@@ -23,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = {
     "en": ("src/engine/engine.c", "tv_rate_curve"),
     "de": ("lang/deu/engine/params.c", "tv_de_rate_curve"),
-    "fr": ("lang/fra/engine/params.c", "tv_fr_rate_curve"),
+    "fr": ("lang/fra/engine/params.c", "tv_fr_rate_curve"),   # and tv_fr_rate_curve_paced
     "es": ("lang/spa/engine/params.c", "tv_es_rate_curve"),
     "it": ("lang/ita/engine/params.c", "tv_it_rate_curve"),
 }
@@ -75,6 +77,7 @@ TEXT = {
 
 ROWS = 26
 EXT_FINE = 0x200
+EXT_RHYTHM = 0x80000
 TOP, HIGHEST, LOWEST, BASE = 1786, 600, 10, 46
 
 
@@ -141,7 +144,7 @@ def write_curve(lang, dur):
     for i in range(0, ROWS, 9):
         body += "        " + ", ".join("%5d" % x for x in dur[i:i + 9])
         body += ("," if i + 9 < ROWS else "") + nl
-    src = re.sub(r"(const TvRateCurve %s = \{\r?\n    \{).*?(    \},)" % name,
+    src = re.sub(r"(const TvRateCurve %s(?:_paced)? = \{\r?\n    \{).*?(    \},)" % name,
                  lambda m: m.group(1) + body + m.group(2), src, flags=re.S)
     open(path, "w", encoding="utf-8", newline="").write(src)
 
@@ -178,7 +181,7 @@ def main():
     for lang in [a.lang] if a.lang else SOURCES:
         dur, shift, low = read_curve(lang)
         if not a.check:
-            lib.tvtts_set_extensions(lib.tvtts_get_extensions() & ~EXT_FINE)
+            lib.tvtts_set_extensions(lib.tvtts_get_extensions() & ~(EXT_FINE | EXT_RHYTHM))
             got = [samples(lib, lang, anchor(shift, r), True) for r in range(ROWS)]
             new = [int(round(x * 10000 / got[13])) for x in got]
             print(lang, new)

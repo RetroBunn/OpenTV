@@ -70,6 +70,10 @@ int32_t TV_THISCALL fr_length_at_speed(Engine *self, int32_t ms, int32_t least)
     int32_t row = self->stage_ctx[2].rate_index, past = past_last_row(row), n;
     int32_t pct = (int32_t)rate_pct(row < FR_RATE_ROWS ? row : FR_RATE_ROWS - 1);
 
+    if (!tv_fr_ext_fine) {              /* nothing plays it faster, so it is shorter */
+        ms = ms * 100 / RHY_PACE;
+        least = least * 100 / RHY_PACE;
+    }
     ms = pct * ms / 100 + (110 - pct) / (pct < 110 ? 10 : 20);
     if (ms < least)
         ms = least;

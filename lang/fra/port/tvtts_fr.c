@@ -313,7 +313,7 @@ int fr_get_voice(const void *p)
 
 int32_t fr_rate_time(int wpm)
 {
-    return tv_rate_time(&tv_fr_rate_curve, wpm);
+    return tv_rate_time(tv_fr_curve(), wpm);
 }
 
 int fr_get_rate(const void *p)

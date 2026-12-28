@@ -69,6 +69,7 @@ extern const uint32_t g_bit_mask[8];
 #define TV_RT_WRITTEN(self) ((self)->t_0f4 - (self)->t_0ec)
 #define TV_RT_MASK g_bit_mask
 #define TV_RT_FLOOR 0
+#define TV_RT_PACE (tv_fr_ext_rhythm ? RHY_PACE : 0)
 #include "tv_retime.h"
 #include "tv_glide.h"
 #include "tv_limit.h"
@@ -140,7 +141,8 @@ void TV_THISCALL Synth_Generate(Engine *self, uint16_t rate, const int16_t *coef
 #endif
 
     /* OpenTV: in a frame made short for speed the formants change with it and not
-     * where a period of the voice begins; src/engine/generate.c says why. */
+     * where a period of the voice begins; src/engine/generate.c says why.  The pace of the
+     * timing (rhythm.c) is not counted: at a voice's own rate it is by the period. */
     if (tv_fr_ext_clarity && tv_fr_ext_fine &&
         tv_rate_now(&tv_fr_rate_curve, self->rate_st,
                     self->stage_ctx[4].rate_index) < TV_RATE_SHORT) {

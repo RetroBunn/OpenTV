@@ -187,7 +187,7 @@ The sources are:
 
 `TVTTS_EXT_RHYTHM` replaces the lengths that `length.c` gives.  It is in `lang/fra/engine/rhythm.c`, and uses the same groups of words as the melody, whether or not the melody is on.  An exclamation is timed by it as well, though its pitch is its own.  With the flag off, and in the hook build, none of it runs.
 
-**What was wrong.**  The engine works from the accent of each word, as English does.  A consonant that begins an accented syllable was about a third longer than the same one elsewhere, where in French speech the difference is 12 ms (Tzoukermann and Soumoy).  S, F and CH lasted half as long again as the vowels beside them.  The moment of silence after a T, a K or an S was taken out of the vowel that follows, so that vowel was the shorter for it.  And every silent *e* inside a word was spoken, so that *maintenant* and *samedi* had three syllables.
+**What was wrong.**  The engine works from the accent of each word, as English does.  A consonant that begins an accented syllable was about a third longer than the same one elsewhere, where in French speech the difference is 12 ms (Tzoukermann and Soumoy).  S, F and CH lasted half as long again as the vowels beside them.  The moment of silence after a T, a K or an S was taken out of the vowel that follows, so that vowel was the shorter for it.  And every silent *e* inside a word was spoken, so that *maintenant* and *samedi* had three syllables.  All of it was slow besides: 3.8 syllables a second at a voice's own rate, with the pauses left out, where the English engine says 4.9.
 
 **The reader's lengths.**  They are from the recordings of "The tunes" above.  The Montreal Forced Aligner, with its French model, marked where every sound begins and ends in 3,337 sentences, given the sounds that the engine says in each.  In 3,137 of them its sounds and the engine's could be put side by side, which is 114,000 sounds with their lengths.
 
@@ -195,7 +195,7 @@ A length is a base of 79 ms, changed by what the sound is, by the sound on eithe
 
 `rhythm.c` looks a phrase over before any of it is said, and gives each sound its sum.  Then:
 
-  * Everything is 1.32 times as long as the reader has it, since the reader is that much quicker than the engine's voices.  This keeps texts as long as they were.
+  * Everything is 1.32 times as long as the reader has it, which is how slow the engine was, and is then played 1.55 times as fast ("The speed" below).
   * The numbers are averages, and averages differ less than what they are taken from.  So they are made a fifth larger, which leaves the correlation where it was.
   * No sound is longer than nineteen in twenty of the reader's of its kind.  The sum for a letter by itself would be, and the reader never says one.
   * Phrases of one, two and three vowels are quicker than others, by 28, 18 and 8 hundredths.  Most of them are the words of a menu.
@@ -206,22 +206,26 @@ These are milliseconds at 150 words a minute, and how much they vary as a percen
 
 | sound | without the flag | with it | the reader | | |
 | --- | --- | --- | --- | --- | --- |
-| vowels | 111, 36% | 122, 50% | 88, 52% | 0.46 | 0.76 |
-| nasal vowels | 125, 37% | 158, 36% | 110, 37% | 0.44 | 0.71 |
-| P, T, K | 107, 28% | 107, 28% | 78, 40% | 0.29 | 0.66 |
-| B, D, G | 96, 29% | 101, 34% | 75, 40% | 0.41 | 0.76 |
-| S, F, CH | 155, 23% | 176, 23% | 119, 31% | 0.38 | 0.69 |
-| Z, V, J | 110, 33% | 128, 32% | 90, 37% | 0.49 | 0.75 |
-| M, N, GN | 104, 28% | 101, 34% | 75, 46% | 0.43 | 0.72 |
-| L | 90, 30% | 100, 47% | 74, 50% | 0.45 | 0.74 |
-| R | 114, 26% | 108, 35% | 78, 38% | 0.26 | 0.72 |
-| glides | 77, 28% | 82, 46% | 64, 50% | 0.39 | 0.81 |
+| vowels | 111, 36% | 79, 50% | 88, 52% | 0.46 | 0.76 |
+| nasal vowels | 125, 37% | 102, 36% | 110, 37% | 0.44 | 0.71 |
+| P, T, K | 107, 28% | 69, 28% | 78, 40% | 0.29 | 0.66 |
+| B, D, G | 96, 29% | 65, 34% | 75, 40% | 0.41 | 0.76 |
+| S, F, CH | 155, 23% | 114, 23% | 119, 31% | 0.38 | 0.69 |
+| Z, V, J | 110, 33% | 83, 32% | 90, 37% | 0.49 | 0.75 |
+| M, N, GN | 104, 28% | 65, 34% | 75, 46% | 0.43 | 0.72 |
+| L | 90, 30% | 65, 47% | 74, 50% | 0.45 | 0.74 |
+| R | 114, 26% | 70, 35% | 78, 38% | 0.26 | 0.72 |
+| glides | 77, 28% | 53, 46% | 64, 50% | 0.39 | 0.81 |
 
 All together the correlation goes from 0.49 to 0.78.  These sentences are among the ones that the table was fitted to.  Neighbouring vowels differed by 34 hundredths and now do by 39, and the reader's by 44.  What is left over is not tied to the pitch of the same vowel, which explains 1% of it, and most of it is likely to be how the reader happened to say that sentence.
 
-**The stops.**  The reader is silent for 50 ms or more 1,840 times where there is no comma, for 130 ms in the middle.  How likely that is depends on what comes next and on how long it has been.  Before a verb or what goes with one, *et*, *mais*, *qui* or *que*, with seven syllables or more since the last stop and four or more to come, it is more than half, 56%, and nowhere else that can be told from the text does it come to half.  Those places have a stop of 160 ms, one in about every six of these sentences.  The sounds beside it have the lengths that the reader's have beside one.  A consonant that is lent across a place like that keeps it from having one.  At a comma the engine is silent for 290 ms, which at its pace is what the reader's 220 come to, so that is as it was.
+**The stops.**  The reader is silent for 50 ms or more 1,840 times where there is no comma, for 130 ms in the middle.  How likely that is depends on what comes next and on how long it has been.  Before a verb or what goes with one, *et*, *mais*, *qui* or *que*, with seven syllables or more since the last stop and four or more to come, it is more than half, 56%, and nowhere else that can be told from the text does it come to half.  Those places have a stop of 120 ms, one in about every six of these sentences.  The sounds beside it have the lengths that the reader's have beside one.  A consonant that is lent across a place like that keeps it from having one.  At a comma the engine was silent for 290 ms, and is now for 190, where the reader is for 220.
 
-Twenty-eight sentences take 2% less time than without any of the flags at 150 words a minute, and the timing changes that by 1.2% at the most from 46 to 400.  Without `TVTTS_EXT_FINE`, some speeds above 250 are up to 6% faster, because the engine's own shortening there goes in jumps.  Words by themselves take 4 to 6% longer than without the flag.
+**The speed.**  Published figures for people from Paris are 5.66 syllables a second in conversation and 6.15 reading aloud, with the pauses left out (in Avanzi, Dubosson and Schwab, who quote both).  The SIWIS reader is slower, at 5.2.  A French voice at its own rate now says 5.65, and with its pauses 210 words a minute, where an English one says 215 and the reader 200.
+
+It is done as `TVTTS_EXT_FINE` makes fast speech (`src/tv_retime.h`): the same sounds are made and gone through 1.55 times as fast, pauses included, with the pitch and the formants where they were.  The other way is to have every sound made shorter.  Both were laid over the reader's recordings of 183 sentences, sound by sound, and the spectrum of the first is the more like the reader's: a correlation of 0.37 against 0.35, with a standard error of 0.006 on the difference.  Going through it that fast averaged the burst of a P with the silence before it, and little was left, so at this pace the loudest of what goes into a frame is kept.  Every consonant is within 1 dB of what it was at the slower one.
+
+Every rate is as much faster than the voice's own as it was, so all of them are 1.55 times as fast as without the flag.  Below 120 the slow end is spread as in the other languages, so that 10 is still 10 words a minute.  Without `TVTTS_EXT_FINE` nothing can be gone through faster, so there the sounds and the pauses are made shorter, by as much.  Then, from about 270 words a minute, every sound is as short as the engine can have one.  Words by themselves are about a third quicker than without the flag, and take about as long as a menu's words do in English.
 
 **The silent e.**  An *e* inside a word goes if one consonant is before it: *samedi*, *maintenant*, *développement*, *acheter*.  It stays in the first syllable (*petit*), after two consonants (*vendredi*, *appartement*), before L, R or N and a Y (*atelier*), and between two R's (*il adorera*).  Where two in a row could go, the second does (*devenir*).  *Parce que*, and *ce* and *je* after a hyphen (*est-ce que*, *puis-je*), lose theirs too.  An *e* that is written in phonemes is always spoken.
 
@@ -229,6 +233,7 @@ It was checked against the pronunciations in the French Wiktionary, by way of Wi
 
 The sources are:
 
+  * M. Avanzi, P. Dubosson and S. Schwab, "Effects of dialectal origin on articulation rate in French", Interspeech 2012: <https://www.isca-archive.org/interspeech_2012/avanzi12b_interspeech.pdf>
   * M. McAuliffe, M. Socolof, S. Mihuc, M. Wagner and M. Sonderegger, "Montreal Forced Aligner: trainable text-speech alignment using Kaldi", Interspeech 2017, and its French model, `french_mfa`: <https://montreal-forced-aligner.readthedocs.io>
   * E. Tzoukermann and O. Soumoy, "Segmental duration in French text-to-speech synthesis", Eurospeech 1995: <https://www.isca-archive.org/eurospeech_1995/tzoukermann95_eurospeech.html>
   * WikiPron, French, broad transcription: <https://github.com/CUNY-CL/wikipron>

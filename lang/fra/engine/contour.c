@@ -370,6 +370,8 @@ void TV_THISCALL Stage2_Pause(Engine *self)
             k = self->d2_val == ',' ? 18 : 10;
         }
         d = (int32_t)(g_pause_pct[k] * k / 100u);
+        if (tv_fr_ext_rhythm && !tv_fr_ext_fine)
+            d = d * 100 / RHY_PACE;             /* OpenTV: as the sounds are (length.c) */
         while (d > 0) {
             if (full && d < 0xff) {
                 int32_t third = d / 3;

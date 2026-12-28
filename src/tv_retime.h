@@ -21,6 +21,8 @@
  *   TV_RT_MASK            its table of the eight bit masks of a byte
  *   TV_RT_FLOOR           1 when it raises tracks 13-15 to a floor of 0x16 before
  *                         reading them (English, Spanish), else 0
+ *   TV_RT_PACE            if it has one, how fast it reads them at a voice's own rate
+ *                         (TvRateCurve.pace), or nought
  *
  * Its frame builder, after reading the tracks of frame trk_04 into p[] and taking
  * that frame's formant-coding bit into `flag`:
@@ -44,6 +46,10 @@
 
 #include <math.h>
 #include "tv_rate.h"
+
+#ifndef TV_RT_PACE
+#define TV_RT_PACE 0
+#endif
 
 /* how far the tracks move for one frame, in 4096ths of a frame: 4096 is the original */
 static int32_t tv_rt_span(Engine *self, const TvRateCurve *c, int fine)
@@ -76,6 +82,32 @@ static int32_t tv_rt_track(const Engine *self, int i, int32_t k)
     if (TV_RT_FLOOR && i >= 13 && i <= 15 && v * 2 < 0x2d)
         v = 0x16;
     return v;
+}
+
+/* The same where the voice's own rate is itself a quicker reading of the tracks.  The burst of
+   a P is one frame, and averaged with the silence beside it there would be little left of it
+   at the rate that is heard most.  So a frame of the tracks goes to one new frame only, the one
+   its middle is in, and there the loudest is taken; and faster than the voice's own rate, the
+   average over as many as the rate alone passes over, if that is less. */
+static int32_t tv_rt_kept(const Engine *self, int i, int32_t f, int32_t span, int32_t last,
+                          int silent, int32_t near)
+{
+    double sum = 0, most = 0;
+    int32_t k;
+
+    for (k = 0; k <= last && k * TV_RATE_ONE + TV_RATE_ONE / 2 < f + span; k++) {
+        int32_t v = (int8_t)tv_rt_track(self, i, k);
+
+        if (silent || v <= 0 || k * TV_RATE_ONE + TV_RATE_ONE / 2 < f)
+            continue;
+        sum += pow(10.0, v / 10.0);
+        if (pow(10.0, v / 10.0) > most)
+            most = pow(10.0, v / 10.0);
+    }
+    if (most == 0)
+        return near;
+    sum = sum * TV_RT_PACE / 100.0 * TV_RATE_ONE / span;
+    return (int32_t)floor(10.0 * log10(sum < most ? sum : most) + 0.5);
 }
 
 static void tv_rt_resample(Engine *self, int32_t *p, int32_t span)
@@ -124,6 +156,10 @@ static void tv_rt_resample(Engine *self, int32_t *p, int32_t span)
             double sum = 0;
             int any = 0;
 
+            if (TV_RT_PACE != 0) {
+                p[i] = tv_rt_kept(self, i, f, span, last, i == 0 && near[0] == 0, near[i]);
+                continue;
+            }
             for (k = 0; k <= s1; k++) {
                 int32_t v = (int8_t)tv_rt_track(self, i, k);
 

@@ -109,7 +109,7 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_MELODY`: French has the melody of French: each group of words has a tune that a reader gave to one like it, drawn as a curve through every vowel, and questions go by what asks them.  See `lang/fra/engine/melody.c` and `tune.c`, docs/FRENCH.md and docs/LIBRARY.md.
 
-* `TVTTS_EXT_RHYTHM`: every sound of French has the length that a French reader gives it, by what is around it and where it is; a long phrase has a short stop where a reader makes one; and no silent *e* is spoken inside a word.  See `lang/fra/engine/rhythm.c`, docs/FRENCH.md and docs/LIBRARY.md.
+* `TVTTS_EXT_RHYTHM`: every sound of French has the length that a French reader gives it, by what is around it and where it is; a long phrase has a short stop where a reader makes one; no silent *e* is spoken inside a word; and a voice speaks as fast as French people do, 1.55 times as fast as the engine did.  See `lang/fra/engine/rhythm.c`, docs/FRENCH.md and docs/LIBRARY.md.
 
 * `TVTTS_EXT_CONSONANTS`: twelve French consonants have the noise that they have in the other engines, where the French tables have none over 4,000 Hz, and a P is let go with a burst.  See `lang/fra/engine/noise.c`, docs/FRENCH.md and docs/LIBRARY.md.
 

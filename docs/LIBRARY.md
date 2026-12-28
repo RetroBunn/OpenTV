@@ -370,7 +370,7 @@ For French.  The engine times French by the accent of each word, as English is t
   * a long phrase with no comma has a short stop before its verb, or before a word such as *et* or *que*, if seven syllables have gone by and four or more are to come: *le gouvernement de la province | a annoncé une nouvelle réforme*;
   * a silent *e* inside a word is silent, so *samedi* and *maintenant* have two syllables, and *est-ce que* has two.  *Vendredi* and *petit* keep theirs.
 
-A text takes as long as it did, to within about two hundredths at the speed most voices have for their own.  A word by itself, as in a menu, takes about a twentieth longer.  A stop is 160 ms at a voice's own speed and shorter as speech gets faster.  The flag does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.
+A voice also speaks as fast as French people do.  The engine was slow in French, at 3.8 syllables a second at a voice's own rate where people say between five and a half and six, and now it says 5.65.  Every other rate is faster by the same 1.55 times, and `tvtts_voice_rate`, `tvtts_rate_of_speed` and the number a caller sets are what they were.  Pauses are shorter to match.  A stop is 120 ms at a voice's own speed, and shorter as speech gets faster.  The flag does not need `TVTTS_EXT_MELODY`, and an exclamation is timed by it too.
 
 The numbers are in `lang/fra/data/fr_lengths.txt`.  They are measurements of the SIWIS French Speech Synthesis Database, which is under CC BY 4.0, and NOTICE has the credit that a copy of the library has to carry.  See `lang/fra/engine/rhythm.c`, and docs/FRENCH.md for how they were made.
 

@@ -492,6 +492,8 @@ int tv_fr_not_abbrev(const Token *t);
 int TV_THISCALL tv_fr_is_tous(const Engine *self);
 int TV_THISCALL tv_fr_all_of_them(const Engine *self, int ends);
 extern const TvRateCurve tv_fr_rate_curve;
+extern const TvRateCurve tv_fr_rate_curve_paced;
+const TvRateCurve *tv_fr_curve(void);   /* which of them goes with the timing */
 /* (400 - 46) >> 3; the row Engine_SetSpeed will not go past. */
 #define FR_RATE_ROW_MAX 44
 
@@ -652,6 +654,7 @@ int32_t fr_tune_pick(const FrTuneGroup *g, int32_t groups, const uint8_t *kind,
  * its group, in a small word, in the first syllable of a word that the group is about, or at
  * the group's end, and then how much is made of it in hundredths. */
 enum { RHY_MIDDLE, RHY_SMALL, RHY_FIRST, RHY_ENDS };
+#define RHY_PACE 155                    /* how much faster the tracks are read, in hundredths */
 #define RHY_LENT 0x100u                 /* of a node: a consonant that is lent to a word */
 void TV_THISCALL fr_rhythm_elide(Engine *self);
 void TV_THISCALL fr_rhythm_plan(Engine *self, Node *n);

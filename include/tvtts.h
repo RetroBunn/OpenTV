@@ -667,8 +667,10 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * silent: "samedi" and "maintenant" have two syllables, and "vendredi" and "petit" keep
  * theirs.
  *
- * A text takes as long as it did, to within about two hundredths at the speed most voices
- * have for their own.  See lang/fra/engine/rhythm.c.
+ * It is also as fast as people speak.  The engine's French is slow, at 3.8 syllables a second
+ * at a voice's own rate, and with this on it is 5.65, pauses left out.  Every rate is as much
+ * faster, 1.55 times, and the numbers for rates are what they were.  See
+ * lang/fra/engine/rhythm.c.
  */
 #define TVTTS_EXT_RHYTHM 0x80000u
 

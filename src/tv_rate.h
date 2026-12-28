@@ -64,6 +64,9 @@ typedef struct TvRateCurve {
                                            spread to come out at its words a minute */
     uint16_t low_real;                  /* what row 9's first rate measures, in tenths of a
                                            word a minute, on a test passage of the language */
+    uint16_t pace;                      /* how fast the tracks are read at the voice's own rate,
+                                           in hundredths, with every other rate as much faster
+                                           along with it; nought is for 100 */
 } TvRateCurve;
 
 /* What an engine keeps: the row the rate below belongs to, and one, or nought for a
@@ -168,9 +171,11 @@ static __inline void tv_rate_set(int32_t *st, int32_t row, int32_t wpm)
 /* How much of a frame the rate makes of one: the state's, if it is of this row. */
 static __inline int32_t tv_rate_now(const TvRateCurve *c, const int32_t *st, int32_t row)
 {
-    if (st[TV_RATE_ROW] != row + 1 || row < 0 || row > TV_RATE_TABLE)
-        return TV_RATE_ONE;
-    return tv_rate_frame(c, row, st[TV_RATE_WPM]);
+    int32_t q = TV_RATE_ONE;
+
+    if (st[TV_RATE_ROW] == row + 1 && row >= 0 && row <= TV_RATE_TABLE)
+        q = tv_rate_frame(c, row, st[TV_RATE_WPM]);
+    return c->pace != 0 ? q * 100 / c->pace : q;
 }
 
 /* How many samples the next frame has. */

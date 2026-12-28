@@ -40,6 +40,7 @@ extern const uint32_t g_bit_mask[8];
 #define TV_RT_WRITTEN(self) ((self)->t_0f4 - (self)->t_0ec)
 #define TV_RT_MASK g_bit_mask
 #define TV_RT_FLOOR 0
+#define TV_RT_PACE (tv_fr_ext_rhythm ? RHY_PACE : 0)
 #include "tv_retime.h"
 #include "tv_glide.h"
 
@@ -132,7 +133,7 @@ void TV_THISCALL Prosody_Build(Engine *self)
         par[i] = self->trk_buf[i][self->trk_04 & 0xff];
 
     /* OpenTV: the speed split (src/tv_retime.h) */
-    span = tv_rt_span(self, &tv_fr_rate_curve, tv_fr_ext_fine);
+    span = tv_rt_span(self, tv_fr_curve(), tv_fr_ext_fine);
     if (span != TV_RATE_ONE)
         bit_was_set = (uint8_t)tv_rt_frame(self, par, span, bit_was_set);
     else if (tv_fr_ext_fine)

@@ -103,6 +103,24 @@ const TvRateCurve tv_fr_rate_curve = {
     1015    /* row 9 measures 101.5 wpm */
 };
 
+/* OpenTV: and with TVTTS_EXT_RHYTHM, which has it speak as fast as people do (rhythm.c). */
+const TvRateCurve tv_fr_rate_curve_paced = {
+    {
+        15928, 15928, 15659, 15287, 14951, 14658, 14328, 13895, 13251,
+        12662, 11999, 11339, 10652, 10000,  9319,  8585,  7856,  7531,
+         7243,  6359,  5899,  5479,  4970,  4851,  4663,  4571
+    },
+    2,
+    1,      /* retimed: src/tv_retime.h */
+    1588,   /* row 9 measures 158.8 wpm */
+    RHY_PACE
+};
+
+const TvRateCurve *tv_fr_curve(void)
+{
+    return tv_fr_ext_rhythm ? &tv_fr_rate_curve_paced : &tv_fr_rate_curve;
+}
+
 /* @0x10008b20 */
 void TV_THISCALL Engine_SetSpeed(Engine *self, int32_t wpm)
 {

@@ -16,7 +16,11 @@
  * one consonant is before it, but not from the first syllable, "petit", nor after two
  * consonants, "vendredi".
  *
- * docs/FRENCH.md has the measurements the lengths are from.
+ * The lengths are as slow as the engine's own French was, and the tracks are read RHY_PACE
+ * hundredths as fast (tv_fr_rate_curve_paced), which has a voice speak as fast as people do.
+ * Without TVTTS_EXT_FINE they are made that much shorter instead (fr_length_at_speed).
+ *
+ * docs/FRENCH.md has the measurements that all of it is from.
  */
 #include "fr_engine.h"
 
@@ -122,7 +126,7 @@ void TV_THISCALL fr_rhythm_elide(Engine *self)
                                          * the lengths differ as much as the reader's do */
 #define SCHWA 52                        /* what an e has of it and the consonant before it */
 #define SCHWA_ALONE 70                  /* one that comes after no consonant */
-#define STOP 160                        /* the silence of a stop in a phrase */
+#define STOP 190                        /* the silence of a stop in a phrase */
 #define SOUNDS 618                      /* there are no more nodes than that */
 
 /* What a length goes by, for a sound or for the silence at either end. */

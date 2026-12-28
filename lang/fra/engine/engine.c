@@ -179,7 +179,7 @@ static uint32_t out_limit(const Engine *self)
     {
         /* OpenTV: held under the output buffer less a frame, now that a slow rate
            can make one frame of the tracks into many frames of audio */
-        uint32_t n = 12000u * (uint32_t)tv_rate_now(&tv_fr_rate_curve, self->rate_st,
+        uint32_t n = 12000u * (uint32_t)tv_rate_now(tv_fr_curve(), self->rate_st,
                                                     self->stage_ctx[4].rate_index) / TV_RATE_ONE;
         return n > 36000u ? 36000u : n;
     }

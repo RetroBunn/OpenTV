@@ -1513,7 +1513,8 @@ static void test_fr_extensions(void)
             say_rate("fr", didier, STEP[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &a);
             printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
                    i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
-            if (a.n == 0 || (i > 0 && a.n >= last))
+            /* (at the last every sound is as short as the engine can have one) */
+            if (a.n == 0 || (i > 0 && (STEP[i] < 400 ? a.n >= last : a.n > last)))
                 shorter = 0;
             last = (unsigned)a.n;
             sink_free(&a);
@@ -2805,10 +2806,27 @@ static void test_fr_rhythm(void)
         uint32_t off = spoken_for(v, WPM[i], OFF, TEXT);
         uint32_t on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
 
-        sprintf(what, "fr: %d words a minute is as fast as it was", WPM[i]);
-        check(on > 0 && on * 100 > off * 96 && on * 100 < off * 104, what);
-        if (!(on * 100 > off * 96 && on * 100 < off * 104))
+        sprintf(what, "fr: %d words a minute is half as fast again as it was", WPM[i]);
+        check(on > 0 && on * 100 > off * 62 && on * 100 < off * 67, what);
+        if (!(on * 100 > off * 62 && on * 100 < off * 67))
             printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
+    }
+    {
+        /* which is as fast as people speak: the text has 54 syllables, and people say five
+         * and a half to six in a second */
+        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
+        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+        double each = 54 * 11025.0 / fine;
+
+        sprintf(what, "fr: a voice's own rate is as fast as people are  [%.1f syllables a second "
+                      "with the pauses]", each);
+        check(each > 5.2 && each < 6.2, what);
+        check(cut * 100 > fine * 92 && cut * 100 < fine * 108,
+              "fr: and so it is without the fine rate");
+        if (!(cut * 100 > fine * 92 && cut * 100 < fine * 108))
+            printf("     %u samples, and %u with it\n", (unsigned)cut, (unsigned)fine);
+        check(tvtts_rate_of_speed(v, 1000) == 150 && tvtts_speed_of_rate(v, 150) == 1000,
+              "fr: and its rate is still 150");
     }
     {
         /* a stop before the verb of a long sentence, and none in a short one */
@@ -2829,8 +2847,8 @@ static void test_fr_rhythm(void)
             is = quiet_ms(&on);
             sprintf(what, "fr: text %d has %s", i, G[i].stops ? "a stop in it, and had not"
                                                               : "no stop in it");
-            check(was < 120 && (G[i].stops ? is >= 120 && is < 300 : is < 120), what);
-            if (!(was < 120 && (G[i].stops ? is >= 120 && is < 300 : is < 120)))
+            check(was < 120 && (G[i].stops ? is >= 100 && is < 200 : is < 90), what);
+            if (!(was < 120 && (G[i].stops ? is >= 100 && is < 200 : is < 90)))
                 printf("     %d ms, and %d without\n", is, was);
             sink_free(&off);
             sink_free(&on);
@@ -2845,8 +2863,8 @@ static void test_fr_rhythm(void)
             off += spoken_for(v, 150, OFF, WORDS[i]);
             on += spoken_for(v, 150, TVTTS_EXT_ALL, WORDS[i]);
         }
-        check(on > 0 && on * 100 < off * 112, "fr: words by themselves take little longer");
-        if (on * 100 >= off * 112)
+        check(on > 0 && on * 100 < off * 85, "fr: words by themselves are quicker too");
+        if (on * 100 >= off * 85)
             printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
     }
     for (i = 0; i < 2; i++) {           /* and it does not need the melody */
@@ -3442,12 +3460,16 @@ static void test_fine_rate(void)
         { "it", "Il vecchio scese fino al fiume per guardare le barche sulla riva." },
         { "en-GB", "The old man walked down to the river and looked at the boats." },
     };
-    const unsigned OLD = TVTTS_EXT_ALL & ~TVTTS_EXT_FINE;
     int l, i, r;
 
     check((tvtts_get_extensions() & TVTTS_EXT_FINE) != 0,
           "the fine rate is on by default");
     for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
+        /* the French timing has a pace of its own, which the fine rate makes by playing the
+         * same sounds faster: test_fr_rhythm */
+        const unsigned NEW = TVTTS_EXT_ALL &
+                             ~(strcmp(L[l].lang, "fr") == 0 ? TVTTS_EXT_RHYTHM : 0);
+        const unsigned OLD = NEW & ~TVTTS_EXT_FINE;
         int voice = -1, slow = -1, ok = 1, own;
         char what[100];
         unsigned last = 0;
@@ -3473,7 +3495,7 @@ static void test_fine_rate(void)
             if (r == 14 && own == 160)
                 w = 160;
             say_rate(L[l].lang, voice, w, OLD, L[l].text, &a);
-            say_rate(L[l].lang, voice, w, TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE, L[l].text, &b);
+            say_rate(L[l].lang, voice, w, NEW & ~TVTTS_EXT_GLIDE, L[l].text, &b);
             if (!same(&a, &b)) {
                 printf("     %s differs at %d\n", L[l].lang, w);
                 ok = 0;
@@ -3490,7 +3512,7 @@ static void test_fine_rate(void)
             sink a = {0}, b = {0};
 
             say_rate(L[l].lang, i, tvtts_voice_rate(i), OLD, L[l].text, &a);
-            say_rate(L[l].lang, i, tvtts_voice_rate(i), TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE,
+            say_rate(L[l].lang, i, tvtts_voice_rate(i), NEW & ~TVTTS_EXT_GLIDE,
                      L[l].text, &b);
             if (!same(&a, &b))
                 ok = 0;
@@ -3544,8 +3566,11 @@ static void test_fine_rate(void)
         ok = 1;
         for (r = 254; r <= TVTTS_RATE_MAX_FINE; r += 4) {
             sink a = {0};
+            char text[200];
 
-            say_rate(L[l].lang, voice, r, TVTTS_EXT_ALL, L[l].text, &a);
+            /* (French takes so little time at the top that it needs more of it to tell by) */
+            sprintf(text, "%s %s", L[l].text, strcmp(L[l].lang, "fr") == 0 ? L[l].text : "");
+            say_rate(L[l].lang, voice, r, TVTTS_EXT_ALL, text, &a);
             if (last != 0 && (a.n >= last || a.n < last * 95u / 100u)) {
                 printf("     %s at %d: %u after %u\n", L[l].lang, r, (unsigned)a.n,
                        last);
