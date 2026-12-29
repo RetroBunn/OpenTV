@@ -416,6 +416,16 @@ sentences of g2pM, by Kakao Brain, https://github.com/kakaobrain/g2pM, which is 
 under the Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0. None of
 its sentences or its model is here.
 
+And how a character with several readings is read by the characters beside it, which was
+learned from those sentences and from the transcripts of AISHELL-3:
+
+    AISHELL-3, by Beijing Shell Shell Technology Co., Ltd.
+    https://www.openslr.org/93/
+    Yao Shi, Hui Bu, Xin Xu, Shaoji Zhang, Ming Li, "AISHELL-3: A Multi-speaker Mandarin
+    TTS Corpus and the Baselines", 2020. https://arxiv.org/abs/2010.11567
+
+which is under the Apache License, Version 2.0, too. None of its sentences is here.
+
 The original binaries
 ---------------------
 

@@ -13,9 +13,6 @@
 #define CMN_I_YU 1
 #define CMN_F_IP 0
 #define CMN_F_IR 1
-#define CMN_S_ZHANG3 16427
-#define CMN_S_DEI3 2627
-#define CMN_S_ZHI1 16393
-#define CMN_S_WEI4 14100
 #define CMN_S_YI1 14945
 #define CMN_S_BU4 1260
+#define CMN_S_HUAN2 5378

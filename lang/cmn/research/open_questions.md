@@ -51,13 +51,12 @@ prototype (`tools/cmn_proto.py`) does is given first.
 
 - **Er-coloured finals** (-r) are described (p. 64), without values. The prototype puts the
   end of his /er/ where an ending is driven out. Provisional, and a source is wanted.
-- **Thirds in a row** across words: a third before a third changes where one of the two words
-  is a syllable by itself. The thesis has it within words, and says of sentences only that
-  it goes by the syntax (p. 265).
 - **Latin words** are the English engine's, in the same voice. Numbers are not: whatever they
   stand beside they are Chinese, and so are dates, times, money, units and Pinyin with its
   tones (`cmn_num.c`). Heard on 2026-11-30: numbers beside Latin were English, which was
   wrong. Still open: 一 or 幺 in a room number, 5-3 without spaces, 24/7.
+- **一 beside its noun**: whether it is the first of its kind (first tone) or one of them is
+  known for a few nouns and learned for the rest. *Yi qi* and *yi ceng* can be either.
 - **Questions and exclamations** are described (pp. 269-274); only the statement has
   formulas.
 - **The lengths of the tones in a sentence** are the citation ones made shorter all alike.

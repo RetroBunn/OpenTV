@@ -220,6 +220,8 @@ static int in(uint32_t c, const uint16_t *set)
 
 static void plain_number(const pen *p, const src *s, long j, int commas, const num *a)
 {
+    /* One o'clock, and not a little: the one of cheques, which never changes its tone. */
+    static const uint16_t one[] = { 0x58f9, 0 };
     const int *d = a->d;
     int n = a->n;
 
@@ -233,6 +235,8 @@ static void plain_number(const pen *p, const src *s, long j, int commas, const n
         digits(p, d, n, n <= 12);
     else if (n == 1 && d[0] == 2 && in(get(s, j), cmn_w_measure))
         say(p, cmn_w_liang);
+    else if (n == 1 && d[0] == 1 && get(s, j) == cmn_w_dian[0])
+        say(p, one);
     else
         number_of(p, a);
 }

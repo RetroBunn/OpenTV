@@ -14,6 +14,7 @@ Mandarin is OpenTV's own.  An article said that Centigram showed Mandarin among 
 | `lang/cmn/port/tvtts_cmn.c` | a language of the library: pieces of text, escapes, marks, voices |
 | `lang/cmn/port/cmn_tab.c` | tables, generated |
 | `lang/cmn/data/lexicon.bin` | the dictionary, compiled, and built into the library |
+| `lang/cmn/data/context.txt` | how a character with several readings is read by its neighbors, which goes into the dictionary |
 | `lang/cmn/data/elements.txt` | the phonetic elements, which `cmn_tab.c` is made from |
 
 Mandarin has no engine of its own.  A Mandarin synth is an English one with another way of speaking, as a British one is, so the rate, the pitch, the volume, the voices and the sample rates are the 1997 engine's.  Text becomes frames, 22 parameters every hundredth of a second, and the engine says them.
@@ -36,9 +37,15 @@ These parts are not his:
 
 ## The dictionary
 
-The dictionary has 112,426 words and 26,728 characters in 880 KB: CC-CEDICT's words and readings, with Unihan's for characters, and jieba's frequencies to find the words by.  Traditional characters are made simplified first, one by one, which is enough for all but 2,474 of the 73,214 words that differ, and those are in it as they come out.
+The dictionary has 112,609 words and 26,728 characters in 871 KB: CC-CEDICT's words and readings, with Unihan's for characters, and jieba's frequencies to find the words by.  Traditional characters are made simplified first, one by one, which is enough for all but 2,474 of the 73,214 words that differ, and those are in it as they come out.
 
-On g2pM's test sentences, each of which asks one character that has several readings and most of them rare, it is right 96.16% of the time (10,254 sentences; nothing was tuned on them).
+On g2pM's test sentences, each of which asks one character that has several readings and most of them rare, it is right 96.72% of the time (10,254 sentences; nothing was tuned on them).
+
+A character that stands alone and has several readings is read by the two characters before it and the two after.  What each of them is worth was learned from labeled sentences by `tools/cmn_context.py`, for the 37 characters where that is right more often than the commonest reading; *tune* and *adjust*, which are one character, went from 17 right of 73 to 62.
+
+Tones change in company.  *One* and *not* change before the tone after them, except where *one* is a digit or means the first of its kind, and both are light between a verb and itself, as in *have a look*.  A third tone before a third becomes a second, in each word first and then from word to word through the phrase.
+
+Against what 218 speakers said in the 24,773 test sentences of AISHELL-3, 96.2% of syllables are the same, sounds and tones.  Much of the rest is light syllables, which the standard has and many speakers give a tone; the standard decides those.
 
 `lexicon.bin` is CC BY-SA 4.0, as CC-CEDICT is, and not MIT.  See NOTICE.
 
@@ -53,6 +60,10 @@ To make the dictionary again, the sources go in `work/dict` (`tools/cmn_text.py`
 
     python tools/cmn_learn.py
     python tools/gen_cmn_dict.py
+    python tools/cmn_context.py
+    python tools/gen_cmn_dict.py
     python tools/gen_cmn_tab.py
+
+`cmn_context.py` needs scikit-learn, and the dictionary to find the words with, which is why that is made twice.
 
 They make the same files every time.

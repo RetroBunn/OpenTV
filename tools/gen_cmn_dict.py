@@ -9,13 +9,18 @@ under that too; OpenTV's MIT licence does not cover it.  See NOTICE.
 
 The format, little-endian:
 
-    8   "OTVCMN01"
+    8   "OTVCMN02"
     u32 how many characters, how many traditional ones, how many words, bytes of words
     characters   u16 character, u16 syllable, u8 cost, sorted by character
     traditional  u16 traditional, u16 simplified, sorted
     groups       u16 first character, u32 offset of its words; a last one to end the others
     words        u8 length | 0x80 if it has readings of its own, u8 cost,
                  u16 each character after the first, u16 a syllable for each if it has
+    u32 how many characters are read by what is beside them; for each of those
+        u16 character, u8 how many readings (n), u16 how many neighbours count
+        u16 a syllable for each reading, i16 what each after the first is worth
+        for each neighbour: u8 where (0 before, 1 after, 2 two before, 3 two after),
+            u16 character or 0 for none, i8 what it is worth to each after the first
 
 A syllable is its initial * 512 + its final * 8 + its tone, in the order of INI and FIN
 below, which lang/cmn/port/cmn_tab.h is made from too; 0xfffe is the -r suffix and 0xffff
@@ -68,6 +73,32 @@ def t2s_map():
                 out[c] = v[0]
     # 著 is the traditional 着 in its light reading, which is what is commonest.
     out['著'] = '着'
+    # 幺, the one of telephone numbers, has two simplified forms there, and the first is 么.
+    out.pop('幺', None)
+    return out
+
+
+def contexts():
+    """lang/cmn/data/context.txt, which tools/cmn_context.py learns: how a character alone
+    is read by its neighbours."""
+    p = os.path.join(OUT, 'context.txt')
+    rows = []
+    for ln in open(p, encoding='utf-8') if os.path.exists(p) else ():
+        if ln.startswith('#'):
+            continue
+        z = ln.split()
+        if ln[0] != ' ':
+            rows.append((ord(z[0]), z[1].split(','), [int(x) for x in z[2].split(',')], []))
+        else:
+            c = z[0][1:]
+            rows[-1][3].append((int(z[0][0]), 0 if c == '#' else ord(c), [int(x) for x in z[1].split(',')]))
+    out = struct.pack('<I', len(rows))
+    for c, reads, bias, w in rows:
+        n = len(reads)
+        out += struct.pack('<HBH', c, n, len(w)) + struct.pack('<%dH' % n, *[code(x) for x in reads])
+        out += struct.pack('<%dh' % (n - 1), *bias)
+        for k, x, v in w:
+            out += struct.pack('<BH', k, x) + struct.pack('<%db' % (n - 1), *v)
     return out
 
 
@@ -123,14 +154,15 @@ def build():
             body += struct.pack('<%dH' % len(w), *ks)
     groups.append((0xffff, len(body)))
 
-    out = b'OTVCMN01' + struct.pack('<4I', len(chars), len(t2s), len(groups), len(body))
+    ctx = contexts()
+    out = b'OTVCMN02' + struct.pack('<4I', len(chars), len(t2s), len(groups), len(body))
     for c in sorted(chars):
         out += struct.pack('<HHB', ord(c), *chars[c])
     for c in sorted(t2s):
         out += struct.pack('<HH', ord(c), ord(t2s[c]))
     for c, o in groups:
         out += struct.pack('<HI', c, o)
-    out += bytes(body)
+    out += bytes(body) + ctx
     return out, len(chars), len(t2s), len(ent), own
 
 
@@ -159,7 +191,10 @@ Also in it:
       https://www.unicode.org/terms_of_use.html
   jieba, (C) 2013 Sun Junyi, MIT: how often words occur.
   g2pM, Kakao Brain, Apache 2.0: counts over its labelled sentences, for the commonest
-      reading of a character and of a word that have more than one.
+      reading of a character and of a word that have more than one, and with AISHELL-3
+      for how a character alone is read by what is beside it (context.txt).
+  AISHELL-3, Beijing Shell Shell Technology Co., Apache 2.0: the transcripts of its
+      sentences, for the same.  https://www.openslr.org/93/
 
 characters   %d
 traditional  %d
@@ -172,5 +207,7 @@ sha256 of the inputs:
   jieba.txt               %s
   alone.txt               %s
   words.txt               %s
-''' % (date, nc, nt, nw, own, len(data), sha('cedict.txt'), sha('Unihan_Readings.txt'), sha('jieba.txt'), sha('alone.txt'), sha('words.txt')))
+  context.txt             %s
+''' % (date, nc, nt, nw, own, len(data), sha('cedict.txt'), sha('Unihan_Readings.txt'), sha('jieba.txt'), sha('alone.txt'), sha('words.txt'),
+       hashlib.sha256(open(os.path.join(OUT, 'context.txt'), 'rb').read().replace(b'\r\n', b'\n')).hexdigest()))
     print(nc, 'characters', nt, 'traditional', nw, 'words', own, 'with readings of their own;', len(data), 'bytes')

@@ -133,13 +133,24 @@ each of these; the licences were read at the source on 2026-11-30:
 | readings of single characters | Unihan, `kHanyuPinlu` and then `kMandarin` | Unicode's terms of use |
 | how common a word is, to find words by | jieba's dictionary | MIT |
 | what a character alone is most often; which of a word's readings | counted in g2pM's training sentences | Apache 2.0 |
+| how a character alone is read by its neighbors | learned from g2pM's training sentences and AISHELL-3's training transcripts | both Apache 2.0 |
+| which thirds change, from word to word | AISHELL-3's transcripts, of what its speakers said | Apache 2.0 |
 
 The file is CC BY-SA 4.0 and is built into the library; NOTICE has the credits. Not used: `phrase-pinyin-data`, MIT by its licence
 file but made in part from CC-CEDICT and from zdic.net; and Android's Pinyin dictionary,
 Apache 2.0, which has no tones.
 
 Measured on g2pM's test sentences, which each ask one character that has more than one
-reading, mostly rare ones: 96.16% of 10,254, and 96.25% of the 9,893 it was developed on.
+reading, mostly rare ones: 96.72% of 10,254, where it was 96.17% before the neighbors were
+asked.
+
+**AISHELL-3** (Shi and others, 2020, <https://www.openslr.org/93/>) is 88,035 sentences read
+by 218 native speakers, with every syllable written as it was said, after the tones have
+changed. On its test part, 254,718 syllables, 3.8% are not what the speakers said, where it
+was 5.4%. That does not go to nothing, and it is not meant to: a third of what is left is
+light syllables that the standard has and these speakers give a tone (*yi ge*, *shihou*,
+*xihuan*), and the standard is what decides. The transcripts choose only between readings
+that the dictionary has.
 
 ## What Centigram's was to be
 

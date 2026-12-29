@@ -21,12 +21,24 @@ DICT = os.path.join(ROOT, 'work', 'dict')
 # first.  A few dozen, closed class.
 ALONE = dict(的='de0', 了='le0', 着='zhe0', 著='zhe0', 地='de0', 得='de0', 吗='ma0', 嗎='ma0', 呢='ne0', 吧='ba0',
              啊='a0', 呀='ya0', 们='men0', 們='men0', 么='me0', 麼='me0', 过='guo4', 過='guo4', 和='he2', 还='hai2',
+             嘛='ma0', 啦='la0', 呗='bei0', 唄='bei0', 喽='lou0', 嘍='lou0', 啵='bo0', 嘞='lei0', 咧='lie0', 呐='na0',
              還='hai2', 都='dou1', 为='wei4', 為='wei4', 长='chang2', 長='chang2', 行='xing2', 重='zhong4', 好='hao3',
              只='zhi3', 没='mei2', 沒='mei2', 会='hui4', 會='hui4', 要='yao4', 大='da4', 少='shao3', 看='kan4',
              教='jiao4', 当='dang1', 當='dang1', 中='zhong1', 上='shang4', 下='xia4', 说='shuo1', 說='shuo1',
              谁='shei2', 誰='shei2', 这='zhe4', 這='zhe4', 那='na4', 哪='na3', 一='yi1', 不='bu4', 个='ge4', 個='ge4',
              子='zi3', 儿='er2', 兒='er2', 两='liang3', 兩='liang3', 几='ji3', 幾='ji3', 便='bian4', 种='zhong3',
              種='zhong3', 分='fen1', 相='xiang1', 将='jiang1', 將='jiang1', 更='geng4', 把='ba3', 给='gei3', 給='gei3')
+
+
+# Words with two readings where a sentence nearly always means the other one: the standard has
+# both, and AISHELL-3's speakers say which.  A light syllable is not taken out of a word
+# because speakers give it its tone, as many do: the standard decides that.
+WORDS = dict(女人='nv3 ren2', 精神='jing1 shen2', 老公='lao3 gong1', 买卖='mai3 mai4', 買賣='mai3 mai4',
+             说法='shuo1 fa3', 說法='shuo1 fa3', 看好='kan4 hao3', 下调='xia4 tiao2', 下調='xia4 tiao2',
+             过去='guo4 qu4', 過去='guo4 qu4', 不了='bu4 liao3', 地下='di4 xia4', 乖乖='guai1 guai1',
+             说道='shuo1 dao4', 說道='shuo1 dao4', 温和='wen1 he2', 溫和='wen1 he2', 倒车='dao4 che1',
+             倒車='dao4 che1', 下场='xia4 chang3', 下場='xia4 chang3', 下水='xia4 shui3', 穿着='chuan1 zhe0',
+             刚刚='gang1 gang1', 剛剛='gang1 gang1', 真是='zhen1 shi4')
 
 
 def tok(p):
@@ -75,7 +87,9 @@ class Lexicon:
             if ln.startswith('U+'):
                 c, k, v = ln.rstrip('\n').split('\t')
                 c = chr(int(c[2:], 16))
-                if k == 'kHanyuPinlu':
+                # The count of readings has the light one of a character's last place in a word
+                # first for many, and by itself such a character has its tone: 李, 西.
+                if k == 'kHanyuPinlu' and not plain(v.split()[0].split('(')[0]).endswith('0'):
                     self.char[c] = plain(v.split()[0].split('(')[0])
                 elif k == 'kMandarin' and c not in self.char:
                     self.char[c] = plain(v.split()[0])
@@ -92,6 +106,9 @@ class Lexicon:
             for x in open(p, encoding='utf-8'):
                 w, *py = x.split()
                 self.words[w] = py
+        for w, py in WORDS.items():
+            if w in self.words:
+                self.words[w] = py.split()
 
     def single(self, c):
         return ALONE.get(c) or self.alone.get(c) or self.char.get(c) or (self.words.get(c) or [None])[0]

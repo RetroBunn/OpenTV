@@ -98,7 +98,7 @@ def main():
     for n in ('Q', 'QQ', 'S', 'SH', 'C2', 'C5'):
         h.append('#define CMN_E_%s %d' % (n, IX[n]))
     h += ['#define CMN_I_NONE %d' % ini[''], '#define CMN_I_YU %d' % ini['YU'], '#define CMN_F_IP %d' % fin['IP'], '#define CMN_F_IR %d' % fin['IR']]
-    for s in ('zhang3', 'dei3', 'zhi1', 'wei4', 'yi1', 'bu4'):
+    for s in ('yi1', 'bu4', 'huan2'):
         h.append('#define CMN_S_%s %d' % (s.upper(), R.code(s)))
     d = os.path.join(P.ROOT, 'lang', 'cmn', 'port')
     os.makedirs(d, exist_ok=True)

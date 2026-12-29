@@ -37,7 +37,7 @@ def set_tone(k, t):
 class Lex:
     def __init__(self, path=BIN):
         d = open(path, 'rb').read()
-        assert d[:8] == b'OTVCMN01'
+        assert d[:8] == b'OTVCMN02'
         nc, nt, ng, nb = struct.unpack_from('<4I', d, 8)
         at = 24
         self.chars = {}
@@ -65,6 +65,22 @@ class Lex:
                     o += 2 * n
                 lst.append((n, q, rest, ks))
             self.words[c] = lst
+        # What tools/cmn_context.py learned: readings, what each after the first is worth,
+        # and what each neighbour is to them.
+        at += nb
+        self.context = {}
+        n, at = struct.unpack_from('<I', d, at)[0], at + 4
+        for _ in range(n):
+            c, m, k = struct.unpack_from('<HBH', d, at)
+            reads = struct.unpack_from('<%dH' % m, d, at + 5)
+            bias = struct.unpack_from('<%dh' % (m - 1), d, at + 5 + 2 * m)
+            at += 5 + 2 * m + 2 * (m - 1)
+            w = {}
+            for _i in range(k):
+                q, x = struct.unpack_from('<BH', d, at)
+                w[q, x] = struct.unpack_from('<%db' % (m - 1), d, at + 3)
+                at += 2 + m
+            self.context[c] = (reads, bias, w)
 
     def single(self, c):
         if c >= PUA:
@@ -245,6 +261,9 @@ def plain_number(s, i, j, commas):
         return digits(d, n <= 12)
     if d == [2] and get(s, j) in MEASURE:
         return [LIANG]
+    # One o'clock, and not a little: the 一 of cheques, which never changes its tone.
+    if d == [1] and get(s, j) == DIAN:
+        return [O('壹')]
     return number(d)
 
 
@@ -501,32 +520,65 @@ for _k, _v in {'。．.…': '.', '！!': '!', '？?': '?', '；;': ';', '，,�
         END[O(_c)] = _v
 
 YI, BU = O('一'), O('不')
-DE, LE, ZHANG, DEI, ZHI = O('得'), O('了'), code('zhang3'), code('dei3'), code('zhi1')
-CHANG, ZHIC, WEI = O('长'), O('只'), O('为')
-BEFORE_DEI = set(map(O, '我你他她也都就还可'))
-BEFORE_ZHI = set(map(O, '一二两三四五六七八九十百几这那每'))
-AFTER_ORD = set(map(O, '第十百千万零一二三四五六七八九初'))
-BEFORE_NUM = set(map(O, '十二三四五六七八九零一月号日年点'))
-GE = O('个')
 YI1, BU4 = code('yi1'), code('bu4')
+GE = O('个')
+ORDINAL = set(map(O, '第初'))
+DIGITS = set(map(O, '零一二三四五六七八九十'))
+HUNDREDS = set(map(O, '百千万亿'))
+DATES = set(map(O, '月号日'))
+# The first of its kind, and not one of them: first class, the first quarter, the first trial.
+RANKS = set(map(O, '等级流审季中'))
+HOURS_BEFORE, HOURS_AFTER = set(map(O, '午晨早晚夜')), set(map(O, '钟整半左'))
+C_NIAN, C_JI, C_BA, C_XIAN, C_SHOU = map(O, '年级把线手')
+HOPE = set(map(O, '希生曙光天'))
+# 还 before these is to give back, and not still.
+BACK = set(map(O, '了钱款债清贷'))
+HAI, HUAN = O('还'), code('huan2')
+
+
+def choose(c, ch, k):
+    """Which reading of a character alone its neighbours ask for: tools/cmn_context.py."""
+    bias, w = _lex.context[c][1:]
+    s = list(bias)
+    for q, j in enumerate((k - 1, k + 1, k - 2, k + 2)):
+        x = ch[j] if 0 <= j < len(ch) else 0
+        for i, v in enumerate(w.get((q, x), ())):
+            s[i] += v
+    best = 0
+    for i in range(len(s)):
+        if s[i] > (s[best - 1] if best else 0):
+            best = i + 1
+    return best
 
 
 def context(w):
-    """A character alone that is read by what is beside it."""
-    for k in range(len(w)):
-        t, p = w[k]
-        if len(t) != 1:
-            continue
-        nxt = w[k + 1][0] if k + 1 < len(w) else []
-        prv = w[k - 1][0] if k else []
-        if t[0] == CHANG and nxt[:1] == [DE]:
-            p[0] = ZHANG
-        elif t[0] == DE and len(prv) == 1 and prv[0] in BEFORE_DEI and nxt:
-            p[0] = DEI
-        elif t[0] == ZHIC and prv and prv[-1] in BEFORE_ZHI:
-            p[0] = ZHI
-        elif t[0] == WEI and nxt in ([O('什'), O('么')], [LE], [O('何')]):
-            p[0] = code('wei4')
+    """The characters alone that are read by what is beside them."""
+    ch = [c for t, _p in w for c in t]
+    k = 0
+    for t, p in w:
+        if len(t) == 1 and t[0] == HAI and k + 1 < len(ch) and ch[k + 1] in BACK:
+            p[0] = HUAN
+        elif len(t) == 1 and t[0] != YI and t[0] in _lex.context:
+            p[0] = _lex.context[t[0]][0][choose(t[0], ch, k)]
+        k += len(t)
+
+
+def keeps(ch, k, last):
+    """Whether 一 has its first tone: as a number of a row, and as a name for the first.
+    `last` is whether it ends a word."""
+    if k + 1 == len(ch):
+        return True
+    p, n, m = ch[k - 1] if k else 0, ch[k + 1], ch[k + 2] if k + 2 < len(ch) else 0
+    if n in HUNDREDS:
+        return p in ORDINAL or p == SHI
+    if n in RANKS or (n == C_NIAN and m == C_JI) or (n == C_BA and m == C_SHOU) or (n == C_XIAN and m not in HOPE) or \
+            (n == DIAN and (m in DIGITS or m in HOURS_AFTER or p in HOURS_BEFORE)):
+        return True
+    if last:
+        return n != GE
+    if p in ORDINAL or p in DIGITS or p in HUNDREDS or n in DIGITS or n in DATES:
+        return True
+    return YI in _lex.context and choose(YI, ch, k) == _lex.context[YI][0].index(YI1)
 
 
 def sandhi(w):
@@ -537,19 +589,32 @@ def sandhi(w):
     n = len(t)
     for k in range(n):
         nt = tone(t[k + 1]) if k + 1 < n else -1
-        if ch[k] == BU and t[k] == BU4 and nt == 4:
+        # Between a verb and itself both are light: have a look, is it or not.
+        if ch[k] in (YI, BU) and 0 < k < n - 1 and ch[k - 1] == ch[k + 1] and ch[k - 1] not in DIGITS and \
+                (k < 2 or ch[k - 2] != ch[k]) and t[k] in (YI1, BU4):
+            t[k] = set_tone(t[k], 0)
+        elif ch[k] == BU and t[k] == BU4 and nt == 4:
             t[k] = set_tone(t[k], 2)
-        elif ch[k] == YI and t[k] == YI1 and k + 1 < n:
+        elif ch[k] == YI and t[k] == YI1:
             i, j = flat[k]
-            num = (k and ch[k - 1] in AFTER_ORD) or ch[k + 1] in BEFORE_NUM or (len(w[i][0]) > 1 and j == len(w[i][0]) - 1)
-            if not num:
+            if not keeps(ch, k, len(w[i][0]) > 1 and j == len(w[i][0]) - 1):
                 if nt == 4 or ch[k + 1] == GE:
                     t[k] = set_tone(t[k], 2)
                 elif nt in (1, 2, 3):
                     t[k] = set_tone(t[k], 4)
+    # Thirds, in each word first and then from word to word: what AISHELL-3's speakers do
+    # in 96 of 100, and in 95 if it is only beside a word of one syllable.
+    k = 0
+    for t_, p in w:
+        m = len(p)
+        if m == 4 and all(tone(x) == 3 for x in t[k:k + 4]):
+            t[k], t[k + 2] = set_tone(t[k], 2), set_tone(t[k + 2], 2)
+        for j in range(k, k + m - 1):
+            if tone(t[j]) == 3 and tone(t[j + 1]) == 3:
+                t[j] = set_tone(t[j], 2)
+        k += m
     for k in range(n - 1):
-        (a, _i), (b, _j) = flat[k], flat[k + 1]
-        if a != b and tone(t[k]) == 3 and tone(t[k + 1]) == 3 and (len(w[a][1]) == 1 or len(w[b][1]) == 1):
+        if flat[k][0] != flat[k + 1][0] and tone(t[k]) == 3 and tone(t[k + 1]) == 3:
             t[k] = set_tone(t[k], 2)
     for k, (i, j) in enumerate(flat):
         w[i][1][j] = t[k]
