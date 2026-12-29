@@ -384,6 +384,7 @@ class Syl:
         self.ini, self.fin, self.tone, self.P, self.k, self.n = ini, fin, tone, 1, 0, 1
         self.er = False
         self.at, self.of = 0, 1         # its place in its word, and how many are in it
+        self.bare = False               # a consonant with no final, in a word of Latin
 
 
 def parse(text):
@@ -420,6 +421,7 @@ def parse(text):
 def prosody(words):
     """Sandhi in words (5.5.2), and where each is in its word and in the phrase."""
     for w in words:
+        w = [s for s in w if not s.bare]
         t = [s.tone for s in w]
         if len(w) in (2, 3) and t[-2:] == [3, 3]:
             w[-2].tone = 2
@@ -429,10 +431,16 @@ def prosody(words):
             w[0].tone = w[2].tone = 2
         for i, s in enumerate(w):
             s.at, s.of = i, len(w)
-    flat = [s for w in words for s in w]
+    flat = [s for w in words for s in w if not s.bare]
+    loose, k = [[] for _ in range(len(flat) + 1)], 0
+    for s in (s for w in words for s in w):
+        if s.bare:
+            loose[k].append(s.ini)
+        else:
+            k += 1
     for k, s in enumerate(flat):
         s.k, s.n = k, len(flat)
-    return flat
+    return flat, loose
 
 
 class Seg:
@@ -462,16 +470,28 @@ def assemble(text, tempo):
     segs = [Seg('Q', 2)]
     phr = parse(text) if isinstance(text, str) else text
     for pi, (words, end) in enumerate(phr):
-        flat = prosody(words)
+        flat, loose = prosody(words)
+        if not flat:
+            continue
+        # A syllable with a consonant beside it is not alone.
+        alone = len(flat) == 1 and not loose[0] and not loose[1]
         mark = '.' if end == '?' and not asks(flat) else end
         at, done = 0.0, 0       # where the phrase has come to in its lengths and in frames
-        for s in flat:
+        for s in flat + [None]:
+            # A consonant by itself is as long as its kind is, wherever it is.
+            for c in loose[s.k if s else -1]:
+                at += 100 * math.exp((M['initial.mean'][0] + M['initial.base'][INI_IX[c]]) / 1000) * tempo
+                n = max(sum(min(d, 3) for _n, d, _l in INITIALS[c]), rnd(at) - done)
+                segs += [Seg({'C2': 'S', 'C5': 'SH'}.get(q, q), d, l) for q, d, l in spread(INITIALS[c], n)]
+                done += n
+            if s is None:
+                break
             ini = INITIALS.get(s.ini, [])
             fin = [(*q, None) for q in (er_coloured(s.fin) if s.er else FINALS[s.fin])]
-            if s.n > 1 and not s.er and s.fin in SPOKEN:
+            if not alone and not s.er and s.fin in SPOKEN:
                 fin = SPOKEN[s.fin]
             glide = s.ini in ('', 'YU', 'y', 'w')
-            if s.n == 1:
+            if alone:
                 # A syllable alone is as it was measured, alone: 5.4.1 and 5.4.2.
                 d = CIT_D * tempo
                 f, E, D = contour(s.tone, d, CIT_R * tempo, CIT_L * (1 + 0.9 * (1 - tempo)))
@@ -506,7 +526,7 @@ def assemble(text, tempo):
                 segs.append(Seg(name, dur, lou))
             if glide:
                 q = Seg(ini[0][0] if ini else fin[0][0], front, -8 if s.ini == 'YU' else 0)
-                q.f0 = [pitch(0)] * q.n if s.n == 1 else [along(p, (j + 0.5) / whole) for j in range(front)]
+                q.f0 = [pitch(0)] * q.n if alone else [along(p, (j + 0.5) / whole) for j in range(front)]
                 q.fin = s
                 segs.append(q)
             share, was = 0.0, 0
@@ -755,7 +775,8 @@ def track21(voice):
     return voice << 4 if voice < 15 else 0xf0 | (voice - 15)
 
 
-def speak(fr, hz, voice=0, rate=11025):
+def library():
+    """The library that was built, for the width of this Python."""
     global _dll
     if _dll is None:
         _dll = C.CDLL(os.path.join(ROOT, 'build', 'bin', 'tvtts64.dll' if struct.calcsize('P') == 8 else 'tvtts.dll'))
@@ -764,6 +785,28 @@ def speak(fr, hz, voice=0, rate=11025):
         _dll.tvtts_set_voice.argtypes = [C.c_void_p, C.c_int]
         _dll.tvtts_speak_frames_periods.argtypes = [C.c_void_p, C.c_char_p, C.POINTER(C.c_uint16),
                                                     C.c_uint32, CB, C.c_void_p]
+        _dll.tvtts_text_to_phonemes.argtypes = [C.c_void_p, C.c_char_p, C.c_char_p, C.c_uint32]
+    return _dll
+
+
+_heard, _synth = {}, None
+
+
+def phonemes(word):
+    """What the English engine says a word's sounds are: a word of characters' numbers, for
+    cmn_ref.analyse."""
+    global _synth
+    k = ''.join(map(chr, word))
+    if k not in _heard:
+        _synth = _synth or library().tvtts_create(11025)
+        b = C.create_string_buffer(1024)
+        n = library().tvtts_text_to_phonemes(_synth, k.encode('latin-1', 'ignore'), b, 1024)
+        _heard[k] = b.value.decode('latin-1') if n >= 0 else ''
+    return _heard[k]
+
+
+def speak(fr, hz, voice=0, rate=11025):
+    library()
     s = _dll.tvtts_create(rate)
     _dll.tvtts_set_voice(s, voice)
     out = []

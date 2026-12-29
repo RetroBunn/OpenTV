@@ -91,6 +91,9 @@ the two differ the prose is followed, being the later, and `open_questions.md` s
 | formants of 26 finals in running speech | AISHELL-3, its men, `spoken.txt` | decided 2026-12-28 |
 | how strong one consonant's noise is against another's | AISHELL-3, its men | decided 2026-12-28, for 13 elements |
 | pauses | Centigram's, and Shi's proportion for a comma | decided |
+| words in Latin letters: which sound for which | Xinhua's table, and the nearest sound where it has none | decided 2026-12-28 |
+| the tones of those words | stress to tone, Wu 2006 and Glewwe 2021 | decided 2026-12-28 |
+| the names of letters and their tones | Ding et al. 2017 for A, B, H, N, O and T | decided 2026-12-28 |
 | aspiration of stops and affricates | Wu & Xu 1987 | decided; fills a blank |
 | levels, bursts, bandwidths, voice source | Centigram's engines | decided |
 | characters to Pinyin | see below | decided |
@@ -168,6 +171,32 @@ speakers are for comparison, with 255 other sentences, since theirs were not to 
 A point either way is chance. So the first understands it better, and the second as well as
 before, a quarter faster. Neither says how natural it is. The pitch and the lengths were not
 chosen by them, but by how near they come to the speakers.
+
+## Words in Latin letters
+
+Decided on 2026-12-28: they are not the English engine's to say, since its voices are the same
+speakers and could not be told from these. They have Mandarin's sounds, and these say which:
+
+- **Xinhua's table** for writing English names in characters (*Names of the World's Peoples*, as
+  given in Wikipedia's "Transcription into Chinese characters", read 2026-12-28). It can use only
+  the syllables that have a character, so it has *ji* for *kee* and *di* for *tee*. Where it goes
+  that way, `latin.txt` keeps the consonant and the vowel that are nearest, which the front end
+  can put together. It also gives every consonant a vowel, *si* for an *s* at the end, and
+  `latin.txt` does not.
+- **Stress**: a stressed syllable has a high tone, and a falling one at the end of a word: Wu
+  (2006), and the experiment of Glewwe (2021), "The phonological determinants of tone in English
+  loanwords in Mandarin", *Phonology*, <https://doi.org/10.1017/S0952675721000154>. Only the abstracts were to be had. What they have for
+  syllables with no stress was not, and those are light here.
+- **Letters**: Ding, Zhang, Liu and Huang (2017), "A Preliminary Phonetic Investigation of
+  Alphabetic Words in Mandarin Chinese", Interspeech, <http://dx.doi.org/10.21437/Interspeech.2017-876>.
+  16 speakers from Shandong said A, N and O in the first tone every time in Chinese sentences and
+  T 84% of the time, B in the fourth 99%, and H mostly in two syllables. The other letters were
+  not asked about: they are what English calls them in Mandarin's sounds, in the first tone.
+
+What was decided by a recognizer, SenseVoice, on 125 English words said alone by Wei, by how many
+it wrote down exactly: with a vowel after every consonant 4%, without 13%, with the nearest sounds
+in place of the table's 19 to 22%. The English engine has 66%. Of 36 words that end in an *l*
+sound it had 39% with Mandarin's own *l*, and 3% with *er*, which is the custom in writing.
 
 ## Read, and not proposed as a source of values
 

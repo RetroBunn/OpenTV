@@ -439,7 +439,7 @@ static void tap_rebase(Engine *E)
  * becomes what WideCharToMultiByte put in its place: something like it if there
  * is one -- a letter without its accent, a space, a hyphen -- and '?' if not.
  * This has the ones that text is written with. */
-static int cp1252_from_unicode(uint32_t u)
+int tv_cp1252(uint32_t u)
 {
     static const uint16_t high[32] = {
         0x20ac, 0x0081, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021,
@@ -499,7 +499,7 @@ static char *to_cp1252_utf16(const uint16_t *w, uint32_t *out_len)
             b[n++] = '?';
             continue;
         }
-        b[n++] = (char)cp1252_from_unicode(u);
+        b[n++] = (char)tv_cp1252(u);
     }
     b[n] = 0;
     *out_len = n;
@@ -526,7 +526,7 @@ static char *to_cp1252_utf8(const char *u8, uint32_t *out_len)
         p++;
         while (extra-- > 0 && (*p & 0xc0) == 0x80)
             u = (u << 6) | (*p++ & 0x3f);
-        b[n++] = (char)cp1252_from_unicode(u);
+        b[n++] = (char)tv_cp1252(u);
     }
     b[n] = 0;
     *out_len = n;

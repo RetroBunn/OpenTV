@@ -107,6 +107,9 @@ int32_t tv_custom_within(int param, int32_t v);
 /* Whether this synth's language reads UTF-8; src/port/api.c has the synth's structure. */
 int tv_lang_utf8(const tvtts_synth *s);
 
+/* A character in cp1252, or what is like it there, or '?'; src/port/tvtts.c. */
+int tv_cp1252(uint32_t u);
+
 /* English, src/port/tvtts.c. */
 void       *en_create(uint32_t sample_rate);
 void        en_destroy(void *s);

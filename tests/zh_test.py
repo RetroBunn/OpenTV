@@ -1,4 +1,4 @@
-"""Mandarin through the library, as a host calls it: marks, rates, English in it, every voice.
+"""Mandarin through the library, as a host calls it: marks, rates, Latin letters, every voice.
 
     python tests/zh_test.py
 """
@@ -102,6 +102,26 @@ if __name__ == '__main__':
     check(len(e) == 1 and len(h) > len(a), 'English in Chinese: %.2f s' % (len(h) / 22050))
     h2 = say(s, '我用和。')[0]
     check(len(h) - len(h2) > 22050, 'and is heard')
+    # Words in Latin letters have Mandarin's sounds, so that no voice can be taken for the
+    # American one with the same speaker.  Its own name has its tones.
+    for v in (0, 1, 9):
+        for x in ('Hello.', 'Peter (American English)', 'NVDA'):
+            D.tvtts_set_voice(s, ZH + v)
+            a1 = say(s, x)[0]
+            D.tvtts_set_voice(s, v)
+            b1 = say(s, x)[0]
+            check(len(a1) > 5000 and a1 != b1 and abs(len(a1) - len(b1)) > 200, '%s in voice %d is not English: %.2f s and %.2f' % (x, v, len(a1) / 22050, len(b1) / 22050))
+    D.tvtts_set_voice(s, ZH)
+    D.tvtts_set_pitch(s, D.tvtts_voice_pitch(ZH))
+    D.tvtts_set_rate(s, D.tvtts_voice_rate(ZH))
+    for x, y in (('Wei', 'wěi'), ('Mei', 'méi'), ('Hao', 'hào'), ('Lao Wang', 'lǎowáng'), ('Xiao Le', 'xiǎolè')):
+        check(say(s, x)[0] == say(s, y)[0], '%s has its tones' % x)
+    check(say(s, 'Weird')[0] != say(s, 'Wei')[0] and len(say(s, 'C++')[0]) > len(say(s, 'C')[0]) * 1.4, 'a name is a whole word, and a plus is said')
+    h, m, e, r = say(s, E + '1iOpen ' + E + '2iMicrosoft ' + E + '3iWord' + E + '4i')
+    check([x for x, _ in m] == [1, 2, 3, 4] and m[0][1] < m[1][1] < m[2][1] < m[3][1], 'marks between Latin words: %s' % m)
+    a1 = say(s, 'Zyxwv')[0]
+    D.tvtts_add_lexicon(b'zyxwv', b'&HeLO1.')
+    check(say(s, 'Zyxwv')[0] != a1, 'a word that a caller adds is heard')
     # A number is Chinese whatever it stands beside, so what it is and what it is said
     # with are the same sound.
     for x, y in (('5', '五'), ('1 of 5', '一of五'), ('Windows 11', 'Windows十一'), ('MP3', 'MP三'), ('3:05 PM', '下午三点零五分'),

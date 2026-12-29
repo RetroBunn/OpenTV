@@ -2,15 +2,12 @@
  * Mandarin, as the dispatcher sees it.
  *
  * A Mandarin synth is an English one, whose voices, rate, pitch, volume and sample rate
- * are all its own; what differs is what it does with text.  Chinese becomes frames, which
- * the 1997 synthesizer says as it says English's.  A word in Latin letters is English's
- * to say, in the same voice, and so is heard and not left out.
+ * are all its own; what differs is what it does with text.  Text becomes frames, which the
+ * 1997 synthesizer says as it says English's.  A word in Latin letters has Mandarin's sounds
+ * like any other (cmn_latin.c), and no audio here is English's.
  *
- * So text is taken apart into pieces, Chinese and Latin, and the pieces are put together
- * again as one stream of frames: there is no gap where one meets another, because the
- * synthesizer never stops.  English's frames are the ones English would have said
- * (en_phonemes_to_frames), without the silence round them, and before anything but the end
- * of a sentence they end as they do at a comma, which is without the fall.
+ * What an escape divides is put together again as one stream of frames: there is no gap where
+ * one piece meets another, because the synthesizer never stops.
  *
  * A long text is not put together whole before any of it is said.  It is said as far as
  * the pause after a sentence whenever there is enough of it, and the synthesizer starts
@@ -424,25 +421,6 @@ static size_t where(const text *t, size_t i)
     return i < t->n ? t->at[i] : t->end;
 }
 
-/* Where a run of Latin that starts at i ends: letters, and what stands between them.  There
- * are no digits: a number is Chinese whatever it stands beside. */
-static size_t latin(const text *t, size_t i, size_t end)
-{
-    size_t last = i;
-
-    while (i < end) {
-        uint32_t c = t->c[i];
-
-        if (cmn_is_letter(c))
-            last = ++i;
-        else if (c < 0x80u ? c != 0 && strchr(" '-.,;:!?&_/@()\"+#", (int)c) != NULL : c == 0x2019u)
-            i++;
-        else
-            break;
-    }
-    return last;
-}
-
 /* What a character ends: '.', '?' or ',', or 0 for nothing. */
 static int ends(uint32_t c)
 {
@@ -562,7 +540,24 @@ static double within(double hz, double by, double width)
     return to_lo * pow(hz / lo, log(to_hi / to_lo) / log(hi / lo));
 }
 
-static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
+/* What the English engine says a word's sounds are: its dictionary, its rules, and what a caller
+ * has added to them.  Nothing is spoken. */
+static int phonemes(void *s, const uint32_t *w, size_t n, char *ph, size_t room)
+{
+    char x[256];
+    size_t i, k = 0;
+
+    for (i = 0; i < n && k + 1 < sizeof x; i++) {
+        int c = w[i] == 0x2019u ? '\'' : tv_cp1252(w[i]);
+
+        if (c != '?')
+            x[k++] = (char)c;
+    }
+    x[k] = 0;
+    return k > 0 && en_text_to_phonemes(s, x, ph, (uint32_t)room) >= 0 ? 0 : -1;
+}
+
+static int add_text(void *s, const text *t, size_t a, size_t b, stream *q)
 {
     double by = en_get_pitch(s) * (PITCH_AT_85 / 85.0);
     cmn_list l;
@@ -576,7 +571,7 @@ static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
     /* A stop that comes after something that was said another way. */
     if (q->n > 0 && head < b && ends(t->c[head]) && !(q->longer && silent(q, 1)))
         rest(q, ends(t->c[head]) == ',' ? CMN_COMMA : CMN_STOP, (uint32_t)where(t, head) * 2);
-    cmn_analyse(t->c + a, t->at + a, b - a, &l);
+    cmn_analyse(t->c + a, t->at + a, b - a, phonemes, s, &l);
     if (l.oom)
         goto done;
     while (tail > a && closing(t->c[tail - 1]))
@@ -620,84 +615,6 @@ static int add_chinese(void *s, const text *t, size_t a, size_t b, stream *q)
 done:
     cmn_frames_free(&fr);
     cmn_list_free(&l);
-    return rc;
-}
-
-static int TVTTS_CALL on_frame(const tvtts_frame_event *e, void *user)
-{
-    if (e->type == TVTTS_FRAME)
-        add((stream *)user, e->tracks, 0, 0);
-    return ((stream *)user)->oom;
-}
-
-/* English's frames for a run of Latin, at the rate and the volume that a frame is itself. */
-static int add_latin(void *s, const text *t, size_t a, size_t b, stream *q)
-{
-    stream e;
-    char *x = (char *)malloc(b - a + 2), *ph = NULL;
-    size_t i, n = 0, first, last, from = q->n, next = spaces(t, b);
-    int need, rc = -1, stop = next < t->n ? ends(t->c[next]) : '.', rate = en_get_rate(s);
-    uint32_t vol = en_get_volume(s);
-
-    memset(&e, 0, sizeof e);
-    if (x == NULL)
-        return -1;
-    for (i = a; i < b; i++) {
-        uint32_t c = t->c[i];
-
-        /* English reads cp1252, whose letters with accents are Latin-1's. */
-        x[n++] = c == 0x2019u ? '\'' : c < 0x100u ? (char)c : '?';
-    }
-    x[n] = 0;
-    en_set_rate(s, 150);
-    en_set_volume(s, 0xffffu);
-    need = en_text_to_phonemes(s, x, NULL, 0);
-    if (need <= 0)
-        goto done;
-    ph = (char *)malloc((size_t)need + 2);
-    if (ph == NULL)
-        goto done;
-    if (en_text_to_phonemes(s, x, ph, (uint32_t)need) < 0)
-        goto done;
-    n = strlen(ph);
-    while (n > 0 && (ph[n - 1] == '.' || ph[n - 1] == '?' || ph[n - 1] == '!' || ph[n - 1] == ',' || ph[n - 1] == ' '))
-        n--;
-    if (n == 0) {
-        rc = 0;
-        goto done;
-    }
-    ph[n++] = (char)(stop == 0 ? ',' : stop);
-    ph[n] = 0;
-    if (en_phonemes_to_frames(s, ph, on_frame, &e) < 0 || e.oom)
-        goto done;
-    for (first = 0; first < e.n && !sounding(e.frame + first * CMN_TRACKS); first++)
-        ;
-    for (last = e.n; last > first && !sounding(e.frame + (last - 1) * CMN_TRACKS); last--)
-        ;
-    /* A vowel at the end is let go of with a breath, which is for silence to come after. */
-    if (stop == 0)
-        while (last > first + 8) {
-            const uint8_t *f = e.frame + (last - 1) * CMN_TRACKS;
-
-            if (f[0] != 0 && f[1] == 0 && (f[2] != 0 || f[17] == 0))
-                last--;
-            else
-                break;
-        }
-    for (i = first; i < last; i++)
-        add(q, e.frame + i * CMN_TRACKS, 0,
-            (uint32_t)(where(t, a) + (where(t, b) - where(t, a)) * (i - first) / (last - first)) * 2);
-    if (from > 0)
-        blend(q, from);
-    rc = q->oom ? -1 : 0;
-done:
-    en_set_rate(s, rate);
-    en_set_volume(s, vol);
-    free(x);
-    free(ph);
-    free(e.frame);
-    free(e.hz);
-    free(e.at);
     return rc;
 }
 
@@ -840,20 +757,10 @@ int zh_speak_bytes(void *s, const void *bytes, uint32_t len, tvtts_callback cb, 
             }
             continue;
         }
-        {
-            size_t brk = next_break(&t, ev, i);
-
-            if (q.longer)
-                brk = sentence(&t, i, brk);
-            if (cmn_is_letter(t.c[i])) {
-                j = latin(&t, i, brk);
-                rc = add_latin(s, &t, i, j, &q);
-            } else {
-                for (j = i; j < brk && !cmn_is_letter(t.c[j]); j++)
-                    ;
-                rc = add_chinese(s, &t, i, j, &q);
-            }
-        }
+        j = next_break(&t, ev, i);
+        if (q.longer)
+            j = sentence(&t, i, j);
+        rc = add_text(s, &t, i, j, &q);
         while (ev < t.nev && t.ev[ev].kind == 'i' && (t.ev[ev].pos < where(&t, j) || j == t.n))
             ev++;
         i = j;

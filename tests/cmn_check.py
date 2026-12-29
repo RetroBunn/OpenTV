@@ -39,25 +39,38 @@ L += [''.join(random.choice('aeiouāǎǐěnghzxqyw') for _ in range(random.randi
 L += ['1' * 70, '12,' + '345,' * 30 + '678', '9' * 64 + '%', '1.' * 40 + '1', 'ā' * 60]
 L += ['的', '了。', '啊，的。', '这儿有点儿冷。', '不', '一', '。', '，', '为什么？']
 L += '你好吗？ 你去哪里？ 他是谁？ 你知道他是谁吗？ 现在几点？ 有几个？ 这是什么？ 你怎么了？ 多少钱？ 多久？ 多远？ 多大？ 多长？ 多高？ 你去不去？ 有没有人？ 走吧？ 你呢？ 你喜欢他？ 他自己去？ 天气很好，你去？ 吗？'.split()
+# Latin letters, alone and among characters, with what stands between them, and names.
+LATIN = '''Windows Google NVDA USB OpenTV WeChat iPhone don't TruVoice three splash twist queen music few view boy fire
+hour bear beer cure button little rhythm hmm shh Mr I a the and you TV tv PCs X-ray AT&T R&D C++ C# F# Ctrl+V Alt++
+www.google.com node.js U.S. e.g. http://a.com/b?c=d me@site.org Wi-Fi café naïve Dvořák ﬁne Wei Shan Xiao Le Xiao Le.
+Da Gang Da Lao Wang Weird Li Mandarin (Mandarin) Chinese strength judge measure church singer finger camera member
+number sorry world film apple reader's HELLO Hello judge's OK ok'''.split()
+SEP = [' ', ' ', ' ', '', ', ', '. ', '? ', ': ', '-', '/', '_', ' & ', '@', '#', '+', '，', '。', "'", '’', '(', ')', '1', '我', '的']
+L += LATIN + [' '.join(LATIN[i:i + 2]) for i in range(len(LATIN))]
+L += [''.join(random.choice(random.choice((LATIN, LATIN, words))) + random.choice(SEP) for _ in range(random.randint(1, 7))) for _ in range(N * 2)]
+L += [''.join(random.choice('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ') for _ in range(random.randint(1, 14))) for _ in range(N)]
 L = [x for x in L if x.strip()]
 src = os.path.join(ROOT, 'build', 'check', 'cmn_in.txt')
 dst = os.path.join(ROOT, 'build', 'check', 'cmn_out.bin')
+heard = os.path.join(ROOT, 'build', 'check', 'cmn_say.txt')
 with open(src, 'w', encoding='utf-8', newline='\n') as f:
     f.write('\n'.join(L) + '\n')
 want = []
 for s in L:
-    a = R.analyse(s)
+    a = R.analyse(s, P.phonemes)
     items = []
     for x in a:
         items += [0xff00 | ord(x)] if isinstance(x, str) else list(x) + [0xfff0]
     ph = R.phrases(a)
     want.append((items, b''.join(map(bytes, P.frames(ph, 0.77)[0])) if ph else b''))
+with open(heard, 'w', encoding='utf-8', newline='\n') as f:
+    f.write('\n' + ''.join('%s\t%s\n' % x for x in P._heard.items()))
 bad = 0
 for exe in ('cmn_check.exe', 'cmn_check32.exe'):
     p = os.path.join(ROOT, 'build', 'check', exe)
     if not os.path.exists(p):
         continue
-    assert subprocess.run([p, src, dst]).returncode == 0
+    assert subprocess.run([p, src, dst, heard]).returncode == 0
     d = open(dst, 'rb').read()
     at = nf = diff = 0
     for s, (items, fr) in zip(L, want):

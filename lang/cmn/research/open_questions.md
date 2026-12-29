@@ -46,10 +46,11 @@ prototype (`tools/cmn_proto.py`) does is given first.
 
 - **Er-coloured finals** (-r) are described (p. 64), without values. The prototype puts the
   end of his /er/ where an ending is driven out. Provisional, and a source is wanted.
-- **Latin words** are the English engine's, in the same voice. Numbers are not: whatever they
-  stand beside they are Chinese, and so are dates, times, money, units and Pinyin with its
-  tones (`cmn_num.c`). Heard on 2026-11-30: numbers beside Latin were English, which was
-  wrong. Still open: 一 or 幺 in a room number, 5-3 without spaces, 24/7.
+- **Latin words** have Mandarin's sounds since 2026-12-28 (`latin.txt`), and were the English
+  engine's before. Pinyin without its tones is read as if it were English, but for the voices'
+  own names. The tones of most letters are the usual one and were not measured.
+- **Numbers** are Chinese whatever they stand beside, and so are dates, times, money, units and
+  Pinyin with its tones (`cmn_num.c`). Still open: 一 or 幺 in a room number, 5-3 without spaces, 24/7.
 - **一 beside its noun**: whether it is the first of its kind (first tone) or one of them is
   known for a few nouns and learned for the rest. *Yi qi* and *yi ceng* can be either.
 - **Exclamations** are described (pp. 269-274), without formulas, and AISHELL-3 marks none.

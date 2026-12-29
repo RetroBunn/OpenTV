@@ -18,10 +18,15 @@ Mandarin is OpenTV's own.  An article said that Centigram showed Mandarin among 
 | `lang/cmn/data/elements.txt` | the phonetic elements, which `cmn_tab.c` is made from |
 | `lang/cmn/data/speech.txt` | how long the sounds are in a sentence and where the pitch goes, measured |
 | `lang/cmn/data/spoken.txt` | the finals as they are in running speech, measured |
+| `lang/cmn/data/latin.txt` | the sounds that words in Latin letters are said with, and the names of letters |
 
 Mandarin has no engine of its own.  A Mandarin synth is an English one with another way of speaking, as a British one is, so the rate, the pitch, the volume, the voices and the sample rates are the 1997 engine's.  Text becomes frames, 22 parameters every hundredth of a second, and the engine says them.
 
-A word in Latin letters is English's to say, in the same voice, and there is no gap where the two meet: its frames are taken from the English engine and go into the same stream, so the synthesizer never stops.  A number is never English's: whatever stands beside it, it is said in Chinese, and so are dates, times, money, percentages, fractions, ranges, scores, telephones, units and sums.
+A word in Latin letters is said with Mandarin's own sounds, and has no gap before or after it, since it is a word like any other to the front end.  It is not English, and is not meant to be: the voices have the same speakers as the American ones, and if they said English words with the English engine, *Peter* and *Wei* would be the same voice to anyone going through the list.  Text that is marked as English is said in English when a screen reader's automatic language switching is on.
+
+How a word is pronounced is still asked of the English engine, as phonemes and not as audio, so its dictionary, its spelling rules and the words that you have added all count.  Each phoneme then becomes the nearest sound that Mandarin has.  A stressed syllable has the first tone, or the fourth at the end of a word, and the others are light.  A consonant that no vowel comes after is said by itself, without the short vowel that it is given when a name is written in characters.  Letters have the names that Mandarin speakers give them, and the voices' names have their tones.
+
+A number is said in Chinese whatever stands beside it, and so are dates, times, money, percentages, fractions, ranges, scores, telephones, units and sums.
 
 A line of text that ends without a mark is a sentence if it is short, as in the other languages, which end one of fewer than forty characters with a full stop; and an empty line ends what is before it.  Their forty is in bytes, where a character of Chinese was two, and so it is twenty of them here.  A longer line goes on in the next, and between two characters of Chinese there is nothing where a space would be in English, since it is as often as not a word that is divided.
 

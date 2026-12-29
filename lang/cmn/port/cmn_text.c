@@ -24,7 +24,7 @@ static uint32_t u32(const uint8_t *p) { return u16(p) | u16(p + 2) << 16; }
 
 /* ---- the list --------------------------------------------------------------- */
 
-static void put(cmn_list *l, uint32_t item, uint32_t at)
+void cmn_put(cmn_list *l, uint32_t item, uint32_t at)
 {
     if (l->n == l->cap) {
         size_t cap = l->cap ? l->cap * 2 : 64;
@@ -393,8 +393,8 @@ static void phrase(const lexicon *x, const uint32_t *s, const uint32_t *at, size
 
     for (i = 0; i < nw; i++) {
         for (j = 0; j < w[i].len; j++)
-            put(out, k[w[i].from + j], at[w[i].from + j]);
-        put(out, CMN_WORD, at[w[i].from + w[i].len - 1]);
+            cmn_put(out, k[w[i].from + j], at[w[i].from + j]);
+        cmn_put(out, CMN_WORD, at[w[i].from + w[i].len - 1]);
     }
 done:
     free(w);
@@ -402,7 +402,7 @@ done:
     free(c);
 }
 
-static uint32_t punct(uint32_t c)
+uint32_t cmn_punct(uint32_t c)
 {
     switch (c) {
     case 0x3002: case 0xff0e: case '.': case 0x2026:
@@ -420,7 +420,7 @@ static uint32_t punct(uint32_t c)
     }
 }
 
-void cmn_analyse(const uint32_t *text, const uint32_t *at, size_t n, cmn_list *out)
+void cmn_analyse(const uint32_t *text, const uint32_t *at, size_t n, cmn_say say, void *ctx, cmn_list *out)
 {
     lexicon x = lex();
     cmn_run r;
@@ -442,14 +442,16 @@ void cmn_analyse(const uint32_t *text, const uint32_t *at, size_t n, cmn_list *o
             j++;
         if (is_han(r.c[i])) {
             phrase(&x, r.c + i, r.at + i, j - i, out);
+        } else if (say != NULL) {
+            cmn_latin(r.c + i, r.at + i, j - i, say, ctx, out);
         } else {
             size_t k;
 
             for (k = i; k < j; k++) {
-                uint32_t p = punct(r.c[k]);
+                uint32_t p = cmn_punct(r.c[k]);
 
                 if (p)
-                    put(out, CMN_PUNCT | p, r.at[k]);
+                    cmn_put(out, CMN_PUNCT | p, r.at[k]);
             }
         }
     }

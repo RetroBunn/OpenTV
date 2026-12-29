@@ -20,7 +20,7 @@ Choose OpenTV in NVDA's Select Synthesizer dialog.  Its settings are in NVDA's s
 | Pitch | one scale for every voice, so it moves to where a voice is when you choose one |
 | Volume | 0 to 100% |
 
-When NVDA's automatic language switching is on, text that is marked as another language is said by the same speaker's voice in that language.
+When NVDA's automatic language switching is on, text that is marked as another language is said by the same speaker's voice in that language.  With a Mandarin voice this is how to hear English properly, because what is not marked is read with Mandarin's own sounds.
 
 ### Voices of your own
 

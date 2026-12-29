@@ -37,6 +37,10 @@
 #define CMN_F_U 29
 /* the initial as it is before any final: g1 is g */
 #define CMN_I_PLAIN { 0, 1, 2, 3, 4, 5, 6, 7, 7, 9, 9, 11, 12, 12, 14, 14, 16, 16, 18, 18, 20, 21, 22, 23, 24, 25, 25, 27, 28, 29, 30, 30, 32, 32 }
+#define CMN_NCOL 18
 #define CMN_S_YI1 14945
 #define CMN_S_BU4 1260
 #define CMN_S_HUAN2 5378
+#define CMN_S_WEI0 14096
+#define CMN_S_JIA1 5737
+#define CMN_S_DIAN3 2675

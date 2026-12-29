@@ -356,7 +356,7 @@ With the flag the engine looks in a list of its own first, `lang/eng/data/en_wor
 
 It also stops four abbreviations from being read where they are words.  "Log in." was "log inches", and "I ate a fig." was "I ate a figure"; *in.* and *gal* now need a number in front of them, and *fig.* and *prop.* are words after an article.
 
-A word given with `tvtts_add_lexicon` comes before the list.  Mandarin says English words with the English engine and so has it too.
+A word given with `tvtts_add_lexicon` comes before the list.  Mandarin asks the English engine how a word in Latin letters is pronounced, and so has it too.
 
 In French it does seven things:
 

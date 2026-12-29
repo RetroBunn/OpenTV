@@ -152,6 +152,12 @@ typedef struct {
     uint32_t from;
 } syl;
 
+/* A consonant that no vowel comes after, in a word of Latin: it is before syllable `k`. */
+typedef struct {
+    int      ini, k;
+    uint32_t from;
+} loose;
+
 /* A word's thirds, and where each syllable is in it. */
 static void word_prosody(syl *w, int n)
 {
@@ -262,27 +268,82 @@ static double along(const double *p, double u)
     return p[i] + (p[i + 1] - p[i]) * (x - i);
 }
 
-static void phrase(segs *q, const syl *f, int n, uint32_t mark, uint32_t end, int how, int first, int last)
+/* An initial's elements over m frames.  The bursts stay as they are (p. 210); the closure and
+ * what follows the burst give way together.  `apical` is before the vowel of si and shi, or
+ * before none, where the second half of an aspirated one is friction. */
+static void initial(segs *q, const cmn_initial *ini, int m, int apical, uint32_t from)
 {
-    /* What stands in for a word of English at either side: a syllable with a stop and the
-     * first tone after, and one with an open end and the fourth before. */
+    int keep = 0, give = 0, part = 0, was = 0, i;
+
+    for (i = 0; i < ini->n; i++) {
+        if (ini->part[i].alone <= 2)
+            keep += ini->part[i].alone;
+        else
+            give += ini->part[i].alone;
+    }
+    for (i = 0; i < ini->n; i++) {
+        int el = ini->part[i].el, d = ini->part[i].alone;
+
+        if (d > 2) {
+            int to;
+
+            part += d;
+            to = (2 * part * maxi(m - keep, 0) + give) / (2 * give);
+            d = maxi(1, to - was);
+            was = to;
+        }
+        if (apical)
+            el = el == CMN_E_C2 ? CMN_E_S : el == CMN_E_C5 ? CMN_E_SH : el;
+        push(q, el, d, ini->part[i].lou, from);
+    }
+}
+
+/* The fewest frames an initial can have. */
+static int least(const cmn_initial *ini)
+{
+    int n = 0, i;
+
+    for (i = 0; i < ini->n; i++)
+        n += mini(ini->part[i].alone, 3);
+    return n;
+}
+
+static void phrase(segs *q, const syl *f, int n, const loose *c, int nc, uint32_t mark, uint32_t end, int how, int first, int last)
+{
+    /* What stands in for what is said separately at either side: a syllable with a stop and
+     * the first tone after, and one with an open end and the fourth before. */
     static const syl then = { CMN_I_D, CMN_F_A, 1, 0, 0, 1, 0 }, since = { CMN_I_D, CMN_F_A, 4, 0, 0, 1, 0 };
     int joined = last && (how & CMN_JOIN_AFTER), joins = first && (how & CMN_JOIN_BEFORE);
     /* and 30 and 40 ms more, which a tone of the thesis's ended with */
     int pause = last && !(how & CMN_PAUSE_AFTER) ? CMN_LAST : mark == ',' || mark == ';' ? CMN_COMMA + 3 : CMN_STOP + 4;
-    int alone = n == 1 && !joined && !joins, sum = 0, k, i, j;
+    /* A syllable with a consonant beside it is not alone. */
+    int alone = n == 1 && nc == 0 && !joined && !joins, sum = 0, k, i, j;
     double sofar = 0;           /* where the phrase has come to in its lengths, and `sum` in frames */
 
     if (mark == '?' && (joined || !asks(f, n)))
         mark = '.';
-    for (k = 0; k < n; k++) {
+    for (k = 0; k <= n; k++) {
         const syl *s = &f[k];
-        const cmn_initial *ini = &cmn_initials[s->ini];
-        const cmn_final *fin = alone || s->er || !cmn_finals_spoken[s->fin].n ? final_of(s) : &cmn_finals_spoken[s->fin];
+        const cmn_initial *ini;
+        const cmn_final *fin;
         int nf, front, done = 0, gap = 0, whole;
         double at = 0, p[CMN_POINTS];
         tone t;
 
+        /* A consonant by itself is as long as its kind is, wherever it is. */
+        for (; nc > 0 && c->k == k; c++, nc--) {
+            int m;
+
+            ini = &cmn_initials[c->ini];
+            sofar += 100 * exp((cmn_m.i_mean + cmn_m.i_base[c->ini]) / 1000.0);
+            m = maxi(least(ini), rnd(sofar) - sum);
+            initial(q, ini, m, 1, c->from);
+            sum += m;
+        }
+        if (k == n)
+            break;
+        ini = &cmn_initials[s->ini];
+        fin = alone || s->er || !cmn_finals_spoken[s->fin].n ? final_of(s) : &cmn_finals_spoken[s->fin];
         memset(&t, 0, sizeof t);
         if (alone) {
             tone_set(&t, s->tone, CIT_D, CIT_R, CIT_L);
@@ -300,33 +361,9 @@ static void phrase(segs *q, const syl *f, int n, uint32_t mark, uint32_t end, in
             melody(s, before, after, past, left, mark, p);
             sofar += li;
             if (ini->kind) {
-                /* The bursts stay as they are (p. 210); the closure and what follows the
-                 * burst give way together. */
-                int least = 0, keep = 0, give = 0, m, part = 0, was = 0;
+                int m = maxi(least(ini), rnd(sofar) - sum);
 
-                for (i = 0; i < ini->n; i++) {
-                    least += mini(ini->part[i].alone, 3);
-                    if (ini->part[i].alone <= 2)
-                        keep += ini->part[i].alone;
-                    else
-                        give += ini->part[i].alone;
-                }
-                m = maxi(least, rnd(sofar) - sum);
-                for (i = 0; i < ini->n; i++) {
-                    int el = ini->part[i].el, d = ini->part[i].alone;
-
-                    if (d > 2) {
-                        int to;
-
-                        part += d;
-                        to = (2 * part * maxi(m - keep, 0) + give) / (2 * give);
-                        d = maxi(1, to - was);
-                        was = to;
-                    }
-                    if (s->fin == CMN_F_IP || s->fin == CMN_F_IR)
-                        el = el == CMN_E_C2 ? CMN_E_S : el == CMN_E_C5 ? CMN_E_SH : el;
-                    push(q, el, d, ini->part[i].lou, s->from);
-                }
+                initial(q, ini, m, s->fin == CMN_F_IP || s->fin == CMN_F_IR, s->from);
                 sum += m;
             }
             /* What is lost or won by whole frames goes to the next. */
@@ -635,13 +672,17 @@ void cmn_build(const cmn_list *l, double pitch, int how, cmn_frames *out)
 {
     segs q;
     syl *f = (syl *)malloc((l->n ? l->n : 1) * sizeof *f);
+    loose *c = (loose *)malloc((l->n ? l->n : 1) * sizeof *c);
     size_t i;
-    int n = 0, w = 0;           /* syllables in the phrase, and where its last word began */
+    int n = 0, w = 0, nc = 0;   /* syllables in the phrase, where its last word began, and
+                                 * consonants by themselves */
     int first = 1;
 
     memset(&q, 0, sizeof q);
     memset(out, 0, sizeof *out);
-    if (f == NULL) {
+    if (f == NULL || c == NULL) {
+        free(f);
+        free(c);
         out->oom = 1;
         return;
     }
@@ -660,10 +701,16 @@ void cmn_build(const cmn_list *l, double pitch, int how, cmn_frames *out)
             w = n;
         } else if (CMN_IS_PUNCT(x)) {
             if (n > 0) {
-                phrase(&q, f, n, x & 0x7fu, at, how, first, ends(l, i));
+                phrase(&q, f, n, c, nc, x & 0x7fu, at, how, first, ends(l, i));
                 first = 0;
             }
-            n = w = 0;
+            n = w = nc = 0;
+        } else if ((x >> 3 & 63u) == CMN_BARE) {
+            c[nc].ini = (int)(x >> 9);
+            c[nc].k = n;
+            c[nc].from = at;
+            if (c[nc].ini < CMN_NINI && cmn_initials[c[nc].ini].n > 0)
+                nc++;
         } else {
             memset(&f[n], 0, sizeof f[n]);
             f[n].ini = (int)(x >> 9);
@@ -682,4 +729,5 @@ void cmn_build(const cmn_list *l, double pitch, int how, cmn_frames *out)
     free(q.s);
     free(q.f0);
     free(f);
+    free(c);
 }

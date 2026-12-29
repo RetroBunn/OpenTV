@@ -1,0 +1,109 @@
+# Words in Latin letters, in the sounds of Mandarin: read by tools/cmn_ref.py, and by
+# tools/gen_cmn_tab.py for lang/cmn/port/cmn_latin.c.  What a word's sounds are is asked of the
+# English engine, whose alphabet of phonemes this is in.  lang/cmn/research/sources.md says
+# where it is from.
+#
+# vowel: the English phonemes | the final after a consonant, after w, after y | and what is
+# said after it, -r for the suffix.  A final with nothing before it is after w or y if it
+# begins with u or i.
+vowel E,i  i    uei  i
+vowel 4    i    uei  i    -r
+vowel A    ei   uei  ie
+vowel e    ai   uei  ie
+vowel k    ei   uei  ie   er
+vowel a,o,v a   ua   ia
+vowel r    a    ua   ia   -r
+vowel w    ao   uo   iao
+vowel g    uo   uo   iao  -r
+vowel O    ou   uo   iou
+vowel u,b  u    u    iou
+vowel c    u    u    iou  -r
+vowel U    iou  iou  iou
+vowel @,|  e    uo   ie
+vowel 3    e    uo   ie   -r
+vowel I    ai   uai  ia
+vowel 5    ai   uai  ia   er
+vowel f    ao   uo   iao
+vowel y    uo   uo   iao  yi
+#
+# nasal: a vowel, and the n (N) or ng (~) that ends its syllable, which are one final; what is
+# not here is a vowel and then an n.
+nasal aN,vN,a~          an   uan  iang
+nasal fN,oN,wN,rN,v~,o~,w~  ang  uang iang
+nasal eN,3N,@N,|N,e~,@~,|~  en   uen  in
+nasal iN,EN,4N          in   uen  in
+nasal i~,E~             ing  uen  ing
+nasal bN,uN,ON          uen  uen  iong
+nasal u~                ong  ueng iong
+#
+# consonant: the phonemes, the initial, and the one it is before i, if that is another.
+consonant B b
+consonant P p
+consonant D d
+consonant T,t,q t
+consonant G g
+consonant K k
+consonant V,W w
+consonant F f
+consonant Z,x z
+consonant S,X s
+consonant s sh x
+consonant z r
+consonant J zh j
+consonant C ch q
+consonant H,d h
+consonant M m
+consonant N,~ n
+consonant L,j l
+consonant R r
+consonant Y y
+#
+# alone: what a consonant is that no vowel comes after, if that is another.
+alone V f
+#
+# letter: its phonemes, and its name.
+letter A A1    ei1
+letter B BE1   bi4
+letter C SE1   xi1
+letter D DE1   di1
+letter E E1    yi1
+letter F e1F   ai1 f
+letter G JzE1  ji1
+letter H A1Cs  ei1 qi0
+letter I I1    ai1
+letter J JzA1  zhei1
+letter K KA1   kei1
+letter L e1j   ai1 l
+letter M e1M   ai1 m
+letter N e1N   en1
+letter O O1    ou1
+letter P PE1   pi1
+letter Q KU1   k/iou1
+letter R r1    a1 -r
+letter S e1S   ai1 s
+letter T TE1   ti1
+letter U Yb1   you1
+letter V VE1   wei1
+letter W Dv1BYb da1 bu0 liu0
+letter X e1KS  ai1 k s
+letter Y WI1   wai1
+letter Z ZE1   zei1
+#
+# name: the voices', which have tones.
+name Wei wei3
+name Shan shan1
+name Xiao_Le xiao3 le4
+name Da_Gang da4 gang1
+name Qiang qiang2
+name Lao_Wang lao3 wang2
+name Ming ming2
+name Tao tao1
+name Fang fang1
+name Mei mei2
+name Hao hao4
+name Xiao_Kai xiao3 kai3
+name Han han4
+name Xiao_Bao xiao3 bao3
+name Li li4
+name Xiao_Tian xiao3 tian1
+name Wen wen2

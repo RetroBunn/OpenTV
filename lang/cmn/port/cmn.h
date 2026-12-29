@@ -83,6 +83,22 @@ typedef struct {
     uint16_t code;
 } cmn_syllable;
 
+/* Words in Latin letters: lang/cmn/data/latin.txt.  Phonemes are the English engine's.  A
+ * vowel is a column of the cells, and a consonant a row; what is said after a vowel is a
+ * syllable, or the suffix, or 0.  Lists end with a 0, and what is said with 0xffff. */
+typedef struct { char ph; uint8_t col; uint16_t after; } cmn_vowel;
+typedef struct { char ph, n; uint8_t col; } cmn_nasal;
+typedef struct { char ph; uint8_t row; uint16_t alone; } cmn_consonant;
+typedef struct { char ch, ph[8]; uint16_t says[4]; } cmn_letter;
+typedef struct { char name[12]; uint16_t says[3]; } cmn_name;
+
+extern const cmn_vowel     cmn_vowels[];
+extern const cmn_nasal     cmn_nasals[];
+extern const cmn_consonant cmn_consonants[];
+extern const cmn_letter    cmn_letters[];
+extern const cmn_name      cmn_names[];
+extern const uint16_t      cmn_cells[][CMN_NCOL];
+
 extern const cmn_unit     cmn_units[];
 extern const cmn_syllable cmn_pinyin[CMN_NPIN];
 
@@ -106,7 +122,9 @@ int  cmn_is_letter(uint32_t c);
  * done once: there are no digits after it. */
 void cmn_normalise(const uint32_t *text, const uint32_t *at, size_t n, cmn_run *out);
 
-/* A syllable: initial * 512 + final * 8 + tone; the -r suffix; none. */
+/* A syllable: initial * 512 + final * 8 + tone; the -r suffix; none.  In the place of a
+ * final, CMN_BARE: an initial that is said without one. */
+#define CMN_BARE   63u
 #define CMN_SUFFIX 0xfffeu
 #define CMN_NONE   0xffffu
 /* What else there can be in a list of them.  A tone is never above 4, so 5 and 6 are
@@ -124,9 +142,20 @@ typedef struct {
 } cmn_list;
 
 void cmn_list_free(cmn_list *l);
+void cmn_put(cmn_list *l, uint32_t item, uint32_t at);
 
-/* Characters in (code points, each with where it was), syllables out. */
-void cmn_analyse(const uint32_t *text, const uint32_t *at, size_t n, cmn_list *out);
+/* What a character of punctuation is in the list, or 0. */
+uint32_t cmn_punct(uint32_t c);
+
+/* The English engine's phonemes for a word, ended by a 0; not 0 if there are none. */
+typedef int (*cmn_say)(void *ctx, const uint32_t *word, size_t n, char *out, size_t room);
+
+/* Letters and what is between them, with no Chinese in it: words and punctuation. */
+void cmn_latin(const uint32_t *text, const uint32_t *at, size_t n, cmn_say say, void *ctx, cmn_list *out);
+
+/* Characters in (code points, each with where it was), syllables out.  Without a `say` there
+ * is nothing said of what is Latin. */
+void cmn_analyse(const uint32_t *text, const uint32_t *at, size_t n, cmn_say say, void *ctx, cmn_list *out);
 
 /* ---- syllables to frames ------------------------------------------------------- */
 

@@ -17,6 +17,7 @@ BIN = os.path.join(ROOT, 'lang', 'cmn', 'data', 'lexicon.bin')
 INI = ['', 'YU'] + sorted(P.INITIALS)
 FIN = sorted(P.FINALS)
 SUFFIX, NONE = 0xfffe, 0xffff
+BARE = 63               # in the place of a final: the initial is said without one
 UNKNOWN = 223           # the cost of a character alone that nobody has counted
 MAXLEN = 15
 
@@ -623,8 +624,190 @@ def sandhi(w):
 _lex = None
 
 
-def analyse(text):
-    """A list of words, each a list of syllables, and of punctuation."""
+# ---- Latin letters: lang/cmn/data/latin.txt, which says what is in it --------------------
+
+def cell(ini, before_i, fins):
+    """An initial, or none, or w or y, and a vowel as one number, as Pinyin puts them together."""
+    plain_, w, y = fins
+    if ini in ('w', 'y'):
+        f = w if ini == 'w' else y
+    else:
+        f = plain_
+        if ini == '':
+            ini = 'y' if f[0] == 'i' else 'w' if f[0] == 'u' else ''
+        elif f[0] == 'i':
+            ini = before_i
+    if (f[0] == 'u' or f == 'ong') and ini in ('g', 'h', 'k', 'n', 't', 'z', 'zh') or ini == 'l' and f[0] in 'iu' or ini == 'm' and f[0] == 'i':
+        ini += '1'
+    return INI.index(ini) * 512 + FIN.index(f) * 8
+
+
+def _latin():
+    vowels, nasals, cons, alone, letter, names = {}, {}, {}, {}, {}, []
+    cols, rows = [], [('', '')]
+    for ln in open(os.path.join(ROOT, 'lang', 'cmn', 'data', 'latin.txt'), encoding='utf-8'):
+        f = ln.split()
+        if not f or f[0][0] == '#':
+            continue
+        if f[0] in ('vowel', 'nasal'):
+            if tuple(f[2:5]) not in cols:
+                cols.append(tuple(f[2:5]))
+            for q in f[1].split(','):
+                if f[0] == 'nasal':
+                    nasals[q[0], q[1]] = cols.index(tuple(f[2:5]))
+                else:
+                    vowels[q] = cols.index(tuple(f[2:5])), f[5] if len(f) > 5 else ''
+        elif f[0] == 'consonant':
+            rows.append((f[2], f[3] if len(f) > 3 else f[2]))
+            for q in f[1].split(','):
+                cons[q] = len(rows) - 1
+        elif f[0] == 'alone':
+            alone[f[1]] = f[2]
+        else:
+            says = []
+            for q in f[3 if f[0] == 'letter' else 2:]:
+                if q == '-r':
+                    says.append(SUFFIX)
+                elif '/' in q:
+                    i, e = q[:-1].split('/')
+                    says.append(INI.index(i) * 512 + FIN.index(e) * 8 + int(q[-1]))
+                else:
+                    says.append(code(q) if q[-1].isdigit() else INI.index(q) * 512 + BARE * 8)
+            if f[0] == 'letter':
+                letter[f[1]] = f[2], says
+            else:
+                names.append(([O(c) for c in f[1].replace('_', ' ')], says))
+    bare = {q: INI.index(alone.get(q, rows[k][0])) * 512 + BARE * 8 for q, k in cons.items()}
+    return vowels, nasals, cons, bare, letter, names, [[cell(*r, c) for c in cols] for r in rows]
+
+
+VOWELS, NASALS, CONS, ALONE, LETTER, NAMES, CELLS = _latin()
+AFTER = {'er': code('er0'), 'yi': code('yi0')}
+SIGNS = {O('&'): 'and', O('@'): 'at', O('#'): 'sharp'}
+
+
+def sounds(ph, word):
+    """A stretch of phonemes in syllables, onto `word`: consonants that a vowel comes after are
+    its initial, the last of them, and the others are said alone.  A stressed syllable has the
+    first tone, or the fourth if it is the word's last, which latin_word sees to."""
+    ph = ph.replace('Cs', 'C').replace('Jz', 'J').replace('CR', 'TR').replace('JR', 'DR').replace('Yb', 'U')
+    ph = ph.replace('l', '@j').replace('n', '@N').replace('m', '@M')
+    q = [c for c in ph if c in CONS or c in VOWELS or c in '12']
+    i, held = 0, ''
+    while i < len(q):
+        c = q[i]
+        i += 1
+        if c in '12':
+            continue
+        if c in CONS:
+            if held:
+                word.append(ALONE[held])
+            held = c
+            continue
+        t = 1 if q[i:i + 1] and q[i] in '12' else 0
+        i += t
+        col, after = VOWELS[c]
+        # The vowel's n or ng, unless it is the next one's.  An m before b or p is an n.
+        nx, then = q[i] if i < len(q) else '', q[i + 1] if i + 1 < len(q) else ''
+        n = '~' if nx == '~' else 'N' if (nx == 'N' and then not in VOWELS) or (nx == 'M' and then in ('B', 'P')) else ''
+        if n and (c, n) in NASALS:
+            col, after = NASALS[c, n], ''
+            i += 1
+        if held == 'V' and c == 'U':        # there is no initial for it before that
+            word.append(code('wei0'))
+            held = ''
+        word.append(CELLS[CONS[held] if held else 0][col] + t)
+        held = ''
+        if after == '-r':
+            word.append(SUFFIX)
+        elif after:
+            word.append(AFTER[after])
+    if held:
+        word.append(ALONE[held])
+
+
+def latin_word(w, ph):
+    """A word as the English engine has it, `&` or `%` before each part, in syllables."""
+    parts = [x for x in ph.replace('%', '&').replace('.', '').split('&') if x]
+    word = []
+    up = [chr(c) for c in w if 65 <= c <= 90 or 97 <= c <= 122]
+    spelled = len(parts) == len(w)
+    for x in parts:
+        # A letter's name, if the word is one letter, or letters and no more, or has it as a capital.
+        name = next((says for ch, (p, says) in LETTER.items() if (x == p or x == 'I' == ch) and
+                     (spelled or ch in up or x == 'I')), None)
+        if name is not None:
+            word += name
+            continue
+        k = len(word)
+        sounds(x, word)
+        if not any(is_full(c) for c in word[k:]):       # nothing but consonants
+            word[k:] = [c & ~511 | FIN.index('e') * 8 for c in word[k:]]
+    last = max((k for k, c in enumerate(word) if is_full(c)), default=None)
+    if last is not None and word[last] & 7 == 1 and not spelled and len(parts) == 1:
+        word[last] += 3
+    return word
+
+
+def is_full(k):
+    return k < SUFFIX and k >> 3 & 63 != BARE
+
+
+def is_mark(c):
+    return c in (O("'"), 0x2019)
+
+
+def latin(s, i, j, say):
+    """Letters and what is between them: words and punctuation."""
+    out, k = [], i
+
+    def letter(m):
+        return i <= m < j and is_letter(s[m])
+
+    while k < j:
+        c = s[k]
+        if letter(k):
+            for name, says in NAMES:
+                if s[k:k + len(name)] == name and k + len(name) <= j and not letter(k + len(name)):
+                    e = k + len(name)
+                    out.append(list(says))
+                    break
+            else:
+                e = k + 1
+                while letter(e) or e < j and is_mark(s[e]) and letter(e + 1):
+                    e += 1
+                w = latin_word(s[k:e], say(s[k:e]))
+                if w:
+                    out.append(w)
+            k = e
+            continue
+        near = k - 1
+        while near > i and s[near] == 32:
+            near -= 1
+        # What English has a word for, beside a word; a point inside a name; what is in an
+        # address is no pause.
+        w = None
+        if c in SIGNS and letter(k - 1 if c == O('#') else near):
+            w = [O(x) for x in SIGNS[c]]
+            w = latin_word(w, say(w))
+        elif c == O('+') and (letter(k - 1) or k - 1 >= i and s[k - 1] == c and letter(k - 2)):
+            w = [code('jia1')]
+        elif c == O('.') and letter(k - 1) and letter(k + 1):
+            if letter(k - 2) and letter(k + 2):
+                w = [code('dian3')]
+        elif c in (O(':'), O('?'), O('!'), O(',')) and letter(k - 1) and (letter(k + 1) or k + 1 < j and s[k + 1] == O('/')):
+            pass
+        elif c in END:
+            out.append(END[c])
+        if w:
+            out.append(w)
+        k += 1
+    return out
+
+
+def analyse(text, say=None):
+    """A list of words, each a list of syllables, and of punctuation.  `say` is what gives the
+    English engine's phonemes for a word; without it there is nothing said of what is Latin."""
     global _lex
     if _lex is None:
         _lex = Lex()
@@ -641,7 +824,7 @@ def analyse(text):
             sandhi(w)
             out += [p for _t, p in w]
         else:
-            out += [END[c] for c in s[i:j] if c in END]
+            out += latin(s, i, j, say) if say else [END[c] for c in s[i:j] if c in END]
         i = j
     return out
 
@@ -650,6 +833,8 @@ def spell(k):
     """A syllable's number as letters, for a person."""
     if k == SUFFIX:
         return 'r'
+    if k >> 3 & 63 == BARE:
+        return INI[k >> 9]
     return '%s+%s%d' % (INI[k >> 9], FIN[k >> 3 & 63], k & 7)
 
 
@@ -665,12 +850,14 @@ def phrases(items):
         word = []
         for k in x:
             if k == SUFFIX:
-                if word:
+                if word and not word[-1].bare:
                     word[-1].er = True
                 elif words:
                     words[-1][-1].er = True
                 continue
-            word.append(P.Syl(INI[k >> 9], FIN[k >> 3 & 63], k & 7))
+            bare = k >> 3 & 63 == BARE
+            word.append(P.Syl(INI[k >> 9], '' if bare else FIN[k >> 3 & 63], k & 7))
+            word[-1].bare = bare
         if word:
             words.append(word)
     if words:
@@ -680,6 +867,6 @@ def phrases(items):
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    for x in analyse(' '.join(sys.argv[1:])):
+    for x in analyse(' '.join(sys.argv[1:]), P.phonemes):
         print(x if isinstance(x, str) else ' '.join(map(spell, x)), end='  ')
     print()

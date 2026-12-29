@@ -606,7 +606,7 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * "closet" with "close", say "dev" as "deaf", and have never met a login or an inbox.
  * With this on it has a list of its own for them, lang/eng/data/en_words.txt, and "Log in."
  * is no longer read as a length in inches.  Words from tvtts_add_lexicon come first, as
- * they do before the dictionary.  Mandarin says English words with the same engine and has
+ * they do before the dictionary.  Mandarin asks the same engine for the sounds of a word and has
  * these too; what British English says its own way is part of the language and does not
  * depend on this.
  *
