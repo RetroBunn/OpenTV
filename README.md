@@ -155,7 +155,7 @@ The first ten of each language are Centigram's, in the engine's own order.  The 
 
 The library numbers the voices across the languages, in the order of the table, so Dieter is 17 and Didier 34.  Centigram's languages are in the order SAPI 4 lists them, and OpenTV's come after.
 
-Each voice is a row of fifteen integers that bend the synthesiser's 22 parameter tracks on the way past, most of them stored as percentage deviations from voice 0, with its pitch, its speed and a few more settings beside them.  [docs/VOICES.md](docs/VOICES.md) has the details, and `tools/voicedump.py` prints them out of your own binaries.
+Each voice is a row of fifteen integers that bend the synthesiser's 22 parameter tracks on the way past, the first seven of them stored as percentage deviations from voice 0, with its pitch, its speed and a few more settings beside them.  [docs/VOICES.md](docs/VOICES.md) has the details, and `tools/voicedump.py` prints them out of your own binaries.
 
 That means a voice can be written by hand.  Each of OpenTV's seven is stored as how it differs from one of Centigram's, so no table from the original binaries is copied into the source for them, and none of them changes anything for voices 0 to 9.
 
