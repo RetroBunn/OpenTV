@@ -4222,6 +4222,59 @@ static void test_glide_smooth(void)
 }
 
 /*
+ * A given period that moves past a whole number of samples does not make the voice jump.
+ * Synth_Frame works out how loud a pulse is, and how long, from the whole samples of its
+ * period, so a 256th of a sample could make a voice a quarter louder and end its pulses a
+ * sample or two later.  A note held with vibrato on such a period clicked twice in every
+ * swing: a C5, at 21.  (With the glides on, so that the pulses of the two begin together.)
+ */
+static void test_given_pulse(void)
+{
+    enum { N = 40, FROM = 12, TO = 120 };
+    static uint8_t fr[N * TVTTS_FRAME_TRACKS];
+    static uint16_t under[N], whole[N];
+    sink a = {0}, b = {0};
+    double worst = 0;
+    int i, p, at = 0;
+
+    steady(fr, N, 1);
+    tvtts_set_extensions(WHOLE);
+    for (p = FROM; p <= TO; p++) {
+        /* the first periods are left out, and the next ten are heard: by the last of
+         * them the two are a tenth of a sample apart, and no more */
+        size_t from = (size_t)TVTTS_LEAD_FRAMES * 110 + (size_t)p * 6, j;
+        double apart = 0, all = 0;
+
+        for (i = 0; i < N; i++) {
+            whole[i] = (uint16_t)(p * TVTTS_PERIOD_UNIT);
+            under[i] = (uint16_t)(whole[i] - 1);
+        }
+        for (i = 0; i < 2; i++) {
+            tvtts_synth *s = tvtts_create(11025);
+
+            tvtts_speak_frames_periods(s, fr, i ? whole : under, N, on_event, i ? &b : &a);
+            tvtts_destroy(s);
+        }
+        for (j = from; j < from + (size_t)p * 10 && j < a.n && j < b.n; j++) {
+            double d = (double)a.pcm[j] - b.pcm[j];
+
+            apart += d * d;
+            all += (double)b.pcm[j] * b.pcm[j];
+        }
+        if (all <= 0 || apart / all > worst) {
+            worst = all <= 0 ? 1 : apart / all;
+            at = p;
+        }
+        sink_free(&a);
+        sink_free(&b);
+    }
+    printf("    [a 256th of a sample less than a whole period, %d to %d: %.1f dB at the most, at "
+           "%d]\n",
+           FROM, TO, 10 * log10(worst + 1e-12), at);
+    check(worst < 0.02, "a period a 256th short of a whole one sounds as the whole one does");
+}
+
+/*
  * TVTTS_EXT_FINE: every word a minute a rate of its own, in every language.
  */
 static void test_fine_rate(void)
@@ -6043,6 +6096,7 @@ int main(void)
     test_fine_rate();
     test_glide();
     test_glide_smooth();
+    test_given_pulse();
     test_sample_rate();
     test_wide();
     test_clarity();

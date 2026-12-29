@@ -280,6 +280,8 @@ TVTTS_API int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s,
  * same proportion.  So a creaky voice keeps its creak, a voice without jitter
  * (Peter, Frank) plays the period exactly, and a frame given a period should
  * keep its pitch in track 17 too, which is what says how deep the jitter goes.
+ * How loud and how long its pulses are comes from the period as it is given,
+ * fraction and all, so one that moves, as for vibrato, does not step or click.
  *
  * The engine's own pitches make periods of 22 to 221 samples at 11025 Hz, 16
  * to 161 at 8000: 510 to 50 Hz.  A period given can go past them both ways,

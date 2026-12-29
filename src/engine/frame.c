@@ -184,6 +184,37 @@ static int32_t with_jitter(int32_t q, int32_t pitch, int32_t jittered)
     return (int32_t)(((int64_t)q * pitch + jittered / 2) / jittered);
 }
 
+/*
+ * OpenTV: how fast the pulse of a period that was given goes, and how loud it is, from the
+ * period to a 256th of a sample.  Synth_Frame works both out in whole samples.  The level
+ * is a quarter of the period, so at 21 samples, a C5 at 11025 Hz, it goes from 4 to 5 and
+ * the voice is a quarter louder.  The pulse takes a set share of the period, so as that
+ * gets longer the end of the pulse, where most of the sound is, moves by a sample or two
+ * at once.  Speech is past such a step in a moment, but a note held with vibrato goes over
+ * one and back many times a second, and each time is a click.
+ *
+ * `slot` is the period less one, in 256ths, as the engine counts it.  The engine rounds
+ * down at each stage, which takes off half a step on the average, and the same is taken off
+ * here, so that a voice is as loud and as bright as it was.
+ */
+static int32_t given_speed(int32_t slot, int32_t share, int32_t open)
+{
+    int64_t v = ((int64_t)(slot - 128) * share) / 0x7fff - 128;
+
+    v = (v * open) / 0x7fff - 128;
+    if (v > 0x8b * 256)
+        v = 0x8b * 256;
+    if (v * 0x7fff <= (int64_t)102940 * 256)    /* the fastest there is: see Synth_Frame */
+        return 0x7fff;
+    return (int32_t)(((int64_t)102940 * 256 + v / 2) / v);
+}
+
+static int16_t given_level(int32_t slot, int32_t gain)
+{
+    slot -= 2 * 256;
+    return tv_v_held((int32_t)(((int64_t)(slot < 128 ? 128 : slot) * gain) >> 10));
+}
+
 /* A voice's percentages on the four formants and their bandwidths; and where the fifth
  * then is. */
 static int32_t voice_formants(int32_t *p, const int32_t *adj)
@@ -416,7 +447,8 @@ void TV_THISCALL Synth_Frame(Engine *self)
     int32_t f30, f31;                   /* OpenTV: the two jittered pitches */
     int32_t gl_plain;                   /* OpenTV: the pitch before its five moved (tv_glide.h) */
     int16_t gl30, gl31;
-    int32_t given = 0;                  /* OpenTV: a period tv_tap_period gave */
+    int32_t given = 0;                  /* OpenTV: a period tv_tap_period gave, less one, in
+                                           256ths of a sample */
     int32_t breath = 0;                 /* OpenTV: and the noise in a breathy voice */
     int32_t span;                       /* OpenTV: the speed split's step (rs_span) */
     int16_t w;
@@ -565,7 +597,7 @@ void TV_THISCALL Synth_Frame(Engine *self)
                 self->filt_coef[30] = (int16_t)((q30 >> 8) - 1);
                 self->filt_coef[31] = (int16_t)((q31 >> 8) - 1);
                 w = self->filt_coef[30];
-                given = 1;
+                given = q30 - 256;
                 /* with the glides on the engine adds the leftovers up itself, and each
                  * period begins where they put it, between two samples (src/tv_glide.h) */
                 if (tv_ext_glide)
@@ -601,8 +633,11 @@ void TV_THISCALL Synth_Frame(Engine *self)
          * pulse there is, halves of 3.1 samples.  A frame with no pulse at
          * all, track 19 at 0, keeps none.
          */
-        if ((given || tv_v_changed(t1c)) && v < 4 && p[19] > 0)
+        if (tv_v_changed(t1c) && v < 4 && p[19] > 0)
             self->filt_coef[1] = 0x7fff;
+        /* and a period that was given has its pulse from all of it, not its whole samples */
+        if (given && p[19] > 0)
+            self->filt_coef[1] = (int16_t)given_speed(given, p[19] << 11, g_tab_57c8[p[18]]);
 
         self->filt_coef[34] = (int16_t)g_tab_123a48[p[0]];
         v = Synth_MulQ15((int32_t)self->filt_coef[34], g_tab_5a78[p[18]]);
@@ -622,7 +657,11 @@ void TV_THISCALL Synth_Frame(Engine *self)
             v = v * (100 - k) / 100;
         }
         self->filt_coef[34] = (int16_t)v;
-        w = tv_v_kept(tv_v_changed(t1c), (int16_t)(self->filt_coef[30] >> 2) * (int16_t)v);
+        if (given)
+            w = given_level(given, (int16_t)v);
+        else
+            w = tv_v_kept(tv_v_changed(t1c),
+                          (int16_t)(self->filt_coef[30] >> 2) * (int16_t)v);
         self->filt_coef[34] = w;
         self->filt_coef[35] = w;
 
