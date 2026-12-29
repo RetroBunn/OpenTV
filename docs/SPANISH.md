@@ -6,7 +6,7 @@ Spanish is a second decompilation, of a different engine.  This file is the work
 
 `CGRM_ES.DLL` is not the English engine with Spanish tables in it.  It is two years older, a third of the code, and has a `.bss` section English does not.  Of the functions this project annotates in `CGRM_EN.DLL`, 12 to 16% appear in `CGRM_ES.DLL` at all, and by module the figure is zero for stage 0 through stage 3, `synth.c`, `generate.c`, `engine.c` and `preformat.c`.  The four 1995 engines (German, Spanish, French, Italian) share 40 to 47% with *each other*, so they are one family and English is another.  docs/VOICES.md has the table.
 
-What does carry over is the synthesiser.  These are byte-identical between the two generations:
+What does carry over is the synthesizer.  These are byte-identical between the two generations:
 
 * `g_syn8k_*` and `g_syn11k_*`, the resonator tables
 * `g_param_max`, `g_param_init`, `g_default_params`
@@ -18,7 +18,7 @@ So the Klatt cascade and its 22-track parameter model are the same design in bot
 
 Reading 766 unknown functions cold is not the way in.  The shared tables give a way to find things instead: whatever code reads a table we already understand is the part of the engine we already understand.
 
-Scan the relocations inside `.text` for entries pointing at an anchor table, map each to its containing function, and the synthesiser falls out.  That is how `sub_1000e6f0` was found: it is the only function referencing all six resonator tables.
+Scan the relocations inside `.text` for entries pointing at an anchor table, map each to its containing function, and the synthesizer falls out.  That is how `sub_1000e6f0` was found: it is the only function referencing all six resonator tables.
 
 It is `Synth_InitFilters`, beyond reasonable doubt:
 
@@ -170,7 +170,7 @@ The size of `pre_ring`, 0x100 rather than 0x1000, comes from `Preformat_Run`, wh
 
 ## The two layouts run in step
 
-Through the synthesiser and output region, once several fields were placed, the Spanish offsets turned out to be the English ones less a constant 0x19e4:
+Through the synthesizer and output region, once several fields were placed, the Spanish offsets turned out to be the English ones less a constant 0x19e4:
 
 | field | English | Spanish | difference |
 |---|---|---|---|
@@ -436,7 +436,7 @@ This round leaves one thing honestly unfinished.  `TextIn_Tokenize`'s mode-4 bra
 Building a unit case for it would mean constructing a token list by hand and comparing two heaps of malloc'd tokens at different addresses, which is a great deal of machinery for one constant that the disassembly already settles.  The proportionate thing is to leave it and say so, in the source as well as here, so that it is a known gap rather than an unexamined one.  It closes by itself once the tokenizer proper is written and it becomes possible to say which tokens get the bit.
 ## The engine's lifecycle
 
-`Engine_Construct`, `Engine_Init`, `Engine_Reset`, `Engine_ResetRings`, `Engine_ResetNodes` and `Engine_Step` are the object's whole life.  Most of this was read in earlier rounds and written up before a line of it was compiled, so writing it was largely transcription: the cascade with its 0x69, 0x37, 0x37 and 0xf thresholds, the ten defaults, the twelve-call reset chain, the pool loop.  With the rings and the node pool underneath it, the engine's skeleton is now OpenTV's code end to end, with the five stages and the synthesiser still running as the original inside it.
+`Engine_Construct`, `Engine_Init`, `Engine_Reset`, `Engine_ResetRings`, `Engine_ResetNodes` and `Engine_Step` are the object's whole life.  Most of this was read in earlier rounds and written up before a line of it was compiled, so writing it was largely transcription: the cascade with its 0x69, 0x37, 0x37 and 0xf thresholds, the ten defaults, the twelve-call reset chain, the pool loop.  With the rings and the node pool underneath it, the engine's skeleton is now OpenTV's code end to end, with the five stages and the synthesizer still running as the original inside it.
 
 One deviation from English had to be reproduced deliberately.  `Engine_ResetNodes` hands each of the five stage contexts eight of the nine preformat fields; English hands over nine.  The one it leaves alone is `p_38`, which takes `flags_A`.  So in this engine a reset does not undo an `ESC[A` or `ESC[D`, and whatever the escape parser last put there survives.
 
@@ -482,7 +482,7 @@ It is also load-bearing, and both tests say so loudly.  Reducing the class to En
 There are two smaller differences.  `Stage0_MatchWord` does not raise `s0_1c1c` for lists 1, 0xd and 0xe the way English's does, and every range test in `Stage0_CharClass` is compiled signed, which comes to the same answer for every byte: a byte of 0x80 or more fails the lower bound signed and the upper bound unsigned.
 ## Stage 4 and the parameter tracks
 
-Stage 4 is the last stage and the only one the host drives directly: `Engine_Step` calls it before and after the synthesis loop.  It walks its window executing control nodes and counting off the phonemes the synthesiser has already taken, and whatever it finishes goes back to the pool, because there is nowhere below it to pass work to.
+Stage 4 is the last stage and the only one the host drives directly: `Engine_Step` calls it before and after the synthesis loop.  It walks its window executing control nodes and counting off the phonemes the synthesizer has already taken, and whatever it finishes goes back to the pool, because there is nowhere below it to pass work to.
 
 The three track writers came with it.  Each of the 22 parameter tracks is a 256-byte ring, which is why every write is masked with 0xff.  `Track_Fill` writes a constant; the two blends walk a shape curve, easing the track from where it is towards a target, forwards from a position or backwards from one.  A shape is a run of weights terminated by a zero, so the curve decides its own length and the count is only a cap.  All three are English's, and so is `Synth_MulQ15`, the `(a * b) / 0x7fff` both blends run every sample through.
 
@@ -806,7 +806,7 @@ Lernout & Hauspie shipped TruVoice inside their TTS3000 system, and two of those
 
 `SPMct160.dll` (124 KB, 1999) is the language control and is no use at all: its exports are the TTS3000 front-end API (`TtsEgConvertText`, `TtsEgGetPcmData`, `TtsEgProsodyHndl`), `xmatch` scores 0 of 766 functions against it at any threshold, and it shares no engine data.  Where it does arithmetic it works on 32-bit state with the coefficients compiled in as strength-reduced constants (`0xf`, `0x11`, `0x81`, `0x101`, `0x1ff`, all 2^n +/- 1), which is a different algorithm from anything here.  It does carry the pipeline configuration in plain text, e.g. `T="Pm(TTS);G(TTS);Pos(TTS);Morph(TTS);M(number);D(number)"`, which says which stages TTS3000 handles and which are L&H's own.
 
-`SPMtv160.dll` (268 KB, 1998) is the synthesiser, and it is the same engine.  It exports `vfOpen`, `vfGenPcm`, `vfSetSpkr`, `vfTuneSpkr`, `vfP2Tic`, `vfSetSegDb`, `vfSetSynthRange` and their fellows; its `.text` is only 64 KB across 175 functions, because the whole text front end is TTS3000's rather than its own.
+`SPMtv160.dll` (268 KB, 1998) is the synthesizer, and it is the same engine.  It exports `vfOpen`, `vfGenPcm`, `vfSetSpkr`, `vfTuneSpkr`, `vfP2Tic`, `vfSetSegDb`, `vfSetSynthRange` and their fellows; its `.text` is only 64 KB across 175 functions, because the whole text front end is TTS3000's rather than its own.
 
 The data is shared, in bulk.  Comparing `.data` and `.rdata` against `CGRM_ES.DLL` finds 85,561 bytes in runs of 48 bytes or more.  One of them settles what it is: the run at `CGRM_ES 0x10049970` is 584 bytes long, and `0x10049970 + 584` is exactly the end of `g_pulse_gain`, so the block is `g_pulse_shape` and `g_pulse_gain` back to back and byte-identical.  In `CGRM_ES.DLL` nothing reads it but `Synth_Generate`; in `SPMtv160.dll` nothing reads its copy but `sub_1000266a`.
 

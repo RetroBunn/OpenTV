@@ -265,7 +265,7 @@ The stops were quiet for another reason too.  T and K are followed by a short ph
 
 "The other engines" is the average of the English, German, Italian and Spanish ones, of those that have the sound.  A Z has as much as it had, but 9 dB under the vowel at the top where it had 40.  No other engine but the English has a J, so its spectrum is half way from that of a French CH.  What the engine does to a level for the sounds beside it, such as less for a T before an *é*, it does to these.
 
-A person's S is not this strong below 5,500 Hz, which is all that the synthesiser has.  In the recordings of "The tunes" above it is 19 under the vowel there, and has most of itself higher up.  The other engines put that part between 4,000 and 5,500 Hz, where it can be heard, and so does this.  An R after a P, a T or a K was 24 under, and is 16 now that what is before it has its noise; the reader's is 16.
+A person's S is not this strong below 5,500 Hz, which is all that the synthesizer has.  In the recordings of "The tunes" above it is 19 under the vowel there, and has most of itself higher up.  The other engines put that part between 4,000 and 5,500 Hz, where it can be heard, and so does this.  An R after a P, a T or a K was 24 under, and is 16 now that what is before it has its noise; the reader's is 16.
 
 Fabrice and the voices from TextAssist have a filter for hiss of their own, and it is applied to these levels as it is in the other languages.
 

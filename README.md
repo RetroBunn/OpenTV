@@ -155,7 +155,7 @@ The first ten of each language are Centigram's, in the engine's own order.  The 
 
 The library numbers the voices across the languages, in the order of the table, so Dieter is 17 and Didier 34.  Centigram's languages are in the order SAPI 4 lists them, and OpenTV's come after.
 
-Each voice is a row of fifteen integers that bend the synthesiser's 22 parameter tracks on the way past, the first seven of them stored as percentage deviations from voice 0, with its pitch, its speed and a few more settings beside them.  [docs/VOICES.md](docs/VOICES.md) has the details, and `tools/voicedump.py` prints them out of your own binaries.
+Each voice is a row of fifteen integers that bend the synthesizer's 22 parameter tracks on the way past, the first seven of them stored as percentage deviations from voice 0, with its pitch, its speed and a few more settings beside them.  [docs/VOICES.md](docs/VOICES.md) has the details, and `tools/voicedump.py` prints them out of your own binaries.
 
 That means a voice can be written by hand.  Each of OpenTV's seven is stored as how it differs from one of Centigram's, so no table from the original binaries is copied into the source for them, and none of them changes anything for voices 0 to 9.
 
@@ -165,7 +165,7 @@ A voice can be made out of any of these by changing some of its twenty-two setti
 
 ## Projects that use OpenTV
 
-[Singing Voice Studio](https://github.com/masonasons/SingingVoiceStudio), by Mason, is a program for writing songs and having speech synthesisers sing them, and it is built to be used with a screen reader.  TruVoice is one of the engines that sing in it.  On Windows it has OpenTV's American English engine compiled in, with all seventeen voices.
+[Singing Voice Studio](https://github.com/masonasons/SingingVoiceStudio), by Mason, is a program for writing songs and having speech synthesizers sing them, and it is built to be used with a screen reader.  TruVoice is one of the engines that sing in it.  On Windows it has OpenTV's American English engine compiled in, with all seventeen voices.
 
 ## How it is verified
 
@@ -235,7 +235,7 @@ The German engine has 277 functions and 90,045 bytes, byte-exact over its corpus
 
 The French engine has 292 functions and 103,125 bytes, byte-exact over its corpus and over thousands of made-up inputs.  More than half of it has nothing like it in the other three.  Its spelling rules are the same machine as the 1997 English engine's, its sounds are written out as a hundred functions where the others have tables, and its ten voices were tuned on their own.  It is the language that OpenTV changes most: its melody, its timing and speed, its vowels, the noise of its consonants, its R and its voices.  The record is [docs/FRENCH.md](docs/FRENCH.md).
 
-Mandarin is OpenTV's own, since no Mandarin TruVoice has surfaced to decompile.  Its front end is built from the phonetics literature, takes text in Chinese characters, and drives the 1997 synthesiser frame by frame, so it has the American voices and all the same rates and pitches.  English words in it are said by the English engine in the same voice, and numbers, dates and money are said in Chinese.  See [docs/MANDARIN.md](docs/MANDARIN.md).
+Mandarin is OpenTV's own, since no Mandarin TruVoice has surfaced to decompile.  Its front end is built from the phonetics literature, takes text in Chinese characters, and drives the 1997 synthesizer frame by frame, so it has the American voices and all the same rates and pitches.  English words in it are said by the English engine in the same voice, and numbers, dates and money are said in Chinese.  See [docs/MANDARIN.md](docs/MANDARIN.md).
 
 ## Documentation
 

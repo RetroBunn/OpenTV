@@ -10,7 +10,7 @@ Mandarin is OpenTV's own.  An article said that Centigram showed Mandarin among 
 |---|---|
 | `lang/cmn/port/cmn_num.c` | numbers into characters, and Pinyin with its tones into syllables |
 | `lang/cmn/port/cmn_text.c` | characters into words, words into syllables, and the tones that change in company |
-| `lang/cmn/port/cmn_front.c` | syllables into the synthesiser's frames |
+| `lang/cmn/port/cmn_front.c` | syllables into the synthesizer's frames |
 | `lang/cmn/port/tvtts_cmn.c` | a language of the library: pieces of text, escapes, marks, voices |
 | `lang/cmn/port/cmn_tab.c` | tables, generated |
 | `lang/cmn/data/lexicon.bin` | the dictionary, compiled, and built into the library |
@@ -18,13 +18,13 @@ Mandarin is OpenTV's own.  An article said that Centigram showed Mandarin among 
 
 Mandarin has no engine of its own.  A Mandarin synth is an English one with another way of speaking, as a British one is, so the rate, the pitch, the volume, the voices and the sample rates are the 1997 engine's.  Text becomes frames, 22 parameters every hundredth of a second, and the engine says them.
 
-A word in Latin letters is English's to say, in the same voice, and there is no gap where the two meet: its frames are taken from the English engine and go into the same stream, so the synthesiser never stops.  A number is never English's: whatever stands beside it, it is said in Chinese, and so are dates, times, money, percentages, fractions, ranges, scores, telephones, units and sums.
+A word in Latin letters is English's to say, in the same voice, and there is no gap where the two meet: its frames are taken from the English engine and go into the same stream, so the synthesizer never stops.  A number is never English's: whatever stands beside it, it is said in Chinese, and so are dates, times, money, percentages, fractions, ranges, scores, telephones, units and sums.
 
 A line of text that ends without a mark is a sentence if it is short, as in the other languages, which end one of fewer than forty characters with a full stop; and an empty line ends what is before it.  Their forty is in bytes, where a character of Chinese was two, and so it is twenty of them here.  A longer line goes on in the next, and between two characters of Chinese there is nothing where a space would be in English, since it is as often as not a word that is divided.
 
 ## The speech
 
-Bo Shi's thesis (UCL, 1990) is a whole system by rule for a formant synthesiser, and most of this is that.  A syllable is an initial and a final, each a few *elements* in a row, 105 in all; an element has a target for each parameter, and where two meet, the one of higher rank says what the value is at the boundary and how long it takes to get there.  Tones are pieces of a cosine over the final.  How wide and how high goes by the prominence of the syllable in its word and by its place in the phrase.
+Bo Shi's thesis (UCL, 1990) is a whole system by rule for a formant synthesizer, and most of this is that.  A syllable is an initial and a final, each a few *elements* in a row, 105 in all; an element has a target for each parameter, and where two meet, the one of higher rank says what the value is at the boundary and how long it takes to get there.  Tones are pieces of a cosine over the final.  How wide and how high goes by the prominence of the syllable in its word and by its place in the phrase.
 
 These parts are not his:
 

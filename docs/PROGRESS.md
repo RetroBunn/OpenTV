@@ -131,7 +131,7 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_VOICE`, for German only, lets a host choose Marga, the tenth voice, which `CGRM_DE.DLL` has and does not offer.  See docs/GERMAN.md.
 
-The output rates of 16000, 22050, 32000, 44100 and 48000 Hz are OpenTV's too, and have no flag, since a program gets one by asking for it.  The engine goes on at 11025 and a wide-band filter makes the higher rate of that, with a top over 5.5 kHz from a second synthesiser that goes along with it.  See `src/port/wide.c`, `src/port/wide_top.c`, `tools/gen_wide.py` and docs/LIBRARY.md.
+The output rates of 16000, 22050, 32000, 44100 and 48000 Hz are OpenTV's too, and have no flag, since a program gets one by asking for it.  The engine goes on at 11025 and a wide-band filter makes the higher rate of that, with a top over 5.5 kHz from a second synthesizer that goes along with it.  See `src/port/wide.c`, `src/port/wide_top.c`, `tools/gen_wide.py` and docs/LIBRARY.md.
 
 ## Test corpus
 

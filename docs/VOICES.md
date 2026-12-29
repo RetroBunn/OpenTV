@@ -130,18 +130,18 @@ So the engine will act as a bare formant-frame synthesizer on demand (you can pl
 
 ### Driving it from C instead, which is the way to drive a voice
 
-The escapes are fine for a handful of frames and are not a way to synthesise anything long.  They travel as control nodes through a pipeline sized for speech: past about ten of them the queue stops delivering what was asked, and a run of bare `ESC[<n>g` holds after a change sequence replays that sequence rather than holding its last frame.  Rendering in short pieces and splicing the audio works, but every splice restarts the glottal phase: measured across one 0.8 s utterance, the joins stepped up to 46% of local peak, which is heard.
+The escapes are fine for a handful of frames and are not a way to synthesize anything long.  They travel as control nodes through a pipeline sized for speech: past about ten of them the queue stops delivering what was asked, and a run of bare `ESC[<n>g` holds after a change sequence replays that sequence rather than holding its last frame.  Rendering in short pieces and splicing the audio works, but every splice restarts the glottal phase: measured across one 0.8 s utterance, the joins stepped up to 46% of local peak, which is heard.
 
-`tvtts_speak_frames` writes the frames where `Stage3_Hold` would have written them and lets the synthesiser run straight through, so nothing is spliced:
+`tvtts_speak_frames` writes the frames where `Stage3_Hold` would have written them and lets the synthesizer run straight through, so nothing is spliced:
 
 ```c
 uint8_t frames[N * TVTTS_FRAME_TRACKS];   /* 22 tracks per 10 ms frame */
 tvtts_speak_frames(s, frames, N, on_event, NULL);
 ```
 
-Stages 0 to 3 are bypassed completely (nothing is read and no phoneme is looked up), so this is how to synthesise something the front end has no notion of.  It is English only, as the phoneme entry points are.
+Stages 0 to 3 are bypassed completely (nothing is read and no phoneme is looked up), so this is how to synthesize something the front end has no notion of.  It is English only, as the phoneme entry points are.
 
-The frames to start from can be the engine's own: `tvtts_phonemes_to_frames` hands over every frame the synthesiser reads for a phoneme string, with where each phoneme begins, and spoken back they are the same audio byte for byte.  `tvtts_speak_frames_periods` takes a period for each frame to a 256th of a sample, far finer than track 17 can say it, and keeps the voice's jitter on it.  docs/LIBRARY.md, "Frames", has both.
+The frames to start from can be the engine's own: `tvtts_phonemes_to_frames` hands over every frame the synthesizer reads for a phoneme string, with where each phoneme begins, and spoken back they are the same audio byte for byte.  `tvtts_speak_frames_periods` takes a period for each frame to a 256th of a sample, far finer than track 17 can say it, and keeps the voice's jitter on it.  docs/LIBRARY.md, "Frames", has both.
 
 ### What a track value means in hertz
 
@@ -183,7 +183,7 @@ hello              -> 24024 bytes
 ESC[1I HeLO1 ESC[0I -> 24024 bytes, byte for byte identical
 ```
 
-Oracle and port agree byte for byte on phoneme input, so the path is covered by the decompilation as well as the text path is.  A leading `&` or `%` is ignored; a trailing `.` adds the sentence-final pause, about 8,580 bytes of it at the default rate.  The correspondence is not exact for every word: "hi" against `HI1` matches in length and differs by at most 192 of a full-scale 32,768, which is a small difference in the final fall rather than a different word.  So the trace is very close to, but not provably identical with, what the text path feeds the synthesiser.
+Oracle and port agree byte for byte on phoneme input, so the path is covered by the decompilation as well as the text path is.  A leading `&` or `%` is ignored; a trailing `.` adds the sentence-final pause, about 8,580 bytes of it at the default rate.  The correspondence is not exact for every word: "hi" against `HI1` matches in length and differs by at most 192 of a full-scale 32,768, which is a small difference in the final fall rather than a different word.  So the trace is very close to, but not provably identical with, what the text path feeds the synthesizer.
 
 Nothing else exposes any of it.  `ENGLISH.INI` is COM registration and nothing more, and SAPI surfaces only pitch, speed, volume and the voice index.
 
@@ -197,7 +197,7 @@ A definition gives only what it changes.  `TV_V_INHERIT` takes the value from th
 
 ### Frank, and why it is Frank
 
-Frank, the first of OpenTV's own voices, is a deep male one from MindMaker's TextAssist, which put Centigram's front end in front of a synthesiser of its own and shipped each voice as a plain-text file of Klatt-style parameters.  `Frank.tav` is twenty-three of them, and a pulse, and against Bill (that product's name for voice 0, which is Peter) eleven of the twenty-three differ:
+Frank, the first of OpenTV's own voices, is a deep male one from MindMaker's TextAssist, which put Centigram's front end in front of a synthesizer of its own and shipped each voice as a plain-text file of Klatt-style parameters.  `Frank.tav` is twenty-three of them, and a pulse, and against Bill (that product's name for voice 0, which is Peter) eleven of the twenty-three differ:
 
 | | Bill | Frank | here |
 | --- | --- | --- | --- |
@@ -211,7 +211,7 @@ Frank, the first of OpenTV's own voices, is a deep male one from MindMaker's Tex
 | `FricRate` | 0.508666 | 0.7 | nothing |
 | `SingF0Rate` | 1.0 | 0.508666 | nothing: it is for singing |
 
-TextAssist does not speak through Centigram's synthesiser.  Its eight voices are MindMaker's, spoken by a synthesiser of MindMaker's, and what it has of Centigram's is the front end.  That was found by running its parts, unregistered, from a small host, and it is what each of these settings can now be measured against:
+TextAssist does not speak through Centigram's synthesizer.  Its eight voices are MindMaker's, spoken by a synthesizer of MindMaker's, and what it has of Centigram's is the front end.  That was found by running its parts, unregistered, from a small host, and it is what each of these settings can now be measured against:
 
 * each hundredth of a second the engine has forty coefficients ready for its filters, for voice 0 at voice 0's own pitch, and TextAssist takes those;
 * turns them back into frequencies, bandwidths and amplitudes;
@@ -294,7 +294,7 @@ The four engines of 1995 build a frame as the 1997 one does, with less that goes
 | Johnny | 4.61 | 4.36 | 4.34 | 3.97 |
 | Wendy | 5.03 | 4.66 | 5.66 | 5.01 |
 
-TextAssist speaks only English, so what these are held to is its synthesiser given the frames of each engine's own voice 0.  French's voice 0 is at 75 Hz where the others' are at 85, and that is allowed for, so that a voice is as high in French as anywhere.
+TextAssist speaks only English, so what these are held to is its synthesizer given the frames of each engine's own voice 0.  French's voice 0 is at 75 Hz where the others' are at 85, and that is allowed for, so that a voice is as high in French as anywhere.
 
 A formant that is raised by nearly half can leave the tables if it was high to begin with, as some of Mandarin's are, so `tv_v_within` holds them inside.
 
@@ -388,7 +388,7 @@ The name of `g_synth_breath[voice]` misleads, and this document previously descr
 
     out = si - breath / 100 * previous_out
 
-That is a one-tap filter on the output, so it is a spectral tilt and nothing to do with aspiration.  Negative darkens, positive brightens; the ten span -85 to +26 and Peter is 0.  `Frank.tav`'s `Breath` of 0.1 is aspiration mixed into the source in a different synthesiser, so there is no conversion between the two.  The tilt is what there is of TextAssist's shelves here, and Frank's is -40.  The 1995 engines have the column and nothing that reads it, so OpenTV applies it itself, to its own voices and, in French, to all that `TVTTS_EXT_SPEAKERS` covers.
+That is a one-tap filter on the output, so it is a spectral tilt and nothing to do with aspiration.  Negative darkens, positive brightens; the ten span -85 to +26 and Peter is 0.  `Frank.tav`'s `Breath` of 0.1 is aspiration mixed into the source in a different synthesizer, so there is no conversion between the two.  The tilt is what there is of TextAssist's shelves here, and Frank's is -40.  The 1995 engines have the column and nothing that reads it, so OpenTV applies it itself, to its own voices and, in French, to all that `TVTTS_EXT_SPEAKERS` covers.
 
 ### What a short vocal tract costs
 
@@ -417,9 +417,9 @@ Over 22 minutes of the test corpus at 11 kHz, as the voices are now, Kit reaches
 
 `build/check/voicediag.exe [voice]` reports the widest value every filter state reaches, which is the first thing to look at in a new voice.  It is built with `TV_DIAG`, which is the only thing that compiles its counters in.
 
-### What MindMaker changed, which is the synthesiser
+### What MindMaker changed, which is the synthesizer
 
-MindMaker's `Syn.dll` carries Centigram's synthesis tables byte for byte: tables 5, 6, 7 and 8 at both rates, the pulse table, and table 9, all found by content rather than by address.  `Clapi.dll` beside it carries Centigram's ten-voice adjustment table, equally unchanged.  What is spoken has only the filters' coefficients in it, as "Frank, and why it is Frank" has above.  MindMaker's own synthesiser is in floating point, with friction in filters of its own and a fifth formant that is the same for everybody, and it was the last two of those that this engine needed to speak as Johnny.
+MindMaker's `Syn.dll` carries Centigram's synthesis tables byte for byte: tables 5, 6, 7 and 8 at both rates, the pulse table, and table 9, all found by content rather than by address.  `Clapi.dll` beside it carries Centigram's ten-voice adjustment table, equally unchanged.  What is spoken has only the filters' coefficients in it, as "Frank, and why it is Frank" has above.  MindMaker's own synthesizer is in floating point, with friction in filters of its own and a fifth formant that is the same for everybody, and it was the last two of those that this engine needed to speak as Johnny.
 
 ### IntonLevel
 
@@ -443,7 +443,7 @@ With the window, Frank and Peter come out at 362 and 545 parts per thousand abov
 
 ### Francisco: the same voice, in the other engine
 
-`Francisco` is Frank's definition on the 1995 Spanish engine, over Pedro rather than Peter, and the first voice of OpenTV's own there.  The two generations take the same fifteen-wide row and the same pitch units, so the formants, the pitch and its rule carry over unchanged, and so does the pulse; the tilt and the two bandwidths have nothing to read them.  There is no TextAssist in Spanish to measure against, but its synthesiser does not know one language's coefficients from another's, and given this engine's frames of Pedro it makes a Francisco to compare with: over four sentences to each of the 1995 languages, the old definition was 6.39 dB away from that and this one is 4.39.
+`Francisco` is Frank's definition on the 1995 Spanish engine, over Pedro rather than Peter, and the first voice of OpenTV's own there.  The two generations take the same fifteen-wide row and the same pitch units, so the formants, the pitch and its rule carry over unchanged, and so does the pulse; the tilt and the two bandwidths have nothing to read them.  There is no TextAssist in Spanish to measure against, but its synthesizer does not know one language's coefficients from another's, and given this engine's frames of Pedro it makes a Francisco to compare with: over four sentences to each of the 1995 languages, the old definition was 6.39 dB away from that and this one is 4.39.
 
 The mechanism is mirrored, not shared: Spanish has its own `lang/spa/engine/voices.c`, because the 1995 engine keeps its per-voice data in differently named tables.  [SPANISH.md](SPANISH.md#a-voice-of-its-own-francisco) has what differed and where each of the three added fields had to be put.
 
@@ -504,7 +504,7 @@ The other four are all November 1995, within a month of each other, around 180 K
 
 They confirm it by what they share.  Of the functions this project annotates in `CGRM_EN.DLL`, only 12-16% appear verbatim in `CGRM_ES.DLL`, and by module the figure is zero for every stage: stage 0 through 3, `synth.c`, `generate.c`, `engine.c` and `preformat.c` all score 0/n.  The four 1995 engines, on the other hand, share 40-47% of their code *with each other*, which is the same signature as two builds of one source: they are one family, compiled separately per language.  (That counts the runtime and the SAPI 4 plumbing.  Of the engine itself French shares the least by far, and has more in common with the 1997 one than they do; see [FRENCH.md](FRENCH.md#an-older-line).)
 
-### What is shared is the synthesiser
+### What is shared is the synthesizer
 
 The back end is common ground.  These are byte-identical between the 1997 English engine and the 1995 Spanish one:
 
@@ -514,7 +514,7 @@ The back end is common ground.  These are byte-identical between the 1997 Englis
 
 while `g_dur_rate`, `g_pause_rate` and the voice adjustment table are not.  So the Klatt cascade and its parameter model are the same design across both generations (the formulas in "The resonator tables are formulas" below describe either), and what differs is the language front end and the prosody and timing tables on top of it.
 
-Adding Spanish therefore means decompiling the 1995 engine, not feeding Spanish data to this one.  It is a smaller engine than the English 1997 build by about two thirds, and the synthesiser understanding carries over, but the `Engine` struct layout, every address annotation and the whole front end would be new work.  (It was thought that one decompilation would cover all four, since they are one family.  It took four.)  Each has its own speaker names, and the roles line up by index: 0 is the baseline adult male, 5 is the one that is slowed (Grandpa Amos in English, "Opa" in German), and the last two are the female voices (Wanda and Julia, Petra and Marga, Madeleine and Jacqueline, Josefa and Isabel, Grazia and Licia).
+Adding Spanish therefore means decompiling the 1995 engine, not feeding Spanish data to this one.  It is a smaller engine than the English 1997 build by about two thirds, and the synthesizer understanding carries over, but the `Engine` struct layout, every address annotation and the whole front end would be new work.  (It was thought that one decompilation would cover all four, since they are one family.  It took four.)  Each has its own speaker names, and the roles line up by index: 0 is the baseline adult male, 5 is the one that is slowed (Grandpa Amos in English, "Opa" in German), and the last two are the female voices (Wanda and Julia, Petra and Marga, Madeleine and Jacqueline, Josefa and Isabel, Grazia and Licia).
 
 | | voice 0 | voices | adjustment table |
 |---|---|---|---|

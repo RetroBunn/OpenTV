@@ -114,7 +114,7 @@ TGSpeechBox is MIT licensed:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 A second thing is taken from it, which is how it speaks fast at all: its front end
-is held to a speed that it says well, and the synthesiser goes through
+is held to a speed that it says well, and the synthesizer goes through
 what comes of that faster for the rest, which its author calls the speed split.
 `src/tv_rate.h` does that with the length of a frame, and the formants there follow
 every frame when frames are short as TGSpeechBox's follow theirs.
@@ -206,7 +206,7 @@ OpenEVV by Stanislaw Przedzinkowski and its contributors, which is MIT licensed:
     https://github.com/mudb0y/OpenEVV
 
 It leaves its engine at 11025 samples a second, raises the rate afterwards with a windowed sinc,
-and has a second synthesiser at 22050 make what is above the engine's band.  Its
+and has a second synthesizer at 22050 make what is above the engine's band.  Its
 docs/notes/sample-rates.md says what else was tried and how it sounded.  No code of it is here.
 
 Borrowed from Panthera Speech
@@ -280,14 +280,14 @@ descriptions and names come from the same product, and everything below applies 
 them as it does to Frank.  They are in every language, under names that docs/VOICES.md
 lists, and for the 1995 engines their settings are in `src/tv_own.h`.
 
-TextAssist took Centigram's engine for its front end, spoke with a synthesiser of its
+TextAssist took Centigram's engine for its front end, spoke with a synthesizer of its
 own, and shipped each voice as a plain-text file of Klatt-style parameters.  `Frank.tav`
 is twenty-three of them, and against Bill -- that product's name for voice 0, which is
 Centigram's Peter -- eleven differ.  Three of the eleven are carried over as they are:
 `F0Def` 72 rather than 100, `HeadSize` 1.1 rather than 1.0, and `IntonLevel` 0.7 rather
 than 1.0, with the rule the product applies the first and last by.  The other eight are
 two shelf filters, a source richness, a noise rate, a breathiness and a sung pitch rate,
-all of which shape the sound in that product's own synthesiser.  None of them is
+all of which shape the sound in that product's own synthesizer.  None of them is
 reproduced; settings of this engine's were chosen so that Frank measures as near to
 that product's as this engine comes, and docs/VOICES.md has the measurements.
 
@@ -297,7 +297,7 @@ data out of the product rather than a description of it, so it is **not** reprod
 here and no part of it appears in this repository; this engine keeps its own single
 pulse table.
 
-The product's synthesiser was read and run, to learn what it does with those
+The product's synthesizer was read and run, to learn what it does with those
 parameters, and to measure against.  No code of it is here, and it is not
 reimplemented here.
 
@@ -317,7 +317,7 @@ Mandarin
 --------
 
 There is no Mandarin TruVoice to decompile. `lang/cmn/port` is OpenTV's own code, MIT
-licensed, over the 1997 English synthesiser; where its numbers come from is in
+licensed, over the 1997 English synthesizer; where its numbers come from is in
 `lang/cmn/research/sources.md`, and chiefly it is
 
     Bo Shi, "A Speech Synthesis-by-Rule System for Modern Standard Chinese", PhD
