@@ -1128,7 +1128,7 @@ static void token_key(WCHAR *key, int cap, int voice)
 /*
  * "OpenTV Peter (American English)".  SAPI puts every vendor's voices in one list, so
  * the name has to say whose it is -- which is why Microsoft's own read "Microsoft David
- * Desktop".  The speak window and the NVDA driver leave the prefix off, because there a
+ * Desktop".  TVPad and the NVDA driver leave the prefix off, because there a
  * voice is already listed under OpenTV.
  */
 void tv_describe(int voice, const WCHAR *name, TvDescribed *d)

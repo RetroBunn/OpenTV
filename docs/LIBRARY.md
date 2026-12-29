@@ -510,7 +510,7 @@ A word written in camel case is read as the words it is made of: `CamelCase` say
 
 The engine has no notion of it.  A capital inside a word reaches the letter-to-sound rules and changes nothing.  Measured, `CamelCase` renders byte for byte what `camelcase` renders, so without this the two words run together as one.
 
-This arrived as a difference between front ends: NVDA splits such words above its drivers, so the add-on has always sounded right, while the speak window said them joined.  The fix belongs in the library rather than in one window, so `tv`, the speak window and the SAPI voice all now agree, and the add-on is unaffected because NVDA has already split the text by the time it arrives.
+This arrived as a difference between front ends: NVDA splits such words above its drivers, so the add-on has always sounded right, while TVPad said them joined.  The fix belongs in the library rather than in one window, so `tv`, TVPad and the SAPI voice all now agree, and the add-on is unaffected because NVDA has already split the text by the time it arrives.
 
 The rule is the conventional one, over ASCII letters and digits:
 
@@ -540,4 +540,4 @@ Accented capitals are not split; the rule is ASCII only.
 
 `platform/windows/sapi5/` is the SAPI 5 voices: a COM server built on this API that presents the library's voices to any SAPI 5 application, with an installer.  See docs/SAPI5.md.
 
-`platform/windows/speakwin/speakwin.c` is the speak window, a Win32 program over the API for typing text, hearing it and saving it as WAV.  See docs/SPEAKWIN.md.
+`platform/windows/tvpad/tvpad.c` is TVPad, a Win32 program over the API for typing text, hearing it and saving it as WAV.  See docs/TVPAD.md.

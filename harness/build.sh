@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build everything, into three directories:
 #
-#   build/bin     the two libraries and the speak window -- what you use
+#   build/bin     the two libraries and TVPad -- what you use
 #   build/check   the verification binaries, among them tvh.exe (the
 #                 oracle, which drives the original DLL) and tvh_hook.exe
 #                 (the same with the decompiled C patched in over it)
@@ -51,14 +51,14 @@ cc64() { PATH="$BIN64:$PATH" "$CC64" "$@"; }
 PATH="$PATH:$BIN64"; export PATH
 
 # Windows locks a DLL while anything has it loaded, and an executable
-# while it is running, so a build with the speak window open dies in the
+# while it is running, so a build with TVPad open dies in the
 # linker with "cannot open output file".  Say what actually happened.
-for f in "$OUT/tvtts.dll" "$OUT/tvtts64.dll" "$OUT/speakwin.exe" \
+for f in "$OUT/tvtts.dll" "$OUT/tvtts64.dll" "$OUT/TVPad.exe" \
          "$OUT/tvsapi.dll" "$OUT/tvsapi64.dll" "$OUT/OpenTVSettings.exe"; do
   # opening for append writes nothing, but still fails on a locked file
   if [ -e "$f" ] && ! ( true >> "$f" ) 2>/dev/null; then
     echo "Cannot write $f: it is in use, or not writable." >&2
-    echo "Close the speak window, OpenTV Settings, or whatever else has it open, and" >&2
+    echo "Close TVPad, OpenTV Settings, or whatever else has it open, and" >&2
     echo "build again.  Nothing has been changed." >&2
     exit 1
   fi
@@ -630,15 +630,15 @@ cc64 -std=gnu11 -O2 -Wall -Wextra -I$SAPI -Iinclude \
   "$OBJ/sapi/libtvsapi64.a" -lole32 -luuid -ladvapi32
 echo "built $CHECK/sapi_real_test64.exe"
 
-# --- the speak window ---------------------------------------------------------
+# --- TVPad --------------------------------------------------------------------
 # A Win32 GUI over the library: type text, pick a voice, hear it, save a WAV.
 # Built 64-bit against tvtts64.dll.  The import library is
 # named by path rather than with -L, which is shorter than telling the
 # linker a directory and then a name that is only in it.
-cc64 -O2 -Wall -Wextra -municode -mwindows -o "$OUT/speakwin.exe" \
-  platform/windows/speakwin/speakwin.c -Iinclude "$OUT/libtvtts64.a" \
+cc64 -O2 -Wall -Wextra -municode -mwindows -o "$OUT/TVPad.exe" \
+  platform/windows/tvpad/tvpad.c -Iinclude "$OUT/libtvtts64.a" \
   -lcomctl32 -lwinmm -lcomdlg32 -lgdi32
-echo "built $OUT/speakwin.exe"
+echo "built $OUT/TVPad.exe"
 
 # --- packages, if any have already been built --------------------------------
 # The engine reaches people through packages -- the NVDA add-on, the SAPI 5
@@ -692,7 +692,7 @@ fi
 # back.  This is the part worth reading: what exists now and where.
 echo
 echo "Ready to use, in $OUT:"
-for f in tvtts.dll tvtts64.dll tvsapi.dll tvsapi64.dll OpenTVSettings.exe speakwin.exe; do
+for f in tvtts.dll tvtts64.dll tvsapi.dll tvsapi64.dll OpenTVSettings.exe TVPad.exe; do
   [ -f "$OUT/$f" ] && echo "    $f"
 done
 echo "  link against it with $OUT/libtvtts.a or $OUT/libtvtts64.a"

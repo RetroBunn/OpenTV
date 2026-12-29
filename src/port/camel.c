@@ -5,9 +5,9 @@
  * The engine has no notion of it.  A capital inside a word reaches the
  * letter-to-sound rules and changes nothing, so `CamelCase` renders byte for
  * byte what `camelcase` renders and the two words run together.  NVDA splits
- * such words above its drivers, which is why the add-on sounded right where the
- * speak window did not, so this belongs in the library: `tv`, the speak window
- * and the SAPI voice then all agree.  English and Spanish both call it.
+ * such words above its drivers, which is why the add-on sounded right where
+ * TVPad did not, so this belongs in the library: `tv`, TVPad and the SAPI voice
+ * then all agree.  English and Spanish both call it.
  *
  * Returns how many spaces the text wants; with `buf` non-NULL it writes the
  * split text there, which needs `len` plus that many bytes.

@@ -497,7 +497,7 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  * letter-to-sound rules and changes nothing: `CamelCase` renders byte for byte
  * what `camelcase` renders, so the two words run together as one.  NVDA splits
  * such words before they ever reach a driver, which is why the add-on has
- * always sounded right and the speak window did not; this puts the same
+ * always sounded right and TVPad did not; this puts the same
  * behaviour under every front end at once.
  *
  * The rule is the conventional one, on ASCII letters and digits: a space goes

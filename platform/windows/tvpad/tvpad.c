@@ -1,5 +1,5 @@
 /*
- * OpenTV Speak -- a window for typing text and hearing the engine say it.
+ * TVPad -- a window for typing text and hearing the engine say it.
  *
  * Plain Win32 in C, deliberately.  Standard Win32 controls carry their own
  * MSAA implementation, so NVDA, JAWS and Narrator read an edit box, a combo
@@ -827,12 +827,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     g_synth = tvtts_create(11025);
     if (g_synth == NULL) {
         MessageBoxW(NULL, L"The OpenTV engine could not be started.",
-                    L"OpenTV Speak", MB_ICONERROR | MB_OK);
+                    L"TVPad", MB_ICONERROR | MB_OK);
         return 1;
     }
 
     if (CreateDialogIndirectParamW(inst,
-            (LPCDLGTEMPLATEW)dialog_template(L"OpenTV Speak",
+            (LPCDLGTEMPLATEW)dialog_template(L"TVPad",
                 /* no DS_SETFONT: that would make the dialog manager read
                  * a font out of the template, and there is none in it.
                  * Each control is given the user's font individually. */

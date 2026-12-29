@@ -1,6 +1,6 @@
-# The speak window
+# TVPad
 
-`build/bin/speakwin.exe` is a window for typing text and hearing the engine say it: pick a voice, move the rate, pitch and volume, choose a sample rate, and save the result as a WAV file.
+TVPad, `build/bin/TVPad.exe`, is a window for typing text and hearing the engine say it: pick a voice, move the rate, pitch and volume, choose a sample rate, and save the result as a WAV file.
 
 It needs `tvtts64.dll` beside it, which `harness/build.sh` puts there, and nothing else: no Centigram binary, no SAPI and no registry entries.
 

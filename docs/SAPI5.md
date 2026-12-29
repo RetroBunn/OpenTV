@@ -48,7 +48,7 @@ Each token also carries the attributes SAPI filters on:
 | `Age` | `Senior` for voice 5, the elderly one (Grandpa Amos, Ezequiel) |
 | `Vendor` | `OpenTV` |
 
-The name carries the `OpenTV` prefix because SAPI puts every vendor's voices into one list, so a name has to say whose it is.  Microsoft's own read `Microsoft David Desktop` for the same reason.  The speak window and the NVDA driver leave the prefix off, because there a voice is already listed under OpenTV.
+The name carries the `OpenTV` prefix because SAPI puts every vendor's voices into one list, so a name has to say whose it is.  Microsoft's own read `Microsoft David Desktop` for the same reason.  TVPad and the NVDA driver leave the prefix off, because there a voice is already listed under OpenTV.
 
 Gender and age are not recorded anywhere in the engine; they are derived from the position a voice holds within its own language, which is the same in all five of the original's DLLs.  docs/VOICES.md establishes both.
 

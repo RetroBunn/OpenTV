@@ -10,7 +10,7 @@ The engine and the library run anywhere, and are in `src/`, `lang/` and `include
 |---|---|
 | `platform/windows/nvda/` | the NVDA add-on (docs/NVDA.md) |
 | `platform/windows/sapi5/` | the SAPI 5 voices, OpenTV Settings and their installer (docs/SAPI5.md) |
-| `platform/windows/speakwin/` | the speak window (docs/SPEAKWIN.md) |
+| `platform/windows/tvpad/` | TVPad, the window for typing text and hearing it (docs/TVPAD.md) |
 | `platform/windows/tvtts.def` | the list of what `tvtts.dll` exports |
 | `platform/linux/speech-dispatcher/` | the Speech Dispatcher module and its install script (docs/SPEECHD.md) |
 

@@ -42,7 +42,7 @@ That produces three directories.  `build/bin/` is what you would use:
 | `tvtts.dll`, `tvtts64.dll` | the flat C library, 43 exports |
 | `libtvtts.a`, `libtvtts64.a` | import libraries, to link against either |
 | `tvsapi.dll`, `tvsapi64.dll` | the SAPI 5 voices, one per word width |
-| `speakwin.exe` | the speak window |
+| `TVPad.exe` | TVPad, a window for typing text and hearing it |
 
 `build/check/` holds the verification tools.  You don't run them by hand; `tools/difftest.py` drives them:
 
@@ -101,11 +101,11 @@ spd-say -o opentv "Hello"
 
 `harness/build_linux.sh` also builds the library for Linux, as `build/linux/libtvtts.so`.  See [docs/SPEECHD.md](docs/SPEECHD.md).
 
-### As a speak window
+### With TVPad
 
-`build/bin/speakwin.exe` is a window for typing text and hearing it, with voice, rate, pitch, volume and sample rate, and F5 to speak, F6 to pause, F7 to stop and F8 to reset. It exports to WAV as well.
+`build/bin/TVPad.exe` is a window for typing text and hearing it, with voice, rate, pitch, volume and sample rate, and F5 to speak, F6 to pause, F7 to stop and F8 to reset. It exports to WAV as well.
 
-It is plain Win32 and uses only stock controls, so NVDA, JAWS and Narrator read it without the program implementing anything for them.  See [docs/SPEAKWIN.md](docs/SPEAKWIN.md).
+It is plain Win32 and uses only stock controls, so NVDA, JAWS and Narrator read it without the program implementing anything for them.  See [docs/TVPAD.md](docs/TVPAD.md).
 
 ### The voices
 
@@ -214,7 +214,7 @@ None of it is lost.  `git log -1 -- lang/jpn` names the commit that took it out,
 | [docs/FRENCH.md](docs/FRENCH.md) | the fifth: where it comes from, what it does by accident, and where the original falls over |
 | [docs/SAPI5.md](docs/SAPI5.md) | the SAPI 5 voices, and the two traps that cost time |
 | [docs/SPEECHD.md](docs/SPEECHD.md) | the Speech Dispatcher module for Linux, a work in progress, and the Linux build |
-| [docs/SPEAKWIN.md](docs/SPEAKWIN.md) | the speak window, and how it stays accessible |
+| [docs/TVPAD.md](docs/TVPAD.md) | TVPad, and how it stays accessible |
 | [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |
 
 ## Licence
