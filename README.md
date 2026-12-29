@@ -47,6 +47,7 @@ That produces three directories.  `build/bin/` is what you would use:
 | `tvsapi.dll`, `tvsapi64.dll` | the SAPI 5 voices, one per word width |
 | `OpenTVSettings.exe` | OpenTV Settings, where the SAPI 5 voices are set up |
 | `TVPad.exe` | TVPad, a window for typing text and hearing it |
+| `opentv-<version>.nvda-addon`, `OpenTV-SAPI5-Setup.exe` | the NVDA add-on and the SAPI 5 installer, each made by a command of its own, below |
 
 `build/check/` holds the tests.  `tools/difftest.py` drives the first three:
 
@@ -95,7 +96,7 @@ python tools/make_addon.py
 
 This produces `build/bin/opentv-<version>.nvda-addon`, a native driver over the library with no SAPI in between. It carries a 64-bit and a 32-bit build of the library, so it runs in NVDA 2019.3 and later, both before and after NVDA became a 64-bit program.
 
-All 119 voices are in NVDA's list, each with its language, and text in another language is said by the same speaker's voice in that language when NVDA's automatic language switching is on. The sample rate can be anything from 8 to 48 kHz. To make voices of your own, open the NVDA menu, then Tools, then OpenTV Voice Manager. See [docs/NVDA.md](docs/NVDA.md).
+All 119 voices are in NVDA's list, each with its language, and text in another language is said by the same speaker's voice in that language when NVDA's automatic language switching is on. There are seven sample rates to choose from, 8 to 48 kHz. To make voices of your own, open the NVDA menu, then Tools, then OpenTV Voice Manager. See [docs/NVDA.md](docs/NVDA.md).
 
 ### With SAPI 5 programs, on Windows
 
@@ -154,7 +155,7 @@ The first ten of each language are Centigram's, in the engine's own order.  The 
 
 The library numbers the voices across the languages, in the order of the table, so Dieter is 17 and Didier 34.  Centigram's languages are in the order SAPI 4 lists them, and OpenTV's come after.
 
-Each voice is fifteen integers that bend the synthesiser's 22 parameter tracks on the way past, stored as percentage deviations from voice 0.  [docs/VOICES.md](docs/VOICES.md) has the details, and `tools/voicedump.py` prints them out of your own binaries.
+Each voice is a row of fifteen integers that bend the synthesiser's 22 parameter tracks on the way past, most of them stored as percentage deviations from voice 0, with its pitch, its speed and a few more settings beside them.  [docs/VOICES.md](docs/VOICES.md) has the details, and `tools/voicedump.py` prints them out of your own binaries.
 
 That means a voice can be written by hand.  Each of OpenTV's seven is stored as how it differs from one of Centigram's, so no table from the original binaries is copied into the source for them, and none of them changes anything for voices 0 to 9.
 
@@ -168,7 +169,7 @@ A voice can be made out of any of these by changing some of its twenty-two setti
 
 ## How it is verified
 
-Decompiling roughly a thousand functions by eye does not converge, so OpenTV is checked with a differential harness:
+Decompiling more than twelve hundred functions by eye does not converge, so OpenTV is checked with a differential harness:
 
 * `tvh.exe` loads the original DLL and calls the engine directly.
 * `tvh_hook.exe` does the same but patches each decompiled C function over the original with a five-byte jump, so any one of them can be swapped in and compared.
