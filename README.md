@@ -164,7 +164,7 @@ A voice can be made out of any of these by changing some of its twenty-two setti
 
 ## Projects that use OpenTV
 
-[Singing Voice Studio](https://github.com/masonasons/SingingVoiceStudio), by Mason, is a program for writing songs and having speech synthesisers sing them, and it is built to be used with a screen reader. TruVoice is one of the engines that sing in it. On Windows it has OpenTV's American English engine compiled in, with all seventeen voices.
+[Singing Voice Studio](https://github.com/masonasons/SingingVoiceStudio), by Mason, is a program for writing songs and having speech synthesisers sing them, and it is built to be used with a screen reader.  TruVoice is one of the engines that sing in it.  On Windows it has OpenTV's American English engine compiled in, with all seventeen voices.
 
 ## How it is verified
 
@@ -235,12 +235,6 @@ The German engine has 277 functions and 90,045 bytes, byte-exact over its corpus
 The French engine has 292 functions and 103,125 bytes, byte-exact over its corpus and over thousands of made-up inputs.  More than half of it has nothing like it in the other three.  Its spelling rules are the same machine as the 1997 English engine's, its sounds are written out as a hundred functions where the others have tables, and its ten voices were tuned on their own.  It is the language that OpenTV changes most: its melody, its timing and speed, its vowels, the noise of its consonants, its R and its voices.  The record is [docs/FRENCH.md](docs/FRENCH.md).
 
 Mandarin is OpenTV's own, since no Mandarin TruVoice has surfaced to decompile.  Its front end is built from the phonetics literature, takes text in Chinese characters, and drives the 1997 synthesiser frame by frame, so it has the American voices and all the same rates and pitches.  English words in it are said by the English engine in the same voice, and numbers, dates and money are said in Chinese.  See [docs/MANDARIN.md](docs/MANDARIN.md).
-
-## Japanese, shelved
-
-OpenTV spoke Japanese for a while.  It was a different kind of thing from the other languages: there is no Japanese TruVoice to decompile, so its front end was built from the phonetics literature and Open JTalk's rule stages, and it drove the 1997 synthesiser through `tvtts_speak_frames`.  It was set aside until every Centigram language was decompiled, which they now are, and it is not in this tree.
-
-None of it is lost.  `git log -1 -- lang/jpn` names the commit that took it out, and reverting that commit puts back everything it touched: the front end in `lang/jpn/`, its tests and tools, its row in `src/port/api.c`, its build steps, its SAPI LCID, the dictionary in both packages, `TVTTS_EXT_JA_ROMAJI`, and the `utf8_text` switch that let a language take UTF-8 rather than cp1252.  The revert won't bring back the Python prototype the C was translated from, with the two oracles the C was held to and the `README.txt` that records its sources segment by segment.  Those had already gone from `build/Japanese_test/` by the time Japanese was removed, so they come back from `bcf2202`, the last commit that has all of it, and belong somewhere outside `build/` this time.
 
 ## Documentation
 
