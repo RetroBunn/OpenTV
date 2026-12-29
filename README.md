@@ -162,6 +162,10 @@ That means a voice can be written by hand.  Each of OpenTV's seven is stored as 
 
 A voice can be made out of any of these by changing some of its twenty-two settings, among them the size of the head, the breathiness, the brightness, the shape of the pulse and the place of each formant.  The voice manager in the NVDA add-on does it, and so does OpenTV Settings for the SAPI voices.  Both can save a voice as an `.otv` file to send to somebody, and either can open what the other saved.  A program does the same with `tvtts_define_voice`.
 
+## Projects that use OpenTV
+
+[Singing Voice Studio](https://github.com/masonasons/SingingVoiceStudio), by Mason, is a program for writing songs and having speech synthesisers sing them, and it is built to be used with a screen reader. TruVoice is one of the engines that sing in it. On Windows it has OpenTV's American English engine compiled in, with all seventeen voices.
+
 ## How it is verified
 
 Decompiling roughly a thousand functions by eye does not converge, so OpenTV is checked with a differential harness:
