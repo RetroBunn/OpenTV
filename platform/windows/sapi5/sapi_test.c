@@ -14,8 +14,8 @@
  * rather than inside somebody's word processor.
  *
  * What it cannot cover is SAPI's own half: that the tokens are where SAPI looks
- * and that it hands us fragments shaped the way we expect.  docs/SAPI5.md says
- * how to check that by hand once the DLL is registered.
+ * and that it hands us fragments shaped the way we expect.  sapi_real_test.c is
+ * for that.
  */
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS

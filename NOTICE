@@ -4,8 +4,9 @@ OpenTV — notice on the engine data
 The code in this repository is OpenTV's own work and is MIT licensed; see
 LICENSE.
 
-Three files are not: `lang/enu/data/engine.tvdata`,
-`lang/spa/data/engine.tvdata` and `lang/ita/data/engine.tvdata`.
+Five files are not: the `engine.tvdata` in `lang/enu/data/`,
+`lang/spa/data/`, `lang/ita/data/`, `lang/deu/data/` and `lang/fra/data/`.
+The sections further down name what else is under a licence of its own.
 
 What they are
 -------------
@@ -52,7 +53,7 @@ cites.  The two word lists there are described under "The British word list".
 Whose work it is
 ----------------
 
-Both are the work of Centigram Communications Corporation, whose copyright
+All five are the work of Centigram Communications Corporation, whose copyright
 notice CGRM_EN.DLL carries as "Copyright (c) 1991-1997 Centigram
 Communications Corp." and CGRM_ES.DLL as "Copyright (c) 1991-1995 Centigram
 Communications Corp."
@@ -70,7 +71,7 @@ trail is not short. What is on the public record:
 
 Nuance's own later history is not traced here.
 
-The MIT licence does not cover those two files, and OpenTV is in no position
+The MIT licence does not cover those five files, and OpenTV is in no position
 to license them to anyone. They are included so that the engines can be built
 and studied without hunting down the original DLLs, and for no other reason.
 

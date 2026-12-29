@@ -216,7 +216,7 @@ tvtts_set_extensions(0);              /* the 1997 engine, exactly */
 tvtts_set_extensions(TVTTS_EXT_ALL);  /* the default */
 ```
 
-The 335-configuration byte-exact corpus is the only evidence that the decompilation is correct (it is what caught six real decompilation bugs), and it works by comparing against the original binary, which has no extensions.  So `tools/difftest.py` passes `-C` and the corpus keeps proving the engine underneath is right, while callers get the better behaviour by default.  Improvements are tested separately, in `tests/api_test.c`.
+The byte-exact corpus, 303 configurations in English and 906 in the other four engines, is the only evidence that the decompilation is correct (it is what caught six real decompilation bugs), and it works by comparing against the original binary, which has no extensions.  So `tools/difftest.py` passes `-C` and the corpus keeps proving the engine underneath is right, while callers get the better behaviour by default.  Improvements are tested separately, in `tests/api_test.c`.
 
 The flags are process-wide rather than per-synth, like `tvtts_add_lexicon`.
 
@@ -528,7 +528,7 @@ Accented capitals are not split; the rule is ASCII only.
 
 ## How this is tested
 
-`tv.exe` is built on the API rather than beside it, so `tools/difftest.py`, which drives it over 335 configurations and demands byte-identical PCM against the original engine, exercises the library instead of stepping around it.  The library layer is on the path the whole corpus already covers.
+`tv.exe` is built on the API rather than beside it, so `tools/difftest.py`, which drives it over 303 configurations in English, and 205 to 235 in each of the others, and demands byte-identical PCM against the original engine, exercises the library instead of stepping around it.  The library layer is on the path the whole corpus already covers.
 
 `tests/api_test.c` covers what the corpus cannot reach: a synth used more than once, a synth interrupted part way and reused, marks and their positions, the text conversions, the voice table, and the error paths.  It is built twice, once statically and once against the DLL, so the exports and the calling convention are exercised rather than assumed.
 

@@ -1,6 +1,6 @@
 # Decompilation progress
 
-For verification, `python tools/difftest.py --full` compares the decompiled code (hooked into the running original) against the original over the corpus, and `--port` does the same for the standalone build, which loads nothing.  Both are byte-exact on all 335 configurations.
+For verification, `python tools/difftest.py --full` compares the decompiled code (hooked into the running original) against the original over the corpus, and `--port` does the same for the standalone build, which loads nothing.  Both are byte-exact on all 303 configurations, and with `--lang` on the 906 of the other four engines.
 
 `--port64` runs the same corpus through the 64-bit build.  All three are byte-exact, and byte-exact with each other.
 
@@ -135,7 +135,7 @@ The output rates of 16000, 22050, 32000, 44100 and 48000 Hz are OpenTV's too, an
 
 ## Test corpus
 
-`tests/corpus/*.txt` (59 inputs), run in 335 configurations: ten voices at 11025 and 8000 Hz, pitch/speed/volume variants, PreFormat and TextIn on and off, embedded ESC commands, quoted-mail mode, cp1252 text, malformed escapes, phoneme input with `/pitch;duration/` annotations, skim mode (`ESC[2f`), `ESC[..N`/`ESC[..F` flag changes, bracket spell mode, English morphology and contractions, homographs in context, user-lexicon entries added with `-L`, rate and phrase commands embedded mid-sentence, sonorant-dense text, and the sample texts shipped with TruVoice when present.  A `NAME.opts` file next to an input pins its harness options.
+`tests/corpus/*.txt` (59 inputs), run in 303 configurations: ten voices at 11025 and 8000 Hz, pitch/speed/volume variants, PreFormat and TextIn on and off, embedded ESC commands, quoted-mail mode, cp1252 text, malformed escapes, phoneme input with `/pitch;duration/` annotations, skim mode (`ESC[2f`), `ESC[..N`/`ESC[..F` flag changes, bracket spell mode, English morphology and contractions, homographs in context, user-lexicon entries added with `-L`, rate and phrase commands embedded mid-sentence, sonorant-dense text, and the sample texts shipped with TruVoice when present.  A `NAME.opts` file next to an input pins its harness options.
 
 The last inputs (54 onwards) are generated rather than written: `tools/covgen.py` makes random text, bracket-phoneme and escape-sequence lines, runs each candidate through the oracle with block coverage on, and keeps only the ones that reach blocks nothing else did.  `--args` passes harness options through and writes the matching `.opts`.
 
