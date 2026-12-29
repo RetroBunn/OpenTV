@@ -169,6 +169,14 @@ static const tvtts_lang g_langs[] = {
  * engines' synths have nothing in common but their purpose, so this holds one
  * as a void * and only its own language ever looks inside it.
  */
+/* The silence before the first sound, and who the rest is for; see TVTTS_EXT_PROMPT. */
+typedef struct {
+    tvtts_callback cb;
+    void          *user;
+    int            waiting;     /* nothing has sounded yet */
+    uint32_t       quiet;       /* how much silence there was, which nobody is given */
+} tv_start;
+
 struct tvtts_synth {
     const tvtts_lang *lang;
     void             *impl;
@@ -177,6 +185,7 @@ struct tvtts_synth {
     int               preformat, textin, nuls, compat_set;
     int               textin_mode;
     tv_wide          *wide;     /* for a rate that no engine has: src/port/wide.c */
+    tv_start          start;
     int               saying;
 };
 
@@ -679,6 +688,77 @@ static void listen(tvtts_synth *s, tvtts_callback *cb, void **user)
     *user = s->wide;
 }
 
+/* ---- the silence before the first sound ---------------------------------- */
+
+/*
+ * OpenTV: TVTTS_EXT_PROMPT.  Every engine begins with its synthesiser at rest, twelve
+ * frames of it, and then with whatever silence comes before the first sound: that of a P or
+ * a T, or the pause of a comma or a new line that the text begins with.  A caller that has
+ * just been told to say something would play all of that first.  So nothing is handed over
+ * until there is a sample that is not 0.
+ *
+ * It is the last stage, after the wide-band filter, so what the caller has is what it would
+ * have had without its beginning, to the sample, at every rate.
+ */
+static int TVTTS_CALL start_event(const tvtts_event *e, void *user)
+{
+    tv_start *p = (tv_start *)user;
+    tvtts_event x = *e;
+    uint32_t i = 0;
+
+    if (p->waiting && e->type == TVTTS_AUDIO) {
+        while (i < e->count && e->samples[i] == 0)
+            i++;
+        p->quiet += i;
+        if (i == e->count)
+            return 0;
+        p->waiting = 0;
+        x.samples = e->samples + i;
+        x.count = e->count - i;
+    }
+    /* a mark in the silence is where the sound will begin */
+    x.sample_pos = p->waiting || e->sample_pos < p->quiet ? 0 : e->sample_pos - p->quiet;
+    return p->cb(&x, p->user);
+}
+
+/* Whether a text has a pause before anything there is to say, which its writer put there. */
+static int begins_with_pause(const uint8_t *t, uint32_t len)
+{
+    uint32_t i;
+
+    for (i = 0; i < len; i++) {
+        if (t[i] == 0x1b && i + 1 < len && t[i + 1] == '[') {
+            uint32_t n = 0;
+
+            for (i += 2; i < len && t[i] >= '0' && t[i] <= '9'; i++)
+                n = n < 1000 ? n * 10 + (t[i] - '0') : n;
+            if (i < len && t[i] == 's' && n > 49)       /* see tvtts_break_sequence */
+                return 1;
+        } else if (t[i] >= 0x80 || (t[i] >= '0' && t[i] <= '9') ||
+                   (t[i] >= 'A' && t[i] <= 'Z') || (t[i] >= 'a' && t[i] <= 'z')) {
+            return 0;
+        }
+    }
+    return 0;
+}
+
+static void start(tvtts_synth *s, const void *text, uint32_t len, tvtts_callback *cb,
+                  void **user)
+{
+    tv_start *p = &s->start;
+
+    /* (turned down all the way, it is all silence and takes its time as ever) */
+    if (!(g_ext & TVTTS_EXT_PROMPT) || *cb == NULL || text == NULL || s->volume == 0
+        || begins_with_pause((const uint8_t *)text, len))
+        return;
+    memset(p, 0, sizeof *p);
+    p->cb = *cb;
+    p->user = *user;
+    p->waiting = 1;
+    *cb = start_event;
+    *user = p;
+}
+
 /* ---- synthesis ----------------------------------------------------------- */
 
 int tv_lang_utf8(const tvtts_synth *s)
@@ -691,6 +771,7 @@ int TVTTS_CALL tvtts_speak_bytes(tvtts_synth *s, const void *text, uint32_t len,
 {
     if (s == NULL)
         return -1;
+    start(s, text, len, &cb, &user);
     listen(s, &cb, &user);
     return heard(s, s->lang->speak_bytes(s->impl, text, len, cb, user));
 }

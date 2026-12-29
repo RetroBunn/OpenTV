@@ -763,7 +763,23 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
  */
 #define TVTTS_EXT_CONSONANTS 0x100000u
 
-#define TVTTS_EXT_ALL   0x1fff5fu
+/*
+ * TVTTS_EXT_PROMPT begins with the first sound.
+ *
+ * Every engine begins an utterance with its synthesiser at rest, for twelve frames, and
+ * so with 120 milliseconds of silence at a voice's own rate.  There is more where the first
+ * sound is a P or a T, and where the text begins with a comma, dots or a new line.  Whoever
+ * asked for it hears that as the voice being slow to answer.  With this on, the text entry
+ * points leave it out.  Only samples that are 0 are left out, and everything after them is
+ * the same.  A mark before the first word is at 0.  With nothing to say there are no samples.
+ *
+ * A text that begins with a pause (tvtts_break_sequence) is left as it is, and so is all of
+ * it at volume 0.  So is what
+ * tvtts_speak_phonemes and tvtts_speak_frames say, whose callers count from the lead.
+ */
+#define TVTTS_EXT_PROMPT 0x200000u
+
+#define TVTTS_EXT_ALL   0x3fff5fu
 
 /*
  * What is on when nothing has said otherwise, which is currently all of it.

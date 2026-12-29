@@ -492,6 +492,14 @@ Mandarin gives its own periods in fractions of a sample for its tones, and `tvtt
 
 Only frames already built go into it.  A line drawn through the staircase would need the frames ahead, and those are not settled while stage 3 can still go back over them, which it does for up to twelve; waiting for them changes how stage 3 and the synthesiser take turns, and so what is said.  So nothing waits, the length of everything is as it was, and frames traced with `tvtts_phonemes_to_frames` and spoken with `tvtts_speak_frames` glide exactly as the text did.  `tvtts_speak_frames_periods` gives its own periods, which are not smoothed.  It needs `TVTTS_EXT_FINE`, and is in `src/tv_glide.h`.
 
+### TVTTS_EXT_PROMPT
+
+An utterance begins with its first sound.  In the originals it begins with silence: every engine starts with its synthesiser at rest for `TVTTS_LEAD_FRAMES` frames, which is 120 ms at a voice's own rate, and a word that starts with a P or a T has the silence of that sound on top.  Over the voices and the languages it comes to between 90 and 250 ms, and less at speed.  A text that begins with a comma, dots or a new line has the pause of those before it as well: a new line is half a second in the engines of 1995, and dots are over a second in all but Mandarin.  The engine has its first samples ready in about a third of a millisecond, so nearly all the time between asking for a word and hearing it was this.
+
+With the flag on, the text entry points leave that silence out.  Only samples that are 0 are dropped, so nothing of the first sound is lost, and what is left is the same, to the sample, at every output rate.  A mark in the silence is at 0, and the ones after it are earlier by as much as was dropped.  Two utterances spoken one after the other are closer together by the same amount, which leaves the pause that the first one ends with.
+
+A text that begins with a pause of its own (`tvtts_break_sequence`) is left as it is, because its writer asked for one.  `tvtts_speak_phonemes` and `tvtts_speak_frames` keep the lead, since their callers count frames from it.  At volume 0 nothing is dropped, and an utterance takes as long as it would aloud.  A text with nothing in it to say gives no samples at all, only its marks and `TVTTS_END`.
+
 ### TVTTS_EXT_VOICE
 
 This one is for German.  `CGRM_DE.DLL` has ten voices and offers nine: Marga is complete in it, but is left out of the list SAPI is shown, and `Engine_SetVoice` ignores the number.  Only `ESC[9V` in the text reaches the voice.  The flag lets it be chosen; without it, choosing Marga changes nothing but the pitch.  See docs/GERMAN.md.

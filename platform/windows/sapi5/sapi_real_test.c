@@ -658,6 +658,15 @@ int main(int argc, char **argv)
     if (t != NULL)
         ISpObjectToken_Release(t);
 
+    /* --- how soon --- */
+    {
+        ULONG n;
+        short *a = said(&s, L"\nHello there.", &n);
+
+        ok(a != NULL && n > 0 && a[0] != 0, "it begins with the first sound, and no silence before it");
+        free(a);
+    }
+
     /* --- the dictionary --- */
     ok(tv_dict_load(&d) && d.n == 0, "the dictionary begins with nothing in it");
     tv_dict_put(&d, -1, "*", 0, L"Zorblat", L"banana");

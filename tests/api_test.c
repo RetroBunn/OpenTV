@@ -100,6 +100,13 @@ static int same(const sink *a, const sink *b)
            memcmp(a->pcm, b->pcm, a->n * sizeof(int16_t)) == 0;
 }
 
+/*
+ * What the tests are made with: everything but TVTTS_EXT_PROMPT.  Many of them measure to the
+ * sample, from the lead that it leaves out; test_prompt has it on, and shows that nothing but
+ * the lead is different.
+ */
+#define WHOLE (TVTTS_EXT_ALL & ~TVTTS_EXT_PROMPT)
+
 static void say(tvtts_synth *s, const char *text, sink *out)
 {
     memset(out, 0, sizeof *out);
@@ -440,7 +447,7 @@ static int excursion(const sink *s, int pitch)
  * fractions of a sample the glides leave IntonLevel's ratios as they were (Frank's to
  * Peter's, 0.77 and 0.78) and every contour a little narrower.
  */
-#define YIN_EXT (TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE)
+#define YIN_EXT (WHOLE & ~TVTTS_EXT_GLIDE)
 
 static int yin_taus(const sink *s, int *out, int cap)
 {
@@ -897,12 +904,12 @@ static void test_es_custom_voices(void)
     {
         sink f = {0}, p_same = {0}, p_own = {0};
 
-        say_at("es", fran, tvtts_voice_pitch(fran), TVTTS_EXT_ALL, TXT, &f);
+        say_at("es", fran, tvtts_voice_pitch(fran), WHOLE, TXT, &f);
         /* Pedro moved to Francisco's pitch.  Were Engine_SetVoice still
          * refusing anything past its ten -- silently, as it did -- these two
          * would come out identical. */
-        say_at("es", pedro, 72, TVTTS_EXT_ALL, TXT, &p_same);
-        say_at("es", pedro, tvtts_voice_pitch(pedro), TVTTS_EXT_ALL, TXT,
+        say_at("es", pedro, 72, WHOLE, TXT, &p_same);
+        say_at("es", pedro, tvtts_voice_pitch(pedro), WHOLE, TXT,
                 &p_own);
 
         check(f.n > 4000, "Francisco speaks");
@@ -967,9 +974,9 @@ static void test_it_custom_voices(void)
     {
         sink f = {0}, p_same = {0}, p_own = {0};
 
-        say_at("it", fed, tvtts_voice_pitch(fed), TVTTS_EXT_ALL, TXT, &f);
-        say_at("it", piero, 72, TVTTS_EXT_ALL, TXT, &p_same);
-        say_at("it", piero, tvtts_voice_pitch(piero), TVTTS_EXT_ALL, TXT,
+        say_at("it", fed, tvtts_voice_pitch(fed), WHOLE, TXT, &f);
+        say_at("it", piero, 72, WHOLE, TXT, &p_same);
+        say_at("it", piero, tvtts_voice_pitch(piero), WHOLE, TXT,
                &p_own);
         check(f.n > 4000, "Federico speaks");
         check(!same(&f, &p_own), "and does not sound like Piero");
@@ -1015,7 +1022,7 @@ static void test_it_extensions(void)
 {
     static const char *const TXT =
         "Uno due tre quattro cinque sei sette otto nove dieci.";
-    const unsigned NOR = TVTTS_EXT_ALL & ~TVTTS_EXT_RATE;
+    const unsigned NOR = WHOLE & ~TVTTS_EXT_RATE;
     int i, piero = -1, sergio = -1, lowest = 1000;
 
     for (i = 0; i < tvtts_voice_count(); i++) {
@@ -1038,7 +1045,7 @@ static void test_it_extensions(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate("it", piero, SAME[i], NOR, TXT, &a);
-            say_rate("it", piero, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
+            say_rate("it", piero, SAME[i], WHOLE & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -1054,7 +1061,7 @@ static void test_it_extensions(void)
         printf("    [Italian rate, samples:");
         for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
             sink a = {0};
-            say_rate("it", piero, STEP[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &a);
+            say_rate("it", piero, STEP[i], WHOLE & ~TVTTS_EXT_FINE, TXT, &a);
             printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
                    i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
             if (a.n == 0 || (i > 0 && a.n >= last))
@@ -1071,8 +1078,8 @@ static void test_it_extensions(void)
             "La mamma, la luna, la lana, la mela e la mano.";
 
         check(lowest == 50, "Italian: the lowest voice sits at pitch 50");
-        say_at("it", sergio, 50, TVTTS_EXT_ALL & ~TVTTS_EXT_FLOOR, LOW, &off);
-        say_at("it", sergio, 50, TVTTS_EXT_ALL, LOW, &on);
+        say_at("it", sergio, 50, WHOLE & ~TVTTS_EXT_FLOOR, LOW, &off);
+        say_at("it", sergio, 50, WHOLE, LOW, &on);
         p_off = lowest_period(&off, 50);
         p_on = lowest_period(&on, 50);
         printf("    [Italian floor, longest period in samples: off %d, on %d]\n",
@@ -1109,7 +1116,7 @@ static void test_it_extensions(void)
         }
         check(ok, "Italian: what the original falls over on is spoken");
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /* ---- German -------------------------------------------------------------- */
@@ -1154,9 +1161,9 @@ static void test_de_voices(void)
     {
         sink f = {0}, d_same = {0}, d_own = {0};
 
-        say_at("de", frank, tvtts_voice_pitch(frank), TVTTS_EXT_ALL, TXT, &f);
-        say_at("de", dieter, 72, TVTTS_EXT_ALL, TXT, &d_same);
-        say_at("de", dieter, tvtts_voice_pitch(dieter), TVTTS_EXT_ALL, TXT,
+        say_at("de", frank, tvtts_voice_pitch(frank), WHOLE, TXT, &f);
+        say_at("de", dieter, 72, WHOLE, TXT, &d_same);
+        say_at("de", dieter, tvtts_voice_pitch(dieter), WHOLE, TXT,
                &d_own);
         check(f.n > 4000, "Frank speaks German");
         check(!same(&f, &d_own), "and does not sound like Dieter");
@@ -1193,9 +1200,9 @@ static void test_de_voices(void)
         sink off = {0}, on = {0}, d = {0};
         int at = tvtts_voice_pitch(marga);
 
-        say_at("de", marga, at, TVTTS_EXT_ALL & ~TVTTS_EXT_VOICE, TXT, &off);
-        say_at("de", marga, at, TVTTS_EXT_ALL, TXT, &on);
-        say_at("de", dieter, at, TVTTS_EXT_ALL, TXT, &d);
+        say_at("de", marga, at, WHOLE & ~TVTTS_EXT_VOICE, TXT, &off);
+        say_at("de", marga, at, WHOLE, TXT, &on);
+        say_at("de", dieter, at, WHOLE, TXT, &d);
         check(same(&off, &d),
               "without TVTTS_EXT_VOICE choosing Marga only moves the pitch");
         check(!same(&on, &d), "and with it the voice is Marga");
@@ -1203,7 +1210,7 @@ static void test_de_voices(void)
         sink_free(&on);
         sink_free(&d);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -1216,7 +1223,7 @@ static void test_de_extensions(void)
         "Eins zwei drei vier f\xfcnf sechs sieben acht neun zehn.";
     static const char *const LOW =
         "Mein lieber Mann, wir waren im warmen Sommer am Meer.";
-    const unsigned NOR = TVTTS_EXT_ALL & ~TVTTS_EXT_RATE;
+    const unsigned NOR = WHOLE & ~TVTTS_EXT_RATE;
     int i, dieter = de_voice(NULL), low = -1, lowest = 1000;
 
     if (dieter < 0)
@@ -1235,7 +1242,7 @@ static void test_de_extensions(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate("de", dieter, SAME[i], NOR, TXT, &a);
-            say_rate("de", dieter, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
+            say_rate("de", dieter, SAME[i], WHOLE & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -1251,7 +1258,7 @@ static void test_de_extensions(void)
         printf("    [German rate, samples:");
         for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
             sink a = {0};
-            say_rate("de", dieter, STEP[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &a);
+            say_rate("de", dieter, STEP[i], WHOLE & ~TVTTS_EXT_FINE, TXT, &a);
             printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
                    i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
             if (a.n == 0 || (i > 0 && a.n >= last))
@@ -1267,8 +1274,8 @@ static void test_de_extensions(void)
 
         printf("    [German: the lowest voice is %s, at %d]\n",
                tvtts_voice_name(low), lowest);
-        say_at("de", low, 50, TVTTS_EXT_ALL & ~TVTTS_EXT_FLOOR, LOW, &off);
-        say_at("de", low, 50, TVTTS_EXT_ALL, LOW, &on);
+        say_at("de", low, 50, WHOLE & ~TVTTS_EXT_FLOOR, LOW, &off);
+        say_at("de", low, 50, WHOLE, LOW, &on);
         p_off = lowest_period(&off, 50);
         p_on = lowest_period(&on, 50);
         printf("    [German floor, longest period in samples: off %d, on %d]\n",
@@ -1279,7 +1286,7 @@ static void test_de_extensions(void)
     }
     {
         sink a = {0}, b = {0}, c = {0}, d = {0};
-        const unsigned NOC = TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR;
+        const unsigned NOC = WHOLE & ~TVTTS_EXT_CONTOUR;
 
         say_at("de", dieter, 420, NOC & ~TVTTS_EXT_PITCH, LOW, &a);
         say_at("de", dieter, 480, NOC & ~TVTTS_EXT_PITCH, LOW, &b);
@@ -1299,16 +1306,16 @@ static void test_de_extensions(void)
     {
         sink off160 = {0}, off300 = {0}, on160 = {0}, on300 = {0};
         sink r1 = {0}, r2 = {0};
-        const unsigned NOC = TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR;
+        const unsigned NOC = WHOLE & ~TVTTS_EXT_CONTOUR;
         int a, b, c, d;
 
         say_at("de", dieter, 85, NOC, LOW, &r1);
-        say_at("de", dieter, 85, TVTTS_EXT_ALL, LOW, &r2);
+        say_at("de", dieter, 85, WHOLE, LOW, &r2);
         check(same(&r1, &r2), "German: at 85 the contour extension changes nothing");
         say_at("de", dieter, 160, NOC, LOW, &off160);
         say_at("de", dieter, 300, NOC, LOW, &off300);
-        say_at("de", dieter, 160, TVTTS_EXT_ALL, LOW, &on160);
-        say_at("de", dieter, 300, TVTTS_EXT_ALL, LOW, &on300);
+        say_at("de", dieter, 160, WHOLE, LOW, &on160);
+        say_at("de", dieter, 300, WHOLE, LOW, &on300);
         a = excursion(&off160, 160);
         b = excursion(&off300, 300);
         c = excursion(&on160, 160);
@@ -1350,7 +1357,7 @@ static void test_de_extensions(void)
         }
         check(ok, "German: what the original falls over on is spoken");
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /* ---- French -------------------------------------------------------------- */
@@ -1386,9 +1393,9 @@ static void test_fr_voices(void)
     {
         sink f = {0}, d_same = {0}, d_own = {0};
 
-        say_at("fr", fabrice, tvtts_voice_pitch(fabrice), TVTTS_EXT_ALL, TXT, &f);
-        say_at("fr", didier, 72, TVTTS_EXT_ALL, TXT, &d_same);
-        say_at("fr", didier, tvtts_voice_pitch(didier), TVTTS_EXT_ALL, TXT,
+        say_at("fr", fabrice, tvtts_voice_pitch(fabrice), WHOLE, TXT, &f);
+        say_at("fr", didier, 72, WHOLE, TXT, &d_same);
+        say_at("fr", didier, tvtts_voice_pitch(didier), WHOLE, TXT,
                &d_own);
         check(f.n > 4000, "Fabrice speaks French");
         check(!same(&f, &d_own), "and does not sound like Didier");
@@ -1417,7 +1424,7 @@ static void test_fr_voices(void)
         sink_free(&f);
         sink_free(&d);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -1479,7 +1486,7 @@ static void test_fr_extensions(void)
         "Un deux trois quatre cinq six sept huit neuf dix.";
     static const char *const LOW =
         "Mon ami Mario nous a menes au moulin, en lui en parlant.";
-    const unsigned NOR = TVTTS_EXT_ALL & ~TVTTS_EXT_RATE;
+    const unsigned NOR = WHOLE & ~TVTTS_EXT_RATE;
     int i, didier = fr_voice(NULL), low = -1, lowest = 1000;
 
     if (didier < 0)
@@ -1498,7 +1505,7 @@ static void test_fr_extensions(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate("fr", didier, SAME[i], NOR, TXT, &a);
-            say_rate("fr", didier, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
+            say_rate("fr", didier, SAME[i], WHOLE & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -1514,7 +1521,7 @@ static void test_fr_extensions(void)
         printf("    [French rate, samples:");
         for (i = 0; i < (int)(sizeof STEP / sizeof STEP[0]); i++) {
             sink a = {0};
-            say_rate("fr", didier, STEP[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &a);
+            say_rate("fr", didier, STEP[i], WHOLE & ~TVTTS_EXT_FINE, TXT, &a);
             printf(" %d wpm %u%s", STEP[i], (unsigned)a.n,
                    i + 1 < (int)(sizeof STEP / sizeof STEP[0]) ? "," : "]\n");
             /* (at the last every sound is as short as the engine can have one) */
@@ -1531,8 +1538,8 @@ static void test_fr_extensions(void)
 
         printf("    [French: the lowest voice is %s, at %d]\n",
                tvtts_voice_name(low), lowest);
-        say_at("fr", low, 50, TVTTS_EXT_ALL & ~TVTTS_EXT_FLOOR, LOW, &off);
-        say_at("fr", low, 50, TVTTS_EXT_ALL, LOW, &on);
+        say_at("fr", low, 50, WHOLE & ~TVTTS_EXT_FLOOR, LOW, &off);
+        say_at("fr", low, 50, WHOLE, LOW, &on);
         p_off = lowest_period(&off, 50);
         p_on = lowest_period(&on, 50);
         printf("    [French floor, longest period in samples: off %d, on %d]\n",
@@ -1543,7 +1550,7 @@ static void test_fr_extensions(void)
     }
     {
         sink a = {0}, b = {0}, c = {0}, d = {0};
-        const unsigned NOC = TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR;
+        const unsigned NOC = WHOLE & ~TVTTS_EXT_CONTOUR;
 
         say_at("fr", didier, 260, NOC & ~TVTTS_EXT_PITCH, LOW, &a);
         say_at("fr", didier, 320, NOC & ~TVTTS_EXT_PITCH, LOW, &b);
@@ -1563,16 +1570,16 @@ static void test_fr_extensions(void)
     {
         sink off160 = {0}, off300 = {0}, on160 = {0}, on300 = {0};
         sink r1 = {0}, r2 = {0};
-        const unsigned NOC = TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR;
+        const unsigned NOC = WHOLE & ~TVTTS_EXT_CONTOUR;
         int a, b, c, d;
 
         say_at("fr", didier, 85, NOC, LOW, &r1);
-        say_at("fr", didier, 85, TVTTS_EXT_ALL, LOW, &r2);
+        say_at("fr", didier, 85, WHOLE, LOW, &r2);
         check(same(&r1, &r2), "French: at 85 the contour extension changes nothing");
         say_at("fr", didier, 160, NOC, LOW, &off160);
         say_at("fr", didier, 300, NOC, LOW, &off300);
-        say_at("fr", didier, 160, TVTTS_EXT_ALL, LOW, &on160);
-        say_at("fr", didier, 300, TVTTS_EXT_ALL, LOW, &on300);
+        say_at("fr", didier, 160, WHOLE, LOW, &on160);
+        say_at("fr", didier, 300, WHOLE, LOW, &on300);
         a = excursion(&off160, 160);
         b = excursion(&off300, 300);
         c = excursion(&on160, 160);
@@ -1628,8 +1635,8 @@ static void test_fr_extensions(void)
         for (i = 0; i < (int)(sizeof PAIR / sizeof PAIR[0]); i++) {
             sink a = {0}, b = {0};
 
-            say_at("fr", didier, 75, TVTTS_EXT_ALL, PAIR[i][0], &a);
-            say_at("fr", didier, 75, TVTTS_EXT_ALL, PAIR[i][1], &b);
+            say_at("fr", didier, 75, WHOLE, PAIR[i][0], &a);
+            say_at("fr", didier, 75, WHOLE, PAIR[i][1], &b);
             if (!same(&a, &b)) {
                 printf("    [%s]\n", PAIR[i][1]);
                 ok = 0;
@@ -1639,7 +1646,7 @@ static void test_fr_extensions(void)
         }
         check(ok, "French: and what it takes for a Roman numeral and is not");
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -1656,7 +1663,7 @@ static void test_es_rate(void)
 {
     static const char *const TXT =
         "Uno dos tres cuatro cinco seis siete ocho nueve diez.";
-    const unsigned NOR = TVTTS_EXT_ALL & ~TVTTS_EXT_RATE;
+    const unsigned NOR = WHOLE & ~TVTTS_EXT_RATE;
     const char *es = NULL;
     int i, pedro = -1;
 
@@ -1684,7 +1691,7 @@ static void test_es_rate(void)
         for (i = 0; i < (int)(sizeof SAME / sizeof SAME[0]); i++) {
             sink a = {0}, b = {0};
             say_rate(es, pedro, SAME[i], NOR, TXT, &a);
-            say_rate(es, pedro, SAME[i], TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TXT, &b);
+            say_rate(es, pedro, SAME[i], WHOLE & ~TVTTS_EXT_FINE, TXT, &b);
             if (!same(&a, &b))
                 all_same = 0;
             sink_free(&a);
@@ -1700,9 +1707,9 @@ static void test_es_rate(void)
 
         say_rate(es, pedro, 253, NOR, TXT, &off253);
         say_rate(es, pedro, 400, NOR, TXT, &off400);
-        say_rate(es, pedro, 253, TVTTS_EXT_ALL, TXT, &on253);
-        say_rate(es, pedro, 300, TVTTS_EXT_ALL, TXT, &on300);
-        say_rate(es, pedro, 400, TVTTS_EXT_ALL, TXT, &on400);
+        say_rate(es, pedro, 253, WHOLE, TXT, &on253);
+        say_rate(es, pedro, 300, WHOLE, TXT, &on300);
+        say_rate(es, pedro, 400, WHOLE, TXT, &on400);
 
         printf("    [rate, samples at 253/300/400 wpm: off %u/-/%u, "
                "on %u/%u/%u]\n",
@@ -1724,7 +1731,7 @@ static void test_es_rate(void)
         sink_free(&on400);
     }
 
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -1768,8 +1775,8 @@ static void test_pitch_floor(void)
         sink off = {0}, on = {0}, hi_off = {0}, hi_on = {0};
         int p_off, p_on;
 
-        say_at(es, jorge, 50, TVTTS_EXT_ALL & ~TVTTS_EXT_FLOOR, TXT, &off);
-        say_at(es, jorge, 50, TVTTS_EXT_ALL, TXT, &on);
+        say_at(es, jorge, 50, WHOLE & ~TVTTS_EXT_FLOOR, TXT, &off);
+        say_at(es, jorge, 50, WHOLE, TXT, &on);
         p_off = lowest_period(&off, 50);
         p_on = lowest_period(&on, 50);
         printf("    [floor, longest period in samples: off %d, on %d "
@@ -1785,8 +1792,8 @@ static void test_pitch_floor(void)
          * nothing -- which is what says this lifts a limit rather than
          * retuning the voice.  At pitch 150 the contour stays far above 60.
          */
-        say_at(es, jorge, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FLOOR, TXT, &hi_off);
-        say_at(es, jorge, 150, TVTTS_EXT_ALL, TXT, &hi_on);
+        say_at(es, jorge, 150, WHOLE & ~TVTTS_EXT_FLOOR, TXT, &hi_off);
+        say_at(es, jorge, 150, WHOLE, TXT, &hi_on);
         check(same(&hi_off, &hi_on),
               "well above it the extension changes nothing at all");
 
@@ -1796,7 +1803,7 @@ static void test_pitch_floor(void)
         sink_free(&hi_on);
     }
 
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -1855,13 +1862,13 @@ static void test_contour(void)
 
             if (strcmp(tvtts_voice_language(i), "es") != 0)
                 continue;
-            say_at(es, i, 85, TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR, TXT, &a);
-            say_at(es, i, 85, TVTTS_EXT_ALL, TXT, &b);
+            say_at(es, i, 85, WHOLE & ~TVTTS_EXT_CONTOUR, TXT, &a);
+            say_at(es, i, 85, WHOLE, TXT, &b);
             if (!same(&a, &b))
                 same_at_ref = 0;
 
-            say_at(es, i, 300, TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR, TXT, &c);
-            say_at(es, i, 300, TVTTS_EXT_ALL, TXT, &d);
+            say_at(es, i, 300, WHOLE & ~TVTTS_EXT_CONTOUR, TXT, &c);
+            say_at(es, i, 300, WHOLE, TXT, &d);
             /* but OpenTV's own, whose contour is a ratio of its pitch either way */
             if (tested >= 10)
                 own_same = own_same && same(&c, &d);
@@ -1890,12 +1897,12 @@ static void test_contour(void)
     {
         sink off160 = {0}, off300 = {0}, on160 = {0}, on300 = {0};
         int eoff160, eoff300, eon160, eon300;
-        const unsigned NOC = TVTTS_EXT_ALL & ~TVTTS_EXT_CONTOUR;
+        const unsigned NOC = WHOLE & ~TVTTS_EXT_CONTOUR;
 
         say_at(es, pedro, 160, NOC, TXT, &off160);
         say_at(es, pedro, 300, NOC, TXT, &off300);
-        say_at(es, pedro, 160, TVTTS_EXT_ALL, TXT, &on160);
-        say_at(es, pedro, 300, TVTTS_EXT_ALL, TXT, &on300);
+        say_at(es, pedro, 160, WHOLE, TXT, &on160);
+        say_at(es, pedro, 300, WHOLE, TXT, &on300);
 
         eoff160 = excursion(&off160, 160);
         eoff300 = excursion(&off300, 300);
@@ -1930,7 +1937,7 @@ static void test_contour(void)
         sink_free(&on300);
     }
 
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 static void test_pitch_ceiling(void)
@@ -1971,7 +1978,7 @@ static void test_pitch_ceiling(void)
 
     /* With the extension they differ, and a pitch under the old ceiling is
      * untouched -- the flag lifts a limit rather than changing the voice. */
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
     s = tvtts_create_lang(11025, es);
     tvtts_set_pitch(s, 100);
     say(s, TXT, &lo);
@@ -2037,7 +2044,7 @@ static void test_pitch_ceiling(void)
               "so the 1995 engine gives her the same audio as a higher pitch");
         tvtts_destroy(s);
 
-        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_set_extensions(WHOLE);
         s = tvtts_create_lang(11025, es);
         tvtts_set_voice(s, josefa);
         tvtts_set_pitch(s, tvtts_voice_pitch(josefa));
@@ -2054,7 +2061,7 @@ static void test_pitch_ceiling(void)
     sink_free(&hi);
     sink_free(&flat1);
     sink_free(&flat2);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 static void test_voices(void)
@@ -2371,7 +2378,7 @@ static void test_exclaim(void)
           "No, grazie", "Torna a casa\x1b[33i", 0 },
     };
     /* French has a melody for what is not exclaimed, and test_fr_melody has that */
-    const unsigned ON = TVTTS_EXT_ALL & ~TVTTS_EXT_MELODY, OFF = ON & ~TVTTS_EXT_EXCLAIM;
+    const unsigned ON = WHOLE & ~TVTTS_EXT_MELODY, OFF = ON & ~TVTTS_EXT_EXCLAIM;
     const unsigned NOL = ON & ~TVTTS_EXT_LIMIT;
     int l;
 
@@ -2420,7 +2427,7 @@ static void test_exclaim(void)
         for (k = v; k < v + 10; k++) {
             hi.n = hi_l.n = 0;
             say_at(L[l].lang, k, 300, NOL, L[l].loud, &hi);
-            say_at(L[l].lang, k, 300, TVTTS_EXT_ALL, L[l].loud, &hi_l);
+            say_at(L[l].lang, k, 300, WHOLE, L[l].loud, &hi_l);
             over += turns_over(&hi);
             over_l += turns_over(&hi_l);
         }
@@ -2441,7 +2448,7 @@ static void test_exclaim(void)
         sink_free(&hi);
         sink_free(&hi_l);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -2516,7 +2523,7 @@ static void test_fr_melody(void)
     static const char *const RISES = "Vous venez demain matin?";
     static const char *const ASKS = "Quand venez-vous le matin?";
     static const char *const LOUD = "Vous venez demain matin!";
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_MELODY;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_MELODY;
     int v = first_voice("fr"), k, down = 1, up = 1, was_up = 0;
     sink a = {0}, b = {0}, c = {0};
 
@@ -2524,8 +2531,8 @@ static void test_fr_melody(void)
         return;
     for (k = v; k < v + 10; k++) {
         int at = tvtts_voice_pitch(k);
-        int tells = fr_end_hz(k, TVTTS_EXT_ALL, TELLS), rises = fr_end_hz(k, TVTTS_EXT_ALL, RISES);
-        int asks = fr_end_hz(k, TVTTS_EXT_ALL, ASKS), old = fr_end_hz(k, OFF, ASKS);
+        int tells = fr_end_hz(k, WHOLE, TELLS), rises = fr_end_hz(k, WHOLE, RISES);
+        int asks = fr_end_hz(k, WHOLE, ASKS), old = fr_end_hz(k, OFF, ASKS);
 
         printf("    [%s, pitch %d, Hz at the end: stated %d, asked %d, asked with \"quand\" %d (%d without)]\n",
                tvtts_voice_name(k), at, tells, rises, asks, old);
@@ -2562,7 +2569,7 @@ static void test_fr_melody(void)
     }
 
     say_at("fr", v, tvtts_voice_pitch(v), OFF, LOUD, &a);
-    say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, LOUD, &b);
+    say_at("fr", v, tvtts_voice_pitch(v), WHOLE, LOUD, &b);
     check(a.n > 4000 && same(&a, &b), "fr: what is exclaimed is as it was");
     sink_free(&a);
     sink_free(&b);
@@ -2578,7 +2585,7 @@ static void test_fr_melody(void)
                 sink s = {0};
 
                 say_at("fr", k, tvtts_voice_pitch(k),
-                       (i ? OFF : TVTTS_EXT_ALL) & ~TVTTS_EXT_GLIDE, "Il voit la mer et les bateaux.", &s);
+                       (i ? OFF : WHOLE) & ~TVTTS_EXT_GLIDE, "Il voit la mer et les bateaux.", &s);
                 hz[i][1] = end_hz(&s);
                 while (s.n > 0 && s.pcm[s.n - 1] < 1500 && s.pcm[s.n - 1] > -1500)
                     s.n--;
@@ -2611,7 +2618,7 @@ static void test_fr_melody(void)
     sink_free(&a);
     sink_free(&b);
     sink_free(&c);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -2650,7 +2657,7 @@ static void test_fr_vowels(void)
     static const struct { const char *word; int to, from; } W[] = {
         { "Ceux.", 340, 460 }, { "Suce.", 1760, 1600 }, { "Sans.", 940, 1160 }, { "Notes.", 980, 840 },
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_VOWELS;
     int v = first_voice("fr"), i;
     char what[96];
 
@@ -2661,7 +2668,7 @@ static void test_fr_vowels(void)
         int was, is;
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF, W[i].word, &off);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, W[i].word, &on);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, W[i].word, &on);
         was = (int)(100 * band(&off, W[i].to, W[i].to + 100) / (band(&off, W[i].from, W[i].from + 100) + 1));
         is = (int)(100 * band(&on, W[i].to, W[i].to + 100) / (band(&on, W[i].from, W[i].from + 100) + 1));
         printf("    [fr, %s %d Hz against %d: %d%% as it was, %d%%]\n", W[i].word, W[i].to, W[i].from, was, is);
@@ -2675,12 +2682,12 @@ static void test_fr_vowels(void)
         sink off = {0}, on = {0};
 
         say_at("es", first_voice("es"), 85, OFF, "Una luna muy azul.", &off);
-        say_at("es", first_voice("es"), 85, TVTTS_EXT_ALL, "Una luna muy azul.", &on);
+        say_at("es", first_voice("es"), 85, WHOLE, "Una luna muy azul.", &on);
         check(same(&on, &off), "and Spanish has its own");
         sink_free(&off);
         sink_free(&on);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -2691,7 +2698,7 @@ static void test_fr_speakers(void)
 {
     /* the DLL's, and Fabrice's */
     static const int HZ[11] = { 75, 65, 85, 88, 100, 85, 75, 96, 194, 175, 72 };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_SPEAKERS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_SPEAKERS;
     int fr = first_voice("fr"), en = first_voice("en"), n = tvtts_voice_param_count(), i, k;
 
     if (fr < 0 || en < 0 || n > 64)
@@ -2704,7 +2711,7 @@ static void test_fr_speakers(void)
 
         tvtts_set_extensions(OFF);
         own = tvtts_voice_pitch(fr + i) == HZ[i] && tvtts_voice_rate(fr + i) == (i == 5 ? 150 : 160);
-        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_set_extensions(WHOLE);
         tvtts_get_voice_params(en + i, a, n);
         tvtts_get_voice_params(fr + i, b, n);
         for (k = 0; k < n; k++)
@@ -2713,7 +2720,7 @@ static void test_fr_speakers(void)
         check(own && alike && tvtts_voice_pitch(fr + i) == tvtts_voice_pitch(en + i) &&
               tvtts_voice_rate(fr + i) == tvtts_voice_rate(en + i), what);
         say_at("fr", fr + i, 100, OFF, "Bonjour.", &off);
-        say_at("fr", fr + i, 100, TVTTS_EXT_ALL, "Bonjour.", &on);
+        say_at("fr", fr + i, 100, WHOLE, "Bonjour.", &on);
         sprintf(what, "and at one pitch %s is not the voice it was", tvtts_voice_name(fr + i));
         check(on.n > 0 && !same(&on, &off), what);
         sink_free(&off);
@@ -2733,7 +2740,7 @@ static void test_fr_speakers(void)
             sink_free(&said[i]);
         tvtts_destroy(s);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -2745,7 +2752,7 @@ static void test_speakers(void)
     static const struct { const char *lang, *text; int swapped; } L[] = {
         { "de", "Guten Tag.", 1 }, { "es", "Muy bien.", 0 }, { "it", "Buongiorno.", 0 }
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_SPEAKERS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_SPEAKERS;
     int en = first_voice("en"), n = tvtts_voice_param_count(), l, i, k;
 
     if (en < 0 || n > 64)
@@ -2762,7 +2769,7 @@ static void test_speakers(void)
             tvtts_set_extensions(OFF);
             hz = tvtts_voice_pitch(v + i);
             tvtts_get_voice_params(v + i, c, n);
-            tvtts_set_extensions(TVTTS_EXT_ALL);
+            tvtts_set_extensions(WHOLE);
             tvtts_get_voice_params(us, a, n);
             tvtts_get_voice_params(v + i, b, n);
             for (k = 0; k < n; k++) {
@@ -2775,14 +2782,14 @@ static void test_speakers(void)
                   tvtts_voice_pitch(v + i) == tvtts_voice_pitch(us) &&
                   tvtts_voice_rate(v + i) == tvtts_voice_rate(us), what);
             say_at(L[l].lang, v + i, 100, OFF, L[l].text, &off);
-            say_at(L[l].lang, v + i, 100, TVTTS_EXT_ALL, L[l].text, &on);
+            say_at(L[l].lang, v + i, 100, WHOLE, L[l].text, &on);
             sprintf(what, "and %s sounds of it, and takes as long", tvtts_voice_name(v + i));
             check(on.n > 0 && on.n == off.n && !same(&on, &off), what);
             sink_free(&off);
             sink_free(&on);
         }
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /* How many samples a voice takes to say a text, up to the last that is heard. */
@@ -2842,7 +2849,7 @@ static void test_fr_rhythm(void)
         "avec dix minutes de retard. Nous avons visit\xe9 le mus\xe9""e, et le gouvernement a "
         "annonc\xe9 une r\xe9""forme des retraites.";
     static const int WPM[] = { 80, 120, 150, 200, 300, 400 };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_RHYTHM;
     int v = first_voice("fr"), i;
     char what[120];
 
@@ -2854,8 +2861,8 @@ static void test_fr_rhythm(void)
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF, T[i].is, &a);
         say_at("fr", v, tvtts_voice_pitch(v), OFF, T[i].as, &b);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].is, &c);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].as, &d);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, T[i].is, &c);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, T[i].as, &d);
         sprintf(what, "fr: the e of text %d is %s", i,
                 T[i].silent ? "silent, and was not" : "spoken, as it was");
         check(c.n > 0 && !same(&a, &b) && same(&c, &d) == T[i].silent, what);
@@ -2866,7 +2873,7 @@ static void test_fr_rhythm(void)
     }
     for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
         uint32_t off = spoken_for(v, WPM[i], OFF, TEXT);
-        uint32_t on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+        uint32_t on = spoken_for(v, WPM[i], WHOLE, TEXT);
 
         sprintf(what, "fr: %d words a minute is half as fast again as it was", WPM[i]);
         check(on > 0 && on * 100 > off * 62 && on * 100 < off * 67, what);
@@ -2876,8 +2883,8 @@ static void test_fr_rhythm(void)
     {
         /* which is as fast as people speak: the text has 54 syllables, and people say five
          * and a half to six in a second */
-        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
-        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+        uint32_t fine = spoken_for(v, 150, WHOLE, TEXT);
+        uint32_t cut = spoken_for(v, 150, WHOLE & ~TVTTS_EXT_FINE, TEXT);
         double each = 54 * 11025.0 / fine;
 
         sprintf(what, "fr: a voice's own rate is as fast as people are  [%.1f syllables a second "
@@ -2904,7 +2911,7 @@ static void test_fr_rhythm(void)
             int was, is;
 
             say_at("fr", v, tvtts_voice_pitch(v), OFF, G[i].text, &off);
-            say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, G[i].text, &on);
+            say_at("fr", v, tvtts_voice_pitch(v), WHOLE, G[i].text, &on);
             was = quiet_ms(&off);
             is = quiet_ms(&on);
             sprintf(what, "fr: text %d has %s", i, G[i].stops ? "a stop in it, and had not"
@@ -2923,7 +2930,7 @@ static void test_fr_rhythm(void)
 
         for (i = 0; i < (int)(sizeof WORDS / sizeof WORDS[0]); i++) {
             off += spoken_for(v, 150, OFF, WORDS[i]);
-            on += spoken_for(v, 150, TVTTS_EXT_ALL, WORDS[i]);
+            on += spoken_for(v, 150, WHOLE, WORDS[i]);
         }
         check(on > 0 && on * 100 < off * 85, "fr: words by themselves are quicker too");
         if (on * 100 >= off * 85)
@@ -2934,13 +2941,13 @@ static void test_fr_rhythm(void)
         sink off = {0}, on = {0};
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF & ~less, TEXT, &off);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL & ~less, TEXT, &on);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE & ~less, TEXT, &on);
         check(on.n > 0 && !same(&on, &off),
               i ? "fr: and so it is without the melody" : "fr: the lengths are other ones");
         sink_free(&off);
         sink_free(&on);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /* How much noise a text's consonants have, in ten thousandths of the energy of its loudest
@@ -3028,7 +3035,7 @@ static void test_fr_consonants(void)
         { "App\xe2t.", "A pan.", 2 },
         { "Oser.", "Easy.", 6 },
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_CONSONANTS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_CONSONANTS;
     int v = first_voice("fr"), e = first_voice("en"), i;
     char what[96];
 
@@ -3041,7 +3048,7 @@ static void test_fr_consonants(void)
         int was, is, other;
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF, T[i].fr, &off);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].fr, &on);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, T[i].fr, &on);
         was = hiss(&off);
         is = hiss(&on);
         sprintf(what, "fr: consonant %d has the noise that it lacked", i);
@@ -3049,7 +3056,7 @@ static void test_fr_consonants(void)
         if (!(is > 0 && is >= T[i].times * was))
             printf("     %d, and it was %d\n", is, was);
         if (e >= 0) {
-            say_at("en", e, tvtts_voice_pitch(e), TVTTS_EXT_ALL, T[i].en, &en);
+            say_at("en", e, tvtts_voice_pitch(e), WHOLE, T[i].en, &en);
             other = hiss(&en);
             sprintf(what, "fr: consonant %d has about what the English one has", i);
             check(is * 6 > other && is < other * 6, what);
@@ -3062,13 +3069,13 @@ static void test_fr_consonants(void)
     }
     for (i = 0; i < 3; i++) {           /* an R is not rolled, at the engine's pace or at people's */
         static const char *const R[] = { "Marie.", "Paris.", "Sirop." };
-        const unsigned SLOW = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+        const unsigned SLOW = WHOLE & ~TVTTS_EXT_RHYTHM;
         sink off = {0}, on = {0}, quick = {0};
         int was, is, now;
 
         say_at("fr", v, tvtts_voice_pitch(v), SLOW & ~TVTTS_EXT_CONSONANTS, R[i], &off);
         say_at("fr", v, tvtts_voice_pitch(v), SLOW, R[i], &on);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, R[i], &quick);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, R[i], &quick);
         was = beats(&off, tvtts_voice_pitch(v));
         is = beats(&on, tvtts_voice_pitch(v));
         now = beats(&quick, tvtts_voice_pitch(v));
@@ -3084,13 +3091,13 @@ static void test_fr_consonants(void)
         sink off = {0}, on = {0};
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF, text, &off);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, text, &on);
         check(on.n > 0 && on.n == off.n && same(&on, &off) == i,
               i ? "fr: a text with none of them is as it was" : "fr: a J and an S take no longer");
         sink_free(&off);
         sink_free(&on);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3119,7 +3126,7 @@ static void test_hard_spaces(void)
         { "it", "Costa 12\xa0""500 euro.", "Costa 12 500 euro.", 1 },
         { "fr", "Vous\xa0venez\xa0?", "Vous venez ?", 1 },
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_WORDS;
     int i;
 
     for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
@@ -3129,8 +3136,8 @@ static void test_hard_spaces(void)
 
         if (v < 0)
             continue;
-        say_at(T[i].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].is, &a);
-        say_at(T[i].lang, v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].as, &b);
+        say_at(T[i].lang, v, tvtts_voice_pitch(v), WHOLE, T[i].is, &a);
+        say_at(T[i].lang, v, tvtts_voice_pitch(v), WHOLE, T[i].as, &b);
         say_at(T[i].lang, v, tvtts_voice_pitch(v), OFF, T[i].is, &c);
         say_at(T[i].lang, v, tvtts_voice_pitch(v), OFF, T[i].as, &d);
         was = !same(&c, &d);
@@ -3141,7 +3148,7 @@ static void test_hard_spaces(void)
         sink_free(&c);
         sink_free(&d);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /* Characters that cp1252 does not have become what Windows makes them. */
@@ -3189,14 +3196,14 @@ static void test_es_rhythm(void)
         "estaci\xf3n con diez minutos de retraso. Mi hermano compr\xf3 una computadora nueva y "
         "todav\xed" "a no funciona.";
     static const int WPM[] = { 80, 120, 150, 200, 300 };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_RHYTHM;
     int v = first_voice("es"), i, josefa;
     char what[120];
 
     if (v < 0)
         return;
     for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
-        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], WHOLE, TEXT);
 
         sprintf(what, "es: %d words a minute is a quarter faster than it was", WPM[i]);
         check(on > 0 && on * 100 > off * 72 && on * 100 < off * 86, what);
@@ -3204,8 +3211,8 @@ static void test_es_rhythm(void)
             printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
     }
     {
-        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
-        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+        uint32_t fine = spoken_for(v, 150, WHOLE, TEXT);
+        uint32_t cut = spoken_for(v, 150, WHOLE & ~TVTTS_EXT_FINE, TEXT);
 
         check(cut * 100 > fine * 90 && cut * 100 < fine * 112, "es: and about that without the fine rate");
         if (!(cut * 100 > fine * 90 && cut * 100 < fine * 112))
@@ -3219,7 +3226,7 @@ static void test_es_rhythm(void)
         size_t k;
         int most = 0;
 
-        tvtts_set_extensions(i ? OFF : TVTTS_EXT_ALL);
+        tvtts_set_extensions(i ? OFF : WHOLE);
         {
             tvtts_synth *s = tvtts_create_lang(11025, "es");
 
@@ -3235,7 +3242,7 @@ static void test_es_rhythm(void)
         check(a.n > 0 && most < 1000, i ? "es: Josefa ends in silence" : "es: and with the timing too");
         sink_free(&a);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3284,7 +3291,7 @@ static void test_es_words(void)
         "En 1995 naci\xf3 Ana.", "T\xfa y yo.", "El ID es 5.", "Cap\xedtulo VI", "50 km/h",
         "MP3 y F12", "Sr. L\xf3pez", "El 50% de 2026.", "Sep. 5",
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_WORDS;
     int v = first_voice("es"), i, n = (int)(sizeof SAME / sizeof SAME[0]);
     char what[96];
 
@@ -3295,8 +3302,8 @@ static void test_es_words(void)
         sink was = {0}, a = {0}, b = {0};
 
         say_at("es", v, tvtts_voice_pitch(v), OFF, is, &was);
-        say_at("es", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, is, &a);
-        say_at("es", v, tvtts_voice_pitch(v), i < n ? TVTTS_EXT_ALL : OFF, as, &b);
+        say_at("es", v, tvtts_voice_pitch(v), WHOLE, is, &a);
+        say_at("es", v, tvtts_voice_pitch(v), i < n ? WHOLE : OFF, as, &b);
         sprintf(what, "es: text %d is %s", i, i < n ? "said the way it should be, and was not"
                                                     : "as it was");
         check(a.n > 0 && same(&a, &b) && same(&a, &was) == (i >= n), what);
@@ -3304,7 +3311,7 @@ static void test_es_words(void)
         sink_free(&a);
         sink_free(&b);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3346,7 +3353,7 @@ static void test_de_words(void)
         "Das Haus steht am See.", "z. B. hier", "Nr. 5", "1/2 Liter", "100 km/h", "Dr. Meier",
         "PC, USA, EU", "am 3. Oktober", "21 Dateien",
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_WORDS;
     int v = first_voice("de"), i, n = (int)(sizeof SAME / sizeof SAME[0]);
     char what[96];
 
@@ -3357,8 +3364,8 @@ static void test_de_words(void)
         sink was = {0}, a = {0}, b = {0};
 
         say_at("de", v, tvtts_voice_pitch(v), OFF, is, &was);
-        say_at("de", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, is, &a);
-        say_at("de", v, tvtts_voice_pitch(v), i < n ? TVTTS_EXT_ALL : OFF, as, &b);
+        say_at("de", v, tvtts_voice_pitch(v), WHOLE, is, &a);
+        say_at("de", v, tvtts_voice_pitch(v), i < n ? WHOLE : OFF, as, &b);
         sprintf(what, "de: text %d is %s", i, i < n ? "said the way it should be, and was not"
                                                     : "as it was");
         check(a.n > 0 && same(&a, &b) && same(&a, &was) == (i >= n), what);
@@ -3366,7 +3373,7 @@ static void test_de_words(void)
         sink_free(&a);
         sink_free(&b);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3375,7 +3382,7 @@ static void test_de_words(void)
 static void test_de_vowels(void)
 {
     static const char *const W[] = { "H\xf6he.", "B\xf6se.", "\xd6l." };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_VOWELS;
     int v = first_voice("de"), i;
     char what[96];
 
@@ -3387,7 +3394,7 @@ static void test_de_vowels(void)
         int was, is;
 
         say_at("de", v, tvtts_voice_pitch(v), OFF, text, &off);
-        say_at("de", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        say_at("de", v, tvtts_voice_pitch(v), WHOLE, text, &on);
         was = (int)(100 * band(&off, 1470, 1590) / (band(&off, 1240, 1360) + 1));
         is = (int)(100 * band(&on, 1470, 1590) / (band(&on, 1240, 1360) + 1));
         if (i < 3)
@@ -3398,7 +3405,7 @@ static void test_de_vowels(void)
         sink_free(&off);
         sink_free(&on);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3412,14 +3419,14 @@ static void test_de_rhythm(void)
         "Rechner gekauft, und er funktioniert noch nicht.";
     static const int WPM[] = { 80, 120, 150, 200, 300 };
     static const char *const ONE[] = { "a", "Ja.", "Tsch\xfc\xdf!", "Pst.", "K\xf6pfe", ", ,", "Hm" };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_RHYTHM;
     int v = first_voice("de"), i, voice;
     char what[120];
 
     if (v < 0)
         return;
     for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
-        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], WHOLE, TEXT);
         int ok = on > 0 && on != off && on * 100 > off * 92 && on * 100 < off * 108;
 
         sprintf(what, "de: %d words a minute is as fast as it was, with other lengths", WPM[i]);
@@ -3428,13 +3435,13 @@ static void test_de_rhythm(void)
             printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
     }
     {
-        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
-        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+        uint32_t fine = spoken_for(v, 150, WHOLE, TEXT);
+        uint32_t cut = spoken_for(v, 150, WHOLE & ~TVTTS_EXT_FINE, TEXT);
 
         check(cut * 100 > fine * 90 && cut * 100 < fine * 112, "de: and about that without the fine rate");
     }
     for (i = 0; i < (int)(sizeof ONE / sizeof ONE[0]); i++) {   /* no sound, or only one, around it */
-        uint32_t on = spoken_for(v, 150, TVTTS_EXT_ALL, ONE[i]), off = spoken_for(v, 150, OFF, ONE[i]);
+        uint32_t on = spoken_for(v, 150, WHOLE, ONE[i]), off = spoken_for(v, 150, OFF, ONE[i]);
 
         sprintf(what, "de: a very short text, %d, is spoken with the timing", i);
         check(on * 2 >= off && on <= off * 2, what);
@@ -3444,7 +3451,7 @@ static void test_de_rhythm(void)
         size_t k;
         int most = 0;
 
-        say_at("de", voice, tvtts_voice_pitch(voice), TVTTS_EXT_ALL, TEXT, &a);
+        say_at("de", voice, tvtts_voice_pitch(voice), WHOLE, TEXT, &a);
         for (k = a.n > 400 ? a.n - 400 : 0; k < a.n; k++)
             if (a.pcm[k] > most || -a.pcm[k] > most)
                 most = a.pcm[k] < 0 ? -a.pcm[k] : a.pcm[k];
@@ -3452,7 +3459,7 @@ static void test_de_rhythm(void)
         check(a.n > 0 && most < 1000, what);
         sink_free(&a);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3490,8 +3497,8 @@ static void test_it_words(void)
     static const char *const MOVED[] = {
         "mettersi", "andarsene", "chiudi", "riavvio", "chiedersi", "uccide", "tartufo", "lui sa",
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~(TVTTS_EXT_WORDS | TVTTS_EXT_VOWELS);
-    const unsigned ON = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    const unsigned OFF = WHOLE & ~(TVTTS_EXT_WORDS | TVTTS_EXT_VOWELS);
+    const unsigned ON = WHOLE & ~TVTTS_EXT_VOWELS;
     int v = first_voice("it"), i, n = (int)(sizeof SAME / sizeof SAME[0]);
     int m = n + (int)(sizeof KEPT / sizeof KEPT[0]), all = m + (int)(sizeof MOVED / sizeof MOVED[0]);
     char what[96];
@@ -3513,7 +3520,7 @@ static void test_it_words(void)
         sink_free(&a);
         sink_free(&b);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3524,7 +3531,7 @@ static void test_it_vowels(void)
 {
     static const char *const PUT[] = { "dopo", "lettera", "era", "oggi", "vostro", "esercito" };
     static const char *const RIGHT[] = { "sera", "mese", "casa", "finestra", "verde" };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_VOWELS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_VOWELS;
     int v = first_voice("it"), i, n = (int)(sizeof PUT / sizeof PUT[0]);
     char what[96];
 
@@ -3535,13 +3542,13 @@ static void test_it_vowels(void)
         sink off = {0}, on = {0};
 
         say_at("it", v, tvtts_voice_pitch(v), OFF, text, &off);
-        say_at("it", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        say_at("it", v, tvtts_voice_pitch(v), WHOLE, text, &on);
         sprintf(what, "it: the vowel of word %d %s", i, i < n ? "is open, and was closed" : "is as it was");
         check(on.n > 0 && same(&on, &off) == (i >= n), what);
         sink_free(&off);
         sink_free(&on);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3555,14 +3562,14 @@ static void test_it_rhythm(void)
         "nuovo computer, e non funziona ancora.";
     static const int WPM[] = { 80, 120, 150, 200, 300 };
     static const char *const ONE[] = { "a", "S\xec.", "Ciao!", "Pst.", "Pizza", ", ,", "Rr" };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_RHYTHM;
     int v = first_voice("it"), i, voice;
     char what[120];
 
     if (v < 0)
         return;
     for (i = 0; i < (int)(sizeof WPM / sizeof WPM[0]); i++) {
-        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], TVTTS_EXT_ALL, TEXT);
+        uint32_t off = spoken_for(v, WPM[i], OFF, TEXT), on = spoken_for(v, WPM[i], WHOLE, TEXT);
         int ok = on > 0 && on != off && on * 100 > off * 92 && on * 100 < off * 108;
 
         sprintf(what, "it: %d words a minute is as fast as it was, with other lengths", WPM[i]);
@@ -3571,13 +3578,13 @@ static void test_it_rhythm(void)
             printf("     %u samples, and %u without\n", (unsigned)on, (unsigned)off);
     }
     {
-        uint32_t fine = spoken_for(v, 150, TVTTS_EXT_ALL, TEXT);
-        uint32_t cut = spoken_for(v, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, TEXT);
+        uint32_t fine = spoken_for(v, 150, WHOLE, TEXT);
+        uint32_t cut = spoken_for(v, 150, WHOLE & ~TVTTS_EXT_FINE, TEXT);
 
         check(cut * 100 > fine * 90 && cut * 100 < fine * 112, "it: and about that without the fine rate");
     }
     for (i = 0; i < (int)(sizeof ONE / sizeof ONE[0]); i++) {   /* no sound, or only one, around it */
-        uint32_t on = spoken_for(v, 150, TVTTS_EXT_ALL, ONE[i]), off = spoken_for(v, 150, OFF, ONE[i]);
+        uint32_t on = spoken_for(v, 150, WHOLE, ONE[i]), off = spoken_for(v, 150, OFF, ONE[i]);
 
         sprintf(what, "it: a very short text, %d, is spoken with the timing", i);
         check(on * 2 >= off && on <= off * 2, what);
@@ -3587,7 +3594,7 @@ static void test_it_rhythm(void)
         size_t k;
         int most = 0;
 
-        say_at("it", voice, tvtts_voice_pitch(voice), TVTTS_EXT_ALL, TEXT, &a);
+        say_at("it", voice, tvtts_voice_pitch(voice), WHOLE, TEXT, &a);
         for (k = a.n > 400 ? a.n - 400 : 0; k < a.n; k++)
             if (a.pcm[k] > most || -a.pcm[k] > most)
                 most = a.pcm[k] < 0 ? -a.pcm[k] : a.pcm[k];
@@ -3595,7 +3602,7 @@ static void test_it_rhythm(void)
         check(a.n > 0 && most < 1000, what);
         sink_free(&a);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3605,20 +3612,20 @@ static void test_it_rhythm(void)
 static void test_it_voices(void)
 {
     static const char TEXT[] = "Tutti i gatti della contessa bevono il latte dal piatto.";
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_RHYTHM;
     int v = first_voice("it"), i;
     sink piero = {0};
     char what[96];
 
     if (v < 0)
         return;
-    say_rate("it", v, 150, TVTTS_EXT_ALL, TEXT, &piero);
+    say_rate("it", v, 150, WHOLE, TEXT, &piero);
     for (i = 2; i < 10; i++) {
         sink off = {0}, on = {0};
         int ok;
 
         say_rate("it", v + i, 150, OFF, TEXT, &off);
-        say_rate("it", v + i, 150, TVTTS_EXT_ALL, TEXT, &on);
+        say_rate("it", v + i, 150, WHOLE, TEXT, &on);
         ok = on.n * 100 > piero.n * 98 && on.n * 100 < piero.n * 102 && off.n * 100 < on.n * 92;
         sprintf(what, "it: %s takes as long as Piero, and was quicker", tvtts_voice_name(v + i));
         check(ok, what);
@@ -3629,7 +3636,7 @@ static void test_it_voices(void)
         sink_free(&on);
     }
     sink_free(&piero);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3644,7 +3651,7 @@ static void test_es_consonants(void)
         { "Boca.", 0 }, { "Un dedo.", 0 }, { "Lago.", 0 }, { "Hola. Dame.", 0 }, { "Banco.", 0 },
         { "Un vaso.", 0 }, { "Desde.", 0 }, { "El d\xed" "a.", 0 },
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_CONSONANTS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_CONSONANTS;
     int v = first_voice("es"), i;
     char what[96];
 
@@ -3654,14 +3661,14 @@ static void test_es_consonants(void)
         sink on = {0}, off = {0};
 
         say_at("es", v, tvtts_voice_pitch(v), OFF, T[i].text, &off);
-        say_at("es", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, T[i].text, &on);
+        say_at("es", v, tvtts_voice_pitch(v), WHOLE, T[i].text, &on);
         sprintf(what, "es: the consonants of text %d %s", i, T[i].changed ? "have changed"
                                                                           : "are as they were");
         check(on.n > 0 && same(&on, &off) == !T[i].changed, what);
         sink_free(&on);
         sink_free(&off);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 static void test_fr_words(void)
@@ -3690,7 +3697,7 @@ static void test_fr_words(void)
         "Il a dix-huit ans.", "Vingt-cinq.", "\xc0 l'est.",
         "Qu'est-ce que c'est ?",
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_WORDS;
     int v = first_voice("fr"), i;
     char what[96];
 
@@ -3701,8 +3708,8 @@ static void test_fr_words(void)
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF, SAME[i].is, &a);
         say_at("fr", v, tvtts_voice_pitch(v), OFF, SAME[i].as, &b);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, SAME[i].is, &c);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, SAME[i].as, &d);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, SAME[i].is, &c);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, SAME[i].as, &d);
         sprintf(what, "fr: %d is said the way it should be, and was not", i);
         check(c.n > 0 && same(&c, &d) && !same(&a, &b), what);
         sink_free(&a);
@@ -3716,13 +3723,13 @@ static void test_fr_words(void)
         sink off = {0}, on = {0};
 
         say_at("fr", v, tvtts_voice_pitch(v), OFF, text, &off);
-        say_at("fr", v, tvtts_voice_pitch(v), TVTTS_EXT_ALL, text, &on);
+        say_at("fr", v, tvtts_voice_pitch(v), WHOLE, text, &on);
         sprintf(what, "fr: text %d %s", i, kept ? "is as it was" : "has changed");
         check(on.n > 0 && same(&on, &off) == kept, what);
         sink_free(&off);
         sink_free(&on);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3783,7 +3790,7 @@ static int quiet_end(const sink *s)
 static void test_es_noise(void)
 {
     static const char ONE[] = "Se\xf1ores, que pasen todos, que hace fr\xedo.";
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_NOISE;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_NOISE;
     int es = first_voice("es"), k, lo = 100, hi = 0, i;
     char t[2400], *q = t;
 
@@ -3794,7 +3801,7 @@ static void test_es_noise(void)
         int a, b;
 
         say_at("es", es + k, tvtts_voice_pitch(es + k), OFF, t, &off);
-        say_at("es", es + k, tvtts_voice_pitch(es + k), TVTTS_EXT_ALL, t, &on);
+        say_at("es", es + k, tvtts_voice_pitch(es + k), WHOLE, t, &on);
         a = hiss_alike(&off, 2, 22);
         b = hiss_alike(&on, 2, 22);
         if (a > hi)
@@ -3815,7 +3822,7 @@ static void test_es_noise(void)
         for (i = 0, q = t; i < 40; i++)
             q += sprintf(q, "%s ", ONE);
         say_at("es", es, tvtts_voice_pitch(es), OFF, t, &off);
-        say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL, t, &on);
+        say_at("es", es, tvtts_voice_pitch(es), WHOLE, t, &on);
         printf("    [silence after 40 sentences, samples: %d without, %d with]\n", quiet_end(&off), quiet_end(&on));
         check(quiet_end(&on) > 3300 && quiet_end(&off) < 1100, "Spanish: and the end of a paragraph is not cut");
         sink_free(&off);
@@ -3826,7 +3833,7 @@ static void test_es_noise(void)
         static const char NONE[] = "Buenos d\xed" "as, se\xf1or. Mi hijo vive en esa mesa, y toma leche. \xbfViene usted? Vamos.";
 
         say_at("es", es, tvtts_voice_pitch(es), OFF, NONE, &off);
-        say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL, NONE, &on);
+        say_at("es", es, tvtts_voice_pitch(es), WHOLE, NONE, &on);
         check(same(&off, &on), "Spanish: and where there is no such K nothing is changed");
         sink_free(&off);
         sink_free(&on);
@@ -3843,7 +3850,7 @@ static void test_es_noise(void)
 
             /* (at the engine's own timing, which is when the S is) */
             say_at("es", es, tvtts_voice_pitch(es), OFF & ~TVTTS_EXT_RHYTHM, W[k], &off);
-            say_at("es", es, tvtts_voice_pitch(es), TVTTS_EXT_ALL & ~TVTTS_EXT_RHYTHM, W[k], &on);
+            say_at("es", es, tvtts_voice_pitch(es), WHOLE & ~TVTTS_EXT_RHYTHM, W[k], &on);
             for (n = 0; n < off.n && n < on.n && off.pcm[n] == on.pcm[n]; n++)
                 ;
             printf("    [%d samples of %d are the same]\n", (int)n, (int)off.n);
@@ -3854,7 +3861,7 @@ static void test_es_noise(void)
         }
         check(as, "Spanish: and the K is as it was");
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -3924,7 +3931,7 @@ static void test_long(void)
         { "zh", "\xe4\xbb\x8a\xe5\xa4\xa9\xe5\xa4\xa9\xe6\xb0\x94\xe5\xbe\x88\xe5\xa5\xbd\xef\xbc\x8c"
                 "\xe6\x88\x91\xe4\xbb\xac\xe5\x8e\xbbWindows\xe5\x85\xac\xe5\x9b\xad\xe3\x80\x82" },
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_LONG;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_LONG;
     char what[128];
     int l, k;
 
@@ -3936,7 +3943,7 @@ static void test_long(void)
 
         for (k = 1; k <= 40; k = k == 1 ? 8 : k * 5) {
             t = long_text(L[l].one, LONG_MARKS, k);
-            long_say(L[l].lang, TVTTS_EXT_ALL, t, strlen(t), &a);
+            long_say(L[l].lang, WHOLE, t, strlen(t), &a);
             sprintf(what, "%s: %d sentences, %d to a line, are all said", L[l].lang, LONG_MARKS, k);
             check(a.next == LONG_MARKS && a.wrong == 0 && a.ends == 1, what);
             free(t);
@@ -3944,7 +3951,7 @@ static void test_long(void)
 
         /* numbers, which are many words each */
         t = long_text("123456", 150, 150);
-        long_say(L[l].lang, TVTTS_EXT_ALL, t, strlen(t), &a);
+        long_say(L[l].lang, WHOLE, t, strlen(t), &a);
         sprintf(what, "%s: 150 numbers are all said", L[l].lang);
         check(a.next == 150 && a.wrong == 0 && a.ends == 1, what);
         free(t);
@@ -3957,7 +3964,7 @@ static void test_long(void)
 
             for (i = 0; i < k; i++)
                 q[i] = "casa perro "[i % 11];
-            long_say(L[l].lang, TVTTS_EXT_ALL, q, (size_t)k, &b);
+            long_say(L[l].lang, WHOLE, q, (size_t)k, &b);
             if (b.ends != 1 || b.n < 1000000)
                 back = 0;
             free(q);
@@ -3967,8 +3974,8 @@ static void test_long(void)
         t = (char *)malloc(70001);
         for (k = 0; k < 70000; k++)
             t[k] = "casa perro "[k % 11];
-        long_say(L[l].lang, TVTTS_EXT_ALL, t, 7000, &a);
-        long_say(L[l].lang, TVTTS_EXT_ALL, t, 70000, &b);
+        long_say(L[l].lang, WHOLE, t, 7000, &a);
+        long_say(L[l].lang, WHOLE, t, 70000, &b);
         sprintf(what, "%s: ten times as long a line is ten times as long", L[l].lang);
         check(b.ends == 1 && b.n / 10 > a.n - a.n / 20 && b.n / 10 < a.n + a.n / 20, what);
         free(t);
@@ -3976,7 +3983,7 @@ static void test_long(void)
         /* one that goes in at once is the same, sample for sample */
         t = long_text(L[l].one, zh ? 30 : 48, 7);
         say_at(L[l].lang, first_voice(L[l].lang), 100, OFF, t, &off);
-        say_at(L[l].lang, first_voice(L[l].lang), 100, TVTTS_EXT_ALL, t, &on);
+        say_at(L[l].lang, first_voice(L[l].lang), 100, WHOLE, t, &on);
         sprintf(what, "%s: %d characters, which fit, are as they were", L[l].lang, (int)strlen(t));
         check(strlen(t) < 4000 && same(&on, &off) && on.marks == off.marks, what);
         free(t);
@@ -3985,7 +3992,7 @@ static void test_long(void)
         {
             tvtts_synth *f;
 
-            tvtts_set_extensions(TVTTS_EXT_ALL);
+            tvtts_set_extensions(WHOLE);
             f = tvtts_create_lang(11025, L[l].lang);
             tvtts_speak_bytes(f, L[l].one, (uint32_t)strlen(L[l].one), on_event, &one);
             tvtts_destroy(f);
@@ -4016,7 +4023,7 @@ static void test_long(void)
                     e += sprintf(e, "\x1b[%di", i + 1);
                 sprintf(e, "%s.", W[k]);
                 memset(&a, 0, sizeof a);
-                long_say(L[l].lang, TVTTS_EXT_ALL, q, strlen(q), &a);
+                long_say(L[l].lang, WHOLE, q, strlen(q), &a);
                 got += a.next == 14 && a.ends == 1;
             }
             sprintf(what, "%s: fourteen marks in a row after a word", L[l].lang);
@@ -4027,7 +4034,7 @@ static void test_long(void)
         sink_free(&one);
         sink_free(&two);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 static int end_hz(const sink *s);
@@ -4049,7 +4056,7 @@ static void test_glide(void)
         { "en-GB", "Did you really think so? I thought it was lovely." },
     };
     static const int rates[] = { 20, 150, 600 };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_GLIDE;
     int l, r, i;
 
     check((tvtts_get_extensions() & TVTTS_EXT_GLIDE) != 0, "the glides are on by default");
@@ -4066,7 +4073,7 @@ static void test_glide(void)
             sink a = {0}, b = {0};
 
             say_rate(L[l].lang, voice, rates[r], OFF, L[l].text, &a);
-            say_rate(L[l].lang, voice, rates[r], TVTTS_EXT_ALL, L[l].text, &b);
+            say_rate(L[l].lang, voice, rates[r], WHOLE, L[l].text, &b);
             /* the same frames, so the same length, give or take a period at the end */
             if (a.n == 0 || (a.n > b.n ? a.n - b.n : b.n - a.n) > 300)
                 ok_len = 0;
@@ -4079,7 +4086,7 @@ static void test_glide(void)
             /* and without TVTTS_EXT_FINE, which it needs, it is not there at all */
             sink a = {0}, b = {0};
 
-            say_rate(L[l].lang, voice, 150, TVTTS_EXT_ALL & ~TVTTS_EXT_FINE, L[l].text, &a);
+            say_rate(L[l].lang, voice, 150, WHOLE & ~TVTTS_EXT_FINE, L[l].text, &a);
             say_rate(L[l].lang, voice, 150, OFF & ~TVTTS_EXT_FINE, L[l].text, &b);
             ok_old = same(&a, &b);
             sink_free(&a);
@@ -4096,7 +4103,7 @@ static void test_glide(void)
             int was, is;
 
             say_rate(L[l].lang, voice, 450, OFF, TELLS[l], &a);
-            say_rate(L[l].lang, voice, 450, TVTTS_EXT_ALL, TELLS[l], &b);
+            say_rate(L[l].lang, voice, 450, WHOLE, TELLS[l], &b);
             was = end_hz_under(&a, 44);
             is = end_hz_under(&b, 44);
             printf("    [%s at 450 wpm ends at %d Hz, and with the glides at %d]\n", L[l].lang, was, is);
@@ -4112,7 +4119,7 @@ static void test_glide(void)
         sprintf(what, "%s: and is not there without the fine rate", L[l].lang);
         check(ok_old, what);
     }
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -4159,7 +4166,7 @@ static void test_glide_smooth(void)
     static uint8_t fr[N * TVTTS_FRAME_TRACKS];
     static uint16_t half[N], whole[N];
     static const char HELD[] = "\x1b[17;42l\x1b[150g";
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_GLIDE;
     sink a = {0}, b = {0};
     tvtts_synth *s;
     double on, off;
@@ -4169,7 +4176,7 @@ static void test_glide_smooth(void)
      * it is 131.25 and the engine's half a sample more, so that four periods are 527
      * samples.  Thirty-two periods of each. */
     say_at("en", 0, 0, OFF, HELD, &a);
-    say_at("en", 0, 0, TVTTS_EXT_ALL, HELD, &b);
+    say_at("en", 0, 0, WHOLE, HELD, &b);
     off = repeats_db(&a, 6000, 130 * 32, 32, 1000, 3000);
     on = repeats_db(&b, 6000, 527 * 8, 32, 1000, 3000);
     printf("    [a held pitch from 1 to 3 kHz: %.1f dB on a whole period, %.1f dB between two]\n",
@@ -4187,7 +4194,7 @@ static void test_glide_smooth(void)
         whole[i] = 50 * TVTTS_PERIOD_UNIT;
     }
     for (k = 0; k < 2; k++) {
-        tvtts_set_extensions(k ? OFF : TVTTS_EXT_ALL);
+        tvtts_set_extensions(k ? OFF : WHOLE);
         s = tvtts_create(11025);
         tvtts_speak_frames_periods(s, fr, half, N, on_event, k ? &b : &a);
         tvtts_destroy(s);
@@ -4203,7 +4210,7 @@ static void test_glide_smooth(void)
 
     /* A period that begins on a sample has the engine's own pulse, to the last bit. */
     for (k = 0; k < 2; k++) {
-        tvtts_set_extensions(k ? OFF : TVTTS_EXT_ALL);
+        tvtts_set_extensions(k ? OFF : WHOLE);
         s = tvtts_create(11025);
         tvtts_speak_frames_periods(s, fr, whole, N, on_event, k ? &b : &a);
         tvtts_destroy(s);
@@ -4211,7 +4218,7 @@ static void test_glide_smooth(void)
     check(a.n > 0 && same(&a, &b), "and a period on a sample is the engine's own, to the bit");
     sink_free(&a);
     sink_free(&b);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -4236,7 +4243,7 @@ static void test_fine_rate(void)
     for (l = 0; l < (int)(sizeof L / sizeof L[0]); l++) {
         /* the French and the Spanish timing have a pace of their own, which the fine rate
          * makes by playing the same sounds faster: test_fr_rhythm, test_es_rhythm */
-        const unsigned NEW = TVTTS_EXT_ALL &
+        const unsigned NEW = WHOLE &
                              ~(strcmp(L[l].lang, "fr") == 0 || strcmp(L[l].lang, "es") == 0
                                    ? TVTTS_EXT_RHYTHM : 0);
         const unsigned OLD = NEW & ~TVTTS_EXT_FINE;
@@ -4340,7 +4347,7 @@ static void test_fine_rate(void)
 
             /* (French takes so little time at the top that it needs more of it to tell by) */
             sprintf(text, "%s %s", L[l].text, strcmp(L[l].lang, "fr") == 0 ? L[l].text : "");
-            say_rate(L[l].lang, voice, r, TVTTS_EXT_ALL, text, &a);
+            say_rate(L[l].lang, voice, r, WHOLE, text, &a);
             if (last != 0 && (a.n >= last || a.n < last * 95u / 100u)) {
                 printf("     %s at %d: %u after %u\n", L[l].lang, r, (unsigned)a.n,
                        last);
@@ -4368,9 +4375,9 @@ static void test_fine_rate(void)
             char esc[300];
             int fast = tvtts_rate_of_speed(voice, 5000), n;
 
-            say_rate(L[l].lang, voice, own, TVTTS_EXT_ALL, L[l].text, &a);
-            say_rate(L[l].lang, voice, fast, TVTTS_EXT_ALL, L[l].text, &b);
-            say_rate(L[l].lang, voice, tvtts_rate_of_speed(voice, 340), TVTTS_EXT_ALL,
+            say_rate(L[l].lang, voice, own, WHOLE, L[l].text, &a);
+            say_rate(L[l].lang, voice, fast, WHOLE, L[l].text, &b);
+            say_rate(L[l].lang, voice, tvtts_rate_of_speed(voice, 340), WHOLE,
                      L[l].text, &c);
             sprintf(what, "%s: a third to five times as fast  [%d..%d wpm, %.2f %.2f]",
                     L[l].lang, tvtts_rate_of_speed(voice, 340), fast,
@@ -4380,7 +4387,7 @@ static void test_fine_rate(void)
             /* and in an escape, which the original holds to its 26 rows */
             n = tvtts_rate_sequence(esc, sizeof esc, fast);
             strcpy(esc + n, L[l].text);
-            say_rate(L[l].lang, voice, own, TVTTS_EXT_ALL, esc, &d);
+            say_rate(L[l].lang, voice, own, WHOLE, esc, &d);
             sprintf(what, "%s: an escape has the same range", L[l].lang);
             check(d.n < b.n + b.n / 4 + 1500 && d.n + 1500 > b.n, what);
             sink_free(&a);
@@ -4443,7 +4450,7 @@ static void test_fine_rate(void)
         tvtts_synth *t = tvtts_create(11025);
         sink a = {0}, b = {0}, c = {0}, d = {0};
 
-        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_set_extensions(WHOLE);
         for (i = 0; i < (int)sizeof frames; i++)
             frames[i] = (uint8_t)(i % 22 == 17 ? 60 : 20);
         tvtts_speak_frames(t, frames, nf, on_event, &a);
@@ -4478,7 +4485,7 @@ static void test_fine_rate(void)
         check(a.n > 1000, "and a rate below it is not a crash");
         tvtts_destroy(t);
         sink_free(&a);
-        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_set_extensions(WHOLE);
     }
     check(tvtts_rate_of_speed(-1, 1000) == -1 && tvtts_speed_of_rate(9999, 150) == -1,
           "a voice there is not has no speed");
@@ -4493,14 +4500,9 @@ static void test_rate_extension(void)
     sink slow, fast, classic, a, b;
     int r;
 
-    /* TVTTS_EXT_DEFAULT is what a process starts with, which is currently all
-     * of them; include/tvtts.h says why the two names are kept apart. */
-    check(tvtts_get_extensions() == TVTTS_EXT_DEFAULT,
-          "extensions are on by default");
-
     /* Below the original's ceiling nothing may change. */
     for (r = 46; r <= 253; r += 23) {
-        tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
+        tvtts_set_extensions(WHOLE & ~TVTTS_EXT_FINE);
         s = tvtts_create(11025);
         tvtts_set_rate(s, r);
         say(s, TEXT, &a);
@@ -4521,7 +4523,7 @@ static void test_rate_extension(void)
         printf("     first difference at %d wpm\n", r);
     sink_free(&a); sink_free(&b);
 
-    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
+    tvtts_set_extensions(WHOLE & ~TVTTS_EXT_FINE);
     s = tvtts_create(11025);
     tvtts_set_rate(s, 253);
     say(s, TEXT, &slow);
@@ -4547,7 +4549,7 @@ static void test_rate_extension(void)
           "the original reads off the table and is slower at 400");
 
     /* Past the last added row it holds rather than running away again. */
-    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
+    tvtts_set_extensions(WHOLE & ~TVTTS_EXT_FINE);
     s = tvtts_create(11025);
     tvtts_set_rate(s, 5000);
     say(s, TEXT, &a);
@@ -4555,7 +4557,7 @@ static void test_rate_extension(void)
     check(a.n == fast.n, "an absurd rate clamps to the fastest row");
 
     sink_free(&slow); sink_free(&fast); sink_free(&classic); sink_free(&a);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /* How strong a sound is from `from` hertz to `to`, as a part of all of it, at any rate: every
@@ -4872,7 +4874,7 @@ static void test_clarity(void)
         tvtts_set_extensions(TVTTS_EXT_RATE);
         s = tvtts_create(11025); tvtts_set_rate(s, r); say(s, TEXT, &off);
         tvtts_destroy(s);
-        tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
+        tvtts_set_extensions(WHOLE & ~TVTTS_EXT_FINE);
         s = tvtts_create(11025); tvtts_set_rate(s, r); say(s, TEXT, &on);
         tvtts_destroy(s);
         if (!same(&off, &on))
@@ -4889,7 +4891,7 @@ static void test_clarity(void)
     tvtts_set_extensions(TVTTS_EXT_RATE);
     s = tvtts_create(11025); tvtts_set_rate(s, 400); say(s, TEXT, &off);
     tvtts_destroy(s);
-    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_FINE);
+    tvtts_set_extensions(WHOLE & ~TVTTS_EXT_FINE);
     s = tvtts_create(11025); tvtts_set_rate(s, 400); say(s, TEXT, &on);
     tvtts_destroy(s);
     check(!same(&off, &on), "and does change the sound at 400 wpm");
@@ -4900,7 +4902,7 @@ static void test_clarity(void)
     tvtts_set_extensions(TVTTS_EXT_CLARITY);
     check(tvtts_get_extensions() == TVTTS_EXT_CLARITY,
           "clarity can be had without the rate rows");
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
 }
 
 /*
@@ -4978,7 +4980,7 @@ static void test_words(void)
         { "3 in.",        "&XRE1&i1NCs|Z",       "&XRE1&i1NCs|Z" },
         { "see fig. 5",   "&SE1&Fi1GY3&FI1V.",   "&SE1&Fi1GY3&FI1V." },
     };
-    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_WORDS;
+    const unsigned OFF = WHOLE & ~TVTTS_EXT_WORDS;
     tvtts_synth *s = tvtts_create(11025), *gb = tvtts_create_lang(11025, "en-GB");
     char got[256], what[128], a[256], b[256];
     sink on = {0}, off = {0};
@@ -4989,7 +4991,7 @@ static void test_words(void)
         tvtts_text_to_phonemes(s, W[i].text, got, sizeof got);
         sprintf(what, "\"%s\" is said as the original says it", W[i].text);
         check(strcmp(got, W[i].off) == 0, what);
-        tvtts_set_extensions(TVTTS_EXT_ALL);
+        tvtts_set_extensions(WHOLE);
         tvtts_text_to_phonemes(s, W[i].text, got, sizeof got);
         sprintf(what, "\"%s\" with the extension", W[i].text);
         check(strcmp(got, W[i].on) == 0, what);
@@ -5009,9 +5011,9 @@ static void test_words(void)
 
     /* and no other language has it */
     say_at("es", first_voice("es"), 100, OFF, "closet inbox dev", &off);
-    say_at("es", first_voice("es"), 100, TVTTS_EXT_ALL, "closet inbox dev", &on);
+    say_at("es", first_voice("es"), 100, WHOLE, "closet inbox dev", &on);
     check(same(&off, &on), "Spanish is not touched");
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
     tvtts_destroy(s);
     tvtts_destroy(gb);
     sink_free(&on); sink_free(&off);
@@ -5049,10 +5051,10 @@ static void test_camel_case(void)
     }
 
     /* Gated, and with it off a capital inside a word means nothing again. */
-    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_CAMEL);
+    tvtts_set_extensions(WHOLE & ~TVTTS_EXT_CAMEL);
     say(s, "CamelCase", &a);
     say(s, "camelcase", &b);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
     check(same(&a, &b), "with the extension off it is one word again");
     sink_free(&a); sink_free(&b);
 
@@ -5062,10 +5064,10 @@ static void test_camel_case(void)
      */
     memset(&a, 0, sizeof a);
     tvtts_speak_phonemes(s, "HeLO", on_event, &a);
-    tvtts_set_extensions(TVTTS_EXT_ALL & ~TVTTS_EXT_CAMEL);
+    tvtts_set_extensions(WHOLE & ~TVTTS_EXT_CAMEL);
     memset(&b, 0, sizeof b);
     tvtts_speak_phonemes(s, "HeLO", on_event, &b);
-    tvtts_set_extensions(TVTTS_EXT_ALL);
+    tvtts_set_extensions(WHOLE);
     check(same(&a, &b), "phonemes are never split");
     sink_free(&a); sink_free(&b);
 
@@ -5096,21 +5098,21 @@ static void test_bare_hold(void)
 
     /* A hold on its own sounds, and sounds the same either way. */
     say_at("en", 0, 0, 0, "\x1b[120g", &off);
-    say_at("en", 0, 0, TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE, "\x1b[120g", &on);
+    say_at("en", 0, 0, WHOLE & ~TVTTS_EXT_GLIDE, "\x1b[120g", &on);
     check(off.n > 4000, "a hold with nothing before it renders frames");
     check(peak(&off) > 100, "and they are not silence");
     check(same(&off, &on), "and the extensions leave it alone");
     sink_free(&on);
     /* but for TVTTS_EXT_GLIDE, which gives a held pitch its period to a 256th of a
      * sample and not to the sample: as long, and as loud */
-    say_at("en", 0, 0, TVTTS_EXT_ALL, "\x1b[120g", &on);
+    say_at("en", 0, 0, WHOLE, "\x1b[120g", &on);
     check(on.n == off.n && peak(&on) > 100, "and with the glides it is as long and sounds");
     sink_free(&off);
     sink_free(&on);
 
     /* The same once the tracks have been placed by hand. */
     say_at("en", 0, 0, 0, "\x1b[9;160l\x1b[120g", &off);
-    say_at("en", 0, 0, TVTTS_EXT_ALL & ~TVTTS_EXT_GLIDE, "\x1b[9;160l\x1b[120g", &on);
+    say_at("en", 0, 0, WHOLE & ~TVTTS_EXT_GLIDE, "\x1b[9;160l\x1b[120g", &on);
     check(peak(&on) > 100,
           "a hold after a parameter escape is not silence");
     check(same(&off, &on), "and that is the same either way too");
@@ -5119,7 +5121,7 @@ static void test_bare_hold(void)
 
     for (i = 0; i < 3; i++) {
         memset(&w[i], 0, sizeof w[i]);
-        say_at("en", 0, 0, TVTTS_EXT_ALL, LINES[i], &w[i]);
+        say_at("en", 0, 0, WHOLE, LINES[i], &w[i]);
     }
     check(!same(&w[0], &w[1]) && !same(&w[1], &w[2]) && !same(&w[0], &w[2]),
           "the three lines in VOICES.md render three different waveforms");
@@ -5878,8 +5880,155 @@ static void test_define_voice(void)
     }
 }
 
+/*
+ * TVTTS_EXT_PROMPT: an utterance begins with its first sound.  What is left out is silence
+ * and all from the beginning, and nothing else is different, at any rate, voice or speed.
+ */
+static size_t quiet_before(const sink *s)
+{
+    size_t i = 0;
+
+    while (i < s->n && s->pcm[i] == 0)
+        i++;
+    return i;
+}
+
+/* The one without the flag has the other at its end, and only zeros before that. */
+static int only_shorter(const sink *off, const sink *on)
+{
+    size_t less = off->n - on->n;
+    int i;
+
+    if (on->n > off->n || on->out_of_order || !on->ended || on->marks != off->marks
+        || quiet_before(off) != less
+        || memcmp(off->pcm + less, on->pcm, on->n * sizeof(int16_t)) != 0)
+        return 0;
+    for (i = 0; i < on->marks && i < MAX_MARKS; i++)
+        if (on->mark[i] != off->mark[i]
+            || on->mark_pos[i] != (off->mark_pos[i] > less ? off->mark_pos[i] - less : 0))
+            return 0;
+    return 1;
+}
+
+static void test_prompt(void)
+{
+    static const uint32_t HZ[] = { 8000, 11025, 16000, 22050, 32000, 44100, 48000 };
+    static const char *const SAY[] = {
+        "Attack.", "She sells.", "\x1b[7iTwo\x1b[8i potions, please.", "\n... 5", "a",
+    };
+    const unsigned OFF = TVTTS_EXT_ALL & ~TVTTS_EXT_PROMPT;
+    int v, i, bad = 0, ran = 0, slow = 0;
+    size_t longest = 0;
+    char esc[32], text[64];
+    tvtts_synth *s;
+    sink off, on;
+
+    check((tvtts_get_extensions() & TVTTS_EXT_PROMPT) != 0, "TVTTS_EXT_PROMPT is on to begin with");
+    /* every voice, in turn at each rate and at three speeds */
+    for (v = 0; v < tvtts_voice_count(); v++) {
+        uint32_t hz = HZ[v % 7];
+
+        for (i = 0; i < 5; i++) {
+            int k;
+
+            /* a fresh synth for each, for French does not say a thing twice alike */
+            for (k = 0; k < 2; k++) {
+                tvtts_set_extensions(k ? TVTTS_EXT_ALL : OFF);
+                s = tvtts_create(hz);
+                tvtts_set_voice(s, v);
+                if (i % 3)
+                    tvtts_set_rate(s, tvtts_rate_of_speed(v, i % 3 == 1 ? 700 : 2500));
+                say(s, SAY[i], k ? &on : &off);
+                tvtts_destroy(s);
+            }
+            ran++;
+            if (!only_shorter(&off, &on)) {
+                bad++;
+                printf("     voice %d at %u, text %d: %u samples and %u\n", v, (unsigned)hz, i,
+                       (unsigned)off.n, (unsigned)on.n);
+            }
+            if (i % 3 == 0 && off.n - on.n < hz / 20)
+                slow++;
+            if ((off.n - on.n) * 1000 / hz > longest)
+                longest = (off.n - on.n) * 1000 / hz;
+            sink_free(&off);
+            sink_free(&on);
+        }
+    }
+    printf("     %d utterances, sooner by up to %u ms\n", ran,
+           (unsigned)longest);
+    check(bad == 0, "all the silence at the beginning is gone, and only that, in every voice");
+    check(slow == 0, "and it is at least 50 ms sooner at a voice's own rate");
+
+    /* a pause that was asked for */
+    s = tvtts_create(11025);
+    tvtts_break_sequence(esc, sizeof esc, 300);
+    sprintf(text, " %sAttack.", esc);
+    tvtts_set_extensions(OFF);
+    say(s, text, &off);
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+    say(s, text, &on);
+    check(same(&off, &on) && quiet_before(&on) > 11025 * 3 / 10,
+          "a pause that the text begins with is kept");
+    sink_free(&off);
+    sink_free(&on);
+    /* and one that comes later */
+    sprintf(text, "Attack.%sAgain.", esc);
+    tvtts_set_extensions(OFF);
+    say(s, text, &off);
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+    say(s, text, &on);
+    check(only_shorter(&off, &on) && off.n > on.n, "and so is one between two words");
+    sink_free(&off);
+    sink_free(&on);
+
+    /* turned down all the way it takes as long as ever */
+    tvtts_set_volume(s, 0);
+    tvtts_set_extensions(OFF);
+    say(s, TEXT, &off);
+    tvtts_set_extensions(TVTTS_EXT_ALL);
+    say(s, TEXT, &on);
+    check(peak(&off) == 0 && on.ended && same(&off, &on), "at volume 0 it takes as long as it did");
+    sink_free(&off);
+    sink_free(&on);
+    tvtts_set_volume(s, 0xffff);
+
+    /* nothing to say, with a mark in it */
+    say(s, "\x1b[5i ", &on);
+    check(on.ended && on.marks == 1 && on.mark[0] == 5 && on.out_of_order == 0 && on.n == 0,
+          "nothing at all to say still ends, and has its mark");
+    sink_free(&on);
+
+    /* stopped at the first sound, and spoken with again */
+    tvtts_set_voice(s, 0);
+    say(s, TEXT, &off);
+    memset(&on, 0, sizeof on);
+    on.stop_after = 1;
+    check(tvtts_speak_bytes(s, TEXT, sizeof TEXT - 1, on_event, &on) == 1 && !on.ended,
+          "it can be stopped at the first of it");
+    sink_free(&on);
+    say(s, TEXT, &on);
+    check(same(&off, &on), "and the next utterance is whole");
+    sink_free(&off);
+    sink_free(&on);
+    check(tvtts_speak_bytes(s, TEXT, sizeof TEXT - 1, NULL, NULL) == 0, "no callback is no harm");
+
+    /* the phoneme and frame entry points count from the lead */
+    memset(&on, 0, sizeof on);
+    tvtts_speak_phonemes(s, "HeLO1", on_event, &on);
+    check(quiet_before(&on) >= (TVTTS_LEAD_FRAMES - 2) * 110, "phonemes keep their lead");
+    sink_free(&on);
+    tvtts_destroy(s);
+}
+
 int main(void)
 {
+    /* TVTTS_EXT_DEFAULT is what a process starts with, which is currently all
+     * of them; include/tvtts.h says why the two names are kept apart. */
+    check(tvtts_get_extensions() == TVTTS_EXT_DEFAULT,
+          "extensions are on by default");
+    test_prompt();
+    tvtts_set_extensions(WHOLE);
     test_define_voice();
     test_reuse();
     test_abort();

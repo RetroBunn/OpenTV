@@ -495,6 +495,9 @@ def binding_tests(_opentv):
 		check(got == b"".join(mine), "%s: every byte is the library's" % what)
 		check(len(fed) > 10 and max(fed) < _opentv._hold * 2,
 			"and it comes in pieces, the biggest %d bytes" % max(fed))
+		if at and at[0][1] == 0 and marks[:1] == [at[0][0]]:
+			# One that the text begins with has no sound to wait for.
+			heard.insert(0, (at[0][0], 0))
 		check([m for m, _ in heard if m] == [m for m, _ in at] and
 			all(abs(b - c) < 1 for (_m, b), (_n, c) in zip(heard, at)),
 			"and its %d marks are where the library has them" % len(at))
@@ -551,6 +554,36 @@ def binding_tests(_opentv):
 	      "an escape before the letter is harmless")
 	check(audioOf("A" + ESC + "[42i") != plain,
 	      "an escape after the letter changes how it reads")
+
+	# --- a mark waits for the sound before it, whatever comes between them ---
+	french = next(i for i, c, *_ in _opentv.voices() if c == "fr")
+	for what, pieces in (
+		("a new language begins with", [
+			_opentv.Piece("Hello.", (1,), (0, 85, 150)),
+			_opentv.Piece(_opentv.markSequence(2) + "Bonjour.", (), (french, 85, 150)),
+		]),
+		("in the same place as another", [
+			_opentv.Piece("One" + _opentv.markSequence(1) + _opentv.markSequence(2) + " two."),
+		]),
+	):
+		_opentv.bgQueue.join()
+		del marks[:]
+		waited = []
+		orig_feed = player.feed
+
+		def spy(data, size=None, onDone=None):
+			n = len(marks)
+			orig_feed(data, size, onDone)
+			waited.extend(marks[n:])
+
+		player.feed = spy
+		_opentv.speakPieces(pieces, (0, 85, 150))
+		_opentv.bgQueue.join()
+		player.feed = orig_feed
+		check([m for m in marks if m] == [1, 2] and [m for m in waited if m] == [1, 2],
+			"a mark %s is not reported early" % what)
+	marks.clear()
+	done.clear()
 
 	# --- so a trailing mark is reported rather than sent ---
 	marks.clear()

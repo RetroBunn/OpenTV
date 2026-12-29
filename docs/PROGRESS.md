@@ -113,6 +113,8 @@ Because the project is a decompilation, it can fix what the original got wrong. 
 
 * `TVTTS_EXT_CONSONANTS`: twelve French consonants have the noise that they have in the other engines, where the French tables have none over 4,000 Hz, a P is let go with a burst, and an R is not rolled.  In Spanish B, D, G and N go by the sound beside them across words as they do inside one.  See `lang/fra/engine/noise.c`, `lang/spa/engine/stage2.c`, docs/FRENCH.md, docs/SPANISH.md and docs/LIBRARY.md.
 
+* `TVTTS_EXT_PROMPT`: in every language, an utterance begins with its first sound, where the originals begin with 90 to 250 ms of silence.  See `src/port/api.c` and docs/LIBRARY.md.
+
 * `TVTTS_EXT_VOWELS`: thirteen French vowels and two glides have the formants that French speakers have.  In German the long *ö* is moved forward to where German speakers have it.  In Italian an E and an O with the stress are open or closed as a dictionary has them.  See `lang/fra/engine/vowel.c`, `lang/ita/engine/better.c`, docs/FRENCH.md, docs/GERMAN.md and docs/ITALIAN.md.
 
 * `TVTTS_EXT_SPEAKERS`: the voices of the DLLs in French, German, Italian and Spanish have every setting of the American ones, and Frank has the same in all of them.  See `src/tv_own.h`, `voices.c` in the engine of each, docs/FRENCH.md and docs/LIBRARY.md.

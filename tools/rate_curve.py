@@ -78,6 +78,7 @@ TEXT = {
 ROWS = 26
 EXT_FINE = 0x200
 EXT_RHYTHM = 0x80000
+EXT_PROMPT = 0x200000
 TOP, HIGHEST, LOWEST, BASE = 1786, 600, 10, 46
 
 
@@ -181,7 +182,7 @@ def main():
     for lang in [a.lang] if a.lang else SOURCES:
         dur, shift, low = read_curve(lang)
         if not a.check:
-            lib.tvtts_set_extensions(lib.tvtts_get_extensions() & ~(EXT_FINE | EXT_RHYTHM))
+            lib.tvtts_set_extensions(lib.tvtts_get_extensions() & ~(EXT_FINE | EXT_RHYTHM | EXT_PROMPT))
             got = [samples(lib, lang, anchor(shift, r), True) for r in range(ROWS)]
             new = [int(round(x * 10000 / got[13])) for x in got]
             print(lang, new)

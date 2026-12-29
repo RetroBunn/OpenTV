@@ -119,12 +119,22 @@ def _outputDevice() -> str:
 	return config.conf["speech"]["outputDevice"]
 
 
+#: Whether the player has been given any of the utterance that is being spoken.
+_fed = False
+
+
 def _flush(onDone=None):
 	"""Give the player everything held so far, and hang onDone off it."""
-	global _pending
+	global _pending, _fed
 	if _pending:
 		data, _pending = bytes(_pending), bytearray()
+		_fed = True
 		player.feed(data, onDone=onDone)
+	elif onDone and _fed:
+		# A second mark in one place, or one that a new language begins with.  What was
+		# fed before it may still be playing, so it waits its turn behind two samples
+		# of silence.
+		player.feed(bytes(4), onDone=onDone)
 	elif onDone:
 		onDone()
 
@@ -250,9 +260,10 @@ def _setSettings(settings):
 
 
 def _speak(pieces, home=None):
-	global isSpeaking, _pending, _trailingMarks, _lastPiece
+	global isSpeaking, _pending, _trailingMarks, _lastPiece, _fed
 	isSpeaking = True
 	_pending = bytearray()
+	_fed = False
 	for i, piece in enumerate(pieces):
 		# stop() may have come between two of them.
 		if not isSpeaking:
