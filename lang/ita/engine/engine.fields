@@ -319,7 +319,7 @@ struct Engine 0x8b34
 0x05e0 int32_t  s3_1fb8
 0x05e4 uint8_t  s3_1fbc
 
-# --- synthesiser state, which English keeps at 0x19ac onwards ---------------
+# --- synthesizer state, which English keeps at 0x19ac onwards ---------------
 # sub_1000e710 (Synth_InitFilters) zeroes two bytes here before anything else,
 # exactly as the English one clears synth_19ad/synth_19ae/synth_hold.  Which
 # two they are is settled by Synth_Step (sub_100076d0), whose guard reads
@@ -697,6 +697,6 @@ struct Engine 0x8b34
 0x8b18 int32_t  rhy_all           # milliseconds of a sound of several nodes, while there are more,
 0x8b1c int32_t  rhy_part          # which it is,
 0x8b20 int32_t  rhy_node          # and how many of them have been
-# The wide-band filter (src/tv_top.h): the synthesiser of its top, or NULL.
+# The wide-band filter (src/tv_top.h): the synthesizer of its top, or NULL.
 0x8b30 TvTop  *top
 end

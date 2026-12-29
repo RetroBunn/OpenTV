@@ -6,7 +6,7 @@ LICENSE.
 
 Five files are not: the `engine.tvdata` in `lang/enu/data/`,
 `lang/spa/data/`, `lang/ita/data/`, `lang/deu/data/` and `lang/fra/data/`.
-The sections further down name what else is under a licence of its own.
+The sections further down name what else is under a license of its own.
 
 What they are
 -------------
@@ -71,7 +71,7 @@ trail is not short. What is on the public record:
 
 Nuance's own later history is not traced here.
 
-The MIT licence does not cover those five files, and OpenTV is in no position
+The MIT license does not cover those five files, and OpenTV is in no position
 to license them to anyone. They are included so that the engines can be built
 and studied without hunting down the original DLLs, and for no other reason.
 
@@ -222,7 +222,7 @@ The first is that a bookmark fragment's text is the bookmark's *name* rather
 than words to speak, and that JAWS sends every word as its own fragment with
 a bookmark between each pair -- so an engine that appends fragment text
 blindly reads the bookmark names aloud, and one that drops them without
-restoring a space runs the neighbouring words together.  The second is that
+restoring a space runs the neighboring words together.  The second is that
 NVDA's SAPI driver interleaves bookmarks with the text and waits for the
 events before advancing, so an engine that never posts them stalls.  Neither
 is in any specification; both are in Panthera's source as comments earned
@@ -411,7 +411,7 @@ How often words occur, from jieba, https://github.com/fxsjy/jieba:
     IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-And which reading of a character or a word is the commonest, counted in the labelled
+And which reading of a character or a word is the commonest, counted in the labeled
 sentences of g2pM, by Kakao Brain, https://github.com/kakaobrain/g2pM, which is licensed
 under the Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0. None of
 its sentences or its model is here.

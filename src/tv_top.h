@@ -2,7 +2,7 @@
  * OpenTV: what an engine tells the wide-band filter, for every engine.
  *
  * At 16000 samples a second and up an engine goes on at 11025, with the sound it has always
- * had, and has nothing above 5.5 kHz.  What goes there is made by a second synthesiser beside
+ * had, and has nothing above 5.5 kHz.  What goes there is made by a second synthesizer beside
  * it (src/port/wide_top.c), at twice the rate, of the same pulses and the same friction.  So a
  * Synth_Generate says what it has just made a sample with, once it has:
  *

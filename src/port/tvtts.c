@@ -285,7 +285,7 @@ int32_t Sapi_QueuePush(SapiCentral *ctl, const void *data, uint32_t size)
     return 0;
 }
 
-/* ---- watching the synthesiser (src/engine/tap.c) ------------------------- */
+/* ---- watching the synthesizer (src/engine/tap.c) ------------------------- */
 
 /*
  * The engine calls these for every synth this layer makes; each acts only for
@@ -1010,7 +1010,7 @@ static void begin_utterance(struct en_synth *s)
  * The caller's pitch, speed, volume and voice, into the engine wherever it holds
  * something else.  Speaking does this before every step, since an escape part
  * way through moves them; speaking frames does it once, and needs it as much --
- * the synthesiser takes a voice's breath, aspiration and gain from the engine's
+ * the synthesizer takes a voice's breath, aspiration and gain from the engine's
  * own idea of the voice, not from the frames.
  */
 static void push_settings(struct en_synth *s)
@@ -1181,7 +1181,7 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
 /* ---- parameter frames ---------------------------------------------------- */
 
 /*
- * Drive the synthesiser directly: 22 parameter tracks per 10 ms frame, with
+ * Drive the synthesizer directly: 22 parameter tracks per 10 ms frame, with
  * stages 0 to 3 bypassed entirely.
  *
  * docs/VOICES.md documents the escape pair `ESC[<track>;<value>l` and
@@ -1195,7 +1195,7 @@ int en_speak_bytes(void *vs, const void *text, uint32_t len,
  * measured across one 0.8 s word the joins stepped up to 46% of local peak.
  *
  * So this writes the frames where stage 3 would have written them and lets the
- * synthesiser run straight through, which is what makes a continuous signal
+ * synthesizer run straight through, which is what makes a continuous signal
  * possible at all.  The track layout is the one in docs/VOICES.md; the ring is
  * 256 frames and the filling here is `Stage3_Hold`'s loop with the caller's
  * frames in place of a held one.

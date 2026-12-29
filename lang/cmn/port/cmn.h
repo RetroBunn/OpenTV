@@ -1,11 +1,12 @@
 /*
- * Mandarin, inside: text to syllables (cmn_text.c), syllables to the synthesiser's
+ * Mandarin, inside: text to syllables (cmn_text.c), syllables to the synthesizer's
  * frames (cmn_front.c), and the tables both read.
  *
  * There is no Mandarin TruVoice to decompile, so this is built from the literature, from
- * measurements of recorded speakers, and from Centigram's own engines where those are silent.  Every number's source is
- * in lang/cmn/research/sources.md.  tools/cmn_ref.py and tools/cmn_proto.py are the same
- * thing in Python, and tests/cmn_check.py holds the two to each other.
+ * measurements of recorded speakers, and from Centigram's own engines where those are
+ * silent.  Every number's source is in lang/cmn/research/sources.md.  tools/cmn_ref.py and
+ * tools/cmn_proto.py are the same thing in Python, and tests/cmn_check.py holds the two to
+ * each other.
  */
 #ifndef CMN_H
 #define CMN_H

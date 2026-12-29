@@ -1103,7 +1103,7 @@ static int unit_stage4(void)
     uint8_t *shared = (uint8_t *)VirtualAlloc(NULL, 0x4000, MEM_RESERVE | MEM_COMMIT,
                                               PAGE_READWRITE);
     /* how many nodes in the window, which one `last` points at, node type,
-     * and how many phonemes the synthesiser has left to take */
+     * and how many phonemes the synthesizer has left to take */
     static const struct { int count, last_at, type, trk34; } CASES[] = {
         {1, 0, 4, 9}, {2, 1, 4, 9}, {4, 3, 4, 9}, {4, 2, 4, 9}, {4, 0, 4, 9},
         {4, 3, 4, 0}, {4, 3, 4, 2}, {3, 2, 0, 9}, {3, 1, 0, 9},

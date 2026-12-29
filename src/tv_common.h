@@ -93,7 +93,7 @@ static inline int16_t tv_v_kept(int32_t changed, int32_t v)
 }
 
 /*
- * What a filter of the synthesiser comes to, `twice` twice and `once` over 32768.  The
+ * What a filter of the synthesizer comes to, `twice` twice and `once` over 32768.  The
  * original's sum is of 32 bits, and one that is too much for them comes out with its sign
  * turned over, which a filter goes on answering for good, at the top of its voice.  Of the
  * voices the engines came with only Josefa gets there, in Spanish, where TVTTS_EXT_LIMIT has

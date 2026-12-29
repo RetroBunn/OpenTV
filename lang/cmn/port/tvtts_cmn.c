@@ -3,17 +3,17 @@
  *
  * A Mandarin synth is an English one, whose voices, rate, pitch, volume and sample rate
  * are all its own; what differs is what it does with text.  Chinese becomes frames, which
- * the 1997 synthesiser says as it says English's.  A word in Latin letters is English's
+ * the 1997 synthesizer says as it says English's.  A word in Latin letters is English's
  * to say, in the same voice, and so is heard and not left out.
  *
  * So text is taken apart into pieces, Chinese and Latin, and the pieces are put together
  * again as one stream of frames: there is no gap where one meets another, because the
- * synthesiser never stops.  English's frames are the ones English would have said
+ * synthesizer never stops.  English's frames are the ones English would have said
  * (en_phonemes_to_frames), without the silence round them, and before anything but the end
  * of a sentence they end as they do at a comma, which is without the fall.
  *
  * A long text is not put together whole before any of it is said.  It is said as far as
- * the pause after a sentence whenever there is enough of it, and the synthesiser starts
+ * the pause after a sentence whenever there is enough of it, and the synthesizer starts
  * again in that pause, which has that much less of its own.
  *
  * The escapes are the engines' own: ESC[<n>i a mark, ESC[<n>s a pause of n - 49 hundredths

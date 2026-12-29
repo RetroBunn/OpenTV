@@ -17,7 +17,7 @@ two levels.
 
 The numbers are OpenEVV's (NOTICE), which is another speech engine that goes at 11025 and was
 tried by ear at others: the cutoff and the length of the curve, noise that ends at 8 kHz,
-friction 14 dB over what the second synthesiser makes, and a vowel that comes to 4 to 6 dB less
+friction 14 dB over what the second synthesizer makes, and a vowel that comes to 4 to 6 dB less
 over the join than under it and 20 less by 9 kHz.  The formants are ours, put where the
 seventeen English voices do that, taken together.
 """

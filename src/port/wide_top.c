@@ -1,5 +1,5 @@
 /*
- * OpenTV: the top of the wide-band rates, a second synthesiser beside the engine's.
+ * OpenTV: the top of the wide-band rates, a second synthesizer beside the engine's.
  *
  * The engine makes nothing over 5.5 kHz, and made to go faster it does not sound like itself
  * (docs/VOICES.md).  So this one goes along with it at 22050, twice its rate, with the same

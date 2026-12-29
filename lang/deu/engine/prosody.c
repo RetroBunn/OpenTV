@@ -1,5 +1,5 @@
 /*
- * The parameter list: one frame's worth of synthesiser coefficients.
+ * The parameter list: one frame's worth of synthesizer coefficients.
  *
  * Engine_Step runs this after every synthesis step.  It reads the current
  * byte of all twenty-two parameter tracks, applies the voice's percentage

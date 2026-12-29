@@ -7,7 +7,7 @@
  * row lengths were cut instead, and a length is a whole number of frames, two or
  * three by then, so most steps did nothing there either.
  *
- * The synthesiser reads a frame of its parameter tracks for every hundredth of a second.
+ * The synthesizer reads a frame of its parameter tracks for every hundredth of a second.
  * Read them faster and everything goes by that much faster, with the pitch and the
  * formants, which are in samples and in hertz, left where they were.  So here is how much
  * time a frame of the tracks should take, and src/tv_retime.h does the reading.

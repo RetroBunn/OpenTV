@@ -725,7 +725,7 @@ int module_init(char **msg)
 
     synth = tvtts_create(RATE_HZ);
     if (synth == NULL) {
-        *msg = strdup("OpenTV could not make a synthesiser");
+        *msg = strdup("OpenTV could not make a synthesizer");
         return -1;
     }
     module_audio_set_server();

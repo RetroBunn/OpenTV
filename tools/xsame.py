@@ -411,7 +411,7 @@ def confirm(prefix, san, SF, dan, DF, funcs, data, shift):
     with open(prefix + ".funcs.txt", "w", newline="\n") as fp:
         fp.write("\n".join(out) + "\n")
     # And a table that is the same table: sixty-four bytes alike at the two
-    # addresses, and not a run of one value.  The synthesiser's tables are
+    # addresses, and not a run of one value.  The synthesizer's tables are
     # byte for byte the same in every engine, wherever each engine put them.
     for line in open(prefix + ".data.txt").read().splitlines():
         p = line.split(None, 4)

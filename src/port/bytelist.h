@@ -7,7 +7,7 @@
  * this, so tvtts_text_to_phonemes can read the trace back out.
  *
  * Nothing in the engine reads the list, so collecting it cannot change what
- * is synthesised -- w_212c guards the calls and nothing else.
+ * is synthesized -- w_212c guards the calls and nothing else.
  */
 #ifndef TV_BYTELIST_H
 #define TV_BYTELIST_H

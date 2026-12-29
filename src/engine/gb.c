@@ -406,7 +406,7 @@ void tv_gb_clear_l(Engine *self)
  * more -- so what is under it is the /r/ and the way in and out of it, and that goes half
  * as far.
  *
- * It is done to what the synthesiser has read, and not to the tracks, because the way into
+ * It is done to what the synthesizer has read, and not to the tracks, because the way into
  * an /r/ and out of it is drawn by three phonemes, some of it twice, and because a slow rate
  * reads a frame many times over.
  */

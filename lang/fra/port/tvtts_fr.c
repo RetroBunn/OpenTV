@@ -82,7 +82,7 @@ static int emit(struct fr_synth *s, int32_t type, const int16_t *smp,
 
 /*
  * Where a mark is.  Stage 4 is what reaches it, and stage 4 keeps step with the
- * synthesiser, so it is at the end of what has been handed over and what is
+ * synthesizer, so it is at the end of what has been handed over and what is
  * waiting to be.  (English's stage 3 reaches it, which runs ahead.)
  */
 static uint32_t mark_position(const struct fr_synth *s)

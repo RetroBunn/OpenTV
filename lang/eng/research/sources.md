@@ -273,7 +273,7 @@ lexicon, same letter-to-sound rules, same prosody, same consonants.
    exactly wrong, because their shape **is** the /r/: with the shift in place
    *far* still ran F2 from 1076 up to 1452, *four* from 812 to 1316 and
    *fair* down from 1772 to 1604, the r-gesture fully intact and only its F3
-   colouring removed.
+   coloring removed.
 
    What is there now **remaps** the two ends independently: a frame is read
    as a position on the American line from `g_pt_*` to `g_at_*` and written

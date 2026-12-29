@@ -335,7 +335,7 @@ struct Engine 0x8a40
 0x1f80 int32_t  s3_1fb8
 0x1f84 uint8_t  s3_1fbc
 
-# --- synthesiser state, which English keeps at 0x19ac onwards ---------------
+# --- synthesizer state, which English keeps at 0x19ac onwards ---------------
 # sub_1000e710 (Synth_InitFilters) zeroes two bytes here before anything else,
 # exactly as the English one clears synth_19ad/synth_19ae/synth_hold.  Which
 # two they are is settled by Synth_Step (sub_100076d0), whose guard reads
@@ -708,6 +708,6 @@ struct Engine 0x8a40
 0x8a30 int32_t  rhy_vowels        # its vowels,
 0x8a34 int32_t  rhy_accent        # and which of them has the stress, or -1
 0x8a38 int32_t  rhy_rest          # milliseconds of the second node of a sound that is two
-# The wide-band filter (src/tv_top.h): the synthesiser of its top, or NULL.
+# The wide-band filter (src/tv_top.h): the synthesizer of its top, or NULL.
 0x8a3c TvTop  *top
 end

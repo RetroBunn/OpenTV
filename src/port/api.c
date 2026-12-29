@@ -101,7 +101,7 @@
       tv_v_defined, tv_v_value, tv_v_define, CUSTOM_AT(1) }
 
 /*
- * Mandarin.  OpenTV's own, over the English engine's synthesiser, and an English synth
+ * Mandarin.  OpenTV's own, over the English engine's synthesizer, and an English synth
  * in everything but what it does with text.  See lang/cmn/port/tvtts_cmn.c.
  */
 #define ZH_LANG                                                               \
@@ -691,7 +691,7 @@ static void listen(tvtts_synth *s, tvtts_callback *cb, void **user)
 /* ---- the silence before the first sound ---------------------------------- */
 
 /*
- * OpenTV: TVTTS_EXT_PROMPT.  Every engine begins with its synthesiser at rest, twelve
+ * OpenTV: TVTTS_EXT_PROMPT.  Every engine begins with its synthesizer at rest, twelve
  * frames of it, and then with whatever silence comes before the first sound: that of a P or
  * a T, or the pause of a comma or a new line that the text begins with.  A caller that has
  * just been told to say something would play all of that first.  So nothing is handed over

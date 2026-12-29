@@ -39,7 +39,7 @@
  * o_rate_div100 samples -- ten milliseconds' worth -- and appends them to
  * out_buf.
  *
- * The shape is a formant synthesiser: an excitation, either a glottal pulse
+ * The shape is a formant synthesizer: an excitation, either a glottal pulse
  * read out of a table or nothing, plus noise from an LFSR, fed through a
  * chain of second-order resonators in Q15.  Each resonator is
  *
@@ -108,7 +108,7 @@ static int32_t reson(int32_t own, int32_t x, int32_t a, int32_t b, int32_t c,
 int tv_fr_ext_clarity = 0;
 
 /* How many samples the next frame has: a hundredth of a second, or what the rate
- * makes of it.  Stage 4 keeps step with the synthesiser, so its rate is the one. */
+ * makes of it.  Stage 4 keeps step with the synthesizer, so its rate is the one. */
 static int16_t frame_samples(Engine *self)
 {
     /* OpenTV: the rate no longer makes frames longer or shorter; the tracks are

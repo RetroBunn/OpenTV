@@ -1,5 +1,5 @@
 /*
- * What formants does the synthesiser actually receive, frame by frame?
+ * What formants does the synthesizer actually receive, frame by frame?
  *
  *     gb_formants.exe <lang> <text>
  *     frame F1 F2 F3

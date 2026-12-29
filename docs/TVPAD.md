@@ -36,9 +36,9 @@ Four rules keep it that way, and they are the parts worth not breaking:
 
   The first version was a plain window with `WS_EX_CONTROLPARENT` and `IsDialogMessage` in the loop, which is the usual advice, and Tab did not work at all.  The fault was in the initial focus, not in the loop.  A `SetFocus` in `WM_CREATE` runs before the window is visible, the activation that follows puts focus back on the frame, and with focus on the frame rather than on a child there is nothing for Tab to move on from.  A dialog settles it by owning that moment: returning TRUE from `WM_INITDIALOG` puts focus on the first control with `WS_TABSTOP`.  `IsDialogMessage` is still in the loop, because a modeless dialog needs it.
 
-* The font comes from `SPI_GETNONCLIENTMETRICS` and the colours are system colours, so the window follows whatever size and high-contrast theme the user has set rather than a hard-coded pair.
+* The font comes from `SPI_GETNONCLIENTMETRICS` and the colors are system colors, so the window follows whatever size and high-contrast theme the user has set rather than a hard-coded pair.
 
-The window opens centred on the work area of whichever monitor it lands on, so it neither sits under the taskbar nor assumes a single screen.  The centring happens after the size is set, because centring a window before resizing it centres the wrong rectangle.
+The window opens centered on the work area of whichever monitor it lands on, so it neither sits under the taskbar nor assumes a single screen.  The centring happens after the size is set, because centring a window before resizing it centers the wrong rectangle.
 
 The layout is computed from that font's own character cell, so a larger interface font gives a larger window rather than clipped text.
 
@@ -46,7 +46,7 @@ The layout is computed from that font's own character cell, so a larger interfac
 
 Synthesis runs on a worker thread and hands samples to `waveOut` as they are produced rather than after the whole text is done, so speaking starts at once and a long text does not freeze the window.  Pause and stop are `waveOutPause` and `waveOutReset`, which is why pause resumes exactly where it left off instead of restarting the sentence.
 
-There are eight buffers of 2048 samples, and the producer waits for the one it is about to fill rather than the one it is about to submit.  The distinction matters because the engine synthesises far faster than real time: waiting only at submission lets it lap the device after eight blocks and rewrite the samples the card is reading.  That sounds like a glitch every second and a half rather than like a crash, and so it is the kind of bug that survives a casual listen.
+There are eight buffers of 2048 samples, and the producer waits for the one it is about to fill rather than the one it is about to submit.  The distinction matters because the engine synthesizes far faster than real time: waiting only at submission lets it lap the device after eight blocks and rewrite the samples the card is reading.  That sounds like a glitch every second and a half rather than like a crash, and so it is the kind of bug that survives a casual listen.
 
 The engine object is created once, when the program starts, and destroyed when it exits, both on the main thread; in between, only the worker thread uses it.  The window collects settings into plain variables and the worker applies them just before it speaks, so there is no lock around the synth and no question of two threads being in it at once, which matters because `tvtts.h` says a `tvtts_synth` is not thread safe.
 
@@ -62,4 +62,4 @@ F8 restores voice 0 with its own defaults, full volume and 11 kHz, and then has 
 
 ## What the sliders reach
 
-Rate runs from 10 to 600 words per minute and pitch from 50 to 500 Hz, which are the ranges `tvtts.h` documents.  The original has 26 rates, from 46 to 253 in steps of eight; OpenTV has the rest of them.  Volume is a percentage of the engine's 0..0xffff, and below about 0.1% the engine mutes rather than fading, which is the original's behaviour.
+Rate runs from 10 to 600 words per minute and pitch from 50 to 500 Hz, which are the ranges `tvtts.h` documents.  The original has 26 rates, from 46 to 253 in steps of eight; OpenTV has the rest of them.  Volume is a percentage of the engine's 0..0xffff, and below about 0.1% the engine mutes rather than fading, which is the original's behavior.

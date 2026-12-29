@@ -66,7 +66,7 @@ A word also gets a category, such as article, pronoun, preposition or verb endin
 
 ## Stage 2
 
-Stage 2 is `stage2.c`, `length.c` and `contour.c`.  A word is accented or not by its category.  In a run of fourteen words or more a comma goes in about the middle, before a word that its category and its neighbours' allow, and a run of twenty-five gets two.
+Stage 2 is `stage2.c`, `length.c` and `contour.c`.  A word is accented or not by its category.  In a run of fourteen words or more a comma goes in about the middle, before a word that its category and its neighbors' allow, and a run of twenty-five gets two.
 
 A consonant's length depends on the cluster it is in, and first the cluster is divided between two syllables: sixty-six pairs and eighteen triples can begin one.
 
@@ -217,7 +217,7 @@ These are milliseconds at 150 words a minute, and how much they vary as a percen
 | R | 114, 26% | 70, 35% | 78, 38% | 0.26 | 0.72 |
 | glides | 77, 28% | 53, 46% | 64, 50% | 0.39 | 0.81 |
 
-All together the correlation goes from 0.49 to 0.78.  These sentences are among the ones that the table was fitted to.  Neighbouring vowels differed by 34 hundredths and now do by 39, and the reader's by 44.  What is left over is not tied to the pitch of the same vowel, which explains 1% of it, and most of it is likely to be how the reader happened to say that sentence.
+All together the correlation goes from 0.49 to 0.78.  These sentences are among the ones that the table was fitted to.  Neighboring vowels differed by 34 hundredths and now do by 39, and the reader's by 44.  What is left over is not tied to the pitch of the same vowel, which explains 1% of it, and most of it is likely to be how the reader happened to say that sentence.
 
 **The stops.**  The reader is silent for 50 ms or more 1,840 times where there is no comma, for 130 ms in the middle.  How likely that is depends on what comes next and on how long it has been.  Before a verb or what goes with one, *et*, *mais*, *qui* or *que*, with seven syllables or more since the last stop and four or more to come, it is more than half, 56%, and nowhere else that can be told from the text does it come to half.  Those places have a stop of 120 ms, one in about every six of these sentences.  The sounds beside it have the lengths that the reader's have beside one.  A consonant that is lent across a place like that keeps it from having one.  At a comma the engine was silent for 290 ms, and is now for 190, where the reader is for 220.
 

@@ -1,5 +1,5 @@
 /*
- * Where the port layer can watch the synthesiser work, and steer its pitch.
+ * Where the port layer can watch the synthesizer work, and steer its pitch.
  *
  * OpenTV: none of this is the original's.  Six places in the engine call out
  * through these pointers, each NULL unless the port has set it -- src/port/

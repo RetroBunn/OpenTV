@@ -192,14 +192,14 @@ The corpus caught six real decompilation bugs that smaller tests missed: inverte
 
 ## Improvements
 
-Because OpenTV is a decompilation, it can also fix what the original got wrong.  Anything that changes engine behaviour sits behind a flag, and all of them are on by default:
+Because OpenTV is a decompilation, it can also fix what the original got wrong.  Anything that changes engine behavior sits behind a flag, and all of them are on by default:
 
 ```c
 tvtts_set_extensions(0);              /* the original engines, exactly */
 tvtts_set_extensions(TVTTS_EXT_ALL);  /* the default */
 ```
 
-The corpus runs with them off, so byte-exactness keeps proving the engine underneath is right while callers get the better behaviour by default.  [docs/LIBRARY.md](docs/LIBRARY.md) describes each flag, with the measurements behind it.  In short:
+The corpus runs with them off, so byte-exactness keeps proving the engine underneath is right while callers get the better behavior by default.  [docs/LIBRARY.md](docs/LIBRARY.md) describes each flag, with the measurements behind it.  In short:
 
 * Speed.  The original has 26 speeds, 46 to 253 words a minute, and above them it read past the end of a table, so the same sentence took ten times *longer* at 254 than at 253.  With `TVTTS_EXT_RATE` and `TVTTS_EXT_FINE` every word a minute from 10 to 600 is a speed of its own.  Faster than a voice's own rate, OpenTV says the sentence as it would at that rate and plays it through faster, because the original's fast rows drop sounds and pauses and slur.  `TVTTS_EXT_CLARITY` keeps the formants moving with every frame at speed.  NVDA's rate slider goes from a third of a voice's own speed to five times it in even steps.
 
@@ -257,9 +257,9 @@ Mandarin is OpenTV's own, since no Mandarin TruVoice has surfaced to decompile. 
 | [lang/eng/research/sources.md](lang/eng/research/sources.md) | British English: the sources, and what each one settles |
 | [lang/cmn/research/sources.md](lang/cmn/research/sources.md) | Mandarin: the same |
 
-## Licence
+## License
 
-The OpenTV source is under the MIT licence; see [LICENSE](LICENSE). The NVDA add-on under `platform/windows/nvda/` is GPL v2 or later, as NVDA drivers must be.
+The OpenTV source is under the MIT license; see [LICENSE](LICENSE). The NVDA add-on under `platform/windows/nvda/` is GPL v2 or later, as NVDA drivers must be.
 
 **Neither covers the engine tables**, the five `engine.tvdata` files under `lang/`. Those are Centigram's work, included so the engines can be built and studied without hunting down the original DLLs, and for no other reason. The Mandarin dictionary is under CC BY-SA 4.0, and the tables of tunes and of sound lengths, which were measured on recordings, are under CC BY 4.0. See [NOTICE](NOTICE).
 

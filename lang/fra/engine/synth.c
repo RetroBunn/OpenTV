@@ -1,5 +1,5 @@
 /*
- * The synthesiser's step.
+ * The synthesizer's step.
  *
  * Engine_Step calls this once per pass.  It generates one frame of audio
  * when there is one to generate, clears the flag that said so, and notices

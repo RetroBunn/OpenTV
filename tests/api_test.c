@@ -871,7 +871,7 @@ static void test_textassist_voices(void)
  * lang/spa/engine/voices.c mirrors src/engine/voices.c rather than sharing it,
  * two generations keep their per-voice data in differently named tables, so
  * each of the three things that can quietly fail -- the voice being named, the
- * tract reaching the synthesiser, IntonLevel reaching the contour -- is worth
+ * tract reaching the synthesizer, IntonLevel reaching the contour -- is worth
  * checking twice.  Francisco is Frank's definition over Pedro.
  */
 static void test_es_custom_voices(void)
@@ -5075,7 +5075,7 @@ static void test_camel_case(void)
 }
 
 /*
- * The bare formant-frame synthesiser: set the tracks by hand, then hold them.
+ * The bare formant-frame synthesizer: set the tracks by hand, then hold them.
  *
  * docs/VOICES.md documents this and it is how a parameter frame is driven
  * without going through a phoneme at all.  An extension once changed what `g`
@@ -5130,7 +5130,7 @@ static void test_bare_hold(void)
 }
 
 /*
- * tvtts_speak_frames: the synthesiser driven a parameter frame at a time.
+ * tvtts_speak_frames: the synthesizer driven a parameter frame at a time.
  *
  * The escape path (test_bare_hold) places the resonators by hand too, but only
  * for a few frames -- past about ten the queue stops delivering what was asked,

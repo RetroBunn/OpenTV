@@ -3,11 +3,11 @@
  *
  * Stage 4 is the last stage and the one with nowhere to pass work to: it
  * walks its window executing control nodes and counting off the phonemes the
- * synthesiser has already consumed, and whatever it finishes goes back to the
+ * synthesizer has already consumed, and whatever it finishes goes back to the
  * node pool.  It is also the only stage the host drives directly --
  * Engine_Step calls it before and after the synthesis loop.
  *
- * The three track helpers write the 22 parameter tracks the synthesiser
+ * The three track helpers write the 22 parameter tracks the synthesizer
  * reads.  Each track is a 256-byte ring, which is why every write is masked
  * with 0xff.  Track_Fill writes a constant; the two blends walk a shape
  * curve, easing the track from where it is towards a target, forwards from a

@@ -6,7 +6,7 @@
 python tools/make_addon.py          ->  build/bin/opentv-<version>.nvda-addon
 ```
 
-The packaged add-on has the driver in `synthDrivers`, in three modules; the voice manager in `globalPlugins`; and the library twice, `synthDrivers/x64/tvtts.dll` and `synthDrivers/x86/tvtts.dll`, for a 64-bit process and a 32-bit one.  `manifest.ini`, the licence and NOTICE go with them.  The libraries are not in the repository, so the package has to be built, and `make_addon.py` looks at the header of each to see that it is for the processor it should be.
+The packaged add-on has the driver in `synthDrivers`, in three modules; the voice manager in `globalPlugins`; and the library twice, `synthDrivers/x64/tvtts.dll` and `synthDrivers/x86/tvtts.dll`, for a 64-bit process and a 32-bit one.  `manifest.ini`, the license and NOTICE go with them.  The libraries are not in the repository, so the package has to be built, and `make_addon.py` looks at the header of each to see that it is for the processor it should be.
 
 ## Using it
 
@@ -57,7 +57,7 @@ The driver holds two seconds of audio at most.  All of it was held once, until t
 
 Rate, pitch and volume are the 0-100 percentages NVDA gives every driver.  The two sliders do not work the same way, because the two settings are not alike across the voices.
 
-Rate is relative.  Fifty percent is the voice's own default, so every voice speaks at its intended speed with the slider centred.  There is little to lose by this: sixteen of the seventeen in a language default to 150 wpm and only Grandpa Amos, or whoever has that place, differs, at 120.
+Rate is relative.  Fifty percent is the voice's own default, so every voice speaks at its intended speed with the slider centered.  There is little to lose by this: sixteen of the seventeen in a language default to 150 wpm and only Grandpa Amos, or whoever has that place, differs, at 120.
 
 The slider goes from a third of that speed to five times it, and each step is the same ratio: about 2% below the middle and 3% above it.  It is speed that is spread over it and not words a minute, because those are no even scale, and not the same one in two languages: some are no faster than the one before, and some are up to a quarter faster.  The library is asked for the rate that comes to a speed (`tvtts_rate_of_speed`), and with `TVTTS_EXT_FINE` every word a minute is a rate of its own; see docs/LIBRARY.md.  At 50% that flag changes nothing.
 
@@ -85,7 +85,7 @@ There is one asymmetry.  `PitchCommand` goes inline as `ESC[<n>p`, and that esca
 
 Changing voice takes the pitch straight from `tvtts_voice_pitch` rather than back through the percentage, so a voice picked and left alone has exactly its intended pitch; the percentage is only what the slider reads.  Moving the slider then quantises to its 101 steps, which over a 210-unit range is at worst a unit or two.
 
-This replaces an earlier scheme where fifty percent was the voice's own default for pitch as well.  That kept every voice at its natural pitch with the slider centred, but the slider then read 50% whatever voice was chosen and never moved when one was changed.  The travel either side was badly lopsided, too, since Sidney's bottom half covered ten units of pitch while his top half covered two hundred.
+This replaces an earlier scheme where fifty percent was the voice's own default for pitch as well.  That kept every voice at its natural pitch with the slider centered, but the slider then read 50% whatever voice was chosen and never moved when one was changed.  The travel either side was badly lopsided, too, since Sidney's bottom half covered ten units of pitch while his top half covered two hundred.
 
 The original's rate is a 26-row table picked by `(wpm - 46) >> 3` (`Engine_SetSpeed`), so 46 is the first row and 253 the last.  Outside that it does not merely clamp:
 

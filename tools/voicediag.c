@@ -1,7 +1,7 @@
 /*
  * Which filter state a voice overflows, and by how much.
  *
- * The synthesiser's cascade saturates what each stage hands on, but several
+ * The synthesizer's cascade saturates what each stage hands on, but several
  * stages store their *state* with a plain truncating cast, and a state that
  * wraps in a recursive filter inverts its own feedback -- heard as tearing
  * rather than as distortion.  None of the ten voices Centigram shipped comes

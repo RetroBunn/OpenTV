@@ -2,7 +2,7 @@
  * Stage 3 helpers.
  *
  * Stage 3 turns phonemes and their durations into the 22 parameter tracks
- * the synthesiser reads, so it is where a phoneme stops being a symbol and
+ * the synthesizer reads, so it is where a phoneme stops being a symbol and
  * becomes a set of formant targets moving over time.
  *
  * Stage3_Build is the driver: one call per phoneme, and every correction
@@ -238,7 +238,7 @@ void TV_THISCALL Stage3_ResetParams(Engine *self)
  * written sample becomes its new trk_490 -- scaled the way that track wants
  * it, so the next segment starts where this one ended -- and its read cursor
  * is pulled forward if it has fallen more than s3_1fe0 behind.  trk_0c and
- * trk_10 come out as the earliest and the latest cursor, so the synthesiser
+ * trk_10 come out as the earliest and the latest cursor, so the synthesizer
  * knows how much of the 22 tracks is complete.
  */
 /* @0x100175f0 */
@@ -307,7 +307,7 @@ int32_t TV_THISCALL Stage3_Fill(Engine *self)
     if (owed != 0 && room != 0) {
         self->s3_60c = Stage3_FillFrames(self, self->s3_610, owed, room,
                                          self->s3_611);
-        /* the first block of a pause restarts the synthesiser on it */
+        /* the first block of a pause restarts the synthesizer on it */
         if (self->s3_611 != 0) {
             self->trk_08 = -1;
             self->synth_busy = 0;
@@ -348,7 +348,7 @@ static int32_t cls200(uint8_t v)
  *
  * and then hands the kind and the node it stopped on to Stage3_Insert.  A
  * type 3 node whose value is one of ! . : ? does not stop the scan, but it does
- * restart the synthesiser and move s3_1fb4 on from 4 to 5.  Those four are bit
+ * restart the synthesizer and move s3_1fb4 on from 4 to 5.  Those four are bit
  * 8 of the flag table's row 4; Spanish asks the same question of , . ? and
  * keeps the answer in bit 0x80 of row 3, in a table two rows shorter.
  *
@@ -446,12 +446,12 @@ Node *TV_THISCALL Stage3_Pause(Engine *self)
  * result: 0 means the window had nothing in it, 1 that a pause was handed a
  * block and the step is over, 2 that a phoneme was built.  Everything below
  * is a decision about which of three things this step is -- fill a pause,
- * hold on a node the synthesiser is not ready for, or build a phoneme -- and
+ * hold on a node the synthesizer is not ready for, or build a phoneme -- and
  * then the bookkeeping that moves the window on.
  *
  * s3_1fb4 is a small state machine over the whole utterance, running 0 -> 1
  * -> 2 -> 3 and 0 -> 4 -> 5, and what moves it is how far ahead of the
- * synthesiser the tracks have got: trk_0c - trk_04 against s3_1fe0.  Those
+ * synthesizer the tracks have got: trk_0c - trk_04 against s3_1fe0.  Those
  * three margins are set at the top, and they are three times wider for a
  * slow voice than a fast one.
  */
@@ -530,7 +530,7 @@ int32_t TV_THISCALL Stage3_Run(Engine *self)
     }
 
     if (what == HOLD) {
-        /* the node carries a length the synthesiser has to take first */
+        /* the node carries a length the synthesizer has to take first */
         self->trk_38 = (int32_t)ctl->arg;
         if (Tracks_Op(self, 1, (int32_t)ctl->arg) == 0) {
             self->trk_08 = -1;
@@ -540,7 +540,7 @@ int32_t TV_THISCALL Stage3_Run(Engine *self)
             return Engine_StageEnd(self) == 0 ? 1 : 2;
         }
         /* Italian and Spanish have not got this: too far ahead of the
-         * synthesiser, it is told to start at once */
+         * synthesizer, it is told to start at once */
         if (self->trk_0c - self->trk_04 - self->s3_1fe0 > 0x40) {
             self->trk_08 = -1;
             self->s2_1d54 = 0;

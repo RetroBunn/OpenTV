@@ -145,7 +145,7 @@ fi
 # second of the 1995 family: its tree began as the Spanish functions that
 # tools/xport.py shows came out of the compiler as the same code, and grows
 # from there (docs/ITALIAN.md).  harness/unit_it.c is its unit suite, which so
-# far is the synthesiser's.
+# far is the synthesizer's.
 if [ -n "$(find lang/ita/engine -name '*.c' 2>/dev/null)" ]; then
   HOOKIT=$OBJ/hook_it
   mkdir -p "$HOOKIT/obj"
@@ -246,7 +246,7 @@ PORT_OBJS="$PORT_OBJS $GB_OBJS"
 
 # --- Mandarin, in the same library --------------------------------------------
 # No engine and no decompilation: lang/cmn/port makes the frames that the 1997
-# synthesiser reads.  Its dictionary is one file, compiled by tools/gen_cmn_dict.py and
+# synthesizer reads.  Its dictionary is one file, compiled by tools/gen_cmn_dict.py and
 # taken in as it is.
 #
 # -msse2 -mfpmath=sse, which nothing else here needs: the engine is whole numbers

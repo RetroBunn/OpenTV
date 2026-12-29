@@ -1,5 +1,5 @@
 /*
- * Mandarin: syllables to the synthesiser's frames.
+ * Mandarin: syllables to the synthesizer's frames.
  *
  * Shi (1990) by rule.  A syllable is an initial and a final, each of which is a few
  * elements in a row; an element has a target for each parameter, and how the parameter

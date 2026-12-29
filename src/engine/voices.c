@@ -42,7 +42,7 @@
  * Frank, a deep male voice, from MindMaker's TextAssist, put on this engine.
  *
  * TextAssist is a Centigram engine for its front end, which is this one's, and for its
- * sound a synthesiser of MindMaker's own: it takes the frames of voice 0, at that
+ * sound a synthesizer of MindMaker's own: it takes the frames of voice 0, at that
  * voice's own pitch, and changes them to suit a voice, which is a text file of two
  * dozen parameters.  So what is here is Frank.tav in the terms this engine has for a
  * voice, against Bill.tav, which is Peter's; docs/VOICES.md has what each one does

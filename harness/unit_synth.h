@@ -1,7 +1,7 @@
 /*
  * The Synth_Generate suite, shared by every engine's unit harness.
  *
- * The synthesiser is the one part of TruVoice that is the same design in every
+ * The synthesizer is the one part of TruVoice that is the same design in every
  * engine -- the same forty coefficients, the same output block, the same
  * tables -- so one test drives all of them.  Each harness says where its own
  * original lives and includes this:

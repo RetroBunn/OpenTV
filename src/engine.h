@@ -850,7 +850,7 @@ const char *tv_words_gb_text(const char *said);
  * called; tools/gb_formants.c sets it so a dump can be read by vowel. */
 extern void (*tv_gb_frame_trace)(int32_t from, int32_t to, char sym);
 
-/* OpenTV: where the port watches the synthesiser, and gives a frame its
+/* OpenTV: where the port watches the synthesizer, and gives a frame its
  * period.  NULL unless the port sets them; see src/engine/tap.c. */
 extern void (*tv_tap_frame)(Engine *self);
 extern void (*tv_tap_phone)(Engine *self, uint32_t sym, uint32_t flags);

@@ -96,9 +96,9 @@ TVTTS_API tvtts_synth *TVTTS_CALL tvtts_create_lang(uint32_t sample_rate,
  *   TVTTS_SR_48K  48000 Hz
  *
  * 11 kHz is the default and is what people know the voices to sound like;
- * 8 kHz is the same voices resampled by the synthesiser itself rather than
- * afterwards.  From 16 kHz up the synthesiser goes on at 11 kHz, so the
- * voices are the same ones, and a second synthesiser beside it makes what is
+ * 8 kHz is the same voices resampled by the synthesizer itself rather than
+ * afterwards.  From 16 kHz up the synthesizer goes on at 11 kHz, so the
+ * voices are the same ones, and a second synthesizer beside it makes what is
  * over 5.5 kHz (docs/LIBRARY.md, "The wide-band filter").
  *
  * Changing rate re-initialises the filters and the output stage, so it is
@@ -154,7 +154,7 @@ TVTTS_API int TVTTS_CALL tvtts_speak_bytes(tvtts_synth *s, const void *text,
  * final intonation differs slightly.  See docs/VOICES.md.
  */
 /*
- * Drive the synthesiser directly, one parameter frame per 10 ms.
+ * Drive the synthesizer directly, one parameter frame per 10 ms.
  *
  * `frames` is `n_frames` groups of TVTTS_FRAME_TRACKS bytes, one group per
  * frame, in the track order documented in docs/VOICES.md: 0..8 amplitudes and
@@ -164,7 +164,7 @@ TVTTS_API int TVTTS_CALL tvtts_speak_bytes(tvtts_synth *s, const void *text,
  *
  * This bypasses the text front end and stages 0 to 3 completely: nothing is
  * read, no phoneme is looked up, and the frames go where stage 3 would have put
- * them.  It is the way to synthesise something the front end has no notion of
+ * them.  It is the way to synthesize something the front end has no notion of
  * -- a language it was never taught, or a held note -- without splicing
  * separate utterances together, which restarts the glottal phase at every join.
  *
@@ -189,7 +189,7 @@ TVTTS_API int TVTTS_CALL tvtts_speak_phonemes(tvtts_synth *s,
  * and buf may be NULL (with cap 0) purely to ask the size.  Returns -1 if
  * the arguments are bad or it ran out of memory.
  *
- * The engine only produces the trace as a side effect of synthesising, so
+ * The engine only produces the trace as a side effect of synthesizing, so
  * this runs the text through and throws the audio away: it costs what
  * speaking would, and it advances the synth exactly as a tvtts_speak call
  * does.  Settings are left alone.
@@ -199,7 +199,7 @@ TVTTS_API int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s,
                                                 char *buf, uint32_t cap);
 
 /*
- * Every utterance begins with the synthesiser at rest: TVTTS_LEAD_FRAMES frames
+ * Every utterance begins with the synthesizer at rest: TVTTS_LEAD_FRAMES frames
  * of its tracks' starting values, which are silence, before the first frame
  * anybody asked for.  So the audio of the first frame given to
  * tvtts_speak_frames starts that many frames into what comes back, and a frame
@@ -211,7 +211,7 @@ TVTTS_API int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s,
 /*
  * Phonemes in, frames out: the other side of tvtts_speak_frames.  The string
  * is spoken as tvtts_speak_phonemes speaks it, and instead of its audio the
- * callback is handed every frame the synthesiser reads for it, TVTTS_FRAME, and
+ * callback is handed every frame the synthesizer reads for it, TVTTS_FRAME, and
  * the start of every phoneme it plays, TVTTS_PHONEME.  That is after the rules
  * have run, so a phoneme they put in is there and one they took out is not; a
  * pause, a breath or a held tone is a phoneme of its own, a space.
@@ -220,8 +220,8 @@ TVTTS_API int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s,
  * is the first of its own.  A phoneme arrives before its first frame, and
  * TVTTS_END comes last, with `frame` the number of frames there were.  The
  * closing pause can come as several, and the last of them can start past the
- * last frame: the synthesiser stops part way into the closing silence.  The
- * tracks are the 22 bytes as the synthesiser reads them, before a voice's
+ * last frame: the synthesizer stops part way into the closing silence.  The
+ * tracks are the 22 bytes as the synthesizer reads them, before a voice's
  * adjustments are made to them -- the form tvtts_speak_frames takes -- so on a
  * synth set the same way, the frames handed back say the same thing again.
  * That is the use: take a phrase's frames, change their timing or their pitch,
@@ -234,7 +234,7 @@ TVTTS_API int TVTTS_CALL tvtts_text_to_phonemes(tvtts_synth *s,
  * out of memory.  English only, as the phoneme entry points are.
  */
 enum {
-    TVTTS_FRAME   = 3,      /* a frame the synthesiser read */
+    TVTTS_FRAME   = 3,      /* a frame the synthesizer read */
     TVTTS_PHONEME = 4       /* a phoneme starts */
 };
 
@@ -257,7 +257,7 @@ TVTTS_API int TVTTS_CALL tvtts_phonemes_to_frames(tvtts_synth *s,
 
 /*
  * tvtts_speak_frames, with a pitch finer than track 17 can give.  That byte
- * holds the pitch halved, and the synthesiser makes it a whole number of
+ * holds the pitch halved, and the synthesizer makes it a whole number of
  * samples to the period, so the pitch a frame asks for and the one it gets can
  * be some way apart -- about a third of a semitone near 400 Hz.  Here
  * `periods[i]` is how long each period of frame i lasts, in place of the
@@ -766,7 +766,7 @@ TVTTS_API int TVTTS_CALL tvtts_speed_of_rate(int voice, int wpm);
 /*
  * TVTTS_EXT_PROMPT begins with the first sound.
  *
- * Every engine begins an utterance with its synthesiser at rest, for twelve frames, and
+ * Every engine begins an utterance with its synthesizer at rest, for twelve frames, and
  * so with 120 milliseconds of silence at a voice's own rate.  There is more where the first
  * sound is a P or a T, and where the text begins with a comma, dots or a new line.  Whoever
  * asked for it hears that as the voice being slow to answer.  With this on, the text entry

@@ -149,7 +149,7 @@ int32_t TV_STDCALL Synth_MulQ15(int32_t a, int32_t b)
     return (b * a) / 0x7fff;
 }
 
-/* The four-operation gate over the two synthesiser flags, identical to the
+/* The four-operation gate over the two synthesizer flags, identical to the
  * English Synth_Gate at 0x10004750: 3 takes the gate if neither flag is set,
  * 4 opens it, 5 reports it, 6 closes it, and anything else fails. */
 /* @0x1001b5d0 */

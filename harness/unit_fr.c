@@ -5,7 +5,7 @@
  *
  *     tvh_hook_fr.exe -H none -U all TruVoice/CGRM_FR.DLL x x
  *
- * As for Italian, this is the synthesiser's suite, and tools/fuzz.py does for
+ * As for Italian, this is the synthesizer's suite, and tools/fuzz.py does for
  * the rest what a text can.
  */
 #include <windows.h>

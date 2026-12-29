@@ -86,7 +86,7 @@ and `idx` subscripts `g_dur_rate` (`0x100ee630`) and `g_pause_rate` (`0x100ee698
 Both ends fail rather than clamp, and both were confirmed against `CGRM_EN.DLL` itself:
 
 * Below 46 the unsigned subtraction wraps, so 45 gives `idx` 0x1fffffff and a wild read.  The original segfaults at 10, 20, 30, 40 and 45, and so does the port, identically.  46 is the lowest value that works.
-* Above 253, `idx` passes 25 and the engine reads whatever follows the table.  The same sentence is 38,544 bytes at 253 and 391,864 at 254: ten times longer for asking it to go faster.  Oracle and port agree byte for byte at 260, 275, 300, 350 and 400, so this is the original's behaviour and not a decompilation fault.
+* Above 253, `idx` passes 25 and the engine reads whatever follows the table.  The same sentence is 38,544 bytes at 253 and 391,864 at 254: ten times longer for asking it to go faster.  Oracle and port agree byte for byte at 260, 275, 300, 350 and 400, so this is the original's behavior and not a decompilation fault.
 
 The boundaries are the same for all ten voices, which follows from the index being computed before the voice is consulted at all.  46..76 map to rows 0..3, which hold the same duration, so the four slowest settings are indistinguishable.
 

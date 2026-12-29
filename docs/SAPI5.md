@@ -131,7 +131,7 @@ The first two cost time, so each is written down where it is relied on.
 
 **`Speak` comes first in `ISpTTSEngine`'s vtable, `GetOutputFormat` second.**  Microsoft's TTS Engine Vendor Porting Guide describes them the other way round, because that is prose order, not vtable order.  Transposing them puts SAPI's `GetOutputFormat` call onto `Speak`, with four arguments where five are expected, and the voice crashes its host on the first utterance.  `platform/windows/sapi5/sapi_ddk.h` states the order and `tools/check_sapi_ddk.py` checks it.
 
-**A bookmark fragment's text is the bookmark's name, not words to speak.**  JAWS sends every word as its own `SPVA_Speak` fragment with an `SPVA_Bookmark` between each pair.  Appending fragment text blindly reads the bookmark names aloud; dropping them without putting anything back runs the neighbouring words together.  The name is kept for the event and a space is restored at the seam when neither side brought one.  This one is Panthera Speech's finding, adapted with it; see NOTICE.
+**A bookmark fragment's text is the bookmark's name, not words to speak.**  JAWS sends every word as its own `SPVA_Speak` fragment with an `SPVA_Bookmark` between each pair.  Appending fragment text blindly reads the bookmark names aloud; dropping them without putting anything back runs the neighboring words together.  The name is kept for the event and a space is restored at the seam when neither side brought one.  This one is Panthera Speech's finding, adapted with it; see NOTICE.
 
 A third, smaller trap is that **the engine ignores mark 0.**  `ESC[0i` produces no event where `ESC[1i` does, which is of a piece with the rest of its escapes using zero to mean off, so the numbers handed to it start at one.
 

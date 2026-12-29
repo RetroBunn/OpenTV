@@ -752,7 +752,7 @@ static uint8_t sound_before(Engine *self, Node *mark)
  * How high this phoneme is: the pitch contour, in the control node's b15.
  *
  * English's Stage2_Contour is the same function, and b15 is what stage 3 turns
- * into track 17 as b15 * 2, which is the pitch the synthesiser runs at.
+ * into track 17 as b15 * 2, which is the pitch the synthesizer runs at.
  *
  * It starts from a running value in s2_87e4 that decays to 85% of itself at
  * every word boundary, adds the stage's pitch, and then nudges it up and down

@@ -515,6 +515,6 @@ struct Engine 0xbbbc
 0xbb84 int32_t  gl_row            # the gl_at of its period
 0xbb88 int16_t  gl_ring[16]       # the voice's source as the engine makes it, to seven samples ahead
 0xbba8 uint8_t  gl_tag[16]        # and the gl_at of the period each sample is of
-# The wide-band filter (src/tv_top.h): the synthesiser of its top, or NULL.
+# The wide-band filter (src/tv_top.h): the synthesizer of its top, or NULL.
 0xbbb8 TvTop  *top
 end

@@ -190,9 +190,9 @@ Not read: Shih & Sproat (1996), on Bell Labs' Mandarin system. A scan with no te
 ## Characters
 
 The thesis begins at Pinyin. The dictionary, `lang/cmn/data/lexicon.bin`, has one job for
-each of these; the licences were read at the source on 2026-11-30:
+each of these; the licenses were read at the source on 2026-11-30:
 
-| what | source | licence |
+| what | source | license |
 | --- | --- | --- |
 | words, and their readings with tones | CC-CEDICT, 125,497 entries | CC BY-SA 4.0, in its own header |
 | readings of single characters | Unihan, `kHanyuPinlu` and then `kMandarin` | Unicode's terms of use |
@@ -201,7 +201,7 @@ each of these; the licences were read at the source on 2026-11-30:
 | how a character alone is read by its neighbors | learned from g2pM's training sentences and AISHELL-3's training transcripts | both Apache 2.0 |
 | which thirds change, from word to word | AISHELL-3's transcripts, of what its speakers said | Apache 2.0 |
 
-The file is CC BY-SA 4.0 and is built into the library; NOTICE has the credits. Not used: `phrase-pinyin-data`, MIT by its licence
+The file is CC BY-SA 4.0 and is built into the library; NOTICE has the credits. Not used: `phrase-pinyin-data`, MIT by its license
 file but made in part from CC-CEDICT and from zdic.net; and Android's Pinyin dictionary,
 Apache 2.0, which has no tones.
 

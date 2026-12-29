@@ -14,7 +14,7 @@
  * This is the beginning of Italian's suite, not the whole of it: Spanish's
  * harness/unit_es.c is nine thousand lines, and what it covers that Italian
  * shares has still to be brought across.  What is here is the one suite that
- * could not wait -- the synthesiser, which the two compilers scheduled so
+ * could not wait -- the synthesizer, which the two compilers scheduled so
  * differently that tools/xsame.py cannot follow one through the other.
  */
 #include <windows.h>

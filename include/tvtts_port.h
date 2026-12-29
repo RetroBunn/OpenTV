@@ -156,15 +156,15 @@ const char *engb_voice_name(int voice);
  * What the engine would SAY for this text, in its own one-character phoneme
  * alphabet, behind tvtts_text_to_phonemes.  snprintf-style: the return is the
  * bytes wanted including the terminator, and `buf` may be NULL with cap 0 to
- * ask the size.  It gets the trace by synthesising and discarding the audio,
- * so it ADVANCES the synthesiser it is given.
+ * ask the size.  It gets the trace by synthesizing and discarding the audio,
+ * so it ADVANCES the synthesizer it is given.
  */
 int         en_text_to_phonemes(void *s, const char *text,
                                 char *buf, uint32_t cap);
 
 /*
  * English's frame entry point, behind tvtts_speak_frames: the layer below
- * stage 3, 22 parameter tracks per 10 ms frame, straight into the synthesiser.
+ * stage 3, 22 parameter tracks per 10 ms frame, straight into the synthesizer.
  */
 int         en_speak_frames(void *s, const uint8_t *frames, uint32_t n_frames,
                             tvtts_callback cb, void *user);

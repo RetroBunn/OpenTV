@@ -7,7 +7,7 @@
  * something at one of them -- a pitch change lands in every stage's window
  * but only stage 2 tells the host about it, a voice change only stage 3, an
  * index mark only stage 4.  That is how a parameter change reaches the
- * synthesiser at the point in the audio where it was written rather than
+ * synthesizer at the point in the audio where it was written rather than
  * when it was parsed.
  *
  * Which stage is running is worked out by subtracting the engine pointer
