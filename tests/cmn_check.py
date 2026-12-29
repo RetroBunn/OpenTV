@@ -38,6 +38,7 @@ L += [' '.join(random.choice(TONED) for _ in range(random.randint(1, 4))) for _ 
 L += [''.join(random.choice('aeiouāǎǐěnghzxqyw') for _ in range(random.randint(1, 60))) for _ in range(N)]
 L += ['1' * 70, '12,' + '345,' * 30 + '678', '9' * 64 + '%', '1.' * 40 + '1', 'ā' * 60]
 L += ['的', '了。', '啊，的。', '这儿有点儿冷。', '不', '一', '。', '，', '为什么？']
+L += '你好吗？ 你去哪里？ 他是谁？ 你知道他是谁吗？ 现在几点？ 有几个？ 这是什么？ 你怎么了？ 多少钱？ 多久？ 多远？ 多大？ 多长？ 多高？ 你去不去？ 有没有人？ 走吧？ 你呢？ 你喜欢他？ 他自己去？ 天气很好，你去？ 吗？'.split()
 L = [x for x in L if x.strip()]
 src = os.path.join(ROOT, 'build', 'check', 'cmn_in.txt')
 dst = os.path.join(ROOT, 'build', 'check', 'cmn_out.bin')

@@ -2,8 +2,8 @@
  * Mandarin, inside: text to syllables (cmn_text.c), syllables to the synthesiser's
  * frames (cmn_front.c), and the tables both read.
  *
- * There is no Mandarin TruVoice to decompile, so this is built from the literature, and
- * from Centigram's own engines where the literature is silent.  Every number's source is
+ * There is no Mandarin TruVoice to decompile, so this is built from the literature, from
+ * measurements of recorded speakers, and from Centigram's own engines where those are silent.  Every number's source is
  * in lang/cmn/research/sources.md.  tools/cmn_ref.py and tools/cmn_proto.py are the same
  * thing in Python, and tests/cmn_check.py holds the two to each other.
  */
@@ -35,18 +35,33 @@ typedef struct {
 } cmn_element;
 
 typedef struct {
-    uint8_t n;
-    struct { uint8_t el, alone, running; int8_t lou; } part[3];
+    uint8_t n, kind, voiced, glide;
+    struct { uint8_t el, alone; int8_t lou; } part[3];
 } cmn_initial;
 
 typedef struct {
-    uint8_t n;
-    struct { uint8_t el; double share; int8_t lou; } part[6];
+    uint8_t n, coda, medial;
+    struct { uint8_t el; double share; int8_t lou; int16_t at[3]; } part[6];
 } cmn_final;
 
+/* How long sounds are in a sentence, and where the pitch goes: what each thing adds.
+ * lang/cmn/data/speech.txt says on whom it was measured, and in what units.  A place in the
+ * word is from its start, then from its end, up to 2; tone 5 is no syllable. */
+#define CMN_POINTS 7            /* of a final, at 5, 20 and so on to 95 in 100 */
+typedef struct {
+    int16_t i_mean, i_base[CMN_NINI], i_before[8][3], i_medial[8][5], i_place[4], i_word[3][3][2],
+            i_tone[5][2], i_next[6], i_last[6];
+    int16_t f_mean, f_base[CMN_NFIN], f_er, f_initial[8][3], f_after[9][3], f_place[2][4],
+            f_word[3][3][2], f_tone[5][2], f_next[6], f_last[6];
+    int16_t p_mean[CMN_POINTS], p_before[5][6][CMN_POINTS], p_after[5][6][CMN_POINTS],
+            p_end[5][4][CMN_POINTS], p_start[16][CMN_POINTS], p_word[3][3][CMN_POINTS],
+            p_voiced[2][5][CMN_POINTS], p_question[6];
+} cmn_measured;
+
+extern const cmn_measured cmn_m;
 extern const cmn_element cmn_elements[CMN_NEL];
 extern const cmn_initial cmn_initials[CMN_NINI];
-extern const cmn_final   cmn_finals[CMN_NFIN], cmn_finals_r[CMN_NFIN];
+extern const cmn_final   cmn_finals[CMN_NFIN], cmn_finals_r[CMN_NFIN], cmn_finals_spoken[CMN_NFIN];
 
 /* Characters that numbers are said with, each list ended by 0. */
 extern const uint16_t

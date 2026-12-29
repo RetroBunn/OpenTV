@@ -1,8 +1,8 @@
 # Mandarin
 
-Mandarin is OpenTV's own.  An article said that Centigram showed Mandarin among its new technology; it published no research and no samples, and no copy has surfaced, so there is nothing to decompile.  What is here is built from the literature, and where that is silent, from Centigram's other engines.  The language is Putonghua, the mainland standard.
+Mandarin is OpenTV's own.  An article said that Centigram showed Mandarin among its new technology; it published no research and no samples, and no copy has surfaced, so there is nothing to decompile.  What is here is built from the literature and from recordings of 130 speakers, and where those are silent, from Centigram's other engines.  The language is Putonghua, the mainland standard.
 
-[`lang/cmn/research/sources.md`](../lang/cmn/research/sources.md) says what each number is from and the rules that keep the sources from contradicting each other, which is what went wrong with Japanese.  [`open_questions.md`](../lang/cmn/research/open_questions.md) is what is not settled.
+[`lang/cmn/research/sources.md`](../lang/cmn/research/sources.md) says what each number is from and the rules that keep the sources from contradicting each other.  [`open_questions.md`](../lang/cmn/research/open_questions.md) is what is not settled.
 
 ## What it is made of
 
@@ -16,6 +16,8 @@ Mandarin is OpenTV's own.  An article said that Centigram showed Mandarin among 
 | `lang/cmn/data/lexicon.bin` | the dictionary, compiled, and built into the library |
 | `lang/cmn/data/context.txt` | how a character with several readings is read by its neighbors, which goes into the dictionary |
 | `lang/cmn/data/elements.txt` | the phonetic elements, which `cmn_tab.c` is made from |
+| `lang/cmn/data/speech.txt` | how long the sounds are in a sentence and where the pitch goes, measured |
+| `lang/cmn/data/spoken.txt` | the finals as they are in running speech, measured |
 
 Mandarin has no engine of its own.  A Mandarin synth is an English one with another way of speaking, as a British one is, so the rate, the pitch, the volume, the voices and the sample rates are the 1997 engine's.  Text becomes frames, 22 parameters every hundredth of a second, and the engine says them.
 
@@ -25,15 +27,23 @@ A line of text that ends without a mark is a sentence if it is short, as in the 
 
 ## The speech
 
-Bo Shi's thesis (UCL, 1990) is a whole system by rule for a formant synthesizer, and most of this is that.  A syllable is an initial and a final, each a few *elements* in a row, 105 in all; an element has a target for each parameter, and where two meet, the one of higher rank says what the value is at the boundary and how long it takes to get there.  Tones are pieces of a cosine over the final.  How wide and how high goes by the prominence of the syllable in its word and by its place in the phrase.
+Bo Shi's thesis (UCL, 1990) is a whole system by rule for a formant synthesizer, and most of this is that.  A syllable is an initial and a final, each a few *elements* in a row, 105 in all; an element has a target for each parameter, and where two meet, the one of higher rank says what the value is at the boundary and how long it takes to get there.  A syllable said alone is all his, with its tone a piece of a cosine over the final.
 
 These parts are not his:
 
 * The bandwidths, the nasal zero and the loudness of noise are Centigram's.  Where Shi and Centigram describe the same sound they agree: his /s/ has its third formant's noise 25 dB under the top of the spectrum, and Centigram's English /s/ 23.  `tools/cmn_calibrate.py` solves for the engine's levels by measurement.
 * The noise is at Peter's levels, and the engine gives the other voices more of it, in places where Mandarin's noise is and English's is not: their x, q and j were 2 to 7 dB over the same speaker's English sh, and the breath of p, t, k, c, ch and h the same over Peter's margin.  `tools/cmn_voices.py` measures them against English and looks for what brings each voice down to it, which is `zh_quieter` in `tvtts_cmn.c`.
-* Lengths in a word or a sentence: his are of syllables said alone, and in words they are too long.  The initials are Feng's (1985), in sentences, which he quotes, and the finals are made shorter by as much.
-* The third tone before another tone falls and does not rise, after Xu (1997).
 * Pauses are Centigram's between sentences, and two thirds of that at a comma.
+
+Words and sentences are measured, on AISHELL-3, which is 85 hours of Mandarin read by 218 people and free to use (Apache 2.0).  7,706 sentences by 130 speakers of a northern accent were cut into their sounds, 85,119 syllables, and these come from them:
+
+* Lengths.  Each initial and final has a length of its own, and it is made longer or shorter by its neighbors, its tone, its place in the word and how near the end of the phrase it is.  The last syllable of a phrase is the longest.  At the voice's own rate OpenTV says 4.3 syllables a second, where the speakers say 4.4.
+* Pitch.  Each tone has its shape at seven points of the final, which changes with the tone before it and the one after, and the whole sinks through the phrase.  A third tone inside a phrase is low and does not rise.
+* Questions.  One that ends in *ma* has its end raised by some two semitones, and so has any other question that nothing else marks.  One with a question word in it, or with a verb and its negative, or that ends in *ba*, is not raised, since the speakers do not raise those.
+* Finals in running speech.  The *i* and *u* that a final begins with go by much faster than in a syllable said alone.  26 finals follow the 20 men among the speakers in this, and most of those in their resonances too; the others did not gain by it and are Shi's.
+* Consonants.  How strong the noise of *ch*, *c*, *t*, *p*, *zh* and *h* is, against the same voice's *sh* or *s*, and where the burst of *g* is.  The breath after *ch*, *c*, *t* and *p*, and *h* itself, are 6 dB softer than was measured, because they hissed.
+
+For the finals and the consonants, speech recognizers helped to decide.  They heard several hundred sentences in all the voices with each change that the measurements asked for, and one that made syllables harder to understand was not kept.
 
 ## The dictionary
 

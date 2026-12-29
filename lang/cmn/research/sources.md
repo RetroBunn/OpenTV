@@ -3,6 +3,9 @@
 Started 2026-11-30. Decided that day: Shi (1990) is the primary source, and the language
 is Putonghua, the mainland standard. What is unsettled is in `open_questions.md`.
 
+Since 2026-12-28 words and sentences are measured on recordings, AISHELL-3's, which has a
+section below. Shi is the source of the sounds and of a syllable alone.
+
 There is no Mandarin TruVoice to decompile, so this is built from the literature, as
 Japanese was. Japanese went wrong in a particular way: some two dozen papers, each on its
 own speakers and in its own condition, and a number taken from whichever had one. The
@@ -52,7 +55,7 @@ the table for every sound.
 
   The first prototype had the lengths of syllables alone in words and sentences, against
   rule 4, and this page said it was Feng's that were used. They were heard to be too long on
-  2026-11-30.
+  2026-11-30. None of the three is used any more: see AISHELL-3.
 - Tested: ten listeners, open response (Table 7.2-1, p. 297). Wrong: 10.9% of initials, 3.7%
   of finals, no tones. Real speech in the same room: 3.0% and 3.4% (p. 296). He puts the
   errors down mostly to nasal endings and aspirated affricates (p. 319).
@@ -82,10 +85,12 @@ the two differ the prose is followed, being the later, and `open_questions.md` s
 | --- | --- | --- |
 | vowels, finals, initials: formants and transitions | Shi 1990, ch. 4 and app. A | decided |
 | durations, a syllable alone | Shi 1990, §5.2.2, §5.4.1 | decided |
-| durations, running speech | Feng 1985 as quoted in Shi, p. 212 | decided |
-| the third tone before another tone | Xu 1997: no rise, 111/115 of a fourth | decided |
-| the four tones, neutral tone, sandhi, coarticulation | Shi 1990, §5.4 and §5.5 | decided |
-| intonation and pauses | Shi 1990, §5.6 | decided |
+| durations, running speech | AISHELL-3, `speech.txt` | decided 2026-12-28 |
+| the four tones and the neutral one, a syllable alone | Shi 1990, §5.4 | decided |
+| tones, coarticulation and intonation in sentences | AISHELL-3, `speech.txt` | decided 2026-12-28 |
+| formants of 26 finals in running speech | AISHELL-3, its men, `spoken.txt` | decided 2026-12-28 |
+| how strong one consonant's noise is against another's | AISHELL-3, its men | decided 2026-12-28, for 13 elements |
+| pauses | Centigram's, and Shi's proportion for a comma | decided |
 | aspiration of stops and affricates | Wu & Xu 1987 | decided; fills a blank |
 | levels, bursts, bandwidths, voice source | Centigram's engines | decided |
 | characters to Pinyin | see below | decided |
@@ -103,6 +108,66 @@ and raised in Beijing; /mama/ in sentences. Used for one thing, the third tone b
 another tone, which the thesis leaves out. It agrees with the thesis where both speak: the
 four tones alone last 247, 273, 349 and 214 ms, which against the fourth are 1.15, 1.28,
 1.63 and 1, where Shi's formulas have 1.10, 1.29, 1.70 and 1.
+
+It is not used now, since the sentences measured on AISHELL-3 have it: a third inside a phrase
+falls and stays down in them too.
+
+## AISHELL-3
+
+Shi, Bu, Xu, Zhang and Li (2020), "AISHELL-3: A Multi-speaker Mandarin TTS Corpus and the
+Baselines", <https://arxiv.org/abs/2010.11567>, from <https://www.openslr.org/93/>. By Beijing
+Shell Shell Technology, under the Apache License 2.0. 85 hours at 44.1 kHz, 218 speakers, with
+what each syllable was said as. Read, and not talked; no punctuation is given.
+
+It is one source for one condition, a sentence that is read, and it has nothing to say of a
+syllable alone. The sentences used are 7,706 of its test part, by 130 of the speakers that it
+calls northern: 85,119 syllables with a pitch, 86,969 with lengths.
+
+- **Edges**: the Montreal Forced Aligner 3 with its Mandarin model (CC BY 4.0), given syllables
+  and not words, and then found again to 5 ms by models of each sound trained on the first cut.
+- **Lengths**: the logarithm of each is a sum of what each thing adds, by least squares, with
+  every speaker's speed taken out. On sentences that were left out the sums have a correlation
+  of 0.75 with initials and 0.68 with finals; what OpenTV had was 0.52 and 0.26.
+- **Pitch**: Praat's, in semitones from the middle of each speaker's voice and divided by the
+  speaker's own spread, at seven points of each final, fitted in the same way. 0.78 on sentences
+  left out. Where a last fourth or light tone goes into creak it is put at the speaker's lowest.
+  The range is 3.1 semitones, which is that of a lively speaker; the median has 2.6 and what
+  OpenTV had was 4.1.
+- **Questions**: 95 that end in *ma* have their last syllable 1.9 semitones up, 837 with a
+  question word have theirs 0.7 down. A question that only its mark says is one cannot be told
+  in a corpus with no marks, and is taken to be like *ma*.
+- **Formants**: the 20 men, 6,882 syllables in 619 sentences, beside OpenTV saying the same
+  sentences, both by Praat, so that what the measuring does wrong it does wrong in both. The
+  finals' parts were moved until the two agreed. *Ong* has only its timing from them, *o* and
+  *uen* go a third of the way, and the middle of *ing* was set by hand at what was measured,
+  since the fit reached for it by a target that no vowel has.
+- **Noise**: the same recordings, in four bands. By rule 3 it is only how each consonant stands
+  to the same speaker's *sh* (or *s*, for *c*, since what is above 5.5 kHz cannot be had here).
+  All of OpenTV's noise is stronger against its vowels than the speakers' is, by 15 dB or so.
+  That is Centigram's way with every language, and it is kept. The breath of *t*, *p*, *c*,
+  *ch* and *h* is 6 dB under what this gave, which hissed more than before and was no clearer.
+
+**What decided** where the measured value and the one that was there differed was whether it was
+understood: two recognizers of other people's making, sherpa-onnx's small Zipformer and
+SenseVoice, heard some hundreds of sentences with each, and what did not help was left as it was.
+So the formants of *ong*, *u*, *er* and the vowel of *shi* are Shi's, where measuring formants
+through a nose or round lips goes wrong, and so is the noise of *x*, *q*, *j*, *k*, *b* and *d*.
+Neither recognizer nor recordings are here.
+
+What it came to, in characters that they got wrong. The 680 sentences are from the text of the
+corpus's training part, which nothing here was fitted to or chosen on, in all 17 voices. The
+speakers are for comparison, with 255 other sentences, since theirs were not to hand:
+
+| | the first | the second |
+| --- | --- | --- |
+| what was there, 3.5 syllables a second | 15.1% | 12.1% |
+| the same, as fast as what is here now | 21.8% | 13.8% |
+| what is here now, 4.3 a second | 12.5% | 12.2% |
+| the speakers | 3.0% | 3.7% |
+
+A point either way is chance. So the first understands it better, and the second as well as
+before, a quarter faster. Neither says how natural it is. The pitch and the lengths were not
+chosen by them, but by how near they come to the speakers.
 
 ## Read, and not proposed as a source of values
 

@@ -1,0 +1,35 @@
+# Finals as they are in running speech: the elements of each, how much of it each one is, how
+# loud, and its first three formants, where they are not the element's own ("-").  A syllable
+# that is said alone has the thesis's (tools/cmn_proto.py), and so has a final that is not here.
+#
+# Fitted to AISHELL-3 (Beijing Shell Shell Technology, Apache 2.0): 6,882 syllables in 619
+# sentences by its 20 men of a northern accent, whose formants at ten points of each final were
+# set beside those of OpenTV saying the same sentences, both measured by Praat.  What is here
+# was also understood better by a speech recognizer; what was not is not here.  The middle of
+# ing is set by hand at what was measured.
+a    A 1.000 0 877/1255/2439
+ai   A 0.560 0 828/1530/2535  I1 0.262 0 612/1696/2557  I2 0.178 0 534/1752/2540
+an   A2 0.650 0 841/1409/2533  N2 0.350 0 294/1564/2509
+ang  A 0.602 0 789/1102/2369  NG 0.398 0 420/1075/2259
+ao   A4 0.523 0 736/1022/2512  O1 0.477 0 541/1008/2509
+e    E2 1.000 0 518/1213/2574
+ei   E3 0.210 0 572/1836/2564  I 0.790 0 352/2129/2653
+en   E4 0.450 0 548/1620/2688  N2 0.550 0 413/1513/2465
+ia   I 0.096 0 437/1706/2645  A 0.904 0 879/1329/2383
+ian  I 0.100 0 323/1974/2870  A6 0.509 0 594/1865/2640  N1 0.391 0 420/1575/2578
+iao  I 0.150 0 390/1437/2323  A4 0.484 0 668/1082/2466  O1 0.366 0 501/1051/2444
+ie   I9 0.296 0 367/2054/2680  E1 0.704 0 480/1766/2677
+in   I4 0.484 0 329/1955/2861  N2 0.516 0 395/1572/2503
+ing  I7 0.300 0 360/2100/2600  E5 0.300 0 430/1450/2500  Ng 0.400 0 -
+iou  I3 0.250 0 422/1295/2335  U1 0.750 0 401/908/2479
+o    O3 1.000 0 486/823/2881
+ong  O2 0.166 0 -  O4 0.184 0 -  NG 0.650 0 -
+ou   O6 0.427 0 500/1001/2620  U2 0.573 0 397/906/2555
+uan  U7 0.174 0 538/953/2244  A9 0.476 0 781/1435/2526  N2 0.350 0 327/1506/2487
+uei  U8 0.356 0 448/1822/2360  I5 0.418 0 396/2039/2692  I6 0.226 0 382/1989/2493
+uen  U9 0.338 0 362/858/2425  N4 0.331 0 316/1582/2487  N5 0.331 -2 315/1557/2515
+ui   U8 0.299 0 382/1300/2468  I5 0.513 0 383/1926/2518  I6 0.188 0 354/1892/2499
+uo   U3 0.515 0 404/862/2643  O7 0.485 0 531/1111/2512
+v    V 0.240 0 298/2087/2365  V1 0.760 0 307/1930/2408
+van  V2 0.191 0 526/1714/2506  A9 0.410 0 659/1473/2578  N 0.399 0 420/1571/2537
+ve   V3 0.380 0 362/1747/2302  E1 0.620 0 487/1564/2494

@@ -426,6 +426,10 @@ learned from those sentences and from the transcripts of AISHELL-3:
 
 which is under the Apache License, Version 2.0, too. None of its sentences is here.
 
+The same recordings were measured for `lang/cmn/data/speech.txt` and `lang/cmn/data/spoken.txt`:
+how long sounds are, where the pitch goes and what the resonances are, as averages over many
+speakers. No recording is here, and nothing that is one speaker's.
+
 The original binaries
 ---------------------
 

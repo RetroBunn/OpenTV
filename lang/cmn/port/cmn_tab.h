@@ -11,8 +11,32 @@
 #define CMN_E_C5 12
 #define CMN_I_NONE 0
 #define CMN_I_YU 1
+#define CMN_I_D 5
+#define CMN_F_A 2
 #define CMN_F_IP 0
 #define CMN_F_IR 1
+#define CMN_I_M 16
+#define CMN_I_B 2
+#define CMN_I_SH 24
+#define CMN_I_Z 30
+#define CMN_I_N 18
+#define CMN_I_L 14
+#define CMN_I_J 11
+#define CMN_I_CH 4
+#define CMN_I_G 7
+#define CMN_F_E 7
+#define CMN_F_EI 8
+#define CMN_F_EN 9
+#define CMN_F_I 12
+#define CMN_F_IAN 14
+#define CMN_F_UO 38
+#define CMN_F_AO 6
+#define CMN_F_IOU 22
+#define CMN_F_ANG 5
+#define CMN_F_VAN 40
+#define CMN_F_U 29
+/* the initial as it is before any final: g1 is g */
+#define CMN_I_PLAIN { 0, 1, 2, 3, 4, 5, 6, 7, 7, 9, 9, 11, 12, 12, 14, 14, 16, 16, 18, 18, 20, 21, 22, 23, 24, 25, 25, 27, 28, 29, 30, 30, 32, 32 }
 #define CMN_S_YI1 14945
 #define CMN_S_BU4 1260
 #define CMN_S_HUAN2 5378

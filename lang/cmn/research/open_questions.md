@@ -22,25 +22,20 @@ prototype (`tools/cmn_proto.py`) does is given first.
 - **Tone 3's lowest point**: 25/28 of d (p. 246). The programs have 22/28. With the prose's
   values for both, the four tones of *ma* alone were heard on 2026-11-30 and are distinct.
   That is not yet tones in words.
-- **Prominence**: 4-2 in two syllables, 3-5-2 in three (p. 261). The programs have 3-1 and
-  2-4-1: the same shapes, one or two levels up, so longer and wider.
 - **Pauses**: 340 ms between sentences, measured in Centigram's English, and two thirds of
-  that at a comma. The programs have 1.2 and 0.8 seconds and the prose (p. 275) 120 and 80
-  milliseconds, so what they agree on is the proportion. To be heard.
-- **The last syllable of a sentence**: not lengthened, as in the programs. The prose has
-  125% (p. 275). With it, words were too long to the ear.
-- **Compensation for the initial** (rule 3, p. 275) is named and not given. Not done. Table
-  5.2.4-1 has the proportions.
+  that at a comma. Where AISHELL-3's speakers stop inside a sentence it is for 250 ms. The programs have 1.2 and 0.8 seconds and the prose (p. 275) 120 and 80
+  milliseconds, so what they agree on is the proportion.
 
 ## The engine
 
 - **/sh/**: the engine cannot put as much noise at 1800 Hz as he asks. Set by hand between
   that and Centigram's own /sh/.
-- **/h/, /k/**: his noise follows the vowel's second formant. Centigram's German has both
-  kinds of /ch/, which is another place to look if this will not do.
+- **/t/, /k/, /p/ and /c/** are what recognizers still get wrong the most, about a quarter of
+  the time. For the first three, longer or shorter breath, more of it in the cascade, and
+  a longer burst were tried on 2026-12-28 and none was better.
 - **Nasal endings** are his weak point too. Bandwidths and the nasal zero are Centigram's
   for /m/ and /n/; nothing nasalizes the vowel before one. Heard on 2026-11-30: *-n* and
-  *-ng* differ.
+  *-ng* differ. *ing* and *eng* are the finals most often mistaken.
 - **Bandwidths** of vowels are a rule fitted by eye to Centigram's English frames. The
   vowels were heard on 2026-11-30 and are right, so a change to this has to keep them.
 - **Frames or an engine**: the prototype drives the 1997 synthesizer frame by frame, as
@@ -57,9 +52,7 @@ prototype (`tools/cmn_proto.py`) does is given first.
   wrong. Still open: 一 or 幺 in a room number, 5-3 without spaces, 24/7.
 - **一 beside its noun**: whether it is the first of its kind (first tone) or one of them is
   known for a few nouns and learned for the rest. *Yi qi* and *yi ceng* can be either.
-- **Questions and exclamations** are described (pp. 269-274); only the statement has
-  formulas.
-- **The lengths of the tones in a sentence** are the citation ones made shorter all alike.
-  Xu (1997, table V) has them nearly equal there: 118, 122, 111, 115 ms. The words and
-  sentences were heard to be right as they are on 2026-11-30, so this is not changed.
+- **Exclamations** are described (pp. 269-274), without formulas, and AISHELL-3 marks none.
+- **A question with no word for it** (*You're going?*) has *ma*'s melody, for want of any that
+  could be found and measured.
 - *yo*, *m*, *n*, *ng* as syllables: not in the tables.

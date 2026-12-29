@@ -3,10 +3,10 @@
  *
  * Shi (1990) by rule.  A syllable is an initial and a final, each of which is a few
  * elements in a row; an element has a target for each parameter, and how the parameter
- * goes from one element to the next is worked out from the two of them.  The tone is a
- * piece of a cosine over the final, in a range that a word's prominence and the place in
- * the phrase make wider or narrower.  Then the parameters become the engine's tracks, with
- * Centigram's bandwidths, nasal zero and noise.
+ * goes from one element to the next is worked out from the two of them.  How long they are
+ * and where the pitch goes is as it was measured on 130 speakers (cmn_m), but for a syllable
+ * alone, whose tone is the thesis's piece of a cosine.  Then the parameters become the
+ * engine's tracks, with Centigram's bandwidths, nasal zero and noise.
  *
  * tools/cmn_proto.py is the same in Python, and has the page of each thing.  The two make
  * the same bytes (tests/cmn_check.py), so the arithmetic here is the Python's, in its
@@ -23,7 +23,7 @@
 #define CIT_L 27.0
 #define CIT_R 23.0
 #define CIT_D 28.0
-#define SHORTER (2401 / 3155.0)
+#define MIDDLE 38.0             /* of the voice, in the thesis's units */
 #define LEAD  2                 /* frames of silence before anything */
 #define AV    10                /* what ALF is worth as track 0 */
 
@@ -31,11 +31,14 @@ static int rnd(double x) { return (int)floor(x + 0.5); }
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static double clampd(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 static double mind(double a, double b) { return b < a ? b : a; }
+static int mini(int a, int b) { return b < a ? b : a; }
+static int maxi(int a, int b) { return b > a ? b : a; }
 
 /* ---- segments ------------------------------------------------------------------ */
 
 typedef struct {
     int      el, n, lou;
+    const int16_t *form;        /* its first three formants, if they are not the element's */
     int      pitched;           /* its frames' pitches are in f0, from `first` on */
     size_t   first;
     uint32_t at;
@@ -90,20 +93,20 @@ static void pitch_of(segs *q, double v)
     q->f0[q->nf0++] = v;
 }
 
-/* ---- tones --------------------------------------------------------------------- */
+/* ---- a syllable alone ------------------------------------------------------------- */
 
 typedef struct {
     double A, B, C, D, E, T;
-    double hold;                /* the half third: its curve goes no further */
-    int    light;
-    double from, to;
 } tone;
 
 static void tone_set(tone *t, int n, double d, double r, double l)
 {
     memset(t, 0, sizeof *t);
-    t->hold = -1;
     switch (n) {
+    case 0:
+        t->B = 0.50 * r + l;
+        t->D = t->E = d / 2;
+        break;
     case 1:
         t->B = 0.81 * r + l;
         t->D = 1.10 * d;
@@ -138,29 +141,20 @@ static void tone_set(tone *t, int n, double d, double r, double l)
 
 static double tone_at(const tone *t, double x)
 {
-    /* The curve stops at its own end, whatever the half third makes of the length. */
-    double end = t->E;
-
-    if (t->light)
-        return t->from + (t->to - t->from) * mind(x / t->D, 1);
-    if (t->hold >= 0) {
-        x = mind(x, t->T);
-        end = t->hold;
-    }
-    return t->A * cos(t->C * PI * (mind(x, end) - t->T)) + t->B;
+    return t->A * cos(t->C * PI * (mind(x, t->E) - t->T)) + t->B;
 }
 
 /* ---- words and phrases ------------------------------------------------------------- */
 
 typedef struct {
-    int      ini, fin, tone, er, P;
-    uint32_t at;
+    int      ini, fin, tone, er;
+    int      at, of;            /* its place in its word, and how many are in it */
+    uint32_t from;
 } syl;
 
-/* A word's thirds, and how prominent each syllable is. */
+/* A word's thirds, and where each syllable is in it. */
 static void word_prosody(syl *w, int n)
 {
-    static const uint8_t P[4][3] = { { 0, 0, 0 }, { 2, 0, 0 }, { 4, 2, 0 }, { 3, 5, 2 } };
     int i;
 
     if ((n == 2 || n == 3) && w[n - 1].tone == 3 && w[n - 2].tone == 3) {
@@ -172,69 +166,192 @@ static void word_prosody(syl *w, int n)
     } else if (n == 4 && w[0].tone == 3 && w[1].tone == 3 && w[2].tone == 3 && w[3].tone == 3) {
         w[0].tone = w[2].tone = 2;
     }
-    for (i = 0; i < n; i++)
-        w[i].P = n <= 3 ? P[n][i] : i == 0 ? 3 : i == n - 1 ? 2 : 5;
+    for (i = 0; i < n; i++) {
+        w[i].at = i;
+        w[i].of = n;
+    }
 }
 
-static void phrase(segs *q, syl *f, int n, uint32_t mark, uint32_t end, int how, int first, int last)
+static const cmn_final *final_of(const syl *s)
 {
-    double prev_end = 0;
-    int have_prev = 0, ptone = 1, k, i, j;
-    int joined = last && (how & CMN_JOIN_AFTER);
-    int pause = last && !(how & CMN_PAUSE_AFTER) ? CMN_LAST : mark == ',' || mark == ';' ? CMN_COMMA : CMN_STOP;
+    return s->er ? &cmn_finals_r[s->fin] : &cmn_finals[s->fin];
+}
 
-    /* The end of a phrase is prominent, and in the middle of one the end of a word is
-     * as prominent as that. */
-    if (!joined)
-        f[n - 1].P = 1;
+/* An initial and a final in frames that are not yet whole.  `before` and `after` are the
+ * syllables beside it or NULL, `k` how many are before it in the phrase and `left` after. */
+static void lengths(const syl *s, const syl *before, const syl *after, int k, int left, double *li, double *lf)
+{
+    const cmn_measured *m = &cmn_m;
+    const cmn_final *f = final_of(s);
+    int kind = cmn_initials[s->ini].kind, last = left == 0, place = mini(left, 3);
+    int ta = after ? after->tone : 5, tb = before ? before->tone : 5;
+    int a = mini(s->at, 2), b = mini(s->of - 1 - s->at, 2), i, n;
+
+    i = m->i_mean + m->i_base[s->ini] + m->i_before[kind][before ? final_of(before)->coda : 0] +
+        m->i_medial[kind][f->medial] + m->i_place[place] + m->i_word[a][b][last] + m->i_tone[s->tone][last] +
+        m->i_next[ta] + m->i_last[tb];
+    n = m->f_mean + m->f_base[s->fin] + (s->er ? m->f_er : 0) + m->f_initial[kind][f->coda] +
+        m->f_after[after ? cmn_initials[after->ini].kind : 8][f->coda] + m->f_place[k == 0][place] +
+        m->f_word[a][b][last] + m->f_tone[s->tone][last] + m->f_next[ta] + m->f_last[tb];
+    *li = kind ? 100 * exp(i / 1000.0) : 0.0;
+    *lf = 100 * exp(n / 1000.0);
+}
+
+/* The pitch at the points of a final.  `mark` is what ends the phrase, or '?' only if the
+ * pitch asks. */
+static void melody(const syl *s, const syl *before, const syl *after, int k, int left, uint32_t mark, double *p)
+{
+    const cmn_measured *m = &cmn_m;
+    int ta = after ? after->tone : 5, tb = before ? before->tone : 5;
+    int a = mini(s->at, 2), b = mini(s->of - 1 - s->at, 2), i;
+    int g = left ? mini(left, 2) : mark == ',' ? 3 : 0;
+    int q = mark == '?' ? m->p_question[mini(left, 5)] : 0;
+
+    for (i = 0; i < CMN_POINTS; i++)
+        p[i] = MIDDLE + (m->p_mean[i] + m->p_before[s->tone][tb][i] + m->p_after[s->tone][ta][i] +
+                         m->p_end[s->tone][g][i] + m->p_start[mini(k, 15)][i] + m->p_word[a][b][i] +
+                         m->p_voiced[cmn_initials[s->ini].voiced][s->tone][i] + q) / 75.0;
+}
+
+/* Whether a question has its pitch raised.  Measured, one that ends in ma has, and one with
+ * a question word, or a verb and its negative, or ba at the end, has not. */
+static int asks(const syl *f, int n)
+{
+    static const uint8_t plain[CMN_NINI] = CMN_I_PLAIN;
+    int i;
+
+#define IS(j, I, F) ((j) < n && plain[f[j].ini] == (I) && f[j].fin == (F))
+    if (f[n - 1].fin == CMN_F_A && f[n - 1].tone == 0) {
+        if (plain[f[n - 1].ini] == CMN_I_M)
+            return 1;
+        if (plain[f[n - 1].ini] == CMN_I_B)
+            return 0;
+    }
+    for (i = 0; i < n; i++) {
+        int t = f[i].tone, next = i + 1 < n ? f[i + 1].tone : 5;
+
+        if (IS(i, CMN_I_SH, CMN_F_EI) || (IS(i, CMN_I_SH, CMN_F_EN) && IS(i + 1, CMN_I_M, CMN_F_E) && next == 0) ||
+            (IS(i, CMN_I_Z, CMN_F_EN) && t == 3))
+            return 0;           /* who, what, how */
+        if (f[i].at == 0 &&
+            ((IS(i, CMN_I_N, CMN_F_A) && (t == 3 || (t == 2 && IS(i + 1, CMN_I_L, CMN_F_I) && next == 3))) ||
+             (IS(i, CMN_I_J, CMN_F_I) && (t == 3 || (t == 2 && IS(i + 1, CMN_I_D, CMN_F_IAN) && next == 3)))))
+            return 0;           /* which, where; how many, what time */
+        if (IS(i, CMN_I_D, CMN_F_UO) && t == 1 &&
+            (IS(i + 1, CMN_I_SH, CMN_F_AO) || IS(i + 1, CMN_I_J, CMN_F_IOU) || IS(i + 1, CMN_I_D, CMN_F_A) ||
+             IS(i + 1, CMN_I_CH, CMN_F_ANG) || IS(i + 1, CMN_I_G, CMN_F_AO) || IS(i + 1, CMN_I_YU, CMN_F_VAN)))
+            return 0;           /* how much, how long, how big, how far */
+        if (i > 0 && i + 1 < n && (IS(i, CMN_I_B, CMN_F_U) || IS(i, CMN_I_M, CMN_F_EI)) &&
+            plain[f[i - 1].ini] == plain[f[i + 1].ini] && f[i - 1].fin == f[i + 1].fin)
+            return 0;           /* is it or is it not */
+    }
+#undef IS
+    return 1;
+}
+
+static double along(const double *p, double u)
+{
+    double x = (u - 0.05) / 0.15;
+    int i;
+
+    if (x <= 0)
+        return p[0];
+    if (x >= CMN_POINTS - 1)
+        return p[CMN_POINTS - 1];
+    i = (int)x;
+    return p[i] + (p[i + 1] - p[i]) * (x - i);
+}
+
+static void phrase(segs *q, const syl *f, int n, uint32_t mark, uint32_t end, int how, int first, int last)
+{
+    /* What stands in for a word of English at either side: a syllable with a stop and the
+     * first tone after, and one with an open end and the fourth before. */
+    static const syl then = { CMN_I_D, CMN_F_A, 1, 0, 0, 1, 0 }, since = { CMN_I_D, CMN_F_A, 4, 0, 0, 1, 0 };
+    int joined = last && (how & CMN_JOIN_AFTER), joins = first && (how & CMN_JOIN_BEFORE);
+    /* and 30 and 40 ms more, which a tone of the thesis's ended with */
+    int pause = last && !(how & CMN_PAUSE_AFTER) ? CMN_LAST : mark == ',' || mark == ';' ? CMN_COMMA + 3 : CMN_STOP + 4;
+    int alone = n == 1 && !joined && !joins, sum = 0, k, i, j;
+    double sofar = 0;           /* where the phrase has come to in its lengths, and `sum` in frames */
+
+    if (mark == '?' && (joined || !asks(f, n)))
+        mark = '.';
     for (k = 0; k < n; k++) {
         const syl *s = &f[k];
         const cmn_initial *ini = &cmn_initials[s->ini];
-        const cmn_final *fin = s->er ? &cmn_finals_r[s->fin] : &cmn_finals[s->fin];
-        int alone = n == 1 && !joined && !(first && (how & CMN_JOIN_BEFORE)), nf, done = 0, gap;
-        double d, r, l, at = 0;
+        const cmn_final *fin = alone || s->er || !cmn_finals_spoken[s->fin].n ? final_of(s) : &cmn_finals_spoken[s->fin];
+        int nf, front, done = 0, gap = 0, whole;
+        double at = 0, p[CMN_POINTS];
         tone t;
 
-        d = CIT_D * (alone ? 1 : SHORTER) * (1.0 - 0.1 * (s->P - 1));
-        r = CIT_R * (1 - 0.15 * (s->P - 1) - 0.2 * k / n);
-        l = CIT_L * (1 + 0.08 * (s->P - 1) - 0.1 * k / n);
-        if (s->tone == 3 && (k != n - 1 || joined)) {
-            tone_set(&t, 3, d, r, l);
-            t.hold = t.E;
-            t.D = d * 111 / 115;
-            t.E = 0.9 * t.D;
-            ptone = 3;
-        } else if (s->tone) {
-            tone_set(&t, s->tone, d, r, l);
-            ptone = s->tone;
+        memset(&t, 0, sizeof t);
+        if (alone) {
+            tone_set(&t, s->tone, CIT_D, CIT_R, CIT_L);
+            nf = maxi(4, rnd(t.D));
+            gap = rnd(t.D - t.E);
+            front = s->ini == CMN_I_NONE || s->ini == CMN_I_YU ? 4 : 7;
+            whole = nf;
         } else {
-            memset(&t, 0, sizeof t);
-            t.light = 1;
-            t.to = (ptone % 4 + 1) * 0.25 * r + l;
-            t.from = have_prev ? prev_end : t.to;
-            t.D = t.E = d / 2;
-        }
-        prev_end = tone_at(&t, t.D);
-        have_prev = 1;
-        nf = rnd(t.D);
-        if (nf < 4)
-            nf = 4;
+            const syl *before = k > 0 ? &f[k - 1] : joins ? &since : NULL;
+            const syl *after = k + 1 < n ? &f[k + 1] : joined ? &then : NULL;
+            int past = k + (joins ? 3 : 0), left = n - 1 - k + (joined ? 3 : 0);
+            double li, lf;
 
-        for (i = 0; i < ini->n; i++) {
-            int el = ini->part[i].el;
+            lengths(s, before, after, past, left, &li, &lf);
+            melody(s, before, after, past, left, mark, p);
+            sofar += li;
+            if (ini->kind) {
+                /* The bursts stay as they are (p. 210); the closure and what follows the
+                 * burst give way together. */
+                int least = 0, keep = 0, give = 0, m, part = 0, was = 0;
 
-            if (s->fin == CMN_F_IP || s->fin == CMN_F_IR)
-                el = el == CMN_E_C2 ? CMN_E_S : el == CMN_E_C5 ? CMN_E_SH : el;
-            push(q, el, alone ? ini->part[i].alone : ini->part[i].running, ini->part[i].lou, s->at);
+                for (i = 0; i < ini->n; i++) {
+                    least += mini(ini->part[i].alone, 3);
+                    if (ini->part[i].alone <= 2)
+                        keep += ini->part[i].alone;
+                    else
+                        give += ini->part[i].alone;
+                }
+                m = maxi(least, rnd(sofar) - sum);
+                for (i = 0; i < ini->n; i++) {
+                    int el = ini->part[i].el, d = ini->part[i].alone;
+
+                    if (d > 2) {
+                        int to;
+
+                        part += d;
+                        to = (2 * part * maxi(m - keep, 0) + give) / (2 * give);
+                        d = maxi(1, to - was);
+                        was = to;
+                    }
+                    if (s->fin == CMN_F_IP || s->fin == CMN_F_IR)
+                        el = el == CMN_E_C2 ? CMN_E_S : el == CMN_E_C5 ? CMN_E_SH : el;
+                    push(q, el, d, ini->part[i].lou, s->from);
+                }
+                sum += m;
+            }
+            /* What is lost or won by whole frames goes to the next. */
+            sofar += lf;
+            nf = maxi(5, rnd(sofar) - sum);
+            sum += nf;
+            whole = nf;
+            front = ini->glide ? maxi(2, rnd(nf * (ini->n ? 0.2 : 0.15))) : 0;
+            nf -= front;
         }
-        if (s->ini == CMN_I_NONE || s->ini == CMN_I_YU) {
-            int m = alone ? 4 : 3;
-            seg *g = push(q, fin->part[0].el, m, s->ini == CMN_I_YU ? -8 : 0, s->at);
+        if (alone && !ini->glide)
+            for (i = 0; i < ini->n; i++) {
+                int el = ini->part[i].el;
+
+                if (s->fin == CMN_F_IP || s->fin == CMN_F_IR)
+                    el = el == CMN_E_C2 ? CMN_E_S : el == CMN_E_C5 ? CMN_E_SH : el;
+                push(q, el, ini->part[i].alone, ini->part[i].lou, s->from);
+            }
+        if (ini->glide) {
+            seg *g = push(q, ini->n ? ini->part[0].el : fin->part[0].el, front, s->ini == CMN_I_YU ? -8 : 0, s->from);
 
             if (g != NULL)
                 g->pitched = 1;
-            for (i = 0; i < m; i++)
-                pitch_of(q, tone_at(&t, 0));
+            for (j = 0; j < front; j++)
+                pitch_of(q, alone ? tone_at(&t, 0) : along(p, (j + 0.5) / whole));
         }
         for (i = 0; i < fin->n; i++) {
             seg *g;
@@ -244,16 +361,20 @@ static void phrase(segs *q, syl *f, int n, uint32_t mark, uint32_t end, int how,
             to = i == fin->n - 1 ? nf : rnd(at * nf);
             if (to <= done)
                 continue;
-            g = push(q, fin->part[i].el, to - done, fin->part[i].lou, s->at);
-            if (g != NULL)
+            g = push(q, fin->part[i].el, to - done, fin->part[i].lou, s->from);
+            if (g != NULL) {
                 g->pitched = 1;
-            for (j = done; j < to; j++)
-                pitch_of(q, tone_at(&t, (j + 0.5) * t.D / nf));
+                g->form = fin->part[i].at[0] ? fin->part[i].at : NULL;
+            }
+            for (j = done; j < to; j++) {
+                double u = (j + 0.5) / nf;
+
+                pitch_of(q, alone ? tone_at(&t, u * t.D) : along(p, (front + u * (whole - front)) / whole));
+            }
             done = to;
         }
-        gap = rnd(t.D - t.E);
-        if (gap > 0 && !(joined && k == n - 1))
-            push(q, CMN_E_QQ, gap, 0, s->at);
+        if (gap > 0)
+            push(q, CMN_E_QQ, gap, 0, s->from);
     }
     if (joined)
         return;
@@ -267,6 +388,8 @@ static double target(const seg *s, int row)
 {
     double v = cmn_elements[s->el].row[row].tgt;
 
+    if (s->form != NULL && (row == CMN_F1 || row == CMN_F2 || row == CMN_F3))
+        return s->form[row == CMN_F1 ? 0 : row == CMN_F2 ? 1 : 2];
     if (row == CMN_A2 || row == CMN_A3 || row == CMN_AHF)
         v += 2 * s->lou;
     else if (row == CMN_ALF)
@@ -286,13 +409,16 @@ static joint join(const seg *a, const seg *b, int row)
     int ra = cmn_elements[a->el].rank, rb = cmn_elements[b->el].rank;
     const seg *dom = ra >= rb ? a : b, *sub = ra >= rb ? b : a;
     const cmn_row *r = &cmn_elements[dom->el].row[row];
+    double fc = r->fc;
     joint j;
 
+    if (dom->form != NULL && (row == CMN_F1 || row == CMN_F2 || row == CMN_F3))
+        fc += (target(dom, row) - r->tgt) * (1 - r->prop8 / 8.0);
     memset(&j, 0, sizeof j);
     if (ra == rb && ra > 31)
         return j;
     j.on = 1;
-    j.bv = target(sub, row) * (r->prop8 / 8.0) + r->fc;
+    j.bv = target(sub, row) * (r->prop8 / 8.0) + fc;
     j.ta = dom == a ? r->in : r->out;
     j.tb = dom == a ? r->out : r->in;
     return j;
@@ -425,7 +551,8 @@ static void render(const segs *q, double pitch, int tail, cmn_frames *out)
             x[at].nz = e->kind == CMN_NASAL ? 64 : 14;
             voiced = p[CMN_V] >= 32;
             if (e->noisy) {
-                int step = rnd(power3(p[CMN_A2], p[CMN_A3], p[CMN_AHF]) - own);
+                /* A half is as often as not a hair under or over it, by the width of the build. */
+                int step = rnd(power3(p[CMN_A2], p[CMN_A3], p[CMN_AHF]) - own + 1e-9);
 
                 f[2] = e->noise[1] ? (uint8_t)clampi(e->noise[1] + step, 0, 60) : 0;
                 f[1] = e->noise[0] + step > 30 ? (uint8_t)clampi(e->noise[0] + step, 0, 80) : 0;
@@ -542,7 +669,8 @@ void cmn_build(const cmn_list *l, double pitch, int how, cmn_frames *out)
             f[n].ini = (int)(x >> 9);
             f[n].fin = (int)(x >> 3 & 63u);
             f[n].tone = (int)(x & 7u);
-            f[n].at = at;
+            f[n].from = at;
+            f[n].of = 1;
             if (f[n].ini < CMN_NINI && f[n].fin < CMN_NFIN)
                 n++;
         }

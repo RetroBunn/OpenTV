@@ -58,20 +58,41 @@ def main():
         w('    /* %-2s */ { %d, %s, %s, {%s},\n        {%s} },' % (
             n, e.rank, kind(n), hiss(n), ','.join(map(str, noise or (0,) * 7)), ', '.join(rows)))
     w('};\n')
-    w('/* element, alone and running in frames, loudness */')
+    w('/* how many, kind, whether it has voice, whether it is a glide; element, frames when alone, loudness */')
     w('const cmn_initial cmn_initials[CMN_NINI] = {')
     for n in R.INI:
         parts = P.INITIALS.get(n, [])
-        run = P.running(n) if n in P.INITIALS else []
-        w('    /* %-3s */ { %d, {%s} },' % (n or '-', len(parts), ', '.join(
-            '{%d,%d,%d,%d}' % (IX[a], d, q[1], l) for (a, d, l), q in zip(parts, run)) or '{0,0,0,0}'))
+        glide = n in ('', 'YU', 'y', 'w')
+        assert glide or any(d > 2 for _a, d, _l in parts), n
+        w('    /* %-3s */ { %d, %d, %d, %d, {%s} },' % (n or '-', len(parts), P.kind_of(n), P.voiced(n), glide, ', '.join(
+            '{%d,%d,%d}' % (IX[a], d, l) for a, d, l in parts) or '{0,0,0}'))
     w('};\n')
     for tag, get in (('cmn_finals', lambda f: P.FINALS[f]), ('cmn_finals_r', P.er_coloured)):
         w('const cmn_final %s[CMN_NFIN] = {' % tag)
         for f in R.FIN:
             parts = get(f)
-            w('    /* %-4s */ { %d, {%s} },' % (f, len(parts), ', '.join('{%d,%s,%d}' % (IX[a], repr(float(s)), l) for a, s, l in parts)))
+            w('    /* %-4s */ { %d, %d, %d, {%s} },' % (f, len(parts), P.coda_of(f, tag[-1] == 'r'), P.medial_of(f), ', '.join('{%d,%s,%d,{0}}' % (IX[a], repr(float(s)), l) for a, s, l in parts)))
         w('};\n')
+    w('/* lang/cmn/data/speech.txt, in its order. */')
+    w('const cmn_measured cmn_m = {')
+    flat = lambda v: '{%s}' % ', '.join(map(flat, v)) if isinstance(v, list) else str(v)
+    for k, v in P.M.items():
+        if k.endswith('.mean') and len(v) == 1 or k == 'final.er':
+            v = v[0]
+        w('    /* %s */' % k)
+        line = flat(v) + ','
+        while line:
+            at = line.rfind(' ', 0, 112) if len(line) > 112 else len(line)
+            w('    ' + line[:at].strip())
+            line = line[at:].strip()
+    w('};\n')
+    w('/* lang/cmn/data/spoken.txt: finals in running speech, or no parts where it has none; F1 to F3, or 0 */')
+    w('const cmn_final cmn_finals_spoken[CMN_NFIN] = {')
+    for f in R.FIN:
+        parts = P.SPOKEN.get(f, [])
+        w('    /* %-4s */ { %d, %d, %d, {%s} },' % (f, len(parts), P.coda_of(f), P.medial_of(f), ', '.join(
+            '{%d,%s,%d,{%s}}' % (IX[a], repr(float(s)), l, ','.join(map(str, at or (0,)))) for a, s, l, at in parts) or '{0,0,0,{0}}'))
+    w('};\n')
     u16 = lambda t: '{ %s }' % ', '.join(['0x%04x' % c for c in t] + ['0'])
     WORDS = dict(yao=[R.YAO], liang=[R.LIANG], dig=R.DIG, unit=[R.SHI, R.BAI, R.QIAN, R.WAN, R.YII], dian=[R.DIAN], nian=R.NIAN,
                  yue=R.YUE, ri=R.RI, fen=R.SHIF, miao=R.MIAO, dao=R.DAO, bi=R.BI, negative=R.FU, di=R.DI, pm=R.PM, am=R.AM,
@@ -97,7 +118,15 @@ def main():
          '#define CMN_NFIN %d' % len(R.FIN), '#define CMN_NPIN %d' % len(R.SYLS)]
     for n in ('Q', 'QQ', 'S', 'SH', 'C2', 'C5'):
         h.append('#define CMN_E_%s %d' % (n, IX[n]))
-    h += ['#define CMN_I_NONE %d' % ini[''], '#define CMN_I_YU %d' % ini['YU'], '#define CMN_F_IP %d' % fin['IP'], '#define CMN_F_IR %d' % fin['IR']]
+    h += ['#define CMN_I_NONE %d' % ini[''], '#define CMN_I_YU %d' % ini['YU'], '#define CMN_I_D %d' % ini['d'],
+          '#define CMN_F_A %d' % fin['a'], '#define CMN_F_IP %d' % fin['IP'], '#define CMN_F_IR %d' % fin['IR']]
+    # what a question is known by
+    for n in ('m', 'b', 'sh', 'z', 'n', 'l', 'j', 'ch', 'g'):
+        h.append('#define CMN_I_%s %d' % (n.upper(), ini[n]))
+    for n in ('e', 'ei', 'en', 'i', 'ian', 'uo', 'ao', 'iou', 'ang', 'van', 'u'):
+        h.append('#define CMN_F_%s %d' % (n.upper(), fin[n]))
+    h.append('/* the initial as it is before any final: g1 is g */')
+    h.append('#define CMN_I_PLAIN { %s }' % ', '.join(str(ini[n.rstrip('1')]) for n in R.INI))
     for s in ('yi1', 'bu4', 'huan2'):
         h.append('#define CMN_S_%s %d' % (s.upper(), R.code(s)))
     d = os.path.join(P.ROOT, 'lang', 'cmn', 'port')

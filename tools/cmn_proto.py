@@ -159,40 +159,94 @@ w   W 7 0
     INITIALS[_f[0]] = [(_f[i], int(_f[i + 1]), int(_f[i + 2])) for i in range(1, len(_f), 3)]
 
 
-# Table 5.2.2-1, p. 212: the initials in milliseconds in running speech, Feng's, which is
-# six speakers saying words of two syllables in a sentence, closures included.  The table
-# above is of syllables said alone, as the thesis says itself (p. 214), and is a third
-# longer: right for a syllable alone and not for a word.
-RUNNING = dict(l=71, r=74, n=80, m=87, d=89, b=100, g=101, zh=107, f=110, h=112, z=117, j=120, s=123, sh=123,
-               x=134, t=134, p=136, k=143, ch=146, c=146, q=148)
-# How much shorter those are, all together: 2401 ms against Table 5.2.2-3's 3155.  It is the
-# one number for going from syllables alone to speech, and a final's length, which the
-# thesis gives only alone, is made shorter by it too.  Svantesson's finals, in a sentence
-# and quoted on p. 216, come to the same: 211 ms for a first tone, which is this at the
-# prominence of the end of a word.
-SHORTER = 2401 / 3155.0
+# How long sounds are in a sentence, and where the pitch goes, measured: speech.txt, which
+# says on whom.  A length is the sum of what each of these adds to its logarithm:
+#
+#   an initial: its own; its kind after a vowel, n or ng; its kind before o, i, u, v, y;
+#       how many syllables are left in the phrase; its place in the word, from the front and
+#       from the back, and whether it is the phrase's last; the same for its tone; the tone
+#       after and the tone before
+#   a final: its own; the kind of its initial, and the kind of the next, by how the final
+#       ends; whether it is the phrase's first, and how many are left; and the rest as above
+#
+# and the pitch, at seven points of the final, is the sum of what its tone is after the one
+# before, before the one after, and so near the end; of how far along the phrase it is; of its
+# place in the word; and of whether its initial has voice.
+KINDS = {k: i for i, l in enumerate(('y w', 'b d g', 'p t k', 'zh z j', 'ch c q', 'f s sh x h', 'm n', 'l r')) for k in l.split()}
+MEASURED = os.path.join(ROOT, 'lang', 'cmn', 'data', 'speech.txt')
+POINTS = 7
+SHAPES = {'initial.before': (8, 3), 'initial.medial': (8, 5), 'initial.word': (3, 3, 2), 'initial.tone': (5, 2),
+          'final.initial': (8, 3), 'final.after': (9, 3), 'final.place': (2, 4), 'final.word': (3, 3, 2),
+          'final.tone': (5, 2), 'pitch.before': (5, 6, POINTS), 'pitch.after': (5, 6, POINTS),
+          'pitch.end': (5, 4, POINTS), 'pitch.start': (16, POINTS), 'pitch.word': (3, 3, POINTS),
+          'pitch.voiced': (2, 5, POINTS)}
 
 
-def running(ini):
-    """An initial's elements at their length in running speech.  The bursts stay as they
-    are (p. 210); the closure and what follows the burst give way together."""
-    parts = INITIALS[ini]
-    key = ini.rstrip('1')
-    if not parts:
-        return parts
-    if key not in RUNNING:
-        return [(n, max(1, rnd(d * SHORTER)), l) for n, d, l in parts]
+def measured():
+    out = {}
+    for ln in open(MEASURED, encoding='utf-8'):
+        if not ln.startswith('#'):
+            k, *v = ln.split()
+            v = [int(x) for x in v]
+            for n in reversed(SHAPES.get(k, (0,))[1:]):
+                v = [v[i:i + n] for i in range(0, len(v), n)]
+            out[k] = v
+    return out
+
+
+M = measured()
+
+
+def kind_of(ini):
+    return KINDS.get(ini.rstrip('1'), 0)
+
+
+def voiced(ini):
+    return ini.rstrip('1') in ('', 'YU', 'y', 'w', 'm', 'n', 'l', 'r')
+
+
+def coda_of(fin, er=False):
+    return 0 if er else 2 if fin.endswith('ng') else 1 if fin.endswith('n') or fin == 'm' else 0
+
+
+def medial_of(fin):
+    """What an initial goes into: o for whatever is open, then i, u, v, and y for the high
+    vowels that are the whole of a final."""
+    return 4 if fin in ('i', 'in', 'ing', 'v', 'vn') else 'iuv'.find(fin[0]) + 1 if len(fin) > 1 else 0
+
+
+def lengths(s, before, after, k, left):
+    """An initial and a final in centiseconds.  `before` and `after` are the syllables beside
+    it in the phrase or None, `k` is how many are before it and `left` after."""
+    ki, last = kind_of(s.ini), left == 0
+    ta, tb = after.tone if after else 5, before.tone if before else 5
+    a, b = min(s.at, 2), min(s.of - 1 - s.at, 2)
+    place = min(left, 3)
+    i = M['initial.mean'][0] + M['initial.base'][INI_IX[s.ini]] + M['initial.before'][ki][coda_of(before.fin, before.er) if before else 0] + \
+        M['initial.medial'][ki][medial_of(s.fin)] + M['initial.place'][place] + M['initial.word'][a][b][last] + \
+        M['initial.tone'][s.tone][last] + M['initial.next'][ta] + M['initial.last'][tb]
+    c = coda_of(s.fin, s.er)
+    f = M['final.mean'][0] + M['final.base'][FIN_IX[s.fin]] + (M['final.er'][0] if s.er else 0) + \
+        M['final.initial'][ki][c] + M['final.after'][kind_of(after.ini) if after else 8][c] + \
+        M['final.place'][k == 0][place] + M['final.word'][a][b][last] + M['final.tone'][s.tone][last] + \
+        M['final.next'][ta] + M['final.last'][tb]
+    return 100 * math.exp(i / 1000.0) if ki else 0.0, 100 * math.exp(f / 1000.0)
+
+
+def spread(parts, n):
+    """An initial's elements over n frames.  The bursts stay as they are (p. 210); the
+    closure and what follows the burst give way together."""
     keep = sum(d for _n, d, _l in parts if d <= 2)
     give = sum(d for _n, d, _l in parts if d > 2)
-    total = rnd(RUNNING[key] / 10)
-    out, at, done = [], 0.0, 0
-    for n, d, l in parts:
+    out, at, done = [], 0, 0
+    for name, d, l in parts:
         if d <= 2:
-            out.append((n, d, l))
+            out.append((name, d, l))
             continue
-        at += d * (total - keep) / give
-        out.append((n, max(1, rnd(at) - done), l))
-        done = rnd(at)
+        at += d
+        to = (2 * at * max(n - keep, 0) + give) // (2 * give)
+        out.append((name, max(1, to - done), l))
+        done = to
     return out
 
 
@@ -234,6 +288,23 @@ def split(syl):
     return ini, fin
 
 
+
+
+def spoken():
+    """Finals in running speech: spoken.txt, which says what is in it and from where."""
+    out = {}
+    for ln in open(os.path.join(ROOT, 'lang', 'cmn', 'data', 'spoken.txt'), encoding='utf-8'):
+        if not ln.startswith('#'):
+            k, *v = ln.split()
+            out[k] = [(v[i], float(v[i + 1]), int(v[i + 2]), None if v[i + 3] == '-' else
+                       tuple(int(x) for x in v[i + 3].split('/'))) for i in range(0, len(v), 4)]
+    return out
+
+
+SPOKEN = spoken()
+INI_IX = {n: i for i, n in enumerate(['', 'YU'] + sorted(INITIALS))}
+FIN_IX = {n: i for i, n in enumerate(sorted(FINALS))}
+
 # The citation register and length, 5.4.1, p. 247, in his logarithmic units of 16 to the
 # octave and in centiseconds.  (His program of 1989 has 28, 20 and 28.)
 CIT_L, CIT_R, CIT_D = 27.0, 23.0, 28.0
@@ -246,8 +317,9 @@ def hertz(x):
 
 def contour(tone, d, r, l):
     """(5.4.1-2) and (5.4.1-3), pp. 244 and 246: values by the frame, the length that has
-    voice in it, and the whole length."""
+    voice in it, and the whole length.  A light one is half as long, in the middle (5.4.3)."""
     A, B, Cc, D, E, T = {
+        0: (0, 0.50 * r + l, 0, d / 2, d / 2, 0),
         1: (0, 0.81 * r + l, 0, 1.10 * d, d, 0),
         2: (-1.13 * r, 1.50 * r + l, 1 / (3.20 * d), 1.29 * d, 1.14 * d, 5 * d / 28),
         3: (-2.90 * r, 2.90 * r + l, 1 / (5.00 * d), 1.70 * d, 1.62 * d, 25 * d / 28),
@@ -256,21 +328,62 @@ def contour(tone, d, r, l):
     return (lambda t: A * math.cos(Cc * math.pi * (min(t, E) - T)) + B), E, D
 
 
-def half_third(d, r, l):
-    """The third tone before any but another third: the fall and not the rise.  The thesis
-    has only the whole of it.  Xu (1997), eight men of Beijing in sentences: it falls to
-    three quarters of the vowel and stays down (fig. 3), and is the shortest of the four,
-    111 ms to the fourth's 115 (table V).  The curve is the thesis's as far as its lowest."""
-    f, _E, _D = contour(3, d, r, l)
-    T = 25 * d / 28
-    D = d * 111 / 115
-    return (lambda t: f(min(t, T))), 0.9 * D, D
+# The middle of the voice in the thesis's units, which is where the pitch of a sentence by his
+# formulas was.
+MIDDLE = 38.0
+
+
+def melody(s, before, after, k, left, end):
+    """The pitch at seven points of a final, in his units.  `end` is the mark after the
+    phrase, or '?' only if the pitch asks."""
+    ta, tb = after.tone if after else 5, before.tone if before else 5
+    a, b = min(s.at, 2), min(s.of - 1 - s.at, 2)
+    g = min(left, 2) if left else (0 if end != ',' else 3)
+    q = M['pitch.question'][min(left, 5)] if end == '?' else 0
+    return [MIDDLE + (M['pitch.mean'][i] + M['pitch.before'][s.tone][tb][i] + M['pitch.after'][s.tone][ta][i] +
+                      M['pitch.end'][s.tone][g][i] + M['pitch.start'][min(k, 15)][i] + M['pitch.word'][a][b][i] +
+                      M['pitch.voiced'][voiced(s.ini)][s.tone][i] + q) / 75.0 for i in range(POINTS)]
+
+
+def asks(flat):
+    """Whether a question has its pitch raised.  Measured, one that ends in ma has, and one
+    with a question word, or a verb and its negative, or ba at the end, has not."""
+    v = [(s.ini.rstrip('1'), s.fin, s.tone) for s in flat]
+    if v[-1][1:] == ('a', 0) and v[-1][0] in ('m', 'b'):
+        return v[-1][0] == 'm'
+    for i, (a, b, t) in enumerate(v):
+        n = v[i + 1] if i + 1 < len(v) else ('', '', 5)
+        if a == 'sh' and (b == 'ei' or b == 'en' and n == ('m', 'e', 0)) or (a, b, t) == ('z', 'en', 3):
+            return False        # who, what, how
+        if flat[i].at == 0 and ((a, b) == ('n', 'a') and (t == 3 or t == 2 and n == ('l', 'i', 3)) or
+                                (a, b) == ('j', 'i') and (t == 3 or t == 2 and n == ('d', 'ian', 3))):
+            return False        # which, where; how many, what time
+        if (a, b, t) == ('d', 'uo', 1) and n[:2] in (('sh', 'ao'), ('j', 'iou'), ('d', 'a'), ('ch', 'ang'), ('g', 'ao'), ('YU', 'van')):
+            return False        # how much, how long, how big, how far
+        if i and i + 1 < len(v) and (a, b) in (('b', 'u'), ('m', 'ei')) and v[i - 1][:2] == n[:2]:
+            return False        # is it or is it not
+    return True
+
+
+def along(p, u):
+    """The pitch at a part of the final: the points are at 5, 20 and so on to 95 in 100."""
+    x = (u - 0.05) / 0.15
+    if x <= 0:
+        return p[0]
+    if x >= POINTS - 1:
+        return p[-1]
+    i = int(x)
+    return p[i] + (p[i + 1] - p[i]) * (x - i)
+
+
+FORMANTS = ('F1', 'F2', 'F3')
 
 
 class Syl:
     def __init__(self, ini, fin, tone):
         self.ini, self.fin, self.tone, self.P, self.k, self.n = ini, fin, tone, 1, 0, 1
         self.er = False
+        self.at, self.of = 0, 1         # its place in its word, and how many are in it
 
 
 def parse(text):
@@ -305,7 +418,7 @@ def parse(text):
 
 
 def prosody(words):
-    """Sandhi (5.5.2) and prominence (5.5.1) in words, and where each is in the phrase."""
+    """Sandhi in words (5.5.2), and where each is in its word and in the phrase."""
     for w in words:
         t = [s.tone for s in w]
         if len(w) in (2, 3) and t[-2:] == [3, 3]:
@@ -314,25 +427,24 @@ def prosody(words):
                 w[0].tone = 2
         elif len(w) == 4 and t == [3, 3, 3, 3]:
             w[0].tone = w[2].tone = 2
-        P = {1: [2], 2: [4, 2], 3: [3, 5, 2]}.get(len(w))
-        if P is None:
-            P = [3] + [5] * (len(w) - 2) + [2]
-        for s, p in zip(w, P):
-            s.P = p
+        for i, s in enumerate(w):
+            s.at, s.of = i, len(w)
     flat = [s for w in words for s in w]
-    flat[-1].P = 1
     for k, s in enumerate(flat):
         s.k, s.n = k, len(flat)
     return flat
 
 
 class Seg:
-    def __init__(self, name, dur, lou=0):
+    def __init__(self, name, dur, lou=0, at=None):
         self.e, self.n, self.lou = EL[name], dur, lou
         self.f0 = None
         self.fin = None
+        self.at = at            # its formants, if they are not the element's
 
     def tgt(self, row):
+        if self.at and row in FORMANTS:
+            return self.at[FORMANTS.index(row)]
         v = self.e.t[row][0]
         if row in ('A2', 'A3', 'AHF'):
             v += 2 * self.lou
@@ -351,64 +463,70 @@ def assemble(text, tempo):
     phr = parse(text) if isinstance(text, str) else text
     for pi, (words, end) in enumerate(phr):
         flat = prosody(words)
-        prev_end = None
-        ptone = 1               # for a light syllable with none before it
+        mark = '.' if end == '?' and not asks(flat) else end
+        at, done = 0.0, 0       # where the phrase has come to in its lengths and in frames
         for s in flat:
             ini = INITIALS.get(s.ini, [])
-            # (5.6.3-1) to (5.6.3-3), p. 275
-            # Alone, a syllable is as it was measured, alone.  In anything longer it is not.
-            # The prose lengthens the last by a quarter (p. 275) and his program does not.
-            alone = s.n == 1
-            d = CIT_D * (1 if alone else SHORTER) * tempo * (1.0 - 0.1 * (s.P - 1))
-            r = CIT_R * tempo * (1 - 0.15 * (s.P - 1) - 0.2 * s.k / s.n)
-            l = CIT_L * (1 + 0.9 * (1 - tempo) + 0.08 * (s.P - 1) - 0.1 * s.k / s.n)
-            if s.tone == 3 and s is not flat[-1]:
-                f, E, D = half_third(d, r, l)
-                ptone = 3
-            elif s.tone:
-                f, E, D = contour(s.tone, d, r, l)
-                ptone = s.tone
+            fin = [(*q, None) for q in (er_coloured(s.fin) if s.er else FINALS[s.fin])]
+            if s.n > 1 and not s.er and s.fin in SPOKEN:
+                fin = SPOKEN[s.fin]
+            glide = s.ini in ('', 'YU', 'y', 'w')
+            if s.n == 1:
+                # A syllable alone is as it was measured, alone: 5.4.1 and 5.4.2.
+                d = CIT_D * tempo
+                f, E, D = contour(s.tone, d, CIT_R * tempo, CIT_L * (1 + 0.9 * (1 - tempo)))
+                nf = max(4, rnd(D))
+                pitch = lambda t: f(t * D)
+                front = 4 if s.ini in ('', 'YU') else 7
+                gap = rnd(D - E)
             else:
-                # 5.4.2, p. 251
-                to = (ptone % 4 + 1) * 0.25 * r + l
-                frm = prev_end if prev_end is not None else to
-                D = d / 2
-                f, E = (lambda t, a=frm, b=to, D=D: a + (b - a) * min(t / D, 1)), D
-            prev_end = f(D)
-            nf = max(4, rnd(D))
-            for name, dur, lou in (ini if alone or not ini else running(s.ini)):
+                before = flat[s.k - 1] if s.k else None
+                after = flat[s.k + 1] if s.k + 1 < s.n else None
+                li, lf = lengths(s, before, after, s.k, s.n - 1 - s.k)
+                p = melody(s, before, after, s.k, s.n - 1 - s.k, mark)
+                # What is lost or won by whole frames goes to the next.
+                at += li * tempo
+                n = max(sum(min(d, 3) for _n, d, _l in ini), rnd(at) - done) if li else 0
+                ini = spread(ini, n) if li else ini
+                done += n
+                at += lf * tempo
+                nf = max(5, rnd(at) - done)
+                done += nf
+                front = max(2, rnd(nf * (0.2 if s.ini in ('y', 'w') else 0.15))) if glide else 0
+                whole, shift = nf, front
+                nf -= front
+                pitch = lambda t: along(p, (shift + t * (whole - shift)) / whole)
+                gap = 0
+            for name, dur, lou in ini if not glide else ():
                 # Wu & Xu 1987: the second half of an aspirated affricate is an /h/ before
                 # an open vowel, which is what C2 and C5 are, and before its own high one
                 # is its friction made longer.
                 if s.fin in ('IP', 'IR'):
                     name = {'C2': 'S', 'C5': 'SH'}.get(name, name)
-                q = Seg(name, dur, lou)
-                q.start = f(0)
-                segs.append(q)
-            fin = er_coloured(s.fin) if s.er else FINALS[s.fin]
-            if s.ini in ('', 'YU'):
-                q = Seg(fin[0][0], 4 if alone else 3, -8 if s.ini == 'YU' else 0)
-                q.f0 = [f(0)] * q.n
-                segs.append(q)
-            at = 0.0
-            done = 0
-            for i, (name, share, lou) in enumerate(fin):
-                at += share
-                to_ = nf if i == len(fin) - 1 else rnd(at * nf)
-                if to_ <= done:
-                    continue
-                q = Seg(name, to_ - done, lou)
-                q.f0 = [f((j + 0.5) * D / nf) for j in range(done, to_)]
+                segs.append(Seg(name, dur, lou))
+            if glide:
+                q = Seg(ini[0][0] if ini else fin[0][0], front, -8 if s.ini == 'YU' else 0)
+                q.f0 = [pitch(0)] * q.n if s.n == 1 else [along(p, (j + 0.5) / whole) for j in range(front)]
                 q.fin = s
                 segs.append(q)
-                done = to_
-            gap = rnd(D - E)
+            share, was = 0.0, 0
+            for i, (name, part, lou, form) in enumerate(fin):
+                share += part
+                to_ = nf if i == len(fin) - 1 else rnd(share * nf)
+                if to_ <= was:
+                    continue
+                q = Seg(name, to_ - was, lou, form)
+                q.f0 = [pitch((j + 0.5) / nf) for j in range(was, to_)]
+                q.fin = s
+                segs.append(q)
+                was = to_
             if gap > 0:
                 segs.append(Seg('QQ', gap))
         # Between sentences as long as Centigram's English is silent, 340 ms.  His program
         # has 0.8 and 1.2 seconds (750-770), which is for a list of syllables, and the prose
         # 80 and 120 milliseconds; what is kept of them is that a comma is two thirds of it.
-        n = 24 if end in ',;，；' else 36
+        # And 30 and 40 more, which a tone of his ended with.
+        n = 27 if end in ',;，；' else 40
         if pi == len(phr) - 1:
             n = 8               # nothing comes after it
         segs.append(Seg('QQ', n // 2))
@@ -442,7 +560,8 @@ def tracks(segs):
         if ra == rb and ra > 31:
             return None
         dom, sub = (a, b) if ra >= rb else (b, a)
-        _t, prop, fc, idur, edur = dom.e.t[row]
+        t, prop, fc, idur, edur = dom.e.t[row]
+        fc += (dom.tgt(row) - t) * (1 - prop) if dom.at and row in FORMANTS else 0
         bv = sub.tgt(row) * prop + fc
         return (bv, idur, edur) if dom is a else (bv, edur, idur)
 
@@ -518,6 +637,30 @@ NOISE['Z5'] = NOISE['Z4']
 # /sh/ by hand: solved, all of it that the engine can give is above 3 kHz and it is an
 # /s/.  This keeps the low edge, at the level of Centigram's own /sh/.
 NOISE['SH'] = (72, 0, 64, 85, 68, 62, 0)
+# Measured beside AISHELL-3's men, as spoken.txt is, each against its speaker's own /sh/, or /s/
+# for /c/, and moved until OpenTV's stood to its own as theirs do.  The friction of /ch/ and /c/
+# is as strong as that of /sh/ and /s/, and what comes after a burst has a low half.  The breath
+# is 6 dB under what that made it, which was more than before, was not clearer, and hissed.  Others
+# were tried so, and were not understood better: they are as they were.
+NOISE.update({
+    'C1': (72, 0, 23, 38, 44, 39, 50),
+    'C2': (66, 48, 28, 48, 59, 53, 50),
+    'C4': (72, 0, 64, 57, 54, 55, 0),
+    'C5': (66, 48, 43, 52, 44, 36, 0),
+    'H': (66, 48, 69, 49, 41, 43, 0),
+    'H1': (66, 48, 57, 53, 49, 46, 0),
+    'P1': (72, 45, 85, 85, 85, 82, 0),
+    'P2': (66, 0, 79, 85, 74, 66, 0),
+    'T1': (72, 45, 73, 69, 65, 65, 0),
+    'T2': (66, 0, 73, 84, 77, 75, 0),
+    'T3': (66, 48, 65, 59, 56, 53, 0),
+    'Z1': (72, 0, 85, 66, 73, 75, 0),
+    'Z2': (72, 0, 64, 58, 52, 55, 0),
+})
+# The burst of /g/ is where the vowel's second formant is about to be; at 1800 it is a /zh/.
+for _r, _f in (('F2', 1300), ('F3', 2300)):
+    _t, _p, _fc, _i, _d = EL['G1'].t[_r]
+    EL['G1'].t[_r] = (_f, _p, _fc + (_f - _t) * (1 - _p), _i, _d)
 S_LIKE = {'S', 'Z4', 'Z5', 'C1'}
 SH_LIKE = {'SH', 'Z1', 'Z2', 'C4', 'X', 'J1', 'J2', 'Q1', 'Q2'}
 
@@ -565,7 +708,7 @@ def frames(text, pitch=0.77, tempo=1.0):
             rows3 = ('A2', 'A3', 'AHF')
             now = 10 * math.log10(sum(10 ** (p[k] / 10) for k in rows3))
             own = 10 * math.log10(sum(10 ** (q.e.t[k][0] / 10) for k in rows3))
-            step = rnd(now - own)
+            step = rnd(now - own + 1e-9)    # a half is as often as not a hair under or over it
             f[1] = clamp(f[1] + step, 0, 80) if f[1] + step > 30 else 0
             f[2] = clamp(f[2] + step, 0, 60) if f[2] else 0
             kind = 's' if name in S_LIKE or name == 'F' else 'sh' if name in SH_LIKE else 'asp'
